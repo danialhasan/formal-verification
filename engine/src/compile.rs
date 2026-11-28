@@ -1054,16 +1054,6 @@ impl Comp {
                 let v = ce(cx)?;
                 if !crate::eval::captures_ctx(&v) {
                     let _ = cell.set(v.clone());
-                } else if let Value::Set(fs) = &v {
-                    if let SetK::Filter(f) = &fs.k {
-                        if f.s.enumerable() && matches!(f.s.size(), Ok(sz) if sz <= 1024) {
-                            if let Ok(e) = fs.elems() {
-                                let mat = SetV::of(e.to_vec());
-                                let _ = cell.set(mat.clone());
-                                return Ok(mat);
-                            }
-                        }
-                    }
                 }
                 Ok(v)
             });
@@ -1991,7 +1981,7 @@ impl Comp {
                     if !xs.enumerable() {
                         return bail();
                     }
-                    if Rc::ptr_eq(&xs, &ys) {
+                    if matches!(xs.k, SetK::Enum(_)) && Rc::ptr_eq(&xs, &ys) {
                         return Ok(Value::Bool(true));
                     }
                     if let (SetK::Interval(l1, h1), SetK::Interval(l2, h2)) = (&xs.k, &ys.k) {

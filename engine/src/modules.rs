@@ -688,10 +688,34 @@ pub fn level_of(n: N) -> i8 {
     if c >= 0 {
         return c;
     }
+    let mut stack = Vec::new();
+    let mut discovered = Vec::new();
+    let mut seen = HashSet::new();
+    let mut saw_cycle = false;
+    let l = level_of_inner(n, &mut stack, &mut discovered, &mut seen, None, &mut saw_cycle, true);
+    n.lvl.set(l);
+    l
+}
+
+fn level_of_inner(
+    n: N,
+    stack: &mut Vec<usize>,
+    discovered: &mut Vec<&'static Def>,
+    seen_disc: &mut HashSet<usize>,
+    env: Option<&HashMap<usize, i8>>,
+    saw_cycle: &mut bool,
+    cache_nodes: bool,
+) -> i8 {
+    if cache_nodes {
+        let c = n.lvl.get();
+        if c >= 0 {
+            return c;
+        }
+    }
     let mut l: i8 = 0;
     macro_rules! up {
         ($x:expr) => {{
-            let v = level_of($x);
+            let v = level_of_inner($x, stack, discovered, seen_disc, env, saw_cycle, cache_nodes);
             if v > l {
                 l = v;
             }
@@ -705,21 +729,22 @@ pub fn level_of(n: N) -> i8 {
                     if d.is_var {
                         l = 1;
                     } else if let Some(s) = d.subst.get() {
-                        l = def_level(s);
+                        l = def_level_inner(s, stack, discovered, seen_disc, env, saw_cycle);
                     }
                 }
-                Res::Def(d) => l = def_level(d),
+                Res::Def(d) => l = def_level_inner(d, stack, discovered, seen_disc, env, saw_cycle),
                 _ => {}
             }
             for (i, a) in args.iter().enumerate() {
                 // an action argument that the operator only uses under ENABLED contributes state level
-                let only_enabled = level_of(a) == 2 && l < 2 && matches!(r.get(), Res::Def(d) if param_only_enabled(d, i));
+                let av = level_of_inner(a, stack, discovered, seen_disc, env, saw_cycle, cache_nodes);
+                let only_enabled = av == 2 && l < 2 && matches!(r.get(), Res::Def(d) if param_only_enabled(d, i));
                 if only_enabled {
                     if l < 1 {
                         l = 1;
                     }
-                } else {
-                    up!(a);
+                } else if av > l {
+                    l = av;
                 }
             }
         }
@@ -802,33 +827,119 @@ pub fn level_of(n: N) -> i8 {
         }
         E::Dot { e, .. } => up!(e),
     }
-    n.lvl.set(l);
+    if cache_nodes && !*saw_cycle && stack.is_empty() {
+        n.lvl.set(l);
+    }
     l
 }
 
-pub fn def_level(d: &'static Def) -> i8 {
-    if let Some(o) = d.over.get() {
-        return def_level(o);
-    }
-    if d.level.get() >= 0 {
-        return d.level.get();
-    }
-    d.level.set(0); // recursion guard
+fn def_level_body(
+    d: &'static Def,
+    stack: &mut Vec<usize>,
+    discovered: &mut Vec<&'static Def>,
+    seen_disc: &mut HashSet<usize>,
+    env: Option<&HashMap<usize, i8>>,
+    saw_cycle: &mut bool,
+) -> i8 {
     let mut l = 0;
     if let Some(inst) = &d.inst {
-        l = def_level(inst.orig);
+        l = def_level_inner(inst.orig, stack, discovered, seen_disc, env, saw_cycle);
         let refs = decl_refs(inst.orig);
         let refs = refs.borrow().clone();
         for s in inst.substs.iter() {
             if refs.contains(&s.name) {
-                l = l.max(level_of(s.e));
+                l = l.max(level_of_inner(s.e, stack, discovered, seen_disc, env, saw_cycle, false));
             }
         }
     } else if let Some(b) = d.body.get() {
-        l = level_of(b);
+        l = level_of_inner(b, stack, discovered, seen_disc, env, saw_cycle, false);
     }
-    d.level.set(l);
     l
+}
+
+fn def_level_inner(
+    mut d: &'static Def,
+    stack: &mut Vec<usize>,
+    discovered: &mut Vec<&'static Def>,
+    seen_disc: &mut HashSet<usize>,
+    env: Option<&HashMap<usize, i8>>,
+    saw_cycle: &mut bool,
+) -> i8 {
+    while let Some(o) = d.over.get() {
+        d = o;
+    }
+    if d.level.get() >= 0 {
+        return d.level.get();
+    }
+    let id = d as *const Def as usize;
+    if let Some(m) = env {
+        if let Some(&v) = m.get(&id) {
+            return v;
+        }
+    }
+    if stack.contains(&id) {
+        *saw_cycle = true;
+        return 0;
+    }
+    let top = stack.is_empty() && env.is_none();
+    if seen_disc.insert(id) {
+        discovered.push(d);
+    }
+    stack.push(id);
+    let mut local_cycle = false;
+    let l = def_level_body(d, stack, discovered, seen_disc, env, &mut local_cycle);
+    stack.pop();
+    if local_cycle {
+        *saw_cycle = true;
+    }
+    if !local_cycle {
+        d.level.set(l);
+        return l;
+    }
+    if top {
+        // Compute exact monotone least fixed point across all unresolved cyclic definitions.
+        let pending: Vec<&'static Def> = discovered.iter().copied().filter(|x| x.level.get() < 0).collect();
+        let mut cur: HashMap<usize, i8> = pending.iter().map(|&x| (x as *const Def as usize, 0)).collect();
+        loop {
+            let mut changed = false;
+            for &x in &pending {
+                let xid = x as *const Def as usize;
+                let mut d_stack = Vec::new();
+                let mut d_disc = Vec::new();
+                let mut d_seen = HashSet::new();
+                let mut d_cyc = false;
+                let nl = def_level_body(x, &mut d_stack, &mut d_disc, &mut d_seen, Some(&cur), &mut d_cyc);
+                if nl > cur[&xid] {
+                    cur.insert(xid, nl);
+                    changed = true;
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+        for &x in &pending {
+            let xid = x as *const Def as usize;
+            x.level.set(cur[&xid]);
+        }
+        return cur[&id];
+    }
+    l
+}
+
+pub fn def_level(d: &'static Def) -> i8 {
+    let mut d = d;
+    while let Some(o) = d.over.get() {
+        d = o;
+    }
+    if d.level.get() >= 0 {
+        return d.level.get();
+    }
+    let mut stack = Vec::new();
+    let mut discovered = Vec::new();
+    let mut seen = HashSet::new();
+    let mut saw_cycle = false;
+    def_level_inner(d, &mut stack, &mut discovered, &mut seen, None, &mut saw_cycle)
 }
 
 /// Names of CONSTANT/VARIABLE declarations a definition (transitively) depends on.
