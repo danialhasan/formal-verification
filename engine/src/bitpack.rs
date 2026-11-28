@@ -2318,12 +2318,14 @@ struct BpComp<'a, W: PackedWord> {
     nslots: usize,
     stack: Vec<usize>,
     budget: i64,
+    /// Bitmask of all state variable indices (including 0-bit singleton vars) read while compiling
+    read_vars: u128,
     _ph: std::marker::PhantomData<W>,
 }
 
 impl<'a, W: PackedWord> BpComp<'a, W> {
     fn new(model: &'a Model, layout: &'a mut StateLayout) -> Self {
-        Self { model, layout, nslots: 0, stack: vec![], budget: 40_000, _ph: std::marker::PhantomData }
+        Self { model, layout, nslots: 0, stack: vec![], budget: 40_000, read_vars: 0, _ph: std::marker::PhantomData }
     }
 
     fn alloc_slot(&mut self) -> Option<usize> {
@@ -2690,7 +2692,9 @@ impl<'a, W: PackedWord> BpComp<'a, W> {
                             if vi < 0 {
                                 return None;
                             }
-                            let info = &self.layout.vars[vi as usize];
+                            let vi_u = vi as usize;
+                            self.read_vars |= 1u128 << vi_u;
+                            let info = &self.layout.vars[vi_u];
                             let shift = info.shift;
                             let bits = info.bits;
                             let tid = info.table_id;
@@ -4658,6 +4662,9 @@ impl<'a, W: PackedWord> BpComp<'a, W> {
                         }
                         VarDom::Scalar(ScalarDom::IntRange { lo, hi, .. }) => {
                             if let SetK::Interval(slo, shi) = &sv.k {
+                                if *slo > *shi {
+                                    return Some(BAction::AssignInVals { var_idx: vi, shift: info.shift, mask, vals: Vec::new() });
+                                }
                                 if *slo >= *lo && *shi <= *hi {
                                     return Some(BAction::AssignInRange {
                                         var_idx: vi,
@@ -5019,20 +5026,33 @@ impl<'a, W: PackedWord> BpComp<'a, W> {
 
     // ---- Init Compiler (fast path for large Init like GameOfLife `[Pos -> BOOLEAN]`) ----
 
-    fn compile_init_pred(&mut self, n: N, sc: &Rc<BScope>) -> Option<BInit<W>> {
+    /// Compiles an `Init` predicate while tracking `assigned`: the bitmask of state variables
+    /// statically guaranteed to have been assigned on every path reaching the current node.
+    /// Any guard (`BInit::Guard`) referencing a variable not yet in `assigned` (including 0-bit
+    /// singleton variables) declines compilation so `checker.enumerate_init()` runs with exact
+    /// TLC undefined-variable / ordering semantics.
+    fn compile_init_pred(&mut self, n: N, sc: &Rc<BScope>, assigned: &mut u128) -> Option<BInit<W>> {
         match &n.e {
             E::Op(K::And, xs) => {
                 let mut out = Vec::with_capacity(xs.len());
                 for x in xs {
-                    out.push(self.compile_init_pred(x, sc)?);
+                    out.push(self.compile_init_pred(x, sc, assigned)?);
                 }
                 Some(BInit::And(out))
             }
             E::Op(K::Or, xs) => {
+                if xs.is_empty() {
+                    return None;
+                }
+                let in_mask = *assigned;
+                let mut out_mask = u128::MAX;
                 let mut out = Vec::with_capacity(xs.len());
                 for x in xs {
-                    out.push(self.compile_init_pred(x, sc)?);
+                    let mut br = in_mask;
+                    out.push(self.compile_init_pred(x, sc, &mut br)?);
+                    out_mask &= br;
                 }
+                *assigned = out_mask;
                 Some(BInit::Or(out))
             }
             E::Op(K::Eq, a) => {
@@ -5040,6 +5060,7 @@ impl<'a, W: PackedWord> BpComp<'a, W> {
                     let val = self.try_eval_const_in_scope(&a[1], sc)?.ok()?;
                     let info = &self.layout.vars[vi];
                     let encoded = self.encode_single_var(info, &val)?;
+                    *assigned |= 1u128 << vi;
                     return Some(BInit::AssignConst {
                         var_idx: vi,
                         shift: info.shift,
@@ -5047,7 +5068,7 @@ impl<'a, W: PackedWord> BpComp<'a, W> {
                         val: encoded,
                     });
                 }
-                Some(BInit::Guard(self.compile_bool(n, sc)?))
+                self.compile_init_guard(n, sc, *assigned)
             }
             E::Op(K::In, a) => {
                 if let Some(vi) = plain_var_idx(&a[0]) {
@@ -5057,7 +5078,7 @@ impl<'a, W: PackedWord> BpComp<'a, W> {
                     };
                     let info = self.layout.vars[vi].clone();
                     let mask = word_mask::<W>(info.bits);
-                    match &info.dom {
+                    let res = match &info.dom {
                         VarDom::Fcn(fd) => {
                             if let SetK::FcnSet(d, r) = &sv.k {
                                 let de = d.elems().ok()?;
@@ -5069,53 +5090,60 @@ impl<'a, W: PackedWord> BpComp<'a, W> {
                                 for rv in re {
                                     codes.push(fd.val_dom.encode(rv)?);
                                 }
-                                return Some(BInit::AssignFcnSet {
+                                Some(BInit::AssignFcnSet {
                                     var_idx: vi,
                                     shift: info.shift,
                                     dom_len: fd.dom.len(),
                                     entry_bits: fd.entry_bits,
                                     codes,
-                                });
+                                })
+                            } else {
+                                None
                             }
-                            return None;
                         }
                         VarDom::Scalar(ScalarDom::Bool) => {
                             let mut vals = Vec::new();
                             for e in sv.elems().ok()? {
                                 vals.push(self.encode_single_var(&info, e)?);
                             }
-                            return Some(BInit::AssignVals { var_idx: vi, shift: info.shift, mask, vals });
+                            Some(BInit::AssignVals { var_idx: vi, shift: info.shift, mask, vals })
                         }
                         VarDom::Scalar(ScalarDom::IntRange { lo, hi, .. }) => {
                             if let SetK::Interval(slo, shi) = &sv.k {
-                                if *slo >= *lo && *shi <= *hi {
-                                    return Some(BInit::AssignRange {
+                                if *slo > *shi {
+                                    Some(BInit::AssignVals { var_idx: vi, shift: info.shift, mask, vals: Vec::new() })
+                                } else if *slo >= *lo && *shi <= *hi {
+                                    Some(BInit::AssignRange {
                                         var_idx: vi,
                                         shift: info.shift,
                                         mask,
                                         lo: (*slo - *lo) as u64,
                                         hi: (*shi - *lo) as u64,
-                                    });
+                                    })
+                                } else {
+                                    None
                                 }
-                                return None;
+                            } else {
+                                let mut vals = Vec::new();
+                                for e in sv.elems().ok()? {
+                                    vals.push(self.encode_single_var(&info, e)?);
+                                }
+                                Some(BInit::AssignVals { var_idx: vi, shift: info.shift, mask, vals })
                             }
-                            let mut vals = Vec::new();
-                            for e in sv.elems().ok()? {
-                                vals.push(self.encode_single_var(&info, e)?);
-                            }
-                            return Some(BInit::AssignVals { var_idx: vi, shift: info.shift, mask, vals });
                         }
                         VarDom::Scalar(ScalarDom::Enum { .. }) => {
                             let mut vals = Vec::new();
                             for e in sv.elems().ok()? {
                                 vals.push(self.encode_single_var(&info, e)?);
                             }
-                            return Some(BInit::AssignVals { var_idx: vi, shift: info.shift, mask, vals });
+                            Some(BInit::AssignVals { var_idx: vi, shift: info.shift, mask, vals })
                         }
-                        _ => return None,
-                    }
+                        _ => None,
+                    }?;
+                    *assigned |= 1u128 << vi;
+                    return Some(res);
                 }
-                Some(BInit::Guard(self.compile_bool(n, sc)?))
+                self.compile_init_guard(n, sc, *assigned)
             }
             E::App { args, sel: None, r, .. } if args.is_empty() => {
                 if let Res::Def(d) = r.get() {
@@ -5125,7 +5153,7 @@ impl<'a, W: PackedWord> BpComp<'a, W> {
                             let id = d as *const Def as usize;
                             if !self.stack.contains(&id) && self.stack.len() <= 20 {
                                 self.stack.push(id);
-                                let res = self.compile_init_pred(b, &Rc::new(BScope::Empty));
+                                let res = self.compile_init_pred(b, &Rc::new(BScope::Empty), assigned);
                                 self.stack.pop();
                                 return res;
                             }
@@ -5136,6 +5164,21 @@ impl<'a, W: PackedWord> BpComp<'a, W> {
             }
             _ => None,
         }
+    }
+
+    fn compile_init_guard(&mut self, n: N, sc: &Rc<BScope>, assigned: u128) -> Option<BInit<W>> {
+        let prev_reads = self.read_vars;
+        self.read_vars = 0;
+        let g = self.compile_bool(n, sc);
+        let guard_reads = self.read_vars;
+        self.read_vars |= prev_reads;
+        let g = g?;
+        // Decline if any variable referenced in the guard (including 0-bit singleton vars) is
+        // not statically guaranteed assigned along every preceding Init path.
+        if (guard_reads & !assigned) != 0 {
+            return None;
+        }
+        Some(BInit::Guard(g))
     }
 
     fn encode_single_var(&self, info: &VarInfo, v: &Value) -> Option<W> {
@@ -6378,6 +6421,7 @@ fn compile_and_run<W: PackedWord>(checker: &mut Checker, mut layout: StateLayout
             let mut raw = Vec::new();
             flatten_conj(inv.e, &mut Vec::new(), &mut raw);
             for (ji, node) in raw.into_iter().enumerate() {
+                comp.read_vars = 0;
                 let b = match comp.compile_bool(node, &sc) {
                     Some(b) => b,
                     None => {
@@ -6388,7 +6432,7 @@ fn compile_and_run<W: PackedWord>(checker: &mut Checker, mut layout: StateLayout
                 if matches!(b, BoolExpr::Const(true)) {
                     continue; // verified tautology over packed domain
                 }
-                let reads = b.reads(comp.layout);
+                let reads = b.reads(comp.layout) | comp.read_vars;
                 invariants.push(InvConj { expr: b, reads });
             }
         }
@@ -6439,14 +6483,15 @@ fn compile_and_run<W: PackedWord>(checker: &mut Checker, mut layout: StateLayout
         }
 
         // Try compiling Init directly (avoids allocating 65k Value states in GameOfLife!)
+        let mut init_assigned = 0u128;
         let init_plan = if model.inits.len() == 1 {
             comp.root_scope(&model.inits[0].ctx)
-                .and_then(|sc| comp.compile_init_pred(model.inits[0].e, &sc))
+                .and_then(|sc| comp.compile_init_pred(model.inits[0].e, &sc, &mut init_assigned))
         } else {
             let mut parts = Vec::with_capacity(model.inits.len());
             let mut ok = true;
             for p in &model.inits {
-                match comp.root_scope(&p.ctx).and_then(|sc| comp.compile_init_pred(p.e, &sc)) {
+                match comp.root_scope(&p.ctx).and_then(|sc| comp.compile_init_pred(p.e, &sc, &mut init_assigned)) {
                     Some(bi) => parts.push(bi),
                     None => {
                         ok = false;
@@ -7519,5 +7564,158 @@ impl BpLiveAngle {
             }
             _ => None,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::cli::run_cli;
+    use crate::host::{Host, HostRef};
+    use std::cell::RefCell;
+    use std::collections::HashMap;
+    use std::rc::Rc;
+
+    struct MemHost {
+        files: HashMap<String, Vec<u8>>,
+        out: RefCell<String>,
+    }
+
+    impl MemHost {
+        fn new(name: &str, tla: &str, cfg: &str) -> Rc<Self> {
+            let mut files = HashMap::new();
+            files.insert(format!("/{name}.tla"), tla.as_bytes().to_vec());
+            files.insert(format!("/{name}.cfg"), cfg.as_bytes().to_vec());
+            Rc::new(Self { files, out: RefCell::new(String::new()) })
+        }
+    }
+
+    impl Host for MemHost {
+        fn read_file(&self, path: &str) -> Result<Vec<u8>, String> {
+            self.files.get(path).cloned().ok_or_else(|| format!("missing {path}"))
+        }
+        fn write_file(&self, _: &str, _: &[u8]) -> Result<(), String> {
+            Err("ro".into())
+        }
+        fn append_file(&self, _: &str, _: &[u8]) -> Result<(), String> {
+            Err("ro".into())
+        }
+        fn exists(&self, path: &str) -> bool {
+            self.files.contains_key(path)
+        }
+        fn env(&self) -> Vec<(String, String)> {
+            vec![]
+        }
+        fn exec(&self, _: &[String], _: Option<&[(String, String)]>) -> Result<(i32, String, String), String> {
+            Err("no exec".into())
+        }
+        fn print(&self, s: &str) {
+            self.out.borrow_mut().push_str(s);
+        }
+        fn now_ms(&self) -> f64 {
+            0.0
+        }
+    }
+
+    fn run_spec(name: &str, tla: &str, cfg: &str) -> (i32, String) {
+        let host = MemHost::new(name, tla, cfg);
+        let href: HostRef = host.clone();
+        let argv = vec![
+            "-workers".to_string(),
+            "1".to_string(),
+            "-config".to_string(),
+            format!("/{name}.cfg"),
+            format!("/{name}.tla"),
+        ];
+        let rc = run_cli(&argv, href, &[]);
+        let txt = host.out.borrow().clone();
+        (rc, txt)
+    }
+
+    fn summary_line(out: &str) -> Option<String> {
+        out.lines()
+            .find(|l| l.contains("states generated") && l.contains("distinct states found"))
+            .map(|s| s.to_string())
+    }
+
+    fn assert_parity(name: &str, tla: &str, cfg: &str, expected_rc: i32) {
+        std::env::remove_var("EVERYSTATE_BITPACK");
+        let (rc_bp, out_bp) = run_spec(name, tla, cfg);
+        std::env::set_var("EVERYSTATE_BITPACK", "off");
+        let (rc_off, out_off) = run_spec(name, tla, cfg);
+        std::env::remove_var("EVERYSTATE_BITPACK");
+        assert_eq!(rc_bp, expected_rc, "{name}: unexpected rc_bp={rc_bp}\n{out_bp}");
+        assert_eq!(rc_bp, rc_off, "{name}: rc mismatch bp={rc_bp} off={rc_off}\nbp:\n{out_bp}\noff:\n{out_off}");
+        assert_eq!(
+            summary_line(&out_bp),
+            summary_line(&out_off),
+            "{name}: stats mismatch\nbp:\n{out_bp}\noff:\n{out_off}"
+        );
+    }
+
+    #[test]
+    fn bitpack_init_guard_and_edge_case_soundness() {
+        // 1. Unassigned Fcn read before Init assignment
+        assert_parity(
+            "ProbeInitGuardFcn",
+            "---- MODULE ProbeInitGuardFcn ----\nEXTENDS Integers\nVARIABLE f\nTypeOK == f \\in [1..2 -> 0..1]\nInit == (f[1] = 0) /\\ (f \\in [1..2 -> 0..1])\nNext == UNCHANGED f\n====\n",
+            "INIT Init\nNEXT Next\nINVARIANT TypeOK\n",
+            255,
+        );
+        // 2. Unassigned scalar read via reversed equality `0 = x`
+        assert_parity(
+            "ProbeInitGuardZero",
+            "---- MODULE ProbeInitGuardZero ----\nEXTENDS Integers\nVARIABLE x\nTypeOK == x \\in 0..1\nInit == (0 = x) /\\ (x = 1)\nNext == UNCHANGED x\n====\n",
+            "INIT Init\nNEXT Next\nINVARIANT TypeOK\n",
+            255,
+        );
+        // 3. Unassigned scalar read inside membership LHS `(x + 0) \in {0}`
+        assert_parity(
+            "ProbeInitInGuard",
+            "---- MODULE ProbeInitInGuard ----\nEXTENDS Integers\nVARIABLE x\nTypeOK == x \\in 0..1\nInit == ((x + 0) \\in {0}) /\\ (x = 1)\nNext == UNCHANGED x\n====\n",
+            "INIT Init\nNEXT Next\nINVARIANT TypeOK\n",
+            255,
+        );
+        // 4. Unassigned 0-bit singleton variable read after another variable is assigned
+        assert_parity(
+            "ProbeZeroBitVar",
+            "---- MODULE ProbeZeroBitVar ----\nEXTENDS Integers\nVARIABLES a, b\nTypeOK == a \\in {5} /\\ b \\in 0..1\nInit == (b = 1) /\\ (5 = a) /\\ (a \\in {5})\nNext == UNCHANGED <<a, b>>\n====\n",
+            "INIT Init\nNEXT Next\nINVARIANT TypeOK\n",
+            255,
+        );
+        // 5. Variable assigned on only one branch of Or before guard
+        assert_parity(
+            "ProbeInitOrPartial",
+            "---- MODULE ProbeInitOrPartial ----\nEXTENDS Integers\nVARIABLES x, y\nTypeOK == x \\in 0..1 /\\ y \\in 0..1\nInit == ((x = 1 /\\ y = 1) \\/ (x = 0)) /\\ (0 = y) /\\ (y \\in 0..1)\nNext == UNCHANGED <<x, y>>\n====\n",
+            "INIT Init\nNEXT Next\nINVARIANT TypeOK\n",
+            255,
+        );
+        // 6. Valid guard AFTER variable is assigned
+        assert_parity(
+            "ProbeInitPostAssignGuard",
+            "---- MODULE ProbeInitPostAssignGuard ----\nEXTENDS Integers\nVARIABLE f\nTypeOK == f \\in [1..2 -> 0..1]\nInit == (f \\in [1..2 -> 0..1]) /\\ (f[1] = 0)\nNext == UNCHANGED f\n====\n",
+            "INIT Init\nNEXT Next\nINVARIANT TypeOK\n",
+            0,
+        );
+        // 7. Reversed empty integer interval `10..(-5)` must not wrap u64
+        assert_parity(
+            "ProbeEmptyInterval",
+            "---- MODULE ProbeEmptyInterval ----\nEXTENDS Integers\nVARIABLE x\nTypeOK == x \\in 0..10\nInit == x \\in 10..(-5)\nNext == x' \\in 10..(-5)\n====\n",
+            "INIT Init\nNEXT Next\nINVARIANT TypeOK\n",
+            0,
+        );
+        // 8. Valid 0-bit singleton variable + invariant
+        assert_parity(
+            "ProbeZeroBitValid",
+            "---- MODULE ProbeZeroBitValid ----\nEXTENDS Integers\nVARIABLES a, b\nTypeOK == a \\in {5} /\\ b \\in 0..1\nInit == a = 5 /\\ b = 0\nNext == a' = 5 /\\ b' = 1 - b\nInv == a = 5\n====\n",
+            "INIT Init\nNEXT Next\nINVARIANT TypeOK\nINVARIANT Inv\n",
+            0,
+        );
+        // 9. Error inside `\in BOOLEAN` must not be dropped by domain-tautology folding
+        assert_parity(
+            "ProbeErrInDomain",
+            "---- MODULE ProbeErrInDomain ----\nEXTENDS Integers\nVARIABLE x\nTypeOK == x \\in 0..2\nInit == x = 0\nNext == IF x < 2 THEN x' = x + 1 ELSE UNCHANGED x\nInv == (x < 2) \\/ ((1 \\div 0 = 1) \\in BOOLEAN)\n====\n",
+            "INIT Init\nNEXT Next\nINVARIANT TypeOK\nINVARIANT Inv\n",
+            76,
+        );
     }
 }
