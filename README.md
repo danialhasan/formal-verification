@@ -6,42 +6,39 @@ Personal OpenResearch workspace for engineering and benchmarking a faster, **100
 
 ---
 
-## Verified Round-2 Performance (`main`, M2 Pro, median of 3 runs, 100% Exact TLC Oracle Parity)
+## Verified Round-3 Performance (`main`, M2 Pro, median of 3 runs, 100% Exact TLC Oracle Parity)
 
-| Model | States (Gen / Dist / Depth) | JVM `tlc` (`w=1` / `auto`) | Stock `everystate 0.4.1` (`w=1` / `auto`) | Round 1 `neon-v1` (`w=1` / `auto`) | **Round 2 `main`** (`w=1` / `auto`) | Speedup vs `0.4.1` (`w=1` / `auto`) | Speedup vs JVM `tlc` (`w=1` / `auto`) |
+| Model | States (Gen / Dist / Depth) | JVM `tlc` (`w=1` / `auto`) | Stock `everystate 0.4.1` (`w=1` / `auto`) | Round 2 `main` (`w=1` / `auto`) | **Round 3 `main` (Bit-Packed)** (`w=1` / `auto`) | Speedup vs `0.4.1` (`w=1` / `auto`) | Speedup vs JVM `tlc` (`w=1` / `auto`) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| **Pipeline36** *(36 vars, 12 invs, 3 liveness)* | 18,605 / 4,209 / 28 | 1127.2 / 807.0 ms | 88.7 / 83.0 ms | 33.7 / 28.4 ms | **33.4 / 29.6 ms** | **2.65× / 2.80×** | **33.7× / 27.3×** |
-| **Commit** *(2PC, 2.3M transitions)* | 2,304,538 / 282,251 / 23 | 5256.8 / 1662.0 ms | 2029.6 / 470.3 ms | 1838.8 / 365.4 ms | **1721.9 / 343.7 ms** | **1.18× / 1.37×** | **3.05× / 4.84×** |
-| **GameOfLife** *(N=4, recursive `Sum` + `sc`)* | 131,072 / 65,536 / 1 | 8587.8 / 1914.3 ms | 6581.4 / 6562.3 ms | 6549.4 / 758.3 ms | **1285.8 / 191.3 ms** | **5.12× / 34.31×** | **6.68× / 10.01×** |
-| **Philosophers** *(5-seat deadlock-free)* | 524,551 / 128,889 / 51 | 1336.6 / 805.3 ms | 450.6 / 177.8 ms | 345.2 / 87.6 ms | **345.6 / 87.0 ms** | **1.30× / 2.04×** | **3.87× / 9.26×** |
-| **Queue** *(bounded FIFO)* | 87,361 / 44,044 / 15 | 453.3 / 504.1 ms | 75.4 / 74.0 ms | 40.4 / 19.2 ms | **38.4 / 17.8 ms** | **1.97× / 4.16×** | **11.8× / 28.3×** |
-| **Store** *(negative bug-detection gate)* | 13 / 12 / 5 (`NoLostUpdates`) | 302.5 / 294.8 ms | 36.9 / 35.7 ms | 4.8 / 4.9 ms | **4.5 / 4.4 ms** | **8.23× / 8.04×** | **67.2× / 67.0×** |
-| **Total (5 perf models)** | — | 16,761.7 / 5,692.8 ms | 9,225.7 / 7,367.5 ms | 8,807.5 / 1,258.8 ms | **3,425.0 / 669.4 ms** | **2.69× / 11.01×** | **4.89× / 8.50×** |
-| **Geomean Speedup (vs `0.4.1`)** | — | 0.265× / 0.318× | 1.000× / 1.000× | 1.481× / 3.030× | **2.102× / 4.072×** *(2.926× all)* | — | **7.93× / 12.82×** |
-| **Peak RSS** | — | 680.9 / 1511.6 MB | 121.7 / 132.9 MB | 120.6 / 129.6 MB | **115.7 / 129.4 MB** | **-4.9% / -2.6%** | **5.9× / 11.7× lower** |
+| **Pipeline36** *(36 vars, 12 invs, 3 liveness)* | 18,605 / 4,209 / 28 | 1127.2 / 807.0 ms | 88.7 / 83.0 ms | 33.4 / 29.6 ms | **12.3 / 13.7 ms** | **7.21× / 6.05×** | **91.6× / 58.9×** |
+| **Commit** *(2PC, 2.3M transitions)* | 2,304,538 / 282,251 / 23 | 5256.8 / 1662.0 ms | 2029.6 / 470.3 ms | 1721.9 / 343.7 ms | **47.0 / 29.8 ms** | **43.15× / 15.77×** | **111.8× / 55.8×** |
+| **GameOfLife** *(N=4, recursive `Sum` + `sc`)* | 131,072 / 65,536 / 1 | 8587.8 / 1914.3 ms | 6581.4 / 6562.3 ms | 1285.8 / 191.3 ms | **9.5 / 8.0 ms** | **690.60× / 818.24×** | **904.0× / 239.3×** |
+| **Philosophers** *(5-seat deadlock-free)* | 524,551 / 128,889 / 51 | 1336.6 / 805.3 ms | 450.6 / 177.8 ms | 345.6 / 87.0 ms | **37.7 / 20.9 ms** | **11.95× / 8.50×** | **35.5× / 38.5×** |
+| **Queue** *(bounded FIFO)* | 87,361 / 44,044 / 15 | 453.3 / 504.1 ms | 75.4 / 74.0 ms | 38.4 / 17.8 ms | **11.7 / 10.0 ms** | **6.44× / 7.43×** | **38.7× / 50.4×** |
+| **Store** *(negative bug-detection gate)* | 13 / 12 / 5 (`NoLostUpdates`) | 302.5 / 294.8 ms | 36.9 / 35.7 ms | 4.5 / 4.4 ms | **4.9 / 5.0 ms** | **7.47× / 7.15×** | **61.7× / 59.0×** |
+| **Total (5 perf models)** | — | 16,761.7 / 5,692.8 ms | 9,225.7 / 7,367.5 ms | 3,425.0 / 669.4 ms | **118.3 / 82.5 ms** | **78.0× / 89.3×** | **141.7× / 69.0×** |
+| **Geomean Speedup (vs `0.4.1`)** | — | 0.265× / 0.318× | 1.000× / 1.000× | 2.102× / 4.072× | **27.78× / 21.80×** *(24.61× all)* | — | **104.8× / 68.6×** |
+| **Peak RSS** | — | 680.9 / 1511.6 MB | 121.7 / 132.9 MB | 115.7 / 129.4 MB | **14.6 / 26.8 MB** | **8.3× / 5.0× lower** | **46.6× / 56.3× lower** |
 
 ---
 
 ## Soundness & Parity Verification Gates (100% Green on `main`)
 
-1. **Cross-Family Adversarial Soundness Audit (`bench/audit-adversarial.mjs`) — `SOUND_APPROVED` (8/8 specs × 2 worker modes = 16/16 exact TLC parity):**
-   - **Auditor:** OpenAI Codex Sol (`gpt-6.2-sol`) independently audited Gemini 4 Neon's Round-1 branch (`lane/neon` `446e48f`) against the 8 classic TLA+ soundness traps in `MULTI-MODEL.md` inside `.lanes/auditor/`.
-   - **3 real soundness regressions caught by Codex Sol & permanently fixed before merge:**
-     - `AdvFilterMembership` — Eager materialization of `SetK::Filter` into `SetK::Enum` bypassed base-set membership type checks (`exit 76`). Fixed by never rewriting `SetK::Filter` into `SetK::Enum` during constant folding.
-     - `AdvSubsetIdentity` — `K::Subseteq` `Rc::ptr_eq` shortcut skipped lazy set enumeration errors (`exit 76`). Fixed by restricting `ptr_eq` to already-enumerated `SetK::Enum` sets only.
-     - `AdvRecursiveMemo` — Provisional `0` recursion guard in `modules.rs::def_level` poisoned mutually recursive operators (`ReadA`/`ReadB`) as level-0 constants (`exit 12` false violation). Fixed with exact monotone least-fixed-point level inference across cyclic definitions.
-   - All 3 counterexample specs are permanently committed in `bench/adversarial/` alongside the original 5 (`AdvConstraintInv`, `AdvImpureInv`, `AdvLivenessFairness`, `AdvShortCircuit`, `AdvUnchanged36`).
-2. **Differential Parity Fuzzer (`fuzz/diff-fuzz.mjs`) — `14/14 PASS, 0 MISMATCH` (`74.62×` faster than JVM TLC):**
-   - Fixed both upstream `everystate 0.4.1` vs JVM `tlc` semantic parity regressions:
-     - `13_parity_extends_shadowing` — Rejects module-level redefinition of symbols imported via `EXTENDS` with exit code `150` (matching SANY).
-     - `14_parity_unbound_fairness` — Eagerly evaluates fairness `ENABLED <<A>>_v` atoms across reachable states (matching TLC's `LiveCheck` state evaluation, caching results in `state_cache`), catching unconstrained primed variables in `WF`/`SF` with exit code `255`.
+1. **Blind Adversarial Soundness Audit (`bench/audit-adversarial.mjs`) — `SOUND_APPROVED` (16/16 specs × 2 worker modes = 32/32 exact TLC parity):**
+   - **Round-1 Cross-Family Audit (OpenAI Codex Sol `gpt-6.2-sol`):** Audited Gemini 4 Neon's Round-1 branch (`lane/neon` `446e48f`) cold and caught **3 real soundness bugs** before merge (`AdvFilterMembership`, `AdvSubsetIdentity`, `AdvRecursiveMemo`) — all fixed and permanently committed in `bench/adversarial/`.
+   - **Round-3 Blind Bit-Packing Audit (Gemini 4 Hydrogen `fv-hydrogen`):** Audited Round-3 `engine/src/bitpack.rs` (`8123bc5`) cold and caught **1 P0 soundness bug** (`BInit::Guard` evaluating against zero-initialized bit words before later `Init` conjuncts assign the variable, including a 0-bit singleton-variable pitfall in `var_at_bit`) via 4 minimal executable counterexamples (`ProbeInitGuardFcn`, `ProbeInitGuardZero`, `ProbeInitInGuard`, `ProbeZeroBitVar`). Fixed in `86b78c5` with static variable-assignment tracking across `Init` (`BpComp::read_vars` + empty-interval wraparound guard + 9 Rust regression parity tests), plus **8 permanent new bit-packing adversarial specs** (`AdvSignedDomain`, `AdvWideDomain`, `AdvDynTypeChange`, `AdvExceptOutOfDomain`, `AdvSymmetryViewConstraint`, `AdvBitpackPopGrid`, `AdvQuantLicmShortCircuit`, `AdvPackedLiveFairness`) committed in `bench/adversarial/`.
+2. **Differential Parity Fuzzer (`fuzz/diff-fuzz.mjs`) — `14/14 PASS, 0 MISMATCH` (`74.28×` faster than JVM TLC):**
+   - Fixed both upstream `everystate 0.4.1` vs JVM `tlc` semantic parity regressions (`13_parity_extends_shadowing` exit `150`, `14_parity_unbound_fairness` exit `255`).
 3. **Native Conformance & Multi-Worker Determinism Suites:**
+   - `cargo test`: PASS (including 9 bit-packing soundness parity regressions).
    - `engine/test/workers.mjs` (`-workers 4 --repeat 2`): **27/27 PASS** (byte-for-byte identical output, traces, and state graphs vs `-workers 1`).
    - `engine/test/community.mjs`: **21/21 PASS** across official CommunityModules test specs and fixtures.
 
 ---
 
-## Round-1 & Round-2 Compiler / Engine Optimizations Landed on `main`
+## Round-1, Round-2 & Round-3 Compiler / Engine Optimizations Landed on `main`
+
+- **Round 3 (`engine/src/bitpack.rs`, audited & merged):** Auto-detected finite-domain bit-packed Temporal Logic of Actions (TLA+) compiler, Breadth-First Search engine, and lazy `PackedGraph` liveness backend (`u64` ≤ 63 bits, `u128` 64..=127 bits): advisory domain inference (`Bool`, `IntRange`, `Enum`, `Subset`, `Fcn`, `Seq`) with strict runtime bounds / `i32` overflow checks, typed zero-allocation register Intermediate Representation (`BitRule` constant bitmask transitions, `Det` pure bit-guard fast-reject masks, `PopRule`/`BoolPopGrid` truth-table fusion, `QuantIdx` loop-invariant code motion + small-domain specialization, static per-action invariant slicing), L1 `DirectBitSet` / open-addressing `PackedSet` / `PackedMap`, persistent barrier-synchronized `ParPool`, and automatic sound fallback to the generic `Checker` on any unsupported feature, runtime error, violation, or deadlock.
 
 - **Round 1 (`lane/neon`, audited & merged):** Lazy level-0 constant folding, compiled `Subseteq`/`FnSet`/`Cross`/`Powerset`/`RecSet`, 128-variable `UNCHANGED` bitmasks + primeless guard compilation, conjunct-level invariant dependency slicing (`changed_mask` + static `var_reads`), compiled liveness atoms (`LivePred`/`LiveAct`) with flat product table & reusable `ENABLED` buffer, and large-frontier parallel worker startup.
 - **Round 2 (`main`):**
