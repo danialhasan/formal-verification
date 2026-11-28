@@ -898,25 +898,27 @@ pub(crate) fn report(rep: &Reporter, model: &Model, res: &CheckResult, t0: f64) 
 }
 
 fn write_dump(model: &Model, checker: &Checker, dump: &Dump, host: &HostRef) -> Result<(), String> {
-    let states = &checker.states;
+    let n_states = checker.state_count();
     if !dump.dot {
         let mut out = String::new();
-        for (i, s) in states.iter().enumerate() {
-            out += &format!("State {}:\n{}\n", i + 1, state_text(model, s));
+        for i in 0..n_states {
+            let s = checker.state_at(i);
+            out += &format!("State {}:\n{}\n", i + 1, state_text(model, &s));
         }
         let file = if dump.file.ends_with(".dump") { dump.file.clone() } else { format!("{}.dump", dump.file) };
         return host.write_file(&file, out.as_bytes());
     }
     let labels = dump.opts.contains("actionlabels");
     let esc = |s: &str| -> String { s.replace('\\', "\\\\").replace('"', "\\\"").trim().replace('\n', "\\n") };
-    let mut ids: Vec<String> = Vec::with_capacity(states.len());
-    for s in states {
-        ids.push((crate::tshash::fingerprint(checker, s).map_err(|_| "cannot fingerprint a state".to_string())?).to_string());
+    let mut ids: Vec<String> = Vec::with_capacity(n_states);
+    for i in 0..n_states {
+        let s = checker.state_at(i);
+        ids.push((crate::tshash::fingerprint(checker, &s).map_err(|_| "cannot fingerprint a state".to_string())?).to_string());
     }
     let mut lines: Vec<String> = vec!["strict digraph DiskGraph {".into(), "nodesep=0.35;".into(), "subgraph cluster_graph {".into(), "color=\"white\";".into()];
     // ranks: level -> state ids in insertion order
     let mut ranks: Vec<(u32, Vec<usize>)> = vec![];
-    let mut rank = |i: usize, ranks: &mut Vec<(u32, Vec<usize>)>| {
+    let rank = |i: usize, ranks: &mut Vec<(u32, Vec<usize>)>| {
         let l = checker.level[i];
         match ranks.iter_mut().find(|r| r.0 == l) {
             Some(r) => {
@@ -927,14 +929,15 @@ fn write_dump(model: &Model, checker: &Checker, dump: &Dump, host: &HostRef) -> 
             None => ranks.push((l, vec![i])),
         }
     };
-    let mut written = vec![false; states.len()];
+    let mut written = vec![false; n_states];
     for &i in &checker.inits {
         let i = i as usize;
-        lines.push(format!("{} [label=\"{}\",style = filled]", ids[i], esc(&state_text(model, &states[i]))));
+        let si = checker.state_at(i);
+        lines.push(format!("{} [label=\"{}\",style = filled]", ids[i], esc(&state_text(model, &si))));
         written[i] = true;
         rank(i, &mut ranks);
     }
-    for s in 0..states.len() {
+    for s in 0..n_states {
         let empty: Vec<u32> = vec![];
         let (su, sa) = (checker.succ.get(s).unwrap_or(&empty), checker.succ_act.get(s).unwrap_or(&empty));
         for j in 0..su.len() {
@@ -944,7 +947,8 @@ fn write_dump(model: &Model, checker: &Checker, dump: &Dump, host: &HostRef) -> 
             rank(s, &mut ranks);
             if !written[t] {
                 written[t] = true;
-                lines.push(format!("{} [label=\"{}\"];", ids[t], esc(&state_text(model, &states[t]))));
+                let st = checker.state_at(t);
+                lines.push(format!("{} [label=\"{}\"];", ids[t], esc(&state_text(model, &st))));
             }
         }
     }

@@ -348,8 +348,12 @@ pub struct Checker<'a> {
     /// ACTION_CONSTRAINT, VIEW, SYMMETRY, action property or recorded graph. EVERYSTATE_ENGINE=classic
     /// switches it off (every successor is then allocated before it is looked up).
     flat: bool,
-    /// EVERYSTATE_EVAL=compiled: the compiled actions and invariants (see compile.rs)
-    plans: Option<crate::compile::Plans>,
+    /// EVERYSTATE_EVAL=compiled: the compiled actions and invariants (see compile.rs), built lazily
+    /// so the bitpack fast-path avoids allocating generic closure trees & stepcache tables.
+    plans: std::cell::OnceCell<Option<crate::compile::Plans>>,
+    /// Bit-packed state graph populated by `bitpack` when `record_graph` is enabled (liveness).
+    /// Allows liveness atoms to evaluate directly on packed words and decodes `StateRef`s lazily.
+    pub(crate) packed_graph: Option<crate::bitpack::PackedGraph>,
 }
 
 pub const NO_PARENT: u32 = u32::MAX;
@@ -436,7 +440,8 @@ impl<'a> Checker<'a> {
             outdeg: vec![],
             cur_level: 0,
             empty: StateData::blank(0),
-            plans: if crate::compile::enabled() { Some(crate::compile::compile(model)) } else { None },
+            plans: std::cell::OnceCell::new(),
+            packed_graph: None,
             flat: !classic_engine()
                 && !opts_record
                 && model.constraints.is_empty()
@@ -452,8 +457,21 @@ impl<'a> Checker<'a> {
         }
     }
 
-    /// State `i`. The states found by the parallel search are kept serialized and rebuilt on demand.
+    /// Number of distinct states stored (works for both generic `states` and lazy `packed_graph`).
+    #[inline]
+    pub fn state_count(&self) -> usize {
+        if let Some(pg) = &self.packed_graph {
+            pg.len()
+        } else {
+            self.states.len()
+        }
+    }
+
+    /// State `i`. The states found by the parallel or bitpack search are rebuilt on demand.
     pub fn state_at(&self, i: usize) -> StateRef {
+        if let Some(pg) = &self.packed_graph {
+            return pg.decode(i);
+        }
         let s = &self.states[i];
         #[cfg(not(target_arch = "wasm32"))]
         if Rc::ptr_eq(s, &self.empty) {
@@ -466,10 +484,11 @@ impl<'a> Checker<'a> {
 
     pub(crate) fn sync_stats(&self) {
         let st = &self.ev.stats;
+        let sc = self.state_count();
         st.level.set(self.cur_level as i64);
-        st.distinct.set(self.states.len() as i64);
+        st.distinct.set(sc as i64);
         st.generated.set(self.generated as i64);
-        st.queue.set(self.states.len() as i64 - self.head as i64);
+        st.queue.set(sc as i64 - self.head as i64);
         st.diameter.set(self.depth as i64);
     }
     pub(crate) fn set_level(&mut self, l: u32) {
@@ -644,8 +663,8 @@ impl<'a> Checker<'a> {
             call_stack: None,
             code: None,
             generated: self.generated,
-            distinct: self.states.len() as u64,
-            queue: (self.states.len() - self.head.min(self.states.len())) as u64,
+            distinct: self.state_count() as u64,
+            queue: (self.state_count() - self.head.min(self.state_count())) as u64,
             depth: self.depth,
             init_generated: self.init_generated,
             init_distinct: self.init_distinct,
@@ -976,8 +995,16 @@ impl<'a> Checker<'a> {
     pub(crate) fn successors_flat(&self, s: &StateRef, out: &mut Vec<Value>, out_act: &mut Vec<u32>) -> R<()> {
         self.successors_with(s, &mut RowSink { out, act: out_act, n: self.nvars })
     }
+    #[inline]
+    fn plans(&self) -> Option<&crate::compile::Plans> {
+        self.plans
+            .get_or_init(|| if crate::compile::enabled() { Some(crate::compile::compile(self.model)) } else { None })
+            .as_ref()
+    }
+
     fn successors_with(&self, s: &StateRef, sink: &mut dyn Sink) -> R<()> {
-        if let Some(plans) = &self.plans {
+        let plans = self.plans();
+        if let Some(plans) = plans {
             plans.tick();
         }
         let ev = self.ev;
@@ -996,7 +1023,7 @@ impl<'a> Checker<'a> {
             ev.prime_depth.set(0);
             ev.call_depth.set(0);
             ev.n_assigned.set(0);
-            if let (Some(plans), false) = (&self.plans, ev.steps.enabled.get()) {
+            if let (Some(plans), false) = (plans, ev.steps.enabled.get()) {
                 let mark = sink.mark();
                 let attempt = plans.run_action(ev, ai, s, &nxt, n, &mut || {
                     if !nxt.all_defined(n) {
@@ -1052,7 +1079,7 @@ impl<'a> Checker<'a> {
     /// An invariant in a state whose parent already satisfied all invariants: skips pure conjuncts
     /// whose read variables are disjoint from `changed_mask`, falling back to the tree-walker on error.
     pub(crate) fn eval_invariant_masked(&self, i: usize, s: &StateRef, changed_mask: u128) -> R<bool> {
-        if let Some(plans) = &self.plans {
+        if let Some(plans) = self.plans() {
             if let Some(b) = plans.run_invariant_masked(self.ev, i, s, self.nvars, changed_mask) {
                 return Ok(b);
             }
@@ -1069,7 +1096,7 @@ impl<'a> Checker<'a> {
             let report = self.ev.steps.report(&|ai| format!("{}{}", m.actions[ai].name, m.actions[ai].params));
             eprint!("{}", report);
         }
-        if let (Some(p), true) = (&self.plans, std::env::var_os("EVERYSTATE_EVAL_STATS").is_some()) {
+        if let (Some(Some(p)), true) = (self.plans.get(), std::env::var_os("EVERYSTATE_EVAL_STATS").is_some()) {
             eprint!("{}", p.report());
         }
         r
@@ -1079,6 +1106,9 @@ impl<'a> Checker<'a> {
         let m = self.model;
         self.t_start = self.ev.host.borrow().now_ms();
         if let Some(r) = self.check_assumptions() {
+            return r;
+        }
+        if let Some(r) = crate::bitpack::try_run(self, events) {
             return r;
         }
         #[cfg(not(target_arch = "wasm32"))]

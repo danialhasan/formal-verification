@@ -119,6 +119,10 @@ pub struct Liveness<'a, 'b> {
     edge_cache: Vec<Vec<u8>>,
     compiled_preds: Vec<Option<crate::compile::LivePred>>,
     compiled_acts: Vec<Option<crate::compile::LiveAct>>,
+    compiled_angles: Vec<Option<crate::compile::LiveAngle>>,
+    bp_preds: Vec<Option<crate::bitpack::BpLivePred>>,
+    bp_enabled: Vec<Option<crate::bitpack::BpLiveEnabled>>,
+    bp_angles: Vec<Option<crate::bitpack::BpLiveAngle>>,
     enabled_nxt: Option<StateRef>,
     groups: Option<Vec<Group>>,
     pub tautology: bool,
@@ -141,6 +145,10 @@ impl<'a, 'b> Liveness<'a, 'b> {
             edge_cache: vec![],
             compiled_preds: vec![],
             compiled_acts: vec![],
+            compiled_angles: vec![],
+            bp_preds: vec![],
+            bp_enabled: vec![],
+            bp_angles: vec![],
             enabled_nxt: None,
             groups: None,
             tautology: false,
@@ -403,7 +411,7 @@ impl<'a, 'b> Liveness<'a, 'b> {
     // ---- graph ----
     fn build_graph(&mut self) {
         let c = self.checker;
-        let s_count = c.states.len();
+        let s_count = c.state_count();
         self.s = s_count;
         let mut e_count = s_count;
         for i in 0..s_count {
@@ -449,30 +457,67 @@ impl<'a, 'b> Liveness<'a, 'b> {
         let nv = self.model.vars.len();
         self.compiled_preds.clear();
         self.compiled_acts.clear();
+        self.compiled_angles.clear();
+        self.bp_preds.clear();
+        self.bp_enabled.clear();
+        self.bp_angles.clear();
         self.state_cache = vec![Vec::new(); self.atoms.len()];
         self.edge_cache = vec![Vec::new(); self.atoms.len()];
-        self.enabled_nxt = Some(StateData::blank(nv));
+        let pg = self.checker.packed_graph.as_ref();
+        let mut any_generic_enabled = false;
         for a in &self.atoms {
             match &a.kind {
                 AtomKind::Expr(e) => {
-                    self.compiled_preds.push(crate::compile::compile_live_pred(e, &a.ctx, nv));
+                    let bp = pg.and_then(|g| g.compile_live_pred(self.model, e, &a.ctx));
+                    let generic = if bp.is_none() { crate::compile::compile_live_pred(e, &a.ctx, nv) } else { None };
+                    self.bp_preds.push(bp);
+                    self.bp_enabled.push(None);
+                    self.bp_angles.push(None);
+                    self.compiled_preds.push(generic);
                     self.compiled_acts.push(None);
+                    self.compiled_angles.push(None);
                 }
-                AtomKind::EnabledAngle(act, _) => {
-                    self.compiled_preds.push(None);
-                    // Only compile when there is no enclosing instance environment (matching enabled_by)
-                    let plan = if base_of(&a.ctx).is_none() {
+                AtomKind::EnabledAngle(act, v) => {
+                    let bp = if base_of(&a.ctx).is_none() {
+                        pg.and_then(|g| g.compile_live_enabled(self.model, act, v, &a.ctx))
+                    } else {
+                        None
+                    };
+                    let plan = if bp.is_none() && base_of(&a.ctx).is_none() {
+                        any_generic_enabled = true;
                         crate::compile::compile_live_act(act, &a.ctx, nv)
                     } else {
                         None
                     };
+                    self.bp_preds.push(None);
+                    self.bp_enabled.push(bp);
+                    self.bp_angles.push(None);
+                    self.compiled_preds.push(None);
                     self.compiled_acts.push(plan);
+                    self.compiled_angles.push(None);
                 }
-                AtomKind::Angle(_, _) => {
+                AtomKind::Angle(act, v) => {
+                    let bp = if base_of(&a.ctx).is_none() {
+                        pg.and_then(|g| g.compile_live_angle(self.model, act, v, &a.ctx))
+                    } else {
+                        None
+                    };
+                    let plan = if bp.is_none() && base_of(&a.ctx).is_none() {
+                        crate::compile::compile_live_angle(act, v, &a.ctx, nv)
+                    } else {
+                        None
+                    };
+                    self.bp_preds.push(None);
+                    self.bp_enabled.push(None);
+                    self.bp_angles.push(bp);
                     self.compiled_preds.push(None);
                     self.compiled_acts.push(None);
+                    self.compiled_angles.push(plan);
                 }
             }
+        }
+        if any_generic_enabled {
+            self.enabled_nxt = Some(StateData::blank(nv));
         }
     }
 
@@ -491,6 +536,12 @@ impl<'a, 'b> Liveness<'a, 'b> {
                 c.eval_pred_at(e, &self.atoms[id].ctx, s, t)
             }
             AtomKind::Angle(act, v) => {
+                if let (Some(plan), Some(nxt)) = (self.compiled_angles.get(id).and_then(|x| x.as_ref()), t) {
+                    self.prime(s, Some(nxt));
+                    if let Some(b) = plan.eval(c.ev, s, nxt) {
+                        return Ok(b);
+                    }
+                }
                 // prepare the evaluator exactly as for a predicate, then evaluate <<A>>_v
                 self.prime(s, t);
                 c.ev.eval_angle(act, v, &self.atoms[id].ctx)
@@ -581,7 +632,20 @@ impl<'a, 'b> Liveness<'a, 'b> {
                     if hit != 0 {
                         return Ok(hit == 2);
                     }
-                    let st = c.states[s].clone();
+                    if let Some(pg) = c.packed_graph.as_ref() {
+                        if let Some(bp) = self.bp_preds.get(id).and_then(|x| x.as_ref()) {
+                            if let Some(v) = bp.eval(pg, s) {
+                                self.state_cache[id][s] = if v { 2 } else { 1 };
+                                return Ok(v);
+                            }
+                        } else if let Some(bp) = self.bp_enabled.get(id).and_then(|x| x.as_ref()) {
+                            if let Some(v) = bp.eval(pg, s) {
+                                self.state_cache[id][s] = if v { 2 } else { 1 };
+                                return Ok(v);
+                            }
+                        }
+                    }
+                    let st = c.state_at(s);
                     let v = self.eval_atom(id, &st, None)?;
                     self.state_cache[id][s] = if v { 2 } else { 1 };
                     return Ok(v);
@@ -598,11 +662,20 @@ impl<'a, 'b> Liveness<'a, 'b> {
                 if hit != 0 {
                     return Ok(hit == 2);
                 }
+                if self.e_state.is_none() {
+                    if let (Some(pg), Some(bp)) = (c.packed_graph.as_ref(), self.bp_angles.get(id).and_then(|x| x.as_ref())) {
+                        let t_idx = self.e_to[e] as usize;
+                        if let Some(v) = bp.eval(pg, s, t_idx) {
+                            self.edge_cache[id][e] = if v { 2 } else { 1 };
+                            return Ok(v);
+                        }
+                    }
+                }
                 let next = match self.e_state.as_ref().and_then(|es| es[e].clone()) {
                     Some(t) => t,
-                    None => c.states[self.e_to[e] as usize].clone(),
+                    None => c.state_at(self.e_to[e] as usize),
                 };
-                let st = c.states[s].clone();
+                let st = c.state_at(s);
                 let v = self.eval_atom(id, &st, Some(&next))?;
                 self.edge_cache[id][e] = if v { 2 } else { 1 };
                 Ok(v)
@@ -709,9 +782,25 @@ impl<'a, 'b> Liveness<'a, 'b> {
                 if self.state_cache[id].is_empty() {
                     self.state_cache[id].resize(n, 0);
                 }
+                if let (Some(pg), Some(bp)) = (self.checker.packed_graph.as_ref(), self.bp_enabled.get(id).and_then(|x| x.as_ref())) {
+                    let mut all_ok = true;
+                    for s in 0..n {
+                        if self.state_cache[id][s] == 0 {
+                            if let Some(v) = bp.eval(pg, s) {
+                                self.state_cache[id][s] = if v { 2 } else { 1 };
+                            } else {
+                                all_ok = false;
+                                break;
+                            }
+                        }
+                    }
+                    if all_ok {
+                        continue;
+                    }
+                }
                 for s in 0..n {
                     if self.state_cache[id][s] == 0 {
-                        let st = self.checker.states[s].clone();
+                        let st = self.checker.state_at(s);
                         let v = self.eval_atom(id, &st, None)?;
                         self.state_cache[id][s] = if v { 2 } else { 1 };
                     }
@@ -1267,7 +1356,7 @@ impl<'a, 'b> Liveness<'a, 'b> {
             if s == last {
                 continue;
             }
-            steps.push(TraceStep { state: c.states[s as usize].clone(), action: if i == 0 { None } else { act_of(pre_edges[i - 1]) }, id: s });
+            steps.push(TraceStep { state: c.state_at(s as usize), action: if i == 0 { None } else { act_of(pre_edges[i - 1]) }, id: s });
             last = s;
         }
         let loop_start = steps.len() - 1;
@@ -1284,7 +1373,7 @@ impl<'a, 'b> Liveness<'a, 'b> {
                 have_loop_action = loop_action.is_some();
                 break;
             }
-            steps.push(TraceStep { state: c.states[s as usize].clone(), action: act_of(cyc_edges[i - 1]), id: s });
+            steps.push(TraceStep { state: c.state_at(s as usize), action: act_of(cyc_edges[i - 1]), id: s });
             last = s;
         }
         if !have_loop_action && steps.len() - 1 > loop_start && steps[steps.len() - 1].id == steps[loop_start].id {
@@ -1350,11 +1439,11 @@ pub fn model_check<'a>(model: &'a Model, opts: CheckOptions, events: &mut dyn Ev
             return (r, checker);
         }
         prepared = Some((live.atoms, live.atom_ids, live.groups.take().unwrap_or_default()));
-        events.liveness("branches", branches, checker.depth, checker.generated, checker.states.len() as u64);
+        events.liveness("branches", branches, checker.depth, checker.generated, checker.state_count() as u64);
     }
     let mut result = checker.run(events);
     if result.status == "ok" && branches > 0 {
-        events.liveness("start", branches, checker.depth, checker.generated, checker.states.len() as u64);
+        events.liveness("start", branches, checker.depth, checker.generated, checker.state_count() as u64);
         let (atoms, atom_ids, groups) = prepared.take().unwrap();
         let mut live = Liveness::new(model, &checker);
         live.atoms = atoms;
@@ -1366,7 +1455,7 @@ pub fn model_check<'a>(model: &'a Model, opts: CheckOptions, events: &mut dyn Ev
             Err(e) => result = checker.error(checker.describe_err(&e, true), None),
         }
         if result.status == "ok" {
-            events.liveness("end", branches, checker.depth, checker.generated, checker.states.len() as u64);
+            events.liveness("end", branches, checker.depth, checker.generated, checker.state_count() as u64);
         }
     }
     if result.status == "ok" {
