@@ -279,7 +279,17 @@ impl Loader {
             }
         }
         let mut inner: HashMap<Name, Rc<ModuleInfo>> = HashMap::new();
-        fn add(info: &mut ModuleInfo, outer: Option<&ModuleInfo>, me: Name, name: Name, sym: Sym, local: bool, loc: Loc) -> R<()> {
+        let mut extended: HashSet<Name> = HashSet::new();
+        fn add(
+            info: &mut ModuleInfo,
+            outer: Option<&ModuleInfo>,
+            extended: &HashSet<Name>,
+            me: Name,
+            name: Name,
+            sym: Sym,
+            local: bool,
+            loc: Loc,
+        ) -> R<()> {
             if let Some(prev) = info.syms.get(name) {
                 if !prev.same(&sym) {
                     let own = sym.module() == me && !sym.is_inst();
@@ -287,7 +297,9 @@ impl Loader {
                     if !own {
                         return Ok(()); // imported symbols: first one wins
                     }
-                    if prev_own && !outer.map_or(false, |o| o.syms.get(name).map_or(false, |x| x.same(&prev))) {
+                    if (prev_own || extended.contains(&name))
+                        && !outer.map_or(false, |o| o.syms.get(name).map_or(false, |x| x.same(&prev)))
+                    {
                         return sem_err(format!("Multiply-defined symbol '{}' in module {}", name, me), Some(loc), me);
                     }
                 }
@@ -302,7 +314,8 @@ impl Loader {
         for m in &ast.extends {
             let ext = self.load(*m, Some(me))?;
             for (k, v) in &ext.exports.items {
-                add(&mut info, outer, me, *k, *v, false, [0; 4])?;
+                add(&mut info, outer, &extended, me, *k, *v, false, [0; 4])?;
+                extended.insert(*k);
             }
             for c in &ext.consts {
                 if !contains_ptr(&info.consts, c) {
@@ -328,19 +341,19 @@ impl Loader {
                     for n in names {
                         let d = leak(Decl { is_var: true, name: *n, arity: 0, idx: Cell::new(-1), module: me, value: RefCell::new(None), subst: Cell::new(None) });
                         info.vars.push(d);
-                        add(&mut info, outer, me, *n, Sym::Decl(d), false, [0; 4])?;
+                        add(&mut info, outer, &extended, me, *n, Sym::Decl(d), false, [0; 4])?;
                     }
                 }
                 Unit::Constants(decls) => {
                     for p in decls {
                         let d = leak(Decl { is_var: false, name: p.name, arity: p.arity, idx: Cell::new(-1), module: me, value: RefCell::new(None), subst: Cell::new(None) });
                         info.consts.push(d);
-                        add(&mut info, outer, me, p.name, Sym::Decl(d), false, [0; 4])?;
+                        add(&mut info, outer, &extended, me, p.name, Sym::Decl(d), false, [0; 4])?;
                     }
                 }
                 Unit::Def(dn) => {
                     let def = leak(Def::new(dn.name, dn.params.clone(), Some(&dn.body), me, dn.local, dn.loc));
-                    add(&mut info, outer, me, dn.name, Sym::Def(def), dn.local, dn.loc)?;
+                    add(&mut info, outer, &extended, me, dn.name, Sym::Def(def), dn.local, dn.loc)?;
                     info.own_defs.push(def);
                 }
                 Unit::Instance(u) => {
@@ -372,11 +385,11 @@ impl Loader {
                             _ => continue,
                         };
                         if sd.builtin.get().is_some() && prefix.is_none() {
-                            add(&mut info, outer, me, *nm, *sym, u.local, sd.loc)?;
+                            add(&mut info, outer, &extended, me, *nm, *sym, u.local, sd.loc)?;
                             continue;
                         }
                         if substs.is_empty() && u.params.is_empty() && prefix.is_none() {
-                            add(&mut info, outer, me, *nm, *sym, u.local, sd.loc)?;
+                            add(&mut info, outer, &extended, me, *nm, *sym, u.local, sd.loc)?;
                             continue;
                         }
                         let dname = match prefix {
@@ -388,7 +401,7 @@ impl Loader {
                         let mut def = Def::new(dname, params, None, me, u.local, sd.loc);
                         def.inst = Some(Inst { orig: sd, substs: substs.clone(), nparams: u.params.len(), env_cache: RefCell::new(None) });
                         let def = leak(def);
-                        add(&mut info, outer, me, dname, Sym::Def(def), u.local, sd.loc)?;
+                        add(&mut info, outer, &extended, me, dname, Sym::Def(def), u.local, sd.loc)?;
                     }
                     resolve_later.push((u, substs));
                 }
@@ -396,14 +409,14 @@ impl Loader {
                     info.assumes.push(leak(Assume { e, name: *nm, module: me, axiom: *axiom }));
                     if let Some(nm) = nm {
                         let def = leak(Def::new(*nm, vec![], Some(e), me, false, *loc));
-                        add(&mut info, outer, me, *nm, Sym::Def(def), false, *loc)?;
+                        add(&mut info, outer, &extended, me, *nm, Sym::Def(def), false, *loc)?;
                     }
                 }
                 Unit::Theorem { name: nm, e, loc } => {
                     if let Some(nm) = nm {
                         if !matches!(e.e, E::AssumeProve) {
                             let def = leak(Def::new(*nm, vec![], Some(e), me, false, *loc));
-                            add(&mut info, outer, me, *nm, Sym::Def(def), false, *loc)?;
+                            add(&mut info, outer, &extended, me, *nm, Sym::Def(def), false, *loc)?;
                             info.own_defs.push(def);
                             theorem_defs.push(def);
                         }

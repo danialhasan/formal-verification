@@ -700,6 +700,27 @@ impl<'a, 'b> Liveness<'a, 'b> {
         Ok(n)
     }
 
+    /// Eagerly evaluates fairness `ENABLED <<A>>_v` atoms across reachable states (matching TLC's
+    /// LiveCheck state-predicate evaluation, populating `state_cache` with zero redundant work).
+    fn precheck_fairness_atoms(&mut self) -> R<()> {
+        let n = self.s;
+        for id in 0..self.atoms.len() {
+            if matches!(self.atoms[id].kind, AtomKind::EnabledAngle(..)) {
+                if self.state_cache[id].is_empty() {
+                    self.state_cache[id].resize(n, 0);
+                }
+                for s in 0..n {
+                    if self.state_cache[id][s] == 0 {
+                        let st = self.checker.states[s].clone();
+                        let v = self.eval_atom(id, &st, None)?;
+                        self.state_cache[id][s] = if v { 2 } else { 1 };
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub fn check(&mut self) -> R<Option<CheckResult>> {
         if self.groups.is_none() {
             self.prepare()?;
@@ -710,6 +731,7 @@ impl<'a, 'b> Liveness<'a, 'b> {
         }
         self.build_graph();
         self.compile_atoms();
+        self.precheck_fairness_atoms()?;
         for g in &groups {
             if let Some(r) = self.check_group(&g.tf, &g.pems)? {
                 return Ok(Some(r));
@@ -1435,13 +1457,18 @@ impl PreparedLiveness {
         live.atom_ids = std::mem::take(&mut self.atom_ids);
         live.build_graph();
         live.compile_atoms();
-        let mut found = Ok(None);
-        for g in &self.groups {
-            match live.check_group(&g.tf, &g.pems) {
-                Ok(None) => {}
-                r => {
-                    found = r;
-                    break;
+        let mut found = match live.precheck_fairness_atoms() {
+            Ok(()) => Ok(None),
+            Err(e) => Err(e),
+        };
+        if matches!(found, Ok(None)) {
+            for g in &self.groups {
+                match live.check_group(&g.tf, &g.pems) {
+                    Ok(None) => {}
+                    r => {
+                        found = r;
+                        break;
+                    }
                 }
             }
         }

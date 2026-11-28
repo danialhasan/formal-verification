@@ -25,7 +25,7 @@ use crate::modules::{for_children, level_of, tail_fn, BFn, Builtin, Def};
 use crate::stepcache::{self as sc_, DOp, Entry, Leaf, Loc, Table, Tmpl, Write};
 use crate::value::*;
 use std::cell::{Cell, OnceCell, RefCell};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 pub struct Cx<'a> {
@@ -391,20 +391,8 @@ fn impure0(n: N, seen: &mut HashSet<usize>) -> bool {
     bad
 }
 
-/// Is `n` a pure, closed, level-0 compound expression whose value is guaranteed identical across
-/// every state and frame? Used to lazily memoize constant sets like `[Seats -> 0..2]`, `0..2`,
-/// `{"a", "b"}`, and `{x \in {-1,0,1} \X {-1,0,1} : x /= <<0, 0>>}` on first evaluation.
-fn is_foldable_const(n: N, sc: &Rc<Sc>) -> bool {
-    // Only wrap compound expressions worth caching (skip literals, 1-elem SetEnum so `One` shape stays intact,
-    // and 0-arg Res::Def which `def_app` already caches).
-    let worth = match &n.e {
-        E::Op(K::SetEnum, a) => a.len() != 1,
-        E::Op(K::FnSet | K::Cross | K::Powerset | K::Cup | K::Cap | K::Diff | K::BigUnion, _) => true,
-        E::RecSet(_) | E::SetFilter { .. } | E::SetMap { .. } | E::FnDef { .. } => true,
-        E::App { args, sel: None, r, .. } if !args.is_empty() => matches!(r.get(), Res::Def(_)),
-        _ => false,
-    };
-    if !worth || level_of(n) != 0 || impure(n, &mut HashSet::new()) {
+fn is_closed_level0_expr(n: N, sc: &Rc<Sc>, allow_closed_let: bool) -> bool {
+    if level_of(n) != 0 || impure(n, &mut HashSet::new()) {
         return false;
     }
     fn push_bound(b: &'static Bound, bound: &mut Vec<Name>) {
@@ -415,7 +403,7 @@ fn is_foldable_const(n: N, sc: &Rc<Sc>) -> bool {
             bound.extend(ns.iter().copied());
         }
     }
-    fn closed(n: N, sc: &Rc<Sc>, bound: &mut Vec<Name>, in_except: bool) -> bool {
+    fn closed(n: N, sc: &Rc<Sc>, bound: &mut Vec<Name>, in_except: bool, allow_closed_let: bool) -> bool {
         let mark = bound.len();
         let ok = match &n.e {
             E::At => in_except,
@@ -423,7 +411,16 @@ fn is_foldable_const(n: N, sc: &Rc<Sc>) -> bool {
             E::App { name, args, sel, r, .. } => {
                 sel.is_none()
                     && match r.get() {
-                        Res::Local => bound.contains(name) || matches!(lookup(sc, *name), Found::Const(_)),
+                        Res::Local => {
+                            bound.contains(name)
+                                || match lookup(sc, *name) {
+                                    Found::Const(_) => true,
+                                    Found::Let(def_sc, _) if allow_closed_let => {
+                                        matches!(&def_sc.k, ScK::Let { d, .. } if crate::modules::let_closed(d))
+                                    }
+                                    _ => false,
+                                }
+                        }
                         Res::Decl(dc) => !dc.is_var && dc.subst.get().is_none() && dc.arity == 0,
                         Res::Def(d) => {
                             let d = d.resolved();
@@ -432,33 +429,33 @@ fn is_foldable_const(n: N, sc: &Rc<Sc>) -> bool {
                         }
                         Res::None => false,
                     }
-                    && args.iter().all(|a| closed(a, sc, bound, in_except))
+                    && args.iter().all(|a| closed(a, sc, bound, in_except, allow_closed_let))
             }
             E::Quant { bounds, body, .. } | E::FnDef { bounds, body, .. } => {
-                let sets = bounds.iter().all(|b| b.set.as_ref().map_or(false, |s| closed(s, sc, bound, in_except)));
+                let sets = bounds.iter().all(|b| b.set.as_ref().map_or(false, |s| closed(s, sc, bound, in_except, allow_closed_let)));
                 if let E::FnDef { recname: Some(rn), .. } = &n.e {
                     bound.push(*rn);
                 }
                 for b in bounds {
                     push_bound(b, bound);
                 }
-                sets && closed(body, sc, bound, in_except)
+                sets && closed(body, sc, bound, in_except, allow_closed_let)
             }
             E::SetMap { e, bounds } => {
-                let sets = bounds.iter().all(|b| b.set.as_ref().map_or(false, |s| closed(s, sc, bound, in_except)));
+                let sets = bounds.iter().all(|b| b.set.as_ref().map_or(false, |s| closed(s, sc, bound, in_except, allow_closed_let)));
                 for b in bounds {
                     push_bound(b, bound);
                 }
-                sets && closed(e, sc, bound, in_except)
+                sets && closed(e, sc, bound, in_except, allow_closed_let)
             }
             E::Choose { bound: b, body } | E::SetFilter { bound: b, pred: body } => {
-                let set = b.set.as_ref().map_or(false, |s| closed(s, sc, bound, in_except));
+                let set = b.set.as_ref().map_or(false, |s| closed(s, sc, bound, in_except, allow_closed_let));
                 push_bound(b, bound);
-                set && closed(body, sc, bound, in_except)
+                set && closed(body, sc, bound, in_except, allow_closed_let)
             }
             E::Lambda { params, body } => {
                 bound.extend(params.iter().map(|p| p.name));
-                closed(body, sc, bound, in_except)
+                closed(body, sc, bound, in_except, allow_closed_let)
             }
             E::Let { defs, body } => {
                 let mut all = true;
@@ -469,23 +466,24 @@ fn is_foldable_const(n: N, sc: &Rc<Sc>) -> bool {
                             bound.push(d.name);
                             let m2 = bound.len();
                             bound.extend(d.params.iter().map(|p| p.name));
-                            all = all && closed(&d.body, sc, bound, in_except);
+                            all = all && closed(&d.body, sc, bound, in_except, allow_closed_let);
                             bound.truncate(m2);
                         }
                     }
                 }
-                all && closed(body, sc, bound, in_except)
+                all && closed(body, sc, bound, in_except, allow_closed_let)
             }
             E::Except { base, updates } => {
-                closed(base, sc, bound, in_except)
+                closed(base, sc, bound, in_except, allow_closed_let)
                     && updates.iter().all(|(path, val)| {
-                        path.iter().all(|p| closed(p, sc, bound, in_except)) && closed(val, sc, bound, true)
+                        path.iter().all(|p| closed(p, sc, bound, in_except, allow_closed_let))
+                            && closed(val, sc, bound, true, allow_closed_let)
                     })
             }
             _ => {
                 let mut all = true;
                 for_children(n, &mut |c| {
-                    if all && !closed(c, sc, bound, in_except) {
+                    if all && !closed(c, sc, bound, in_except, allow_closed_let) {
                         all = false;
                     }
                 });
@@ -495,7 +493,477 @@ fn is_foldable_const(n: N, sc: &Rc<Sc>) -> bool {
         bound.truncate(mark);
         ok
     }
-    closed(n, sc, &mut Vec::new(), false)
+    closed(n, sc, &mut Vec::new(), false, allow_closed_let)
+}
+
+/// Is `n` a pure, closed, level-0 compound expression whose value is guaranteed identical across
+/// every state and frame? Used to lazily memoize constant sets, records, and tuples on first evaluation.
+fn is_foldable_const(n: N, sc: &Rc<Sc>) -> bool {
+    // Only wrap compound expressions worth caching (skip literals, 1-elem SetEnum so `One` shape stays intact,
+    // and 0-arg Res::Def which `def_app` already caches).
+    let worth = match &n.e {
+        E::Op(K::SetEnum, a) => a.len() != 1,
+        E::Op(K::Tuple, a) => !a.is_empty(),
+        E::Op(K::FnSet | K::Cross | K::Powerset | K::Cup | K::Cap | K::Diff | K::BigUnion, _) => true,
+        E::Rec(..) | E::RecSet(_) | E::SetFilter { .. } | E::SetMap { .. } | E::FnDef { .. } => true,
+        E::App { args, sel: None, r, .. } if !args.is_empty() => matches!(r.get(), Res::Def(_)),
+        _ => false,
+    };
+    worth && is_closed_level0_expr(n, sc, false)
+}
+
+/// Resolves a function expression `f` that statically denotes a non-recursive `E::FnDef`
+/// (directly, via a parameterless non-instantiated `Def`, or via by-name arg / `LET` binding).
+fn resolve_fndef(f: N, sc: &Rc<Sc>, depth: usize) -> Option<(&'static [Bound], N, Rc<Sc>)> {
+    if depth > 16 {
+        return None;
+    }
+    match &f.e {
+        E::FnDef { bounds, body, is_rec, .. } if !is_rec.get() => Some((bounds, body, sc.clone())),
+        E::App { name, args, sel: None, r, .. } if args.is_empty() => match r.get() {
+            Res::Def(d) => {
+                let d = d.resolved();
+                if d.builtin.get().is_none() && d.inst.is_none() && d.params.is_empty() {
+                    if let Some(b) = d.body.get() {
+                        let root = Rc::new(Sc { k: ScK::Root(None), next: None });
+                        return resolve_fndef(b, &root, depth + 1);
+                    }
+                }
+                None
+            }
+            Res::Local => match lookup(sc, *name) {
+                Found::Arg(a) => match &a.k {
+                    ScK::Arg { node, sc: asc, .. } => resolve_fndef(node, asc, depth + 1),
+                    _ => None,
+                },
+                Found::Let(def_sc, head) => match &def_sc.k {
+                    ScK::Let { d, .. } if d.params.is_empty() => resolve_fndef(&d.body, &head, depth + 1),
+                    _ => None,
+                },
+                _ => None,
+            },
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// Is local parameter `pname` guaranteed to be the VERY FIRST expression evaluated on entry to `n`
+/// (before any branch, short-circuit, or error-prone operation)? Soundness condition for call-by-value
+/// evaluation of a single varying parameter in compiled self-recursive operators.
+fn strict_param(n: N, pname: Name) -> bool {
+    match &n.e {
+        E::App { name, args, sel: None, r, .. } if args.is_empty() && matches!(r.get(), Res::Local) => *name == pname,
+        E::Op(K::If, a) => strict_param(&a[0], pname),
+        E::Op(K::Eq | K::Ne | K::And | K::Or | K::In | K::NotIn | K::Not, a) if !a.is_empty() => {
+            strict_param(&a[0], pname)
+                || (matches!(n.e, E::Op(K::Eq | K::Ne, _))
+                    && a.len() == 2
+                    && matches!(a[0].e, E::Num(_) | E::Bool(_) | E::Str(..))
+                    && strict_param(&a[1], pname))
+        }
+        E::Case { arms, .. } if !arms.is_empty() => strict_param(&arms[0].0, pname),
+        E::App { args, sel: None, r, .. } if !args.is_empty() => {
+            if let Res::Def(d) = r.get() {
+                if let Some(bi) = d.resolved().builtin.get() {
+                    if bi.arith != 0 && !bi.lazy && bi.ops == 0 {
+                        return strict_param(&args[0], pname);
+                    }
+                }
+            }
+            false
+        }
+        _ => false,
+    }
+}
+
+struct SelfRecInfo {
+    /// Loop-invariant parameter indices (passed unchanged as `Res::Local(p.name)` in every self-call).
+    inv: Vec<usize>,
+    /// The single strictly-evaluated varying parameter index.
+    var_idx: usize,
+}
+
+/// Analyzes whether `d` is a pure level<=1 direct self-recursive operator with exactly one strictly-evaluated
+/// varying parameter and any number of loop-invariant parameters (e.g. `Sum(f, S)`, `SumSet(S)`, `Fib(n)`).
+fn analyze_self_rec(d: &'static Def, body: N) -> Option<SelfRecInfo> {
+    if d.params.is_empty() || d.params.iter().any(|p| p.arity != 0) {
+        return None;
+    }
+    if level_of(body) > 1 || impure(body, &mut HashSet::new()) {
+        return None;
+    }
+    let mut invariant = vec![true; d.params.len()];
+    let mut self_calls = 0usize;
+    let mut bad = false;
+    fn push_b(b: &'static Bound, bound: &mut Vec<Name>) {
+        if let Some(ns) = &b.names {
+            bound.extend(ns.iter().copied());
+        }
+        if let Some(ns) = &b.tuple {
+            bound.extend(ns.iter().copied());
+        }
+    }
+    fn walk(n: N, d: &'static Def, bound: &mut Vec<Name>, inv: &mut [bool], calls: &mut usize, bad: &mut bool) {
+        if *bad {
+            return;
+        }
+        let mark = bound.len();
+        match &n.e {
+            E::App { args, sel, r, .. } => {
+                if let Res::Def(x) = r.get() {
+                    if std::ptr::eq(x.resolved(), d) {
+                        if sel.is_some() || args.len() != d.params.len() {
+                            *bad = true;
+                            return;
+                        }
+                        *calls += 1;
+                        for (i, a) in args.iter().enumerate() {
+                            let same = matches!(
+                                &a.e,
+                                E::App { name: an, args: aa, sel: None, r: ar, .. }
+                                if aa.is_empty() && matches!(ar.get(), Res::Local) && *an == d.params[i].name && !bound.contains(an)
+                            );
+                            if !same {
+                                inv[i] = false;
+                            }
+                        }
+                    }
+                }
+                for a in args {
+                    walk(a, d, bound, inv, calls, bad);
+                }
+            }
+            E::Quant { bounds, body, .. } | E::FnDef { bounds, body, .. } => {
+                for b in bounds {
+                    if let Some(s) = &b.set {
+                        walk(s, d, bound, inv, calls, bad);
+                    }
+                }
+                if let E::FnDef { recname: Some(rn), .. } = &n.e {
+                    bound.push(*rn);
+                }
+                for b in bounds {
+                    push_b(b, bound);
+                }
+                walk(body, d, bound, inv, calls, bad);
+            }
+            E::SetMap { e, bounds } => {
+                for b in bounds {
+                    if let Some(s) = &b.set {
+                        walk(s, d, bound, inv, calls, bad);
+                    }
+                }
+                for b in bounds {
+                    push_b(b, bound);
+                }
+                walk(e, d, bound, inv, calls, bad);
+            }
+            E::Choose { bound: b, body } | E::SetFilter { bound: b, pred: body } => {
+                if let Some(s) = &b.set {
+                    walk(s, d, bound, inv, calls, bad);
+                }
+                push_b(b, bound);
+                walk(body, d, bound, inv, calls, bad);
+            }
+            E::Lambda { params, body } => {
+                bound.extend(params.iter().map(|p| p.name));
+                walk(body, d, bound, inv, calls, bad);
+            }
+            E::Let { defs, body } => {
+                for ld in defs {
+                    match ld {
+                        LetDef::Inst(_) => {
+                            *bad = true;
+                            bound.truncate(mark);
+                            return;
+                        }
+                        LetDef::Def(ld) => {
+                            bound.push(ld.name);
+                            let m2 = bound.len();
+                            bound.extend(ld.params.iter().map(|p| p.name));
+                            walk(&ld.body, d, bound, inv, calls, bad);
+                            bound.truncate(m2);
+                        }
+                    }
+                }
+                walk(body, d, bound, inv, calls, bad);
+            }
+            _ => {
+                for_children(n, &mut |c| walk(c, d, bound, inv, calls, bad));
+            }
+        }
+        bound.truncate(mark);
+    }
+    walk(body, d, &mut Vec::new(), &mut invariant, &mut self_calls, &mut bad);
+    if bad || self_calls == 0 {
+        return None;
+    }
+    let vars: Vec<usize> = (0..d.params.len()).filter(|&i| !invariant[i]).collect();
+    if vars.len() != 1 {
+        return None;
+    }
+    let var_idx = vars[0];
+    if !strict_param(body, d.params[var_idx].name) {
+        return None;
+    }
+    let inv: Vec<usize> = (0..d.params.len()).filter(|&i| invariant[i]).collect();
+    Some(SelfRecInfo { inv, var_idx })
+}
+
+/// Pure level-0 `E::SetMap` that depends on exactly ONE runtime frame slot (and otherwise only
+/// pure level-0 constants / `let_closed` bindings). Safe to memoize in a bounded table keyed by
+/// that slot's value (outputs of `SetMap` are plain `SetK::Enum` values that never capture `Ctx`).
+fn single_free_slot(n: N, sc: &Rc<Sc>) -> Option<usize> {
+    if !matches!(n.e, E::SetMap { .. }) || level_of(n) != 0 || impure(n, &mut HashSet::new()) {
+        return None;
+    }
+    fn push_b(b: &'static Bound, bound: &mut Vec<Name>) {
+        if let Some(ns) = &b.names {
+            bound.extend(ns.iter().copied());
+        }
+        if let Some(ns) = &b.tuple {
+            bound.extend(ns.iter().copied());
+        }
+    }
+    fn walk(n: N, sc: &Rc<Sc>, bound: &mut Vec<Name>, in_except: bool, slot: &mut Option<usize>, depth: usize) -> bool {
+        if depth > 16 {
+            return false;
+        }
+        let mark = bound.len();
+        let ok = match &n.e {
+            E::At => in_except,
+            E::StepRef | E::AssumeProve | E::TQuant { .. } => false,
+            E::App { name, args, sel, r, .. } => {
+                sel.is_none()
+                    && match r.get() {
+                        Res::Local => {
+                            if bound.contains(name) {
+                                true
+                            } else {
+                                match lookup(sc, *name) {
+                                    Found::Const(_) => true,
+                                    Found::Let(def_sc, _) => {
+                                        matches!(&def_sc.k, ScK::Let { d, .. } if crate::modules::let_closed(d))
+                                    }
+                                    Found::Slot(s) => match *slot {
+                                        None => {
+                                            *slot = Some(s);
+                                            true
+                                        }
+                                        Some(prev) => prev == s,
+                                    },
+                                    Found::Arg(a) => match &a.k {
+                                        ScK::Arg { node, sc: asc, .. } => {
+                                            level_of(node) == 0
+                                                && !impure(node, &mut HashSet::new())
+                                                && walk(node, asc, &mut Vec::new(), false, slot, depth + 1)
+                                        }
+                                        _ => false,
+                                    },
+                                    _ => false,
+                                }
+                            }
+                        }
+                        Res::Decl(dc) => !dc.is_var && dc.subst.get().is_none() && dc.arity == 0,
+                        Res::Def(d) => {
+                            let d = d.resolved();
+                            d.inst.is_none() && (d.builtin.get().is_some() || crate::modules::def_level(d) == 0)
+                        }
+                        Res::None => false,
+                    }
+                    && args.iter().all(|a| walk(a, sc, bound, in_except, slot, depth))
+            }
+            E::Quant { bounds, body, .. } | E::FnDef { bounds, body, .. } => {
+                let sets = bounds.iter().all(|b| b.set.as_ref().map_or(false, |s| walk(s, sc, bound, in_except, slot, depth)));
+                if let E::FnDef { recname: Some(rn), .. } = &n.e {
+                    bound.push(*rn);
+                }
+                for b in bounds {
+                    push_b(b, bound);
+                }
+                sets && walk(body, sc, bound, in_except, slot, depth)
+            }
+            E::SetMap { e, bounds } => {
+                let sets = bounds.iter().all(|b| b.set.as_ref().map_or(false, |s| walk(s, sc, bound, in_except, slot, depth)));
+                for b in bounds {
+                    push_b(b, bound);
+                }
+                sets && walk(e, sc, bound, in_except, slot, depth)
+            }
+            E::Choose { bound: b, body } | E::SetFilter { bound: b, pred: body } => {
+                let set = b.set.as_ref().map_or(false, |s| walk(s, sc, bound, in_except, slot, depth));
+                push_b(b, bound);
+                set && walk(body, sc, bound, in_except, slot, depth)
+            }
+            E::Lambda { params, body } => {
+                bound.extend(params.iter().map(|p| p.name));
+                walk(body, sc, bound, in_except, slot, depth)
+            }
+            E::Let { defs, body } => {
+                let mut all = true;
+                for d in defs {
+                    match d {
+                        LetDef::Inst(_) => all = false,
+                        LetDef::Def(d) => {
+                            bound.push(d.name);
+                            let m2 = bound.len();
+                            bound.extend(d.params.iter().map(|p| p.name));
+                            all = all && walk(&d.body, sc, bound, in_except, slot, depth);
+                            bound.truncate(m2);
+                        }
+                    }
+                }
+                all && walk(body, sc, bound, in_except, slot, depth)
+            }
+            E::Except { base, updates } => {
+                walk(base, sc, bound, in_except, slot, depth)
+                    && updates.iter().all(|(path, val)| {
+                        path.iter().all(|p| walk(p, sc, bound, in_except, slot, depth))
+                            && walk(val, sc, bound, true, slot, depth)
+                    })
+            }
+            _ => {
+                let mut all = true;
+                for_children(n, &mut |c| {
+                    if all && !walk(c, sc, bound, in_except, slot, depth) {
+                        all = false;
+                    }
+                });
+                all
+            }
+        };
+        bound.truncate(mark);
+        ok
+    }
+    let mut slot = None;
+    if walk(n, sc, &mut Vec::new(), false, &mut slot, 0) {
+        slot
+    } else {
+        None
+    }
+}
+
+struct SetFoldInfo {
+    x_name: Name,
+    base_e: N,
+    item_e: N,
+    add_bi: &'static Builtin,
+}
+
+fn is_bare_local(n: N, target: Name) -> bool {
+    matches!(&n.e, E::App { name, args, sel: None, r, .. } if args.is_empty() && matches!(r.get(), Res::Local) && *name == target)
+}
+
+fn mentions_local_or_def(n: N, var_name: Name, d: &'static Def) -> bool {
+    let mut found = false;
+    fn walk(n: N, var_name: Name, d: &'static Def, found: &mut bool) {
+        if *found {
+            return;
+        }
+        if let E::App { name, r, .. } = &n.e {
+            match r.get() {
+                Res::Local if *name == var_name => {
+                    *found = true;
+                    return;
+                }
+                Res::Def(x) if std::ptr::eq(x.resolved(), d) => {
+                    *found = true;
+                    return;
+                }
+                _ => {}
+            }
+        }
+        for_children(n, &mut |c| walk(c, var_name, d, found));
+    }
+    walk(n, var_name, d, &mut found);
+    found
+}
+
+/// Recognizes standard recursive set-summation folds:
+/// `IF S = {} THEN base ELSE LET x == CHOOSE x \in S : TRUE IN item(x) + Self(inv..., S \ {x})`
+/// so they compile directly to a zero-allocation iterative loop over `S.elems()?` preserving exact
+/// left-to-right item evaluation order and right-associative `+` overflow semantics.
+fn match_set_fold(d: &'static Def, body: N, info: &SelfRecInfo) -> Option<SetFoldInfo> {
+    let var_name = d.params[info.var_idx].name;
+    let (cond, then_e, else_e) = match &body.e {
+        E::Op(K::If, a) if a.len() == 3 => (&a[0], &a[1], &a[2]),
+        _ => return None,
+    };
+    let is_empty_check = match &cond.e {
+        E::Op(K::Eq, a) if a.len() == 2 => {
+            (is_bare_local(&a[0], var_name) && matches!(&a[1].e, E::Op(K::SetEnum, es) if es.is_empty()))
+                || (is_bare_local(&a[1], var_name) && matches!(&a[0].e, E::Op(K::SetEnum, es) if es.is_empty()))
+        }
+        _ => false,
+    };
+    if !is_empty_check {
+        return None;
+    }
+    let (ld, let_body): (&'static DefNode, N) = match &else_e.e {
+        E::Let { defs, body } if defs.len() == 1 => match &defs[0] {
+            LetDef::Def(ld) if ld.params.is_empty() => (ld, &**body),
+            _ => return None,
+        },
+        _ => return None,
+    };
+    match &ld.body.e {
+        E::Choose { bound, body: pred } if matches!(pred.e, E::Bool(true)) => {
+            let (_, cset) = one_bound(bound)?;
+            if !is_bare_local(cset, var_name) {
+                return None;
+            }
+        }
+        _ => return None,
+    }
+    let x_name = ld.name;
+    if x_name == var_name || info.inv.iter().any(|&pi| d.params[pi].name == x_name) {
+        return None;
+    }
+    let (lhs_add, rhs_add, add_bi) = match &let_body.e {
+        E::App { args, sel: None, r, .. } if args.len() == 2 => {
+            let opd = match r.get() {
+                Res::Def(opd) => opd.resolved(),
+                _ => return None,
+            };
+            let bi = opd.builtin.get()?;
+            if bi.arith != 1 || bi.lazy || bi.ops != 0 {
+                return None;
+            }
+            (&args[0], &args[1], bi)
+        }
+        _ => return None,
+    };
+    match &rhs_add.e {
+        E::App { args: rargs, sel: None, r, .. } if rargs.len() == d.params.len() => {
+            match r.get() {
+                Res::Def(rd) if std::ptr::eq(rd.resolved(), d) => {}
+                _ => return None,
+            }
+            for &pi in &info.inv {
+                if !is_bare_local(&rargs[pi], d.params[pi].name) {
+                    return None;
+                }
+            }
+            match &rargs[info.var_idx].e {
+                E::Op(K::Diff, da) if da.len() == 2 => {
+                    if !is_bare_local(&da[0], var_name) {
+                        return None;
+                    }
+                    match &da[1].e {
+                        E::Op(K::SetEnum, ea) if ea.len() == 1 && is_bare_local(&ea[0], x_name) => {}
+                        _ => return None,
+                    }
+                }
+                _ => return None,
+            }
+        }
+        _ => return None,
+    }
+    if mentions_local_or_def(then_e, var_name, d) || mentions_local_or_def(lhs_add, var_name, d) {
+        return None;
+    }
+    Some(SetFoldInfo { x_name, base_e: then_e, item_e: lhs_add, add_bi })
 }
 
 /// Conservative bitmask of state variables (`0..128`) that evaluating pure state-level expression `n`
@@ -595,11 +1063,22 @@ fn collect_conjuncts(n: N, stack: &mut Vec<usize>, out: &mut Vec<N>) {
     }
 }
 
+struct RecSlot {
+    def_id: usize,
+    inv_params: Vec<(usize, Name, usize)>, // (param_idx, param_name, expected Sc ptr)
+    var_idx: usize,
+    var_slot: usize,
+    cell: Rc<OnceCell<Rc<CE>>>,
+    frame_info: Rc<OnceCell<(usize, usize, Vec<usize>)>>,
+}
+
 // ---------- the compiler ----------
 struct Comp {
     nslots: usize,
     /// definitions and LET definitions being inlined (recursion guard)
     stack: Vec<usize>,
+    /// active compiled self-recursive operators being specialized
+    rec_defs: Vec<RecSlot>,
     budget: i64,
     /// set while compiling an expression whose value may depend on the next state
     unstable: bool,
@@ -718,6 +1197,15 @@ fn set_one(s: &Rc<SetV>, e: &Value, add: bool) -> Option<Value> {
         SetK::Enum(es) => es,
         _ => return None,
     };
+    if !add && !es.is_empty() {
+        let head_eq = match scalar_cmp(&es[0], e) {
+            Some(c) => c == std::cmp::Ordering::Equal,
+            None => matches!(compare(&es[0], e), Ok(std::cmp::Ordering::Equal)),
+        };
+        if head_eq {
+            return Some(SetV::of(es[1..].to_vec()));
+        }
+    }
     let (i, found) = locate(es, e)?;
     if found == add {
         return Some(Value::Set(s.clone()));
@@ -782,9 +1270,28 @@ fn lookup_at(sc: &Rc<Sc>) -> Option<usize> {
 fn push(sc: &Rc<Sc>, k: ScK) -> Rc<Sc> {
     Rc::new(Sc { k, next: Some(sc.clone()) })
 }
+struct BndSet {
+    ce: CE,
+    /// When the bound set is a pure, closed, level-0 expression, caches its enumerated elements
+    /// (`Bnds` only ever enumerates via `elems()?`, never checks membership via `contains()`).
+    cache: Option<OnceCell<Rc<Vec<Value>>>>,
+}
+enum BndElems {
+    Set(Rc<SetV>),
+    Cached(Rc<Vec<Value>>),
+}
+impl BndElems {
+    #[inline]
+    fn slice(&self) -> R<&[Value]> {
+        match self {
+            BndElems::Set(s) => s.elems(),
+            BndElems::Cached(v) => Ok(v),
+        }
+    }
+}
 /// Several bounds, several names per bound, tuple patterns: `\E x, y \in S, <<a, b>> \in T : ...`.
 struct Bnds {
-    sets: Vec<CE>,
+    sets: Vec<BndSet>,
     /// one entry per bound name or tuple pattern, in the order written
     flat: Vec<FlatB>,
 }
@@ -797,18 +1304,30 @@ impl Bnds {
     /// Calls `f` for every binding, in the tree-walker's order (the first name varies fastest), until it
     /// returns true; all the sets are evaluated and enumerated before the first binding.
     fn each(&self, cx: &Cx, f: &mut dyn FnMut() -> R<bool>) -> R<bool> {
-        let mut sets: Vec<Rc<SetV>> = Vec::with_capacity(self.sets.len());
-        for s in &self.sets {
-            let s = as_set(s(cx)?)?;
-            s.elems()?;
-            sets.push(s);
+        let mut sets: Vec<BndElems> = Vec::with_capacity(self.sets.len());
+        for bs in &self.sets {
+            if let Some(cell) = &bs.cache {
+                if let Some(cached) = cell.get() {
+                    sets.push(BndElems::Cached(cached.clone()));
+                    continue;
+                }
+                let s = as_set((bs.ce)(cx)?)?;
+                let es = s.elems()?;
+                let rc = Rc::new(es.to_vec());
+                let _ = cell.set(rc.clone());
+                sets.push(BndElems::Cached(rc));
+            } else {
+                let s = as_set((bs.ce)(cx)?)?;
+                s.elems()?;
+                sets.push(BndElems::Set(s));
+            }
         }
-        fn rec(b: &Bnds, sets: &[Rc<SetV>], i: isize, cx: &Cx, f: &mut dyn FnMut() -> R<bool>) -> R<bool> {
+        fn rec(b: &Bnds, sets: &[BndElems], i: isize, cx: &Cx, f: &mut dyn FnMut() -> R<bool>) -> R<bool> {
             if i < 0 {
                 return f();
             }
             let fb = &b.flat[i as usize];
-            for v in sets[fb.set].elems()? {
+            for v in sets[fb.set].slice()? {
                 if fb.tuple {
                     match v {
                         Value::Tuple(t) if t.len() == fb.slots.len() => {
@@ -855,7 +1374,7 @@ fn var_of(n: N) -> Option<usize> {
 
 impl Comp {
     fn new(cache: bool, plan_id: u32) -> Comp {
-        Comp { nslots: 0, stack: vec![], budget: 20_000, unstable: false, shape: None, shape_ok: false, dshape: None, dshape_ok: false, cache, top: false, descend: false, cache_slots: vec![], top_slots: vec![], units: 0, unit_stats: vec![], plan_id }
+        Comp { nslots: 0, stack: vec![], rec_defs: vec![], budget: 20_000, unstable: false, shape: None, shape_ok: false, dshape: None, dshape_ok: false, cache, top: false, descend: false, cache_slots: vec![], top_slots: vec![], units: 0, unit_stats: vec![], plan_id }
     }
     /// The compiled bounds of a quantifier and the scope of its body. None when a bound has no set.
     fn bounds(&mut self, bounds: &'static [Bound], sc: &Rc<Sc>) -> Option<(Bnds, Rc<Sc>)> {
@@ -865,7 +1384,9 @@ impl Comp {
         let mut sets = vec![];
         let mut flat: Vec<(FlatB, Vec<Name>)> = vec![];
         for (i, b) in bounds.iter().enumerate() {
-            sets.push(self.expr(b.set.as_ref().unwrap(), sc));
+            let snode = b.set.as_ref().unwrap();
+            let cache = if is_closed_level0_expr(snode, sc, true) { Some(OnceCell::new()) } else { None };
+            sets.push(BndSet { ce: self.expr(snode, sc), cache });
             if let Some(t) = &b.tuple {
                 let slots = t.iter().map(|_| self.slot()).collect();
                 flat.push((FlatB { set: i, slots, tuple: true }, t.clone()));
@@ -1038,6 +1559,7 @@ impl Comp {
         self.dshape = None;
         self.dshape_ok = false;
         let foldable = is_foldable_const(n, sc);
+        let single_slot = if !foldable { single_free_slot(n, sc) } else { None };
         let ce = self.expr0(n, sc);
         if !std::mem::replace(&mut self.shape_ok, false) {
             self.shape = None;
@@ -1056,6 +1578,34 @@ impl Comp {
                     let _ = cell.set(v.clone());
                 }
                 Ok(v)
+            });
+        }
+        if let (Some(slot), true, true) = (single_slot, self.shape.is_none(), self.dshape.is_none()) {
+            let memo: RefCell<HashMap<u64, Vec<(Value, Value)>>> = RefCell::new(HashMap::new());
+            let count: Cell<usize> = Cell::new(0);
+            return Box::new(move |cx| {
+                let key = cx.f.get(slot);
+                let mut h = Hasher::new();
+                if h.value(&key).is_ok() {
+                    let hv = h.finish();
+                    {
+                        let map = memo.borrow();
+                        if let Some(bucket) = map.get(&hv) {
+                            for (k, v) in bucket {
+                                if matches!(val_eq(k, &key), Ok(true)) {
+                                    return Ok(v.clone());
+                                }
+                            }
+                        }
+                    }
+                    let v = ce(cx)?;
+                    if !crate::eval::captures_ctx(&v) && count.get() < 256 {
+                        memo.borrow_mut().entry(hv).or_default().push((key, v.clone()));
+                        count.set(count.get() + 1);
+                    }
+                    return Ok(v);
+                }
+                ce(cx)
             });
         }
         ce
@@ -1521,6 +2071,67 @@ impl Comp {
                 })
             }
             E::FnApp { f, args } => {
+                // Direct compiled application of a non-recursive function constructor (`[p \in D |-> body][arg]`,
+                // or parameterless `Def` / by-name parameter resolving to one such as `sc[<<x, y>>]`).
+                if let Some((fbounds, fbody, fsc)) = resolve_fndef(f, sc, 0) {
+                    if fbounds.len() == 1
+                        && fbounds[0].set.is_some()
+                        && (fbounds[0].tuple.is_some() || fbounds[0].names.as_ref().map_or(false, |ns| ns.len() == 1))
+                    {
+                        let b = &fbounds[0];
+                        let dom_ce = self.expr(b.set.as_ref().unwrap(), &fsc);
+                        let arg_ces: Vec<CE> = args.iter().map(|a| self.expr(a, sc)).collect();
+                        let mut inner = fsc;
+                        let (tuple_slots, one_slot) = if let Some(tp) = &b.tuple {
+                            let mut slots = Vec::with_capacity(tp.len());
+                            for &nm in tp {
+                                let s = self.slot();
+                                slots.push(s);
+                                inner = push(&inner, ScK::Slot { name: nm, slot: s });
+                            }
+                            (Some(slots), 0)
+                        } else {
+                            let nm = b.names.as_ref().unwrap()[0];
+                            let s = self.slot();
+                            inner = push(&inner, ScK::Slot { name: nm, slot: s });
+                            (None, s)
+                        };
+                        let body_ce = self.expr(fbody, &inner);
+                        return Box::new(move |cx| {
+                            // Evaluate argument before domain (matching eval.rs::eval_lazy -> LazyFcn::bind order).
+                            let arg = if arg_ces.len() == 1 {
+                                arg_ces[0](cx)?
+                            } else {
+                                let mut t = Vec::with_capacity(arg_ces.len());
+                                for a in &arg_ces {
+                                    t.push(a(cx)?);
+                                }
+                                Value::Tuple(TupleV::rc(t))
+                            };
+                            let dom = as_set(dom_ce(cx)?)?;
+                            if !dom.contains(&arg)? {
+                                return bail();
+                            }
+                            if let Some(slots) = &tuple_slots {
+                                match &arg {
+                                    Value::Tuple(t) if t.len() == slots.len() => {
+                                        for (j, &s) in slots.iter().enumerate() {
+                                            cx.f.set(s, t[j].clone());
+                                        }
+                                    }
+                                    _ => return bail(),
+                                }
+                            } else {
+                                cx.f.set(one_slot, arg);
+                            }
+                            let v = body_ce(cx)?;
+                            if let Value::LazyFcn(lf) = &v {
+                                return lf.force(cx.ev);
+                            }
+                            Ok(v)
+                        });
+                    }
+                }
                 if !self.operand_ok(f, sc) {
                     return self.fallback(n, sc);
                 }
@@ -1593,6 +2204,69 @@ impl Comp {
             _ => return self.fallback(n, sc),
         };
         let id = d as *const Def as usize;
+        // Direct self-recursive call inside a specialized compiled recursive operator.
+        if self.stack.last() == Some(&id) {
+            if let Some(pos) = self.rec_defs.iter().rposition(|r| r.def_id == id) {
+                let (inv_ok, var_idx, var_slot, cell, frame_info) = {
+                    let r = &self.rec_defs[pos];
+                    let ok = args.len() == d.params.len()
+                        && !tail_fn(&args[r.var_idx])
+                        && r.inv_params.iter().all(|&(pi, pname, expected_ptr)| {
+                            matches!(
+                                &args[pi].e,
+                                E::App { name: an, args: aa, sel: None, r: ar, .. }
+                                if aa.is_empty() && matches!(ar.get(), Res::Local) && *an == pname
+                            ) && matches!(lookup(sc, pname), Found::Arg(a) if Rc::as_ptr(&a) as usize == expected_ptr)
+                        });
+                    (ok, r.var_idx, r.var_slot, r.cell.clone(), r.frame_info.clone())
+                };
+                if inv_ok {
+                    let arg_ce = self.expr(&args[var_idx], sc);
+                    return Box::new(move |cx| {
+                        crate::eval::check_stack()?;
+                        let cd = cx.ev.call_depth.get();
+                        if cd > 5000 {
+                            return bail();
+                        }
+                        let new_val = arg_ce(cx)?;
+                        let body_fn = match cell.get() {
+                            Some(f) => f,
+                            None => return bail(),
+                        };
+                        let (s0, s1, clear_slots) = match frame_info.get() {
+                            Some(info) => info,
+                            None => return bail(),
+                        };
+                        let n_save = s1 - s0;
+                        let mut saved_small: [Value; 8] = [
+                            Value::Undef, Value::Undef, Value::Undef, Value::Undef,
+                            Value::Undef, Value::Undef, Value::Undef, Value::Undef,
+                        ];
+                        let mut saved_big: Vec<Value>;
+                        let saved: &mut [Value] = if n_save <= 8 {
+                            &mut saved_small[..n_save]
+                        } else {
+                            saved_big = vec![Value::Undef; n_save];
+                            &mut saved_big[..]
+                        };
+                        for k in 0..n_save {
+                            saved[k] = cx.f.get(s0 + k);
+                        }
+                        for &cs in clear_slots {
+                            cx.f.clear(cs);
+                        }
+                        cx.f.set(var_slot, new_val);
+                        cx.ev.call_depth.set(cd + 1);
+                        let r = body_fn(cx);
+                        cx.ev.call_depth.set(cd);
+                        for k in 0..n_save {
+                            cx.f.set(s0 + k, std::mem::replace(&mut saved[k], Value::Undef));
+                        }
+                        r
+                    });
+                }
+            }
+        }
         if self.stack.contains(&id) || self.stack.len() > 40 {
             return self.fallback(n, sc);
         }
@@ -1609,6 +2283,150 @@ impl Comp {
                 }
                 Ok(v)
             });
+        }
+        // Specialize direct self-recursive pure operators (e.g. `Sum(f, S)`, `SumSet(S)`, `Fib(n)`):
+        // invariant parameters remain bound by-name; the strictly-evaluated varying parameter uses a frame slot.
+        if d.params.len() == args.len()
+            && self.stack.len() <= 20
+            && !self.rec_defs.iter().any(|r| r.def_id == id)
+            && args.iter().all(|a| !matches!(a.e, E::Lambda { .. }))
+        {
+            if let Some(info) = analyze_self_rec(d, body) {
+                if !tail_fn(&args[info.var_idx]) {
+                    let mut inner = Rc::new(Sc { k: ScK::Root(None), next: None });
+                    let mut inv_clear = Vec::new();
+                    let mut inv_params = Vec::with_capacity(info.inv.len());
+                    for &pi in &info.inv {
+                        let p = &d.params[pi];
+                        let a = &args[pi];
+                        let bd = match &a.e {
+                            E::Num(v) => ArgBd::Const(Value::Int(*v)),
+                            E::Bool(b) => ArgBd::Const(Value::Bool(*b)),
+                            _ => {
+                                let was = std::mem::replace(&mut self.unstable, false);
+                                let ce = self.expr(a, sc);
+                                let stable = !self.unstable;
+                                self.unstable |= was;
+                                let trivial = matches!(a.e, E::Str(..))
+                                    || matches!(&a.e, E::App { name, args, sel: None, r, .. } if args.is_empty() && matches!(r.get(), Res::Local) && matches!(lookup(sc, *name), Found::Slot(_) | Found::Const(_)));
+                                if matches!(a.e, E::Str(..)) {
+                                    inv_clear.push(PreOp::Intern(a));
+                                }
+                                let cache = if stable && !trivial {
+                                    let s = self.slot();
+                                    self.cache_slots.push(s);
+                                    inv_clear.push(PreOp::Clear(s));
+                                    Some(s)
+                                } else {
+                                    None
+                                };
+                                ArgBd::ByName { ce: Rc::new(ce), cache, stable }
+                            }
+                        };
+                        inner = push(&inner, ScK::Arg { name: p.name, node: a, sc: sc.clone(), bd });
+                        inv_params.push((pi, p.name, Rc::as_ptr(&inner) as usize));
+                    }
+                    let outer_arg_ce = self.expr(&args[info.var_idx], sc);
+                    if let Some(fold) = match_set_fold(d, body, &info) {
+                        let base_ce = self.expr(fold.base_e, &inner);
+                        let x_slot = self.slot();
+                        let item_sc = push(&inner, ScK::Slot { name: fold.x_name, slot: x_slot });
+                        let item_ce = self.expr(fold.item_e, &item_sc);
+                        let add_bi = fold.add_bi;
+                        let run: CE = Box::new(move |cx| {
+                            let sv = as_set(outer_arg_ce(cx)?)?;
+                            let es = sv.elems()?;
+                            if es.is_empty() {
+                                return base_ce(cx);
+                            }
+                            let mut vals_small: [i64; 16] = [0; 16];
+                            let mut all_int = true;
+                            let mut vals_any: Vec<Value> = Vec::new();
+                            for (idx, elem) in es.iter().enumerate() {
+                                cx.f.set(x_slot, elem.clone());
+                                let v = item_ce(cx)?;
+                                if all_int && idx < 16 {
+                                    if let Value::Int(i) = v {
+                                        vals_small[idx] = i;
+                                        continue;
+                                    }
+                                    all_int = false;
+                                    vals_any.reserve(es.len());
+                                    for &prev in &vals_small[..idx] {
+                                        vals_any.push(Value::Int(prev));
+                                    }
+                                } else if all_int {
+                                    all_int = false;
+                                    vals_any.reserve(es.len());
+                                    for &prev in &vals_small[..idx] {
+                                        vals_any.push(Value::Int(prev));
+                                    }
+                                }
+                                vals_any.push(v);
+                            }
+                            let base_v = base_ce(cx)?;
+                            if all_int {
+                                if let Value::Int(mut acc) = base_v {
+                                    let mut ok = true;
+                                    for &v in vals_small[..es.len()].iter().rev() {
+                                        match v.checked_add(acc) {
+                                            Some(s) if (-2147483648..=2147483647).contains(&s) => acc = s,
+                                            _ => {
+                                                ok = false;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    if ok {
+                                        return Ok(Value::Int(acc));
+                                    }
+                                }
+                                let mut acc = base_v;
+                                for &v in vals_small[..es.len()].iter().rev() {
+                                    acc = cx.ev.call_builtin(add_bi, &[Value::Int(v), acc])?;
+                                }
+                                return Ok(acc);
+                            }
+                            let mut acc = base_v;
+                            for v in vals_any.into_iter().rev() {
+                                acc = cx.ev.call_builtin(add_bi, &[v, acc])?;
+                            }
+                            Ok(acc)
+                        });
+                        return with_clear(inv_clear, run);
+                    }
+                    let slot_start = self.nslots;
+                    let var_slot = self.slot();
+                    inner = push(&inner, ScK::Slot { name: d.params[info.var_idx].name, slot: var_slot });
+                    let cell: Rc<OnceCell<Rc<CE>>> = Rc::new(OnceCell::new());
+                    let frame_info: Rc<OnceCell<(usize, usize, Vec<usize>)>> = Rc::new(OnceCell::new());
+                    self.rec_defs.push(RecSlot {
+                        def_id: id,
+                        inv_params,
+                        var_idx: info.var_idx,
+                        var_slot,
+                        cell: cell.clone(),
+                        frame_info: frame_info.clone(),
+                    });
+                    self.stack.push(id);
+                    let body_ce = Rc::new(self.expr(body, &inner));
+                    self.stack.pop();
+                    self.rec_defs.pop();
+                    let slot_end = self.nslots;
+                    let inner_clear: Vec<usize> = self.cache_slots.iter().copied().filter(|&s| s >= slot_start && s < slot_end).collect();
+                    let _ = cell.set(body_ce.clone());
+                    let _ = frame_info.set((slot_start, slot_end, inner_clear.clone()));
+                    let run: CE = Box::new(move |cx| {
+                        let v = outer_arg_ce(cx)?;
+                        for &cs in &inner_clear {
+                            cx.f.clear(cs);
+                        }
+                        cx.f.set(var_slot, v);
+                        body_ce(cx)
+                    });
+                    return with_clear(inv_clear, run);
+                }
+            }
         }
         let root = Rc::new(Sc { k: ScK::Root(None), next: None });
         match self.bind_args(&d.params, args, root, sc) {
