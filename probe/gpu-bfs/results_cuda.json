@@ -1,0 +1,148 @@
+{
+  "timestamp_utc": "2026-11-28T20:24:24.954268+00:00",
+  "gpu": {
+    "device_name": "Tesla T4",
+    "compute_capability": [
+      7,
+      5
+    ],
+    "total_memory_gb": 14.56,
+    "multi_processor_count": 40,
+    "cuda_version": "13.0",
+    "pytorch_version": "2.14.1+cu130",
+    "triton_version": "3.8.0",
+    "python_version": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39"
+  },
+  "cpu_verify": [],
+  "gpu_benchmarks": [
+    {
+      "name": "GameOfLife N=4 (16-bit GPU)",
+      "backend": "triton-cuda (Tesla T4)",
+      "generated": 131072,
+      "distinct": 65536,
+      "depth": 1,
+      "elapsed_ms": 0.06568900016645784,
+      "extra": "fixed_points=158, kernel_median_ms=0.066",
+      "all_runs_ms": [
+        0.1104,
+        0.0855,
+        0.0657,
+        0.0603,
+        0.059
+      ],
+      "meta": {
+        "n_grid": 4,
+        "fixed_points": 158,
+        "transitions": 65536,
+        "transitions_only_per_sec": 997670840.383167,
+        "block_size": 1024,
+        "grid_blocks": 64
+      },
+      "generated_per_sec": 1995341680.766334,
+      "distinct_per_sec": 997670840.383167
+    },
+    {
+      "name": "GameOfLife N=5 (25-bit GPU)",
+      "backend": "triton-cuda (Tesla T4)",
+      "generated": 67108864,
+      "distinct": 33554432,
+      "depth": 1,
+      "elapsed_ms": 6.15597300020454,
+      "extra": "fixed_points=725, kernel_median_ms=6.156",
+      "all_runs_ms": [
+        6.1761,
+        6.1787,
+        6.1487,
+        6.156,
+        6.1526
+      ],
+      "meta": {
+        "n_grid": 5,
+        "fixed_points": 725,
+        "transitions": 33554432,
+        "transitions_only_per_sec": 5450711365.8369055,
+        "block_size": 1024,
+        "grid_blocks": 32768
+      },
+      "generated_per_sec": 10901422731.673811,
+      "distinct_per_sec": 5450711365.8369055
+    },
+    {
+      "name": "Packed u64 4-lane CAS BFS (12^4)",
+      "backend": "triton-cuda (Tesla T4)",
+      "generated": 76033,
+      "distinct": 20736,
+      "depth": 45,
+      "elapsed_ms": 5.621234000045661,
+      "extra": "table_cap=65,536, max_frontier=1,156, atomicCAS=EXACT",
+      "all_runs_ms": [
+        5.7397,
+        5.6212,
+        5.4757
+      ],
+      "meta": {
+        "lanes": 4,
+        "limit": 11,
+        "table_capacity": 65536,
+        "load_factor": 0.3164,
+        "max_frontier": 1156,
+        "block_size": 256,
+        "max_probe": 64
+      },
+      "generated_per_sec": 13526033.607457437,
+      "distinct_per_sec": 3688869.7392479237
+    },
+    {
+      "name": "Packed u64 6-lane CAS BFS (12^6)",
+      "backend": "triton-cuda (Tesla T4)",
+      "generated": 16422913,
+      "distinct": 2985984,
+      "depth": 67,
+      "elapsed_ms": 37.80219300006138,
+      "extra": "table_cap=8,388,608, max_frontier=137,292, atomicCAS=EXACT",
+      "all_runs_ms": [
+        38.0922,
+        37.8022,
+        37.1879
+      ],
+      "meta": {
+        "lanes": 6,
+        "limit": 11,
+        "table_capacity": 8388608,
+        "load_factor": 0.356,
+        "max_frontier": 137292,
+        "block_size": 256,
+        "max_probe": 64
+      },
+      "generated_per_sec": 434443393.2701559,
+      "distinct_per_sec": 78989703.0575753
+    },
+    {
+      "name": "Packed u64 7-lane CAS BFS (12^7)",
+      "backend": "triton-cuda (Tesla T4)",
+      "generated": 229920769,
+      "distinct": 35831808,
+      "depth": 78,
+      "elapsed_ms": 292.589080000198,
+      "extra": "table_cap=134,217,728, max_frontier=1,528,688, atomicCAS=EXACT",
+      "all_runs_ms": [
+        295.156,
+        292.5891,
+        290.3073
+      ],
+      "meta": {
+        "lanes": 7,
+        "limit": 11,
+        "table_capacity": 134217728,
+        "load_factor": 0.267,
+        "max_frontier": 1528688,
+        "block_size": 256,
+        "max_probe": 64
+      },
+      "generated_per_sec": 785814593.6268175,
+      "distinct_per_sec": 122464611.46115142
+    }
+  ],
+  "status": "PASSED"
+}

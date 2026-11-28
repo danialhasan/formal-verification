@@ -56,11 +56,34 @@ Personal OpenResearch workspace for engineering and benchmarking a faster, **100
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/danialhasan/formal-verification/blob/main/probe/gpu-bfs/gpu_tla_bfs_colab.ipynb)
 
-Explores the silicon ceiling of finite-domain TLA+ state-space exploration using **Triton CUDA parallel bit-packed transition kernels** and a **lock-free GPU open-addressing hash table (`tl.atomic_cas`) + block-compacted BFS frontier (`tl.sum` + `tl.cumsum` + `tl.atomic_add`)**:
+Explores the silicon ceiling of finite-domain TLA+ state-space exploration using **Triton CUDA parallel bit-packed transition kernels** and a **lock-free 64-bit GPU open-addressing hash table (`tl.atomic_cas`) + block-compacted BFS frontier (`tl.sum` + `tl.cumsum` + `tl.atomic_add`)**.
 
-- **`GameOfLife` N=4** (16-bit grid): exact TLC oracle parity (`131,072 generated / 65,536 distinct / depth 1`, `158` fixed points, `53,877` Garden-of-Eden states) — verified locally via `--cpu-verify`.
-- **`GameOfLife` N=5** (25-bit grid): **`33,554,432 distinct / 67,108,864 generated states / depth 1`** — a massive 33.5M-state TLA+ specification checked in milliseconds on Colab T4/L4/A100 GPUs.
-- **64-bit Bit-Packed Multi-Lane Concurrency Lattice** (matching `probe/flashstate-probe`): `12^4 = 20,736` distinct (`76,033` generated, depth `45`) exact CPU/GPU parity check + `12^6 = 2,985,984` distinct (`16,422,913` generated, depth `67`) GPU `tl.atomic_cas` frontier benchmark.
+### Verified Live NVIDIA Tesla T4 CUDA Results (`probe/gpu-bfs/results_cuda.json`)
+
+Measured live on Google Colab **NVIDIA Tesla T4** (`14.56 GB`, SM 7.5, 40 SMs, CUDA `13.0`, PyTorch `2.14.1+cu130`, Triton `3.8.0`) — 100% exact state counts, zero hash-table overflows, and full TLC oracle parity on `GameOfLife` N=4:
+
+#### 1. `GameOfLife` End-to-End Throughput Ladder (JVM TLC → Rust → Bit-Packed CPU → Triton CUDA GPU)
+
+| Engine / Backend | Model | States (Gen / Dist / Depth) | Median Time | Throughput (Generated / s) | Speedup vs Stock `0.4.1` (`auto`) |
+|---|---|---|---:|---:|---:|
+| JVM `tlc` (`w=1` / `auto`, M2 Pro) | `GameOfLife` N=4 | 131,072 / 65,536 / 1 | 8,587.8 / 1,914.3 ms | 0.015M / 0.068M/s | 0.76× / 3.43× |
+| Stock `everystate 0.4.1` (`w=1` / `auto`, M2 Pro) | `GameOfLife` N=4 | 131,072 / 65,536 / 1 | 6,581.4 / 6,562.3 ms | 0.020M / 0.020M/s | 1.00× |
+| Round-2 Rust `main` (`w=1` / `auto`, M2 Pro) | `GameOfLife` N=4 | 131,072 / 65,536 / 1 | 1,285.8 / 191.3 ms | 0.102M / 0.685M/s | 5.10× / 34.31× |
+| Rust `flashstate-probe` (1-thread `u16`, M2 Pro) | `GameOfLife` N=4 | 131,072 / 65,536 / 1 | 13.728 ms | 9.55M/s *(4.77M trans/s)* | 478× |
+| **Triton CUDA GPU (Tesla T4, 16-bit kernel)** | `GameOfLife` N=4 *(158 fixed pts)* | **131,072 / 65,536 / 1** | **0.066 ms** | **1,995.34M/s** *(997.7M trans/s)* | **99,900×** *(209× vs CPU probe)* |
+| **Triton CUDA GPU (Tesla T4, 25-bit kernel)** | `GameOfLife` N=5 *(725 fixed pts)* | **67,108,864 / 33,554,432 / 1** | **6.156 ms** | **10,901.42M/s** *(5.45B trans/s)* | **10.90B states/s** |
+
+#### 2. General 64-Bit Packed Multi-Lane Concurrency Lattice (`tl.atomic_cas` GPU Hash Table + Compacted BFS Frontier)
+
+| Backend | Lattice | States (Gen / Dist / Depth) | GPU Table Cap / Max Frontier | Median Time | Throughput (Gen / Dist per s) |
+|---|---|---|---:|---:|---:|
+| Rust `flashstate-probe` (1-thread `U64Set`, M2 Pro) | 4-lane (`12^4`) | 76,033 / 20,736 / 45 | 65,536 / 1,156 | 0.345 ms | 220.49M / 60.13M/s |
+| **Triton CUDA GPU (Tesla T4, `tl.atomic_cas`)** | 4-lane (`12^4`) | **76,033 / 20,736 / 45** | 65,536 / 1,156 | 5.621 ms *(launch-bound)* | 13.53M / 3.69M/s |
+| **Triton CUDA GPU (Tesla T4, `tl.atomic_cas`)** | 6-lane (`12^6`) | **16,422,913 / 2,985,984 / 67** | 8,388,608 / 137,292 | **37.802 ms** | **434.44M / 78.99M/s** |
+| **Triton CUDA GPU (Tesla T4, `tl.atomic_cas`)** | 7-lane (`12^7`) | **229,920,769 / 35,831,808 / 78** | 134,217,728 (1.07 GB) / 1,528,688 | **292.589 ms** | **785.81M / 122.46M/s** |
+
+- **Crossover insight:** Tiny graphs (`12^4`, max frontier `1,156`) are dominated by per-level CUDA kernel launch + host sync latency (~0.125 ms/level), where single-threaded Rust `flashstate-probe` (`0.345 ms`) wins. Once BFS frontiers saturate the GPU's 40 SMs (`12^6` at 2.99M distinct states, `12^7` at **35.83M distinct / 229.92M generated states**), the lock-free `tl.atomic_cas` GPU hash table reaches **785.81M generated states/s** (**3.56×** single-threaded Apple Silicon `flashstate-probe` throughput at **1,728×** larger state space).
+- See [`probe/gpu-bfs/README.md`](probe/gpu-bfs/README.md) and [`probe/gpu-bfs/results_cuda.json`](probe/gpu-bfs/results_cuda.json) for full kernel notes, Triton 3.8 CUDA fixes, and per-run timings.
 
 ---
 

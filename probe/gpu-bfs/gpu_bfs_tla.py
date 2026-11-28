@@ -15,15 +15,20 @@ Benchmarks included:
   3. 64-bit Bit-Packed Multi-Lane Concurrency Lattice (matching probe/flashstate-probe):
      - 4 lanes x 0..11 (12^4 = 20,736 distinct, 76,033 generated, depth 45) — exact parity check
      - 6 lanes x 0..11 (12^6 = 2,985,984 distinct, 16,422,913 generated, depth 67) — GPU CAS scale test
+     - 7 lanes x 0..11 (12^7 = 35,831,808 distinct, 229,920,769 generated, depth 78) — 1.07 GB GPU CAS stress test
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime
+import json
 import math
+import platform
+import sys
 import time
-from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
+from dataclasses import asdict, dataclass, field
+from typing import Any, Dict, List, Optional, Tuple
 
 
 @dataclass
@@ -35,11 +40,20 @@ class BfsResult:
     depth: int
     elapsed_ms: float
     extra: str = ""
+    all_runs_ms: List[float] = field(default_factory=list)
+    meta: Dict[str, Any] = field(default_factory=dict)
 
     @property
     def transitions_per_sec(self) -> float:
         sec = max(self.elapsed_ms / 1000.0, 1e-9)
         return self.generated / sec
+
+    def to_dict(self) -> Dict[str, Any]:
+        d = asdict(self)
+        sec = max(self.elapsed_ms / 1000.0, 1e-9)
+        d["generated_per_sec"] = self.generated / sec
+        d["distinct_per_sec"] = self.distinct / sec
+        return d
 
 
 # ---------------------------------------------------------------------------
@@ -345,46 +359,57 @@ def build_triton_kernels():
         pid = tl.program_id(0)
         offs = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
         in_bounds = offs < frontier_len
-        state = tl.load(frontier_ptr + offs, mask=in_bounds, other=0)
+        state = tl.load(frontier_ptr + offs, mask=in_bounds, other=0).to(tl.int64)
 
-        EMPTY: tl.constexpr = -1
-        NEVER_MATCH: tl.constexpr = -2
+        empty_v = tl.full([BLOCK_SIZE], -1, dtype=tl.int64)
+        never_v = tl.full([BLOCK_SIZE], -2, dtype=tl.int64)
+        # Splitmix64 multipliers as signed two's-complement int64 bitcast to uint64
+        # (avoids Python int > 2^63-1 overflow in Triton constexpr lowering)
+        c1_u64 = tl.full([BLOCK_SIZE], -4658895280553007687, dtype=tl.int64).to(tl.uint64, bitcast=True)
+        c2_u64 = tl.full([BLOCK_SIZE], -7723592293110705685, dtype=tl.int64).to(tl.uint64, bitcast=True)
+        tmask_u64 = table_mask.to(tl.uint64)
+        dummy_idx = table_size + (tl.arange(0, BLOCK_SIZE) & 255).to(tl.int64)
 
         gen_total = tl.zeros([BLOCK_SIZE], dtype=tl.int64)
 
         for lane in tl.static_range(LANES):
-            shift: tl.constexpr = lane * 4
+            shift = lane * 4
             val = (state >> shift) & 0xF
             active = in_bounds & (val < LIMIT)
             gen_total += active.to(tl.int64)
 
-            clear_mask: tl.constexpr = ~(0xF << shift)
-            key = (state & clear_mask) | ((val + 1) << shift)
+            # Since val < LIMIT <= 15, incrementing nibble `lane` never carries into lane + 1
+            step_delta = tl.full([BLOCK_SIZE], 1 << shift, dtype=tl.int64)
+            key = state + step_delta
 
-            # Splitmix64 bit-mixing (unsigned 64-bit arithmetic)
-            h = key.to(tl.uint64)
+            # Splitmix64 bit-mixing (exact unsigned 64-bit arithmetic matching CPU/Rust)
+            h = key.to(tl.uint64, bitcast=True)
             h = h ^ (h >> 30)
-            h = h * 0xBF58476D1CE4E5B9
+            h = h * c1_u64
             h = h ^ (h >> 27)
-            h = h * 0x94D049BB133111EB
+            h = h * c2_u64
             h = h ^ (h >> 31)
-            slot = (h & table_mask.to(tl.uint64)).to(tl.int64)
+            slot = (h & tmask_u64).to(tl.int64)
 
             won = tl.zeros([BLOCK_SIZE], dtype=tl.int1)
             probing = active
 
-            for _ in tl.static_range(MAX_PROBE):
-                # Safe masked atomicCAS: inactive lanes target dummy sentinel at table_size with NEVER_MATCH
-                ptr = hash_table_ptr + tl.where(probing, slot, table_size)
-                cmp_v = tl.where(probing, EMPTY, NEVER_MATCH)
-                new_v = tl.where(probing, key, NEVER_MATCH)
+            step = 0
+            keep_going = tl.sum(probing.to(tl.int32), axis=0) > 0
+            while keep_going:
+                # Safe masked atomicCAS: inactive lanes target spread dummy sentinels at table_size + [0..255]
+                ptr = hash_table_ptr + tl.where(probing, slot, dummy_idx)
+                cmp_v = tl.where(probing, empty_v, never_v)
+                new_v = tl.where(probing, key, never_v)
                 old = tl.atomic_cas(ptr, cmp_v, new_v)
 
-                inserted = probing & (old == EMPTY)
+                inserted = probing & (old == empty_v)
                 existed = probing & (old == key)
                 won = won | inserted
                 probing = probing & (~inserted) & (~existed)
                 slot = (slot + 1) & table_mask
+                step += 1
+                keep_going = (step < MAX_PROBE) & (tl.sum(probing.to(tl.int32), axis=0) > 0)
 
             # Detect any probe table overflow (zero silent drops!)
             ovf = tl.sum(probing.to(tl.int64), axis=0)
@@ -436,12 +461,12 @@ def run_gpu_gol(n: int, warmup: bool = True) -> BfsResult:
         _exec()
     times = []
     last_stats = None
-    for _ in range(3):
+    for _ in range(5):
         ms, st = _exec()
         times.append(ms)
         last_stats = st
-    times.sort()
-    med_ms = times[len(times) // 2]
+    sorted_times = sorted(times)
+    med_ms = sorted_times[len(sorted_times) // 2]
     assert last_stats is not None
     trans, fixed_pts, new_beyond = last_stats
     assert trans == total_states, f"Expected {total_states} transitions, got {trans}"
@@ -457,6 +482,15 @@ def run_gpu_gol(n: int, warmup: bool = True) -> BfsResult:
         depth=depth,
         elapsed_ms=med_ms,
         extra=f"fixed_points={fixed_pts:,}, kernel_median_ms={med_ms:.3f}",
+        all_runs_ms=[round(t, 4) for t in times],
+        meta={
+            "n_grid": n,
+            "fixed_points": fixed_pts,
+            "transitions": trans,
+            "transitions_only_per_sec": trans / max(med_ms / 1000.0, 1e-9),
+            "block_size": BLOCK_SIZE,
+            "grid_blocks": grid[0],
+        },
     )
 
 
@@ -469,17 +503,18 @@ def run_gpu_lattice(lanes: int, limit: int = 11, warmup: bool = True) -> BfsResu
     table_mask = table_size - 1
     BLOCK_SIZE = 256
     MAX_PROBE = 64
+    DUMMY_SLOTS = 256
 
     def _exec():
-        # Open-addressing hash table + 1 dummy sentinel slot at index `table_size`
-        table = torch.full((table_size + 1,), -1, dtype=torch.int64, device="cuda")
-        table[table_size] = -3  # DUMMY sentinel (never matches EMPTY=-1 or NEVER_MATCH=-2)
+        # Open-addressing hash table + 256 spread dummy sentinel slots at [table_size .. table_size + 256)
+        table = torch.full((table_size + DUMMY_SLOTS,), -1, dtype=torch.int64, device="cuda")
+        table[table_size:] = -3  # DUMMY sentinels (never match EMPTY=-1 or NEVER_MATCH=-2)
 
         # Insert initial state 0
         init_slot = splitmix64_py(0) & table_mask
         table[init_slot] = 0
 
-        # Ping-pong frontier buffers (largest level of (limit+1)^lanes is well under expected_distinct // 2 + 1024)
+        # Ping-pong frontier buffers (largest level of (limit+1)^lanes is well under expected_distinct // 2)
         max_level = min(expected_distinct, max(65_536, expected_distinct // 2))
         front_a = torch.empty((max_level,), dtype=torch.int64, device="cuda")
         front_b = torch.empty((max_level,), dtype=torch.int64, device="cuda")
@@ -490,6 +525,7 @@ def run_gpu_lattice(lanes: int, limit: int = 11, warmup: bool = True) -> BfsResu
         generated = 1
         distinct = 1
         depth = 1
+        max_frontier = 1
 
         torch.cuda.synchronize()
         t0 = time.perf_counter()
@@ -512,28 +548,32 @@ def run_gpu_lattice(lanes: int, limit: int = 11, warmup: bool = True) -> BfsResu
             nxt_len, gen_lvl, ovf = counters.cpu().tolist()
             if ovf != 0:
                 raise RuntimeError(f"GPU hash table probe overflow ({ovf} states) at depth {depth}")
+            if nxt_len > max_level:
+                raise RuntimeError(f"Frontier buffer overflow ({nxt_len} > {max_level}) at depth {depth}")
             generated += gen_lvl
             distinct += nxt_len
+            if nxt_len > max_frontier:
+                max_frontier = nxt_len
             if nxt_len > 0:
                 depth += 1
             front_a, front_b = front_b, front_a
             cur_len = nxt_len
         torch.cuda.synchronize()
         ms = (time.perf_counter() - t0) * 1000.0
-        return ms, generated, distinct, depth
+        return ms, generated, distinct, depth, max_frontier
 
     if warmup:
         _exec()
     times = []
     last = None
     for _ in range(3):
-        ms, gen, dist, dep = _exec()
+        ms, gen, dist, dep, max_fr = _exec()
         times.append(ms)
-        last = (gen, dist, dep)
-    times.sort()
-    med_ms = times[len(times) // 2]
+        last = (gen, dist, dep, max_fr)
+    sorted_times = sorted(times)
+    med_ms = sorted_times[len(sorted_times) // 2]
     assert last is not None
-    gen, dist, dep = last
+    gen, dist, dep, max_fr = last
     expected_generated = 1 + lanes * limit * ((limit + 1) ** (lanes - 1))
     expected_depth = lanes * limit + 1
     assert dist == expected_distinct, f"Distinct mismatch: {dist} != {expected_distinct}"
@@ -546,7 +586,17 @@ def run_gpu_lattice(lanes: int, limit: int = 11, warmup: bool = True) -> BfsResu
         distinct=dist,
         depth=dep,
         elapsed_ms=med_ms,
-        extra=f"table_cap={table_size:,}, atomicCAS=EXACT",
+        extra=f"table_cap={table_size:,}, max_frontier={max_fr:,}, atomicCAS=EXACT",
+        all_runs_ms=[round(t, 4) for t in times],
+        meta={
+            "lanes": lanes,
+            "limit": limit,
+            "table_capacity": table_size,
+            "load_factor": round(dist / table_size, 4),
+            "max_frontier": max_fr,
+            "block_size": BLOCK_SIZE,
+            "max_probe": MAX_PROBE,
+        },
     )
 
 
@@ -560,12 +610,30 @@ def print_result(r: BfsResult) -> None:
         print(f"  {r.extra}")
 
 
+def collect_gpu_metadata() -> Dict[str, Any]:
+    torch, triton, _ = _import_gpu_stack()
+    props = torch.cuda.get_device_properties(0)
+    return {
+        "device_name": torch.cuda.get_device_name(0),
+        "compute_capability": list(torch.cuda.get_device_capability(0)),
+        "total_memory_gb": round(props.total_memory / (1024 ** 3), 2),
+        "multi_processor_count": props.multi_processor_count,
+        "cuda_version": torch.version.cuda,
+        "pytorch_version": torch.__version__,
+        "triton_version": triton.__version__,
+        "python_version": sys.version.split()[0],
+        "platform": platform.platform(),
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="GPU-Accelerated Bit-Packed TLA+ BFS (Triton CUDA + CPU verifier)")
     ap.add_argument("--cpu-verify", action="store_true", help="Run exact CPU bit-packed parity checks (macOS / no GPU)")
     ap.add_argument("--gpu", action="store_true", help="Run Triton CUDA GPU kernels (requires NVIDIA GPU)")
     ap.add_argument("--skip-n5", action="store_true", help="Skip 33.5M-state GameOfLife N=5 in GPU mode")
     ap.add_argument("--skip-6lane", action="store_true", help="Skip 2.98M-state 6-lane CAS lattice in GPU mode")
+    ap.add_argument("--skip-7lane", action="store_true", help="Skip 35.8M-state 7-lane CAS lattice in GPU mode")
+    ap.add_argument("--json-out", type=str, default=None, help="Write structured benchmark receipt JSON to path")
     args = ap.parse_args()
 
     if not args.cpu_verify and not args.gpu:
@@ -578,10 +646,15 @@ def main() -> None:
         if not args.gpu:
             args.cpu_verify = True
 
+    cpu_results: List[BfsResult] = []
+    gpu_results: List[BfsResult] = []
+    gpu_meta: Optional[Dict[str, Any]] = None
+
     if args.cpu_verify:
         print("=== Bit-Packed TLA+ BFS Local CPU Verification ===")
         r_gol4 = cpu_verify_gol_n4()
         print_result(r_gol4)
+        cpu_results.append(r_gol4)
         n5_checked, n5_space = cpu_verify_gol_n5_sample()
         print(
             f"[cpu-verify] GameOfLife N=5 rule cross-check: {n5_checked}/256 samples exact "
@@ -589,17 +662,45 @@ def main() -> None:
         )
         r_lat4 = cpu_verify_lattice(lanes=4, limit=11)
         print_result(r_lat4)
+        cpu_results.append(r_lat4)
         print("CPU VERIFICATION PASSED: 100% TLC oracle & flashstate-probe parity.")
 
     if args.gpu:
+        gpu_meta = collect_gpu_metadata()
         print("\n=== Triton CUDA GPU Bit-Packed TLA+ BFS Benchmark ===")
-        print_result(run_gpu_gol(4))
-        if not args.skip_n5:
-            print_result(run_gpu_gol(5))
-        print_result(run_gpu_lattice(lanes=4, limit=11))
-        if not args.skip_6lane:
-            print_result(run_gpu_lattice(lanes=6, limit=11))
+        print(
+            f"GPU: {gpu_meta['device_name']} ({gpu_meta['total_memory_gb']} GB, "
+            f"SM {gpu_meta['compute_capability'][0]}.{gpu_meta['compute_capability'][1]}, "
+            f"{gpu_meta['multi_processor_count']} SMs) | "
+            f"PyTorch {gpu_meta['pytorch_version']} | Triton {gpu_meta['triton_version']}"
+        )
+        for fn in [
+            lambda: run_gpu_gol(4),
+            *([] if args.skip_n5 else [lambda: run_gpu_gol(5)]),
+            lambda: run_gpu_lattice(lanes=4, limit=11),
+            *([] if args.skip_6lane else [lambda: run_gpu_lattice(lanes=6, limit=11)]),
+            *(
+                []
+                if (args.skip_7lane or gpu_meta["total_memory_gb"] < 4.0)
+                else [lambda: run_gpu_lattice(lanes=7, limit=11)]
+            ),
+        ]:
+            res = fn()
+            print_result(res)
+            gpu_results.append(res)
         print("GPU BENCHMARK PASSED: 100% exact state counts & zero hash-table overflows.")
+
+    if args.json_out:
+        payload = {
+            "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "gpu": gpu_meta,
+            "cpu_verify": [r.to_dict() for r in cpu_results],
+            "gpu_benchmarks": [r.to_dict() for r in gpu_results],
+            "status": "PASSED",
+        }
+        with open(args.json_out, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, indent=2)
+        print(f"Wrote JSON receipt: {args.json_out}")
 
 
 if __name__ == "__main__":
