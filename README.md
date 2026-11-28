@@ -6,6 +6,23 @@ Personal OpenResearch workspace for engineering and benchmarking a faster, **100
 
 ---
 
+## Install & Use (Drop-In TLC-Compatible CLI)
+
+Anyone can install and run this engine today on standard `.tla` + `.cfg` files (no Java required):
+
+```bash
+# Option 1: Install directly from GitHub via Cargo (Rust 1.85+)
+cargo install --git https://github.com/danialhasan/formal-verification --path engine
+
+# Option 2: Prebuilt macOS Apple Silicon binary (GitHub Releases)
+curl -fsSL https://github.com/danialhasan/formal-verification/releases/latest/download/everystate-aarch64-apple-darwin.tar.gz | tar -xz -C ~/.local/bin
+
+# Run any TLA+ spec
+everystate -workers auto -config MySpec.cfg MySpec.tla
+```
+
+---
+
 ## Verified Round-3 Performance (`main`, M2 Pro, median of 3 runs, 100% Exact TLC Oracle Parity)
 
 | Model | States (Gen / Dist / Depth) | JVM `tlc` (`w=1` / `auto`) | Stock `everystate 0.4.1` (`w=1` / `auto`) | Round 2 `main` (`w=1` / `auto`) | **Round 3 `main` (Bit-Packed)** (`w=1` / `auto`) | Speedup vs `0.4.1` (`w=1` / `auto`) | Speedup vs JVM `tlc` (`w=1` / `auto`) |
