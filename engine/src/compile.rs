@@ -391,6 +391,210 @@ fn impure0(n: N, seen: &mut HashSet<usize>) -> bool {
     bad
 }
 
+/// Is `n` a pure, closed, level-0 compound expression whose value is guaranteed identical across
+/// every state and frame? Used to lazily memoize constant sets like `[Seats -> 0..2]`, `0..2`,
+/// `{"a", "b"}`, and `{x \in {-1,0,1} \X {-1,0,1} : x /= <<0, 0>>}` on first evaluation.
+fn is_foldable_const(n: N, sc: &Rc<Sc>) -> bool {
+    // Only wrap compound expressions worth caching (skip literals, 1-elem SetEnum so `One` shape stays intact,
+    // and 0-arg Res::Def which `def_app` already caches).
+    let worth = match &n.e {
+        E::Op(K::SetEnum, a) => a.len() != 1,
+        E::Op(K::FnSet | K::Cross | K::Powerset | K::Cup | K::Cap | K::Diff | K::BigUnion, _) => true,
+        E::RecSet(_) | E::SetFilter { .. } | E::SetMap { .. } | E::FnDef { .. } => true,
+        E::App { args, sel: None, r, .. } if !args.is_empty() => matches!(r.get(), Res::Def(_)),
+        _ => false,
+    };
+    if !worth || level_of(n) != 0 || impure(n, &mut HashSet::new()) {
+        return false;
+    }
+    fn push_bound(b: &'static Bound, bound: &mut Vec<Name>) {
+        if let Some(ns) = &b.names {
+            bound.extend(ns.iter().copied());
+        }
+        if let Some(ns) = &b.tuple {
+            bound.extend(ns.iter().copied());
+        }
+    }
+    fn closed(n: N, sc: &Rc<Sc>, bound: &mut Vec<Name>, in_except: bool) -> bool {
+        let mark = bound.len();
+        let ok = match &n.e {
+            E::At => in_except,
+            E::StepRef | E::AssumeProve | E::TQuant { .. } => false,
+            E::App { name, args, sel, r, .. } => {
+                sel.is_none()
+                    && match r.get() {
+                        Res::Local => bound.contains(name) || matches!(lookup(sc, *name), Found::Const(_)),
+                        Res::Decl(dc) => !dc.is_var && dc.subst.get().is_none() && dc.arity == 0,
+                        Res::Def(d) => {
+                            let d = d.resolved();
+                            d.inst.is_none()
+                                && (d.builtin.get().is_some() || crate::modules::def_level(d) == 0)
+                        }
+                        Res::None => false,
+                    }
+                    && args.iter().all(|a| closed(a, sc, bound, in_except))
+            }
+            E::Quant { bounds, body, .. } | E::FnDef { bounds, body, .. } => {
+                let sets = bounds.iter().all(|b| b.set.as_ref().map_or(false, |s| closed(s, sc, bound, in_except)));
+                if let E::FnDef { recname: Some(rn), .. } = &n.e {
+                    bound.push(*rn);
+                }
+                for b in bounds {
+                    push_bound(b, bound);
+                }
+                sets && closed(body, sc, bound, in_except)
+            }
+            E::SetMap { e, bounds } => {
+                let sets = bounds.iter().all(|b| b.set.as_ref().map_or(false, |s| closed(s, sc, bound, in_except)));
+                for b in bounds {
+                    push_bound(b, bound);
+                }
+                sets && closed(e, sc, bound, in_except)
+            }
+            E::Choose { bound: b, body } | E::SetFilter { bound: b, pred: body } => {
+                let set = b.set.as_ref().map_or(false, |s| closed(s, sc, bound, in_except));
+                push_bound(b, bound);
+                set && closed(body, sc, bound, in_except)
+            }
+            E::Lambda { params, body } => {
+                bound.extend(params.iter().map(|p| p.name));
+                closed(body, sc, bound, in_except)
+            }
+            E::Let { defs, body } => {
+                let mut all = true;
+                for d in defs {
+                    match d {
+                        LetDef::Inst(_) => all = false,
+                        LetDef::Def(d) => {
+                            bound.push(d.name);
+                            let m2 = bound.len();
+                            bound.extend(d.params.iter().map(|p| p.name));
+                            all = all && closed(&d.body, sc, bound, in_except);
+                            bound.truncate(m2);
+                        }
+                    }
+                }
+                all && closed(body, sc, bound, in_except)
+            }
+            E::Except { base, updates } => {
+                closed(base, sc, bound, in_except)
+                    && updates.iter().all(|(path, val)| {
+                        path.iter().all(|p| closed(p, sc, bound, in_except)) && closed(val, sc, bound, true)
+                    })
+            }
+            _ => {
+                let mut all = true;
+                for_children(n, &mut |c| {
+                    if all && !closed(c, sc, bound, in_except) {
+                        all = false;
+                    }
+                });
+                all
+            }
+        };
+        bound.truncate(mark);
+        ok
+    }
+    closed(n, sc, &mut Vec::new(), false)
+}
+
+/// Conservative bitmask of state variables (`0..128`) that evaluating pure state-level expression `n`
+/// can possibly read. Returns `None` if anything dynamic, impure, instantiated, primed, or `>= 128`
+/// is reachable (caller must then treat the expression as reading ALL variables: `u128::MAX`).
+fn var_reads(n: N, seen: &mut HashSet<usize>) -> Option<u128> {
+    let mut mask = 0u128;
+    match &n.e {
+        E::Op(K::Prime | K::Enabled | K::Unchanged | K::Cdot | K::BoxAct | K::AngleAct | K::Always | K::Eventually | K::LeadsTo | K::Wf | K::Sf | K::Guarantee, _) => {
+            return None;
+        }
+        E::TQuant { .. } | E::StepRef | E::AssumeProve => return None,
+        E::Let { defs, .. } => {
+            if defs.iter().any(|d| matches!(d, LetDef::Inst(_))) {
+                return None;
+            }
+        }
+        E::App { r, sel, .. } => {
+            if sel.is_some() {
+                return None;
+            }
+            match r.get() {
+                Res::Decl(d) => {
+                    if let Some(sd) = d.subst.get() {
+                        mask |= var_reads_def(sd, seen)?;
+                    } else if d.is_var {
+                        let idx = d.idx.get();
+                        if idx < 0 || idx >= 128 {
+                            return None;
+                        }
+                        mask |= 1u128 << (idx as u32);
+                    }
+                }
+                Res::Def(d) => {
+                    mask |= var_reads_def(d, seen)?;
+                }
+                Res::Local => {}
+                Res::None => return None,
+            }
+        }
+        _ => {}
+    }
+    let mut ok = true;
+    for_children(n, &mut |c| {
+        if ok {
+            match var_reads(c, seen) {
+                Some(m) => mask |= m,
+                None => ok = false,
+            }
+        }
+    });
+    if ok { Some(mask) } else { None }
+}
+
+fn var_reads_def(d: &'static Def, seen: &mut HashSet<usize>) -> Option<u128> {
+    let d = d.over.get().unwrap_or(d);
+    if d.inst.is_some() {
+        return None;
+    }
+    if let Some(bi) = d.builtin.get() {
+        return if pure_builtin(d) || matches!(bi.f, BFn::Const(_) | BFn::Table(..)) { Some(0) } else { None };
+    }
+    if !seen.insert(d as *const Def as usize) {
+        return Some(0);
+    }
+    match d.body.get() {
+        Some(b) => var_reads(b, seen),
+        None => None,
+    }
+}
+
+/// Flattens top-level conjunctions (`A /\ B`) through pure parameterless non-instantiated definitions
+/// so invariant dependency slicing can skip unchanged conjuncts (e.g., individual `TypeOK` clauses).
+fn collect_conjuncts(n: N, stack: &mut Vec<usize>, out: &mut Vec<N>) {
+    match &n.e {
+        E::Op(K::And, items) => {
+            for x in items {
+                collect_conjuncts(x, stack, out);
+            }
+        }
+        E::App { args, sel: None, r, .. } if args.is_empty() => {
+            if let Res::Def(d) = r.get() {
+                let d = d.over.get().unwrap_or(d);
+                let id = d as *const Def as usize;
+                if d.builtin.get().is_none() && d.inst.is_none() && d.params.is_empty() && !stack.contains(&id) {
+                    if let Some(b) = d.body.get() {
+                        stack.push(id);
+                        collect_conjuncts(b, stack, out);
+                        stack.pop();
+                        return;
+                    }
+                }
+            }
+            out.push(n);
+        }
+        _ => out.push(n),
+    }
+}
+
 // ---------- the compiler ----------
 struct Comp {
     nslots: usize,
@@ -833,12 +1037,36 @@ impl Comp {
         self.shape_ok = false;
         self.dshape = None;
         self.dshape_ok = false;
+        let foldable = is_foldable_const(n, sc);
         let ce = self.expr0(n, sc);
         if !std::mem::replace(&mut self.shape_ok, false) {
             self.shape = None;
         }
         if !std::mem::replace(&mut self.dshape_ok, false) {
             self.dshape = None;
+        }
+        if foldable && self.shape.is_none() && self.dshape.is_none() {
+            let cell: OnceCell<Value> = OnceCell::new();
+            return Box::new(move |cx| {
+                if let Some(v) = cell.get() {
+                    return Ok(v.clone());
+                }
+                let v = ce(cx)?;
+                if !crate::eval::captures_ctx(&v) {
+                    let _ = cell.set(v.clone());
+                } else if let Value::Set(fs) = &v {
+                    if let SetK::Filter(f) = &fs.k {
+                        if f.s.enumerable() && matches!(f.s.size(), Ok(sz) if sz <= 1024) {
+                            if let Ok(e) = fs.elems() {
+                                let mat = SetV::of(e.to_vec());
+                                let _ = cell.set(mat.clone());
+                                return Ok(mat);
+                            }
+                        }
+                    }
+                }
+                Ok(v)
+            });
         }
         ce
     }
@@ -1173,6 +1401,19 @@ impl Comp {
                         }
                     };
                     Ok(Value::Record(Rc::new(RecordV::new(sh.names.clone(), vals))))
+                })
+            }
+            E::RecSet(fields) => {
+                let mut idx: Vec<usize> = (0..fields.len()).collect();
+                idx.sort_by_key(|&i| fields[i].0 .0);
+                let names: Rc<Vec<StrId>> = Rc::new(idx.iter().map(|&i| fields[i].0).collect());
+                let ces: Vec<CE> = idx.iter().map(|&i| self.expr(&fields[i].1, sc)).collect();
+                Box::new(move |cx| {
+                    let mut sets = Vec::with_capacity(ces.len());
+                    for c in &ces {
+                        sets.push(as_set(c(cx)?)?);
+                    }
+                    Ok(Value::Set(Rc::new(SetV::new(SetK::RecSet(names.clone(), sets)))))
                 })
             }
             E::Except { base, updates } => {
@@ -1735,6 +1976,60 @@ impl Comp {
                     }
                 })
             }
+            K::Subseteq => {
+                let (x, y) = (self.expr(&a[0], sc), self.expr(&a[1], sc));
+                Box::new(move |cx| {
+                    let (mut xs, mut ys) = (as_set(x(cx)?)?, as_set(y(cx)?)?);
+                    loop {
+                        let (bx, by) = match (&xs.k, &ys.k) {
+                            (SetK::Subset(bx), SetK::Subset(by)) => (bx.clone(), by.clone()),
+                            _ => break,
+                        };
+                        xs = bx;
+                        ys = by;
+                    }
+                    if !xs.enumerable() {
+                        return bail();
+                    }
+                    if Rc::ptr_eq(&xs, &ys) {
+                        return Ok(Value::Bool(true));
+                    }
+                    if let (SetK::Interval(l1, h1), SetK::Interval(l2, h2)) = (&xs.k, &ys.k) {
+                        return Ok(Value::Bool(h1 < l1 || (l1 >= l2 && h1 <= h2)));
+                    }
+                    for e in xs.elems()? {
+                        if !ys.contains(e)? {
+                            return Ok(Value::Bool(false));
+                        }
+                    }
+                    Ok(Value::Bool(true))
+                })
+            }
+            K::FnSet => {
+                let (d, r) = (self.expr(&a[0], sc), self.expr(&a[1], sc));
+                Box::new(move |cx| {
+                    let d = as_set(d(cx)?)?;
+                    let r = as_set(r(cx)?)?;
+                    Ok(Value::Set(Rc::new(SetV::new(SetK::FcnSet(d, r)))))
+                })
+            }
+            K::Cross => {
+                let ces: Vec<CE> = a.iter().map(|x| self.expr(x, sc)).collect();
+                Box::new(move |cx| {
+                    let mut sets = Vec::with_capacity(ces.len());
+                    for c in &ces {
+                        sets.push(as_set(c(cx)?)?);
+                    }
+                    Ok(Value::Set(Rc::new(SetV::new(SetK::Cross(sets)))))
+                })
+            }
+            K::Powerset => {
+                let b = self.expr(&a[0], sc);
+                Box::new(move |cx| {
+                    let b = as_set(b(cx)?)?;
+                    Ok(Value::Set(Rc::new(SetV::new(SetK::Subset(b)))))
+                })
+            }
             _ => self.fallback(n, sc),
         }
     }
@@ -1928,6 +2223,7 @@ impl Comp {
                             E::App { name, args, sel, r, .. } if args.is_empty() => match r.get() {
                                 Res::Local if sel.is_none() && matches!(lookup(sc, *name), Found::Slot(_) | Found::Const(_)) => self.guard(n, sc),
                                 Res::Decl(d) if sel.is_none() && d.subst.get().is_none() => self.guard(n, sc),
+                                Res::Def(_) if sel.is_none() && primeless(n, &mut HashSet::new()) => self.guard(n, sc),
                                 _ => fb_act(n, sc),
                             },
                             _ => self.guard(n, sc),
@@ -1936,13 +2232,13 @@ impl Comp {
                 }
                 K::Unchanged => {
                     let mut idxs = vec![];
-                    if !self.unchanged_vars(&a[0], &mut idxs, 0) || idxs.len() > 32 {
+                    if !self.unchanged_vars(&a[0], &mut idxs, 0) || idxs.len() > 128 {
                         return fb_act(n, sc);
                     }
-                    let mut seen: u64 = 0;
+                    let mut seen: u128 = 0;
                     let distinct = idxs.iter().all(|&i| {
-                        let fresh = i < 64 && seen & (1 << i) == 0;
-                        seen |= 1 << (i & 63);
+                        let fresh = i < 128 && (seen & (1u128 << i)) == 0;
+                        seen |= 1u128 << (i & 127);
                         fresh
                     });
                     Box::new(move |cx, k| {
@@ -1973,7 +2269,7 @@ impl Comp {
                             // (a comparison with the next state: not something an entry describes)
                             cx.rec.borrow_mut().bad = true;
                         }
-                        let mut set: u32 = 0;
+                        let mut set: u128 = 0;
                         let mut r: R<()> = Ok(());
                         let mut go_on = true;
                         for (j, &i) in idxs.iter().enumerate() {
@@ -1987,7 +2283,7 @@ impl Comp {
                                 }
                                 cx.nxt.set(i, v);
                                 ev.n_assigned.set(ev.n_assigned.get() + 1);
-                                set |= 1 << j;
+                                set |= 1u128 << j;
                             } else {
                                 match val_eq(&cx.nxt.get(i), &cx.cur.get(i)) {
                                     Ok(true) => {}
@@ -2007,7 +2303,7 @@ impl Comp {
                             r = k();
                         }
                         for j in (0..idxs.len()).rev() {
-                            if set & (1 << j) != 0 {
+                            if (set & (1u128 << j)) != 0 {
                                 cx.nxt.clear(idxs[j] as usize);
                             }
                         }
@@ -2571,10 +2867,127 @@ pub struct ActPlan {
     frame: StateRef,
     use_: Usage,
 }
-pub struct PredPlan {
+pub struct ConjPlan {
     run: CE,
+    reads: u128,
+}
+pub struct PredPlan {
+    conjuncts: Vec<ConjPlan>,
+    all_reads: u128,
     frame: StateRef,
     use_: Usage,
+}
+/// Standalone compiled state predicate (used by liveness checking).
+pub struct LivePred {
+    run: CE,
+    frame: StateRef,
+    blank: StateRef,
+    fallbacks: Cell<u64>,
+    rec_on: Cell<bool>,
+    rec: RefCell<Rec>,
+    meas: Meas,
+    nv: i64,
+}
+impl LivePred {
+    #[inline]
+    pub fn eval(&self, ev: &Evaluator, s: &StateData) -> Option<bool> {
+        let cx = Cx {
+            ev,
+            f: &self.frame,
+            cur: s,
+            nxt: &self.blank,
+            nv: self.nv,
+            fallbacks: &self.fallbacks,
+            cache: None,
+            rec_on: &self.rec_on,
+            rec: &self.rec,
+            cache_always: false,
+            meas: &self.meas,
+        };
+        match (self.run)(&cx) {
+            Ok(Value::Bool(b)) => Some(b),
+            _ => None,
+        }
+    }
+}
+/// Standalone compiled action for `ENABLED <<A>>_v` in liveness checking.
+pub struct LiveAct {
+    run: AE,
+    frame: StateRef,
+    fallbacks: Cell<u64>,
+    rec_on: Cell<bool>,
+    rec: RefCell<Rec>,
+    meas: Meas,
+    nv: i64,
+}
+impl LiveAct {
+    pub fn run_enabled(&self, ev: &Evaluator, s: &StateData, nxt: &StateData, k: &mut dyn FnMut() -> R<()>) -> R<()> {
+        let cx = Cx {
+            ev,
+            f: &self.frame,
+            cur: s,
+            nxt,
+            nv: self.nv,
+            fallbacks: &self.fallbacks,
+            cache: None,
+            rec_on: &self.rec_on,
+            rec: &self.rec,
+            cache_always: false,
+            meas: &self.meas,
+        };
+        (self.run)(&cx, k)
+    }
+}
+pub fn compile_live_pred(e: N, ctx: &C, nv: usize) -> Option<LivePred> {
+    if !enabled() {
+        return None;
+    }
+    let mut seen = HashSet::new();
+    if impure(e, &mut seen) || level_of(e) > 1 {
+        return None;
+    }
+    let mut c = Comp::new(false, 0);
+    let (root, clear) = root_scope(ctx, &mut c, &mut seen)?;
+    let run = with_clear(clear, c.expr(e, &root));
+    Some(LivePred {
+        run,
+        frame: StateData::blank(c.nslots.max(1)),
+        blank: StateData::blank(nv),
+        fallbacks: Cell::new(0),
+        rec_on: Cell::new(false),
+        rec: RefCell::new(Rec::default()),
+        meas: Meas::new(),
+        nv: nv as i64,
+    })
+}
+pub fn compile_live_act(e: N, ctx: &C, nv: usize) -> Option<LiveAct> {
+    if !enabled() {
+        return None;
+    }
+    let mut seen = HashSet::new();
+    if impure(e, &mut seen) {
+        return None;
+    }
+    let mut c = Comp::new(false, 0);
+    let (root, clear) = root_scope(ctx, &mut c, &mut seen)?;
+    let body = c.act(e, &root);
+    let run: AE = if clear.is_empty() {
+        body
+    } else {
+        Box::new(move |cx, k| {
+            run_pre(&clear, cx);
+            body(cx, k)
+        })
+    };
+    Some(LiveAct {
+        run,
+        frame: StateData::blank(c.nslots.max(1)),
+        fallbacks: Cell::new(0),
+        rec_on: Cell::new(false),
+        rec: RefCell::new(Rec::default()),
+        meas: Meas::new(),
+        nv: nv as i64,
+    })
 }
 /// Compiled code that mostly hands over to the tree-walker costs more than the tree-walker alone (a
 /// context is rebuilt for every fallback). Such a plan is switched off after a trial; the result is the
@@ -2680,6 +3093,7 @@ pub fn compile(model: &crate::model::Model) -> Plans {
     }
     let with_cache = cache_on;
     cache_on = false; // (invariants are not cached)
+    let can_slice = model.vars.len() <= 128;
     let mut invariants = vec![];
     for p in &model.invariants {
         let mut seen = HashSet::new();
@@ -2693,8 +3107,32 @@ pub fn compile(model: &crate::model::Model) -> Plans {
                 continue;
             }
         };
-        let run = with_clear(clear, c.expr(p.e, &root));
-        invariants.push(Some(PredPlan { run, frame: StateData::blank(c.nslots.max(1)), use_: Usage::default() }));
+        if can_slice && p.ctx.is_none() && clear.is_empty() {
+            let mut raw = Vec::new();
+            collect_conjuncts(p.e, &mut Vec::new(), &mut raw);
+            let mut conjuncts = Vec::with_capacity(raw.len());
+            let mut all_reads = 0u128;
+            for node in raw {
+                let reads = var_reads(node, &mut HashSet::new()).unwrap_or(u128::MAX);
+                all_reads |= reads;
+                let run = c.expr(node, &root);
+                conjuncts.push(ConjPlan { run, reads });
+            }
+            invariants.push(Some(PredPlan { conjuncts, all_reads, frame: StateData::blank(c.nslots.max(1)), use_: Usage::default() }));
+        } else {
+            let reads = if can_slice && p.ctx.is_none() {
+                var_reads(p.e, &mut HashSet::new()).unwrap_or(u128::MAX)
+            } else {
+                u128::MAX
+            };
+            let run = with_clear(clear, c.expr(p.e, &root));
+            invariants.push(Some(PredPlan {
+                conjuncts: vec![ConjPlan { run, reads }],
+                all_reads: reads,
+                frame: StateData::blank(c.nslots.max(1)),
+                use_: Usage::default(),
+            }));
+        }
     }
     Plans {
         actions,
@@ -2734,29 +3172,55 @@ impl Plans {
         }
         Some(r)
     }
-    /// The value of invariant `i` in `s` (the evaluator's current state), or None for the tree-walker to decide.
-    pub fn run_invariant(&self, ev: &Evaluator, i: usize, s: &StateData, nv: usize) -> Option<bool> {
+    /// The value of invariant `i` in `s` given that its parent passed all invariants and differed
+    /// only on variables in `changed_mask` (`u128::MAX` disables slicing). Returns `None` for the
+    /// tree-walker to decide (including on any evaluation error, preserving exact TLC diagnostics).
+    pub fn run_invariant_masked(&self, ev: &Evaluator, i: usize, s: &StateRef, nv: usize, changed_mask: u128) -> Option<bool> {
         let p = match &self.invariants[i] {
-            Some(p) if !p.use_.off.get() => p,
-            _ => {
+            Some(p) => p,
+            None => {
                 self.n.uncompiled.set(self.n.uncompiled.get() + 1);
                 return None;
             }
         };
+        // Soundness: every pure state-level invariant whose read variables are untouched relative to
+        // a valid parent state `s_parent` is guaranteed to return `Ok(true)` again.
+        if changed_mask != u128::MAX && (p.all_reads & changed_mask) == 0 {
+            self.n.compiled.set(self.n.compiled.get() + 1);
+            return Some(true);
+        }
+        if p.use_.off.get() {
+            self.n.uncompiled.set(self.n.uncompiled.get() + 1);
+            return None;
+        }
+        ev.set_state(s, None);
+        ev.init_mode.set(false);
+        ev.prime_depth.set(0);
+        ev.call_depth.set(0);
+        ev.n_assigned.set(0);
         let cx = Cx { ev, f: &p.frame, cur: s, nxt: &self.blank, nv: nv as i64, fallbacks: &self.n.fallbacks, cache: None, rec_on: &self.rec_on, rec: &self.rec, cache_always: self.cache_always, meas: &self.meas };
         let f0 = self.n.fallbacks.get();
-        let r = (p.run)(&cx);
-        p.use_.note(self.n.fallbacks.get() - f0);
-        match r {
-            Ok(Value::Bool(b)) => {
-                self.n.compiled.set(self.n.compiled.get() + 1);
-                Some(b)
+        for conj in &p.conjuncts {
+            if changed_mask != u128::MAX && (conj.reads & changed_mask) == 0 {
+                continue;
             }
-            _ => {
-                self.n.redone.set(self.n.redone.get() + 1);
-                None
+            match (conj.run)(&cx) {
+                Ok(Value::Bool(true)) => {}
+                Ok(Value::Bool(false)) => {
+                    p.use_.note(self.n.fallbacks.get() - f0);
+                    self.n.compiled.set(self.n.compiled.get() + 1);
+                    return Some(false);
+                }
+                _ => {
+                    p.use_.note(self.n.fallbacks.get() - f0);
+                    self.n.redone.set(self.n.redone.get() + 1);
+                    return None;
+                }
             }
         }
+        p.use_.note(self.n.fallbacks.get() - f0);
+        self.n.compiled.set(self.n.compiled.get() + 1);
+        Some(true)
     }
     /// To be called before each state is expanded (the step cache measures the time between such calls).
     #[inline]

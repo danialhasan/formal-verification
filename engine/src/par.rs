@@ -725,8 +725,8 @@ fn expand(ck: &Checker, s: &StateRef, sb: &[u8], lvl: u32, fps: &FpSet, local: &
         for i in 0..acts.len() {
             let row = &scratch.rows[i * nv..(i + 1) * nv];
             level.set(lvl as i64 + 1);
-            let fp = match ck.row_fingerprint(s, &scratch.terms, row) {
-                Ok(fp) => fp,
+            let (fp, changed_mask) = match ck.row_fingerprint_mask(s, &scratch.terms, row) {
+                Ok(x) => x,
                 Err(_) => return Some(Event::Check),
             };
             let candidate = fps.get(fp).is_none() && local.put(fp, 0).is_none();
@@ -739,7 +739,7 @@ fn expand(ck: &Checker, s: &StateRef, sb: &[u8], lvl: u32, fps: &FpSet, local: &
                 if !m.invariants.is_empty() {
                     let t = StateData::new(row.to_vec());
                     for ii in 0..m.invariants.len() {
-                        if !matches!(ck.eval_invariant(ii, &t), Ok(true)) {
+                        if !matches!(ck.eval_invariant_masked(ii, &t, changed_mask), Ok(true)) {
                             return Some(Event::Check);
                         }
                     }
@@ -801,9 +801,10 @@ fn expand(ck: &Checker, s: &StateRef, sb: &[u8], lvl: u32, fps: &FpSet, local: &
                 out.ent.push(Ent { fp: word, act, kind, len: (out.bytes.len() - mark) as u32 });
             }
         }
-        if unseen {
+        if unseen && !m.invariants.is_empty() {
+            let changed_mask = ck.changed_mask(s, t);
             for ii in 0..m.invariants.len() {
-                if !matches!(ck.eval_invariant(ii, t), Ok(true)) {
+                if !matches!(ck.eval_invariant_masked(ii, t, changed_mask), Ok(true)) {
                     return Some(Event::Check);
                 }
             }
@@ -1056,7 +1057,8 @@ impl Par {
         if !self.off && crate::eval::WORKERS.load(Ordering::Relaxed) < 2 {
             self.give_up(ck, events, "the specification reads TLCGet(\"config\")");
         }
-        if self.off || n < self.cfg.min_frontier || !(self.cfg.eager || ck.ev.host.borrow().now_ms() - self.t0 >= 50.0) {
+        let large_frontier = n >= self.cfg.min_frontier.saturating_mul(16).max(1024);
+        if self.off || n < self.cfg.min_frontier || !(self.cfg.eager || large_frontier || ck.ev.host.borrow().now_ms() - self.t0 >= 50.0) {
             return false;
         }
         if self.engine.is_none() {

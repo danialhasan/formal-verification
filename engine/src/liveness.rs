@@ -115,8 +115,11 @@ pub struct Liveness<'a, 'b> {
     e_to: Vec<u32>,
     e_act: Vec<i32>,
     e_state: Option<Vec<Option<StateRef>>>,
-    state_cache: HashMap<usize, Vec<u8>>,
-    edge_cache: HashMap<usize, Vec<u8>>,
+    state_cache: Vec<Vec<u8>>,
+    edge_cache: Vec<Vec<u8>>,
+    compiled_preds: Vec<Option<crate::compile::LivePred>>,
+    compiled_acts: Vec<Option<crate::compile::LiveAct>>,
+    enabled_nxt: Option<StateRef>,
     groups: Option<Vec<Group>>,
     pub tautology: bool,
 }
@@ -134,8 +137,11 @@ impl<'a, 'b> Liveness<'a, 'b> {
             e_to: vec![],
             e_act: vec![],
             e_state: None,
-            state_cache: HashMap::new(),
-            edge_cache: HashMap::new(),
+            state_cache: vec![],
+            edge_cache: vec![],
+            compiled_preds: vec![],
+            compiled_acts: vec![],
+            enabled_nxt: None,
             groups: None,
             tautology: false,
         }
@@ -439,19 +445,97 @@ impl<'a, 'b> Liveness<'a, 'b> {
         }
     }
 
-    fn eval_atom(&self, id: usize, s: &StateRef, t: Option<&StateRef>) -> R<bool> {
-        let a = &self.atoms[id];
+    fn compile_atoms(&mut self) {
+        let nv = self.model.vars.len();
+        self.compiled_preds.clear();
+        self.compiled_acts.clear();
+        self.state_cache = vec![Vec::new(); self.atoms.len()];
+        self.edge_cache = vec![Vec::new(); self.atoms.len()];
+        self.enabled_nxt = Some(StateData::blank(nv));
+        for a in &self.atoms {
+            match &a.kind {
+                AtomKind::Expr(e) => {
+                    self.compiled_preds.push(crate::compile::compile_live_pred(e, &a.ctx, nv));
+                    self.compiled_acts.push(None);
+                }
+                AtomKind::EnabledAngle(act, _) => {
+                    self.compiled_preds.push(None);
+                    // Only compile when there is no enclosing instance environment (matching enabled_by)
+                    let plan = if base_of(&a.ctx).is_none() {
+                        crate::compile::compile_live_act(act, &a.ctx, nv)
+                    } else {
+                        None
+                    };
+                    self.compiled_acts.push(plan);
+                }
+                AtomKind::Angle(_, _) => {
+                    self.compiled_preds.push(None);
+                    self.compiled_acts.push(None);
+                }
+            }
+        }
+    }
+
+    fn eval_atom(&mut self, id: usize, s: &StateRef, t: Option<&StateRef>) -> R<bool> {
         let c = self.checker;
-        match &a.kind {
-            AtomKind::Expr(e) => c.eval_pred_at(e, &a.ctx, s, t),
+        match &self.atoms[id].kind {
+            AtomKind::Expr(e) => {
+                if t.is_none() {
+                    if let Some(plan) = self.compiled_preds.get(id).and_then(|x| x.as_ref()) {
+                        self.prime(s, None);
+                        if let Some(b) = plan.eval(c.ev, s) {
+                            return Ok(b);
+                        }
+                    }
+                }
+                c.eval_pred_at(e, &self.atoms[id].ctx, s, t)
+            }
             AtomKind::Angle(act, v) => {
                 // prepare the evaluator exactly as for a predicate, then evaluate <<A>>_v
                 self.prime(s, t);
-                c.ev.eval_angle(act, v, &a.ctx)
+                c.ev.eval_angle(act, v, &self.atoms[id].ctx)
             }
             AtomKind::EnabledAngle(act, v) => {
+                let (act, v) = (*act, *v);
+                if self.compiled_acts.get(id).and_then(|x| x.as_ref()).is_some() {
+                    let nv = self.model.vars.len();
+                    let nxt = match self.enabled_nxt.take() {
+                        Some(b) if Rc::strong_count(&b) == 1 => {
+                            for i in 0..nv {
+                                b.clear(i);
+                            }
+                            b
+                        }
+                        _ => StateData::blank(nv),
+                    };
+                    let ev = c.ev;
+                    ev.set_state(s, Some(&nxt));
+                    ev.init_mode.set(false);
+                    ev.prime_depth.set(0);
+                    ev.call_depth.set(0);
+                    ev.n_assigned.set(-1_000_000_000);
+                    ev.in_enabled.set(ev.in_enabled.get() + 1);
+                    let ctx = &self.atoms[id].ctx;
+                    let plan = self.compiled_acts[id].as_ref().unwrap();
+                    let r = plan.run_enabled(ev, s, &nxt, &mut || {
+                        if !ev.unchanged_val(v, ctx)? {
+                            return Err(Box::new(Fail::Found));
+                        }
+                        Ok(())
+                    });
+                    ev.in_enabled.set(ev.in_enabled.get() - 1);
+                    ev.set_state(s, None);
+                    if Rc::strong_count(&nxt) == 1 {
+                        self.enabled_nxt = Some(nxt);
+                    }
+                    match r {
+                        Ok(()) => return Ok(false),
+                        Err(e) if matches!(*e, Fail::Found) => return Ok(true),
+                        Err(_) => {} // fall back to tree-walker for exact error semantics
+                    }
+                }
                 self.prime(s, t);
-                c.ev.enabled_angle(act, v, &a.ctx)
+                c.ev.enabled_angle(act, v, &self.atoms[id].ctx)
             }
         }
     }
@@ -486,15 +570,20 @@ impl<'a, 'b> Liveness<'a, 'b> {
                 Ok(false)
             }
             LE::Atom { id, lvl } => {
+                let id = *id;
                 let c = self.checker;
                 if *lvl <= 1 {
                     let n = self.s;
-                    let hit = self.state_cache.entry(*id).or_insert_with(|| vec![0; n])[s];
+                    if self.state_cache[id].is_empty() {
+                        self.state_cache[id].resize(n, 0);
+                    }
+                    let hit = self.state_cache[id][s];
                     if hit != 0 {
                         return Ok(hit == 2);
                     }
-                    let v = self.eval_atom(*id, &c.states[s], None)?;
-                    self.state_cache.get_mut(id).unwrap()[s] = if v { 2 } else { 1 };
+                    let st = c.states[s].clone();
+                    let v = self.eval_atom(id, &st, None)?;
+                    self.state_cache[id][s] = if v { 2 } else { 1 };
                     return Ok(v);
                 }
                 if e < 0 {
@@ -502,7 +591,10 @@ impl<'a, 'b> Liveness<'a, 'b> {
                 }
                 let e = e as usize;
                 let n = self.e_to.len();
-                let hit = self.edge_cache.entry(*id).or_insert_with(|| vec![0; n])[e];
+                if self.edge_cache[id].is_empty() {
+                    self.edge_cache[id].resize(n, 0);
+                }
+                let hit = self.edge_cache[id][e];
                 if hit != 0 {
                     return Ok(hit == 2);
                 }
@@ -510,8 +602,9 @@ impl<'a, 'b> Liveness<'a, 'b> {
                     Some(t) => t,
                     None => c.states[self.e_to[e] as usize].clone(),
                 };
-                let v = self.eval_atom(*id, &c.states[s], Some(&next))?;
-                self.edge_cache.get_mut(id).unwrap()[e] = if v { 2 } else { 1 };
+                let st = c.states[s].clone();
+                let v = self.eval_atom(id, &st, Some(&next))?;
+                self.edge_cache[id][e] = if v { 2 } else { 1 };
                 Ok(v)
             }
             _ => err("error", "temporal operator in evalLE".into()),
@@ -616,6 +709,7 @@ impl<'a, 'b> Liveness<'a, 'b> {
             return Ok(None);
         }
         self.build_graph();
+        self.compile_atoms();
         for g in &groups {
             if let Some(r) = self.check_group(&g.tf, &g.pems)? {
                 return Ok(Some(r));
@@ -778,7 +872,7 @@ impl<'a, 'b> Liveness<'a, 'b> {
         let p_count = tb.parts.len();
         let s_count = self.s;
         // product nodes: reachable (state, particle) pairs
-        let mut node_id: HashMap<u64, u32> = HashMap::new();
+        let mut node_id: Vec<u32> = vec![u32::MAX; s_count * p_count];
         let mut n_state: Vec<u32> = vec![];
         let mut n_part: Vec<u32> = vec![];
         let mut adj: Vec<Vec<u32>> = vec![];
@@ -802,18 +896,18 @@ impl<'a, 'b> Liveness<'a, 'b> {
         }
         macro_rules! get_node {
             ($s:expr, $p:expr) => {{
-                let k = ($s * p_count + $p) as u64;
-                match node_id.get(&k) {
-                    Some(id) => *id,
-                    None => {
-                        let id = n_state.len() as u32;
-                        node_id.insert(k, id);
-                        n_state.push($s as u32);
-                        n_part.push($p as u32);
-                        adj.push(vec![]);
-                        adj_edge.push(vec![]);
-                        id
-                    }
+                let k = $s * p_count + $p;
+                let existing = node_id[k];
+                if existing != u32::MAX {
+                    existing
+                } else {
+                    let id = n_state.len() as u32;
+                    node_id[k] = id;
+                    n_state.push($s as u32);
+                    n_part.push($p as u32);
+                    adj.push(vec![]);
+                    adj_edge.push(vec![]);
+                    id
                 }
             }};
         }
@@ -1340,6 +1434,7 @@ impl PreparedLiveness {
         live.atoms = std::mem::take(&mut self.atoms);
         live.atom_ids = std::mem::take(&mut self.atom_ids);
         live.build_graph();
+        live.compile_atoms();
         let mut found = Ok(None);
         for g in &self.groups {
             match live.check_group(&g.tf, &g.pems) {

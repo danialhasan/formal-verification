@@ -380,7 +380,7 @@ pub fn check_stack() -> R<()> {
     Ok(())
 }
 
-fn captures_ctx(v: &Value) -> bool {
+pub(crate) fn captures_ctx(v: &Value) -> bool {
     fn set(s: &SetV) -> bool {
         match &s.k {
             SetK::Filter(_) => true,
@@ -475,6 +475,7 @@ pub struct Evaluator {
     pub(crate) at: Name,
     lambda: Name,
     enabled_mark: Name,
+    enabled_buf: RefCell<Option<StateRef>>,
 }
 
 /// The index of the variable an expression names directly: a declared variable used outside any instance
@@ -524,6 +525,7 @@ impl Evaluator {
             at: name("@"),
             lambda: name("LAMBDA"),
             enabled_mark: name("\u{0}enabled"),
+            enabled_buf: RefCell::new(None),
         }));
         EV.with(|c| c.set(Some(e)));
         e
@@ -2106,7 +2108,7 @@ impl Evaluator {
         val_eq(&r?, v0)
     }
 
-    fn unchanged_val(&self, e: N, ctx: &C) -> R<bool> {
+    pub(crate) fn unchanged_val(&self, e: N, ctx: &C) -> R<bool> {
         let v0 = self.eval(e, ctx)?;
         if self.nxt.borrow().is_none() {
             return self.fail("Attempted to evaluate an action where no next state is available.".into(), e);
@@ -2450,13 +2452,28 @@ impl Evaluator {
                 ctx = &marked;
             }
         }
-        let sn = self.nxt.replace(Some(StateData::blank(self.nvars.get())));
+        let nv = self.nvars.get();
+        let buf = match self.enabled_buf.borrow_mut().take() {
+            Some(b) if Rc::strong_count(&b) == 1 && b.with(|v| v.len() == nv) => {
+                for i in 0..nv {
+                    b.clear(i);
+                }
+                b
+            }
+            _ => StateData::blank(nv),
+        };
+        let sn = self.nxt.replace(Some(buf));
         let (im, na, cd) = (self.init_mode.get(), self.n_assigned.get(), self.call_depth.get());
         self.init_mode.set(false);
         self.n_assigned.set(-1_000_000_000); // no all-assigned shortcut inside ENABLED
         self.in_enabled.set(self.in_enabled.get() + 1);
         let r = run(ctx, &mut || Err(Box::new(Fail::Found)));
-        *self.nxt.borrow_mut() = sn;
+        let used = self.nxt.replace(sn);
+        if let Some(b) = used {
+            if Rc::strong_count(&b) == 1 {
+                *self.enabled_buf.borrow_mut() = Some(b);
+            }
+        }
         self.init_mode.set(im);
         self.n_assigned.set(na);
         self.call_depth.set(cd);

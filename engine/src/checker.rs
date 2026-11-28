@@ -594,18 +594,41 @@ impl<'a> Checker<'a> {
         })
     }
     /// The fingerprint of a successor of `s` given as a row of variables (no VIEW, no SYMMETRY): the
-    /// fingerprint of `s` with the terms of the changed variables replaced. Equal to `fingerprint` of the
-    /// state with these variables.
+    /// fingerprint of `s` with the terms of the changed variables replaced. Also returns a conservative
+    /// bitmask of which variables differed from `s` (`u128::MAX` if `nvars > 128`).
     #[inline]
-    pub(crate) fn row_fingerprint(&self, s: &StateRef, pt: &ParentTerms, row: &[Value]) -> R<u64> {
+    pub(crate) fn row_fingerprint_mask(&self, s: &StateRef, pt: &ParentTerms, row: &[Value]) -> R<(u64, u128)> {
         s.with(|pv| {
             let mut sum = pt.sum;
+            let mut mask = if self.nvars > 128 { u128::MAX } else { 0u128 };
             for k in 0..self.nvars {
                 if !same_value(&row[k], &pv[k]) {
                     sum = sum.wrapping_sub(pt.term[k]).wrapping_add(var_term(k, value_word(&row[k])?));
+                    if k < 128 {
+                        mask |= 1u128 << k;
+                    }
                 }
             }
-            Ok(fp_finish(sum))
+            Ok((fp_finish(sum), mask))
+        })
+    }
+    /// Conservative bitmask of variables that differ between parent `s` and successor `t`.
+    /// When a bit `k` is 0, `same_value(&t[k], &s[k])` is guaranteed true.
+    #[inline]
+    pub(crate) fn changed_mask(&self, s: &StateRef, t: &StateRef) -> u128 {
+        if self.nvars > 128 {
+            return u128::MAX;
+        }
+        s.with(|sv| {
+            t.with(|tv| {
+                let mut mask = 0u128;
+                for k in 0..self.nvars {
+                    if !same_value(&tv[k], &sv[k]) {
+                        mask |= 1u128 << k;
+                    }
+                }
+                mask
+            })
         })
     }
 
@@ -1026,16 +1049,11 @@ impl<'a> Checker<'a> {
         Ok(())
     }
 
-    /// An invariant in a state: compiled code when there is some and it succeeds, else the tree-walker.
-    pub(crate) fn eval_invariant(&self, i: usize, s: &StateRef) -> R<bool> {
+    /// An invariant in a state whose parent already satisfied all invariants: skips pure conjuncts
+    /// whose read variables are disjoint from `changed_mask`, falling back to the tree-walker on error.
+    pub(crate) fn eval_invariant_masked(&self, i: usize, s: &StateRef, changed_mask: u128) -> R<bool> {
         if let Some(plans) = &self.plans {
-            let ev = self.ev;
-            ev.set_state(s, None);
-            ev.init_mode.set(false);
-            ev.prime_depth.set(0);
-            ev.call_depth.set(0);
-            ev.n_assigned.set(0);
-            if let Some(b) = plans.run_invariant(ev, i, s, self.nvars) {
+            if let Some(b) = plans.run_invariant_masked(self.ev, i, s, self.nvars, changed_mask) {
                 return Ok(b);
             }
         }
@@ -1133,12 +1151,16 @@ impl<'a> Checker<'a> {
                 self.generated += 1;
                 ev.stats.generated.set(self.generated as i64);
                 let mut known_fp: Option<u64> = None;
+                let mut known_mask: Option<u128> = None;
                 let t = if flat {
                     let row = &rows[i * nv..(i + 1) * nv];
-                    match self.row_fingerprint(&s, &pterms, row) {
+                    match self.row_fingerprint_mask(&s, &pterms, row) {
                         // seen before: nothing else looks at this successor, so no state is built for it
-                        Ok(fp) if self.fps.contains(fp) => continue,
-                        Ok(fp) => known_fp = Some(fp),
+                        Ok((fp, _)) if self.fps.contains(fp) => continue,
+                        Ok((fp, mask)) => {
+                            known_fp = Some(fp);
+                            known_mask = Some(mask);
+                        }
                         Err(_) => {} // reported below, as when every successor is a state
                     }
                     StateData::new(row.to_vec())
@@ -1212,9 +1234,10 @@ impl<'a> Checker<'a> {
                 if let Err(e) = step {
                     return self.error(self.describe_err(&e, true), Some(self.trace_plus(sid, &t, ai, -1)));
                 }
-                if unseen {
+                if unseen && !m.invariants.is_empty() {
+                    let mask = known_mask.unwrap_or_else(|| self.changed_mask(&s, &t));
                     for (ii, inv) in m.invariants.iter().enumerate() {
-                        match self.eval_invariant(ii, &t) {
+                        match self.eval_invariant_masked(ii, &t, mask) {
                             Err(e) => {
                                 let mut r = self.error(format!("Evaluating invariant {} failed.\n{}", inv.name, self.describe_err(&e, false)), Some(self.trace_plus(sid, &t, ai, id)));
                                 r.code = Some(2111);
