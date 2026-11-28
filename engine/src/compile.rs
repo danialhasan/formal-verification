@@ -212,6 +212,28 @@ fn debug_fb(seen: &Cell<bool>, what: &str, node: N) {
     }
 }
 /// Nothing reachable from `n` primes, assigns, or asks what is enabled.
+fn arg_is_primeless(arg_sc: &Rc<Sc>, depth: usize) -> bool {
+    if depth > 16 {
+        return false;
+    }
+    let (node, asc) = match &arg_sc.k {
+        ScK::Arg { node, sc, .. } => (*node, sc),
+        _ => return false,
+    };
+    if !primeless(node, &mut HashSet::new()) {
+        return false;
+    }
+    match &node.e {
+        E::App { name, args, sel: None, r, .. } if args.is_empty() && matches!(r.get(), Res::Local) => match lookup(asc, *name) {
+            Found::Slot(_) | Found::Const(_) => true,
+            Found::Arg(inner) => arg_is_primeless(&inner, depth + 1),
+            _ => false,
+        },
+        E::Num(_) | E::Bool(_) | E::Str(..) => true,
+        _ => false,
+    }
+}
+
 fn primeless(n: N, seen: &mut HashSet<usize>) -> bool {
     match &n.e {
         E::Op(K::Prime | K::Enabled | K::Unchanged | K::Cdot | K::BoxAct | K::AngleAct | K::Always | K::Eventually | K::LeadsTo | K::Wf | K::Sf | K::Guarantee, _) => return false,
@@ -325,7 +347,7 @@ fn pure_builtin(d: &'static Def) -> bool {
 }
 
 /// May evaluating `n` reach an operator with an effect? (Conservative: anything not understood counts.)
-fn impure(n: N, seen: &mut HashSet<usize>) -> bool {
+pub(crate) fn impure(n: N, seen: &mut HashSet<usize>) -> bool {
     let r = impure0(n, seen);
     if r && std::env::var_os("EVERYSTATE_EVAL_DEBUG").is_some() {
         if let E::App { name, r, sel, .. } = &n.e {
@@ -1082,6 +1104,9 @@ struct Comp {
     budget: i64,
     /// set while compiling an expression whose value may depend on the next state
     unstable: bool,
+    /// two-state predicate compilation mode (for liveness `<<A>>_v`): K::Prime reads `cx.nxt`
+    two_state: bool,
+    reading_nxt: bool,
     /// what the expression just compiled is known to build (see `One`); `shape_ok` is set by the cases
     /// of `expr0` that leave a shape for their caller
     shape: Option<One>,
@@ -1374,7 +1399,7 @@ fn var_of(n: N) -> Option<usize> {
 
 impl Comp {
     fn new(cache: bool, plan_id: u32) -> Comp {
-        Comp { nslots: 0, stack: vec![], rec_defs: vec![], budget: 20_000, unstable: false, shape: None, shape_ok: false, dshape: None, dshape_ok: false, cache, top: false, descend: false, cache_slots: vec![], top_slots: vec![], units: 0, unit_stats: vec![], plan_id }
+        Comp { nslots: 0, stack: vec![], rec_defs: vec![], budget: 20_000, unstable: false, two_state: false, reading_nxt: false, shape: None, shape_ok: false, dshape: None, dshape_ok: false, cache, top: false, descend: false, cache_slots: vec![], top_slots: vec![], units: 0, unit_stats: vec![], plan_id }
     }
     /// The compiled bounds of a quantifier and the scope of its body. None when a bound has no set.
     fn bounds(&mut self, bounds: &'static [Bound], sc: &Rc<Sc>) -> Option<(Bnds, Rc<Sc>)> {
@@ -1713,6 +1738,16 @@ impl Comp {
                                 return self.fallback(n, sc);
                             }
                             let idx = idx as usize;
+                            if self.reading_nxt {
+                                self.unstable = true;
+                                return Box::new(move |cx| {
+                                    let v = cx.nxt.get(idx);
+                                    if matches!(v, Value::Undef) {
+                                        return bail();
+                                    }
+                                    Ok(v)
+                                });
+                            }
                             self.dshape = Some(DShape { var: idx, direct: true, prog: Rc::new(|_, _| Ok(true)) });
                             self.dshape_ok = true;
                             return Box::new(move |cx| {
@@ -2838,6 +2873,38 @@ impl Comp {
                     Ok(Value::Set(Rc::new(SetV::new(SetK::Subset(b)))))
                 })
             }
+            K::Prime if self.two_state && !self.reading_nxt => {
+                self.reading_nxt = true;
+                self.unstable = true;
+                let inner = self.expr(&a[0], sc);
+                self.reading_nxt = false;
+                inner
+            }
+            K::Unchanged if self.two_state && !self.reading_nxt => {
+                let mut idxs = vec![];
+                if !self.unchanged_vars(&a[0], &mut idxs, 0) {
+                    return self.fallback(n, sc);
+                }
+                self.unstable = true;
+                Box::new(move |cx| {
+                    for &i in &idxs {
+                        let i = i as usize;
+                        let cv = cx.cur.get(i);
+                        let nv = cx.nxt.get(i);
+                        if matches!(cv, Value::Undef) || matches!(nv, Value::Undef) {
+                            return bail();
+                        }
+                        let eq = match scalar_cmp(&cv, &nv) {
+                            Some(c) => c == std::cmp::Ordering::Equal,
+                            None => val_eq(&cv, &nv)?,
+                        };
+                        if !eq {
+                            return Ok(Value::Bool(false));
+                        }
+                    }
+                    Ok(Value::Bool(true))
+                })
+            }
             _ => self.fallback(n, sc),
         }
     }
@@ -3029,7 +3096,11 @@ impl Comp {
                             // the left side may still denote a primed variable (a parameter, a definition)
                             E::Op(K::Prime, _) | E::Let { .. } => fb_act(n, sc),
                             E::App { name, args, sel, r, .. } if args.is_empty() => match r.get() {
-                                Res::Local if sel.is_none() && matches!(lookup(sc, *name), Found::Slot(_) | Found::Const(_)) => self.guard(n, sc),
+                                Res::Local if sel.is_none() => match lookup(sc, *name) {
+                                    Found::Slot(_) | Found::Const(_) => self.guard(n, sc),
+                                    Found::Arg(arg_sc) if arg_is_primeless(&arg_sc, 0) => self.guard(n, sc),
+                                    _ => fb_act(n, sc),
+                                },
                                 Res::Decl(d) if sel.is_none() && d.subst.get().is_none() => self.guard(n, sc),
                                 Res::Def(_) if sel.is_none() && primeless(n, &mut HashSet::new()) => self.guard(n, sc),
                                 _ => fb_act(n, sc),
@@ -3746,6 +3817,91 @@ impl LiveAct {
         (self.run)(&cx, k)
     }
 }
+/// Standalone compiled two-state action angle `<<A>>_v` for liveness fairness edges.
+pub struct LiveAngle {
+    act_run: CE,
+    v_idxs: Vec<u32>,
+    frame: StateRef,
+    fallbacks: Cell<u64>,
+    rec_on: Cell<bool>,
+    rec: RefCell<Rec>,
+    meas: Meas,
+    nv: i64,
+}
+impl LiveAngle {
+    #[inline]
+    pub fn eval(&self, ev: &Evaluator, s: &StateData, t: &StateData) -> Option<bool> {
+        let cx = Cx {
+            ev,
+            f: &self.frame,
+            cur: s,
+            nxt: t,
+            nv: self.nv,
+            fallbacks: &self.fallbacks,
+            cache: None,
+            rec_on: &self.rec_on,
+            rec: &self.rec,
+            cache_always: false,
+            meas: &self.meas,
+        };
+        match (self.act_run)(&cx) {
+            Ok(Value::Bool(false)) => Some(false),
+            Ok(Value::Bool(true)) => {
+                if std::ptr::eq(s, t) {
+                    return Some(false);
+                }
+                for &i in &self.v_idxs {
+                    let i = i as usize;
+                    let cv = s.get(i);
+                    let nv = t.get(i);
+                    if matches!(cv, Value::Undef) || matches!(nv, Value::Undef) {
+                        return None;
+                    }
+                    let eq = match scalar_cmp(&cv, &nv) {
+                        Some(c) => c == std::cmp::Ordering::Equal,
+                        None => match val_eq(&cv, &nv) {
+                            Ok(b) => b,
+                            Err(_) => return None,
+                        },
+                    };
+                    if !eq {
+                        return Some(true);
+                    }
+                }
+                Some(false)
+            }
+            _ => None,
+        }
+    }
+}
+pub fn compile_live_angle(act: N, v: N, ctx: &C, nv: usize) -> Option<LiveAngle> {
+    if !enabled() {
+        return None;
+    }
+    let mut seen = HashSet::new();
+    if impure(act, &mut seen) || impure(v, &mut seen) || level_of(act) > 2 || level_of(v) > 1 {
+        return None;
+    }
+    let mut c = Comp::new(false, 0);
+    let mut v_idxs = vec![];
+    if !c.unchanged_vars(v, &mut v_idxs, 0) {
+        return None;
+    }
+    let (root, clear) = root_scope(ctx, &mut c, &mut seen)?;
+    c.two_state = true;
+    let act_run = with_clear(clear, c.expr(act, &root));
+    Some(LiveAngle {
+        act_run,
+        v_idxs,
+        frame: StateData::blank(c.nslots.max(1)),
+        fallbacks: Cell::new(0),
+        rec_on: Cell::new(false),
+        rec: RefCell::new(Rec::default()),
+        meas: Meas::new(),
+        nv: nv as i64,
+    })
+}
+
 pub fn compile_live_pred(e: N, ctx: &C, nv: usize) -> Option<LivePred> {
     if !enabled() {
         return None;
