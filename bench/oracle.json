@@ -1,0 +1,97 @@
+{
+  "generated_at": "2026-11-28T18:51:18.056Z",
+  "oracle_engine": "tlc",
+  "tlc_bin": "/Users/danialhasan/.local/bin/tlc",
+  "host": {
+    "arch": "arm64",
+    "platform": "darwin",
+    "cpus": 12,
+    "cpu_model": "Apple M2 Pro"
+  },
+  "models": {
+    "Pipeline36": {
+      "tla": "Pipeline36.tla",
+      "cfg": "Pipeline36.cfg",
+      "kind": "36var-safety+liveness",
+      "perf": true,
+      "status": "ok",
+      "violation_name": null,
+      "exit_code": 0,
+      "generated": 18605,
+      "distinct": 4209,
+      "depth": 28,
+      "tlc_w1_wall_ms": 1159.32,
+      "tlc_w1_rss_mb": 264.14
+    },
+    "Commit": {
+      "tla": "Commit.tla",
+      "cfg": "Commit.cfg",
+      "kind": "distributed-2pc",
+      "perf": true,
+      "status": "ok",
+      "violation_name": null,
+      "exit_code": 0,
+      "generated": 2304538,
+      "distinct": 282251,
+      "depth": 23,
+      "tlc_w1_wall_ms": 5194.54,
+      "tlc_w1_rss_mb": 762.91
+    },
+    "GameOfLife": {
+      "tla": "GameOfLife.tla",
+      "cfg": "GameOfLife.cfg",
+      "kind": "compute-heavy",
+      "perf": true,
+      "status": "ok",
+      "violation_name": null,
+      "exit_code": 0,
+      "generated": 131072,
+      "distinct": 65536,
+      "depth": 1,
+      "tlc_w1_wall_ms": 8612.61,
+      "tlc_w1_rss_mb": 505.63
+    },
+    "Philosophers": {
+      "tla": "Philosophers.tla",
+      "cfg": "Philosophers.cfg",
+      "kind": "concurrency-except",
+      "perf": true,
+      "status": "ok",
+      "violation_name": null,
+      "exit_code": 0,
+      "generated": 524551,
+      "distinct": 128889,
+      "depth": 51,
+      "tlc_w1_wall_ms": 1329.87,
+      "tlc_w1_rss_mb": 303.98
+    },
+    "Queue": {
+      "tla": "Queue.tla",
+      "cfg": "Queue.cfg",
+      "kind": "sequences+constraint",
+      "perf": true,
+      "status": "ok",
+      "violation_name": null,
+      "exit_code": 0,
+      "generated": 87361,
+      "distinct": 44044,
+      "depth": 15,
+      "tlc_w1_wall_ms": 456.21,
+      "tlc_w1_rss_mb": 143.48
+    },
+    "Store": {
+      "tla": "Store.tla",
+      "cfg": "Store.cfg",
+      "kind": "negative-bug-gate",
+      "perf": false,
+      "status": "invariant",
+      "violation_name": "NoLostUpdates",
+      "exit_code": 12,
+      "generated": 13,
+      "distinct": 12,
+      "depth": 5,
+      "tlc_w1_wall_ms": 282.62,
+      "tlc_w1_rss_mb": 98.56
+    }
+  }
+}

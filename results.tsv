@@ -1,0 +1,4 @@
+timestamp	lane	model_family	commit	status	geomean_w1	geomean_auto	geomean_all	pipeline36_w1_ms	pipeline36_auto_ms	commit_w1_ms	gol_w1_ms	gol_auto_ms	peak_rss_mb	auditor_verdict	hypothesis_and_notes
+2026-11-28	baseline-stock	everystate-0.4.1	upstream-0.4.1	BASELINE	1.0000	1.0000	1.0000	88.7	83.0	2029.6	6581.4	6562.3	132.9	ORACLE_EXACT	Stock npm everystate 0.4.1 CLI baseline (median of 3, M2 Pro)
+2026-11-28	baseline-tlc	java-tlc	tlc-2026.11.19	ORACLE	0.2620	0.3350	0.2960	1127.2	807.0	5256.8	8587.8	1914.3	1511.6	GROUND_TRUTH	JVM TLC 2026.11.19 ground-truth oracle (1 run, M2 Pro)
+2026-11-28	main	everystate-local	875466d	BASELINE	1.2662	1.2994	1.2827	53.1	53.0	1930.3	6629.2	6637.0	132.0	ORACLE_EXACT	Local Rust 1.91 fat-LTO build of upstream everystate 875466d (no Node wrapper)

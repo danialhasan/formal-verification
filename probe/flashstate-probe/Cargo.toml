@@ -1,0 +1,11 @@
+[package]
+name = "flashstate-probe"
+version = "0.1.0"
+edition = "2021"
+description = "Physical hardware ceiling probe: u64/u16 bit-packed compiled TLA+ state-space explorer on M2 Pro"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"

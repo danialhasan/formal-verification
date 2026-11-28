@@ -1,0 +1,191 @@
+{
+ "load": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "runs": 5,
+ "min": 1.0,
+ "rows": [
+  {
+   "model": "MCBinarySearch",
+   "cfg": "specifications/LoopInvariance/MCBinarySearch.cfg",
+   "compiled": {
+    "cpuS": 0.916,
+    "rssMb": 120,
+    "distinct": 27953,
+    "generated": 34383,
+    "status": "ok"
+   },
+   "cache": {
+    "cpuS": 0.948,
+    "rssMb": 122,
+    "distinct": 27953,
+    "generated": 34383,
+    "status": "ok"
+   },
+   "ratio": 1.035,
+   "same": true
+  },
+  {
+   "model": "GameOfLife",
+   "cfg": "specifications/GameOfLife/GameOfLife.cfg",
+   "compiled": {
+    "cpuS": 8.489,
+    "rssMb": 36,
+    "distinct": 65536,
+    "generated": 131072,
+    "status": "ok"
+   },
+   "cache": {
+    "cpuS": 8.651,
+    "rssMb": 37,
+    "distinct": 65536,
+    "generated": 131072,
+    "status": "ok"
+   },
+   "ratio": 1.019,
+   "same": true
+  },
+  {
+   "model": "VoteProof",
+   "cfg": "specifications/byzpaxos/VoteProof.cfg",
+   "compiled": {
+    "cpuS": 5.123,
+    "rssMb": 16,
+    "distinct": 6962,
+    "generated": 318877,
+    "status": "ok"
+   },
+   "cache": {
+    "cpuS": 5.214,
+    "rssMb": 18,
+    "distinct": 6962,
+    "generated": 318877,
+    "status": "ok"
+   },
+   "ratio": 1.018,
+   "same": true
+  },
+  {
+   "model": "MCCRDT",
+   "cfg": "specifications/FiniteMonotonic/MCCRDT.cfg",
+   "compiled": {
+    "cpuS": 4.341,
+    "rssMb": 38,
+    "distinct": 25000,
+    "generated": 1350001,
+    "status": "ok"
+   },
+   "cache": {
+    "cpuS": 4.405,
+    "rssMb": 42,
+    "distinct": 25000,
+    "generated": 1350001,
+    "status": "ok"
+   },
+   "ratio": 1.015,
+   "same": true
+  },
+  {
+   "model": "Barriers",
+   "cfg": "specifications/barriers/Barriers.cfg",
+   "compiled": {
+    "cpuS": 1.812,
+    "rssMb": 21,
+    "distinct": 29279,
+    "generated": 104515,
+    "status": "ok"
+   },
+   "cache": {
+    "cpuS": 1.806,
+    "rssMb": 23,
+    "distinct": 29279,
+    "generated": 104515,
+    "status": "ok"
+   },
+   "ratio": 0.997,
+   "same": true
+  },
+  {
+   "model": "YoYoAllGraphs",
+   "cfg": "specifications/YoYo/YoYoAllGraphs.cfg",
+   "compiled": {
+    "cpuS": 2.115,
+    "rssMb": 48,
+    "distinct": 26731,
+    "generated": 48535,
+    "status": "ok"
+   },
+   "cache": {
+    "cpuS": 2.107,
+    "rssMb": 48,
+    "distinct": 26731,
+    "generated": 48535,
+    "status": "ok"
+   },
+   "ratio": 0.996,
+   "same": true
+  },
+  {
+   "model": "MCQuicksort",
+   "cfg": "specifications/LoopInvariance/MCQuicksort.cfg",
+   "compiled": {
+    "cpuS": 2.607,
+    "rssMb": 15,
+    "distinct": 4548,
+    "generated": 11223,
+    "status": "ok"
+   },
+   "cache": {
+    "cpuS": 2.594,
+    "rssMb": 17,
+    "distinct": 4548,
+    "generated": 11223,
+    "status": "ok"
+   },
+   "ratio": 0.995,
+   "same": true
+  },
+  {
+   "model": "SpanTreeRandom",
+   "cfg": "specifications/SpanningTree/SpanTreeRandom.cfg",
+   "compiled": {
+    "cpuS": 2.776,
+    "rssMb": 80,
+    "distinct": 65396,
+    "generated": 1044320,
+    "status": "ok"
+   },
+   "cache": {
+    "cpuS": 2.686,
+    "rssMb": 82,
+    "distinct": 65396,
+    "generated": 1044320,
+    "status": "ok"
+   },
+   "ratio": 0.968,
+   "same": true
+  },
+  {
+   "model": "SimpleRegular",
+   "cfg": "specifications/TeachingConcurrency/SimpleRegular.cfg",
+   "compiled": {
+    "cpuS": 3.308,
+    "rssMb": 178,
+    "distinct": 277726,
+    "generated": 1454776,
+    "status": "ok"
+   },
+   "cache": {
+    "cpuS": 3.099,
+    "rssMb": 178,
+    "distinct": 277726,
+    "generated": 1454776,
+    "status": "ok"
+   },
+   "ratio": 0.937,
+   "same": true
+  }
+ ]
+}

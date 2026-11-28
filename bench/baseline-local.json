@@ -1,0 +1,242 @@
+{
+  "label": "everystate-local-main",
+  "bin": "/Users/danialhasan/OpenResearch/formal-verification/engine/target/release/everystate",
+  "timestamp": "2026-11-28T18:54:16.324Z",
+  "runs_per_model": 3,
+  "workers": [
+    "1",
+    "auto"
+  ],
+  "oracle_parity": "100%_EXACT",
+  "extra_env": {},
+  "metrics": {
+    "w_1": {
+      "total_perf_ms": 9072.13,
+      "pipeline36_ms": 53.06,
+      "geomean_speedup_vs_everystate_041": 1.2662,
+      "peak_rss_mb": 120.58
+    },
+    "w_auto": {
+      "total_perf_ms": 7307.69,
+      "pipeline36_ms": 53.05,
+      "geomean_speedup_vs_everystate_041": 1.2994,
+      "peak_rss_mb": 132.03
+    }
+  },
+  "pipeline36_w1_ms": 53.06,
+  "pipeline36_auto_ms": 53.05,
+  "geomean_speedup_vs_everystate_041": 1.2827,
+  "geomean_speedup_w1": 1.2662,
+  "geomean_speedup_auto": 1.2994,
+  "peak_rss_mb": 132.03,
+  "results": {
+    "1": {
+      "Pipeline36": {
+        "perf": true,
+        "status": "ok",
+        "violation_name": null,
+        "generated": 18605,
+        "distinct": 4209,
+        "depth": 28,
+        "median_wall_ms": 53.06,
+        "all_wall_ms": [
+          353.59,
+          53.06,
+          52.22
+        ],
+        "median_user_ms": 40,
+        "peak_rss_mb": 12.13,
+        "speedup_vs_baseline": 1.6709
+      },
+      "Commit": {
+        "perf": true,
+        "status": "ok",
+        "violation_name": null,
+        "generated": 2304538,
+        "distinct": 282251,
+        "depth": 23,
+        "median_wall_ms": 1930.31,
+        "all_wall_ms": [
+          1928.3,
+          1930.31,
+          1942.11
+        ],
+        "median_user_ms": 1880,
+        "peak_rss_mb": 120.58,
+        "speedup_vs_baseline": 1.0514
+      },
+      "GameOfLife": {
+        "perf": true,
+        "status": "ok",
+        "violation_name": null,
+        "generated": 131072,
+        "distinct": 65536,
+        "depth": 1,
+        "median_wall_ms": 6629.17,
+        "all_wall_ms": [
+          6667.56,
+          6626.29,
+          6629.17
+        ],
+        "median_user_ms": 6540,
+        "peak_rss_mb": 31.92,
+        "speedup_vs_baseline": 0.9928
+      },
+      "Philosophers": {
+        "perf": true,
+        "status": "ok",
+        "violation_name": null,
+        "generated": 524551,
+        "distinct": 128889,
+        "depth": 51,
+        "median_wall_ms": 415.79,
+        "all_wall_ms": [
+          415.79,
+          404.66,
+          423.92
+        ],
+        "median_user_ms": 400,
+        "peak_rss_mb": 44.64,
+        "speedup_vs_baseline": 1.0837
+      },
+      "Queue": {
+        "perf": true,
+        "status": "ok",
+        "violation_name": null,
+        "generated": 87361,
+        "distinct": 44044,
+        "depth": 15,
+        "median_wall_ms": 43.8,
+        "all_wall_ms": [
+          59.84,
+          43.8,
+          43.24
+        ],
+        "median_user_ms": 30,
+        "peak_rss_mb": 16.63,
+        "speedup_vs_baseline": 1.7221
+      },
+      "Store": {
+        "perf": false,
+        "status": "invariant",
+        "violation_name": "NoLostUpdates",
+        "generated": 13,
+        "distinct": 12,
+        "depth": 5,
+        "median_wall_ms": 5.28,
+        "all_wall_ms": [
+          5.77,
+          5.28,
+          4.84
+        ],
+        "median_user_ms": 0,
+        "peak_rss_mb": 4.31,
+        "speedup_vs_baseline": 6.9867
+      }
+    },
+    "auto": {
+      "Pipeline36": {
+        "perf": true,
+        "status": "ok",
+        "violation_name": null,
+        "generated": 18605,
+        "distinct": 4209,
+        "depth": 28,
+        "median_wall_ms": 53.05,
+        "all_wall_ms": [
+          53.05,
+          52.57,
+          53.23
+        ],
+        "median_user_ms": 40,
+        "peak_rss_mb": 12.11,
+        "speedup_vs_baseline": 1.5648
+      },
+      "Commit": {
+        "perf": true,
+        "status": "ok",
+        "violation_name": null,
+        "generated": 2304538,
+        "distinct": 282251,
+        "depth": 23,
+        "median_wall_ms": 432.79,
+        "all_wall_ms": [
+          443.12,
+          426.78,
+          432.79
+        ],
+        "median_user_ms": 3570,
+        "peak_rss_mb": 132.03,
+        "speedup_vs_baseline": 1.0866
+      },
+      "GameOfLife": {
+        "perf": true,
+        "status": "ok",
+        "violation_name": null,
+        "generated": 131072,
+        "distinct": 65536,
+        "depth": 1,
+        "median_wall_ms": 6637.01,
+        "all_wall_ms": [
+          6637.01,
+          6636.59,
+          6652.84
+        ],
+        "median_user_ms": 6550,
+        "peak_rss_mb": 31.95,
+        "speedup_vs_baseline": 0.9887
+      },
+      "Philosophers": {
+        "perf": true,
+        "status": "ok",
+        "violation_name": null,
+        "generated": 524551,
+        "distinct": 128889,
+        "depth": 51,
+        "median_wall_ms": 143.08,
+        "all_wall_ms": [
+          147.54,
+          135.46,
+          143.08
+        ],
+        "median_user_ms": 740,
+        "peak_rss_mb": 54.22,
+        "speedup_vs_baseline": 1.2427
+      },
+      "Queue": {
+        "perf": true,
+        "status": "ok",
+        "violation_name": null,
+        "generated": 87361,
+        "distinct": 44044,
+        "depth": 15,
+        "median_wall_ms": 41.76,
+        "all_wall_ms": [
+          43.13,
+          41.06,
+          41.76
+        ],
+        "median_user_ms": 30,
+        "peak_rss_mb": 16.48,
+        "speedup_vs_baseline": 1.7732
+      },
+      "Store": {
+        "perf": false,
+        "status": "invariant",
+        "violation_name": "NoLostUpdates",
+        "generated": 13,
+        "distinct": 12,
+        "depth": 5,
+        "median_wall_ms": 4.48,
+        "all_wall_ms": [
+          5.23,
+          4.48,
+          4.42
+        ],
+        "median_user_ms": 0,
+        "peak_rss_mb": 4.33,
+        "speedup_vs_baseline": 7.9665
+      }
+    }
+  }
+}

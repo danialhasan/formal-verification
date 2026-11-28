@@ -1,0 +1,8 @@
+{
+  "run_command": "ORX_RUN=1 node bench/bench.mjs --bin engine/target/release/everystate --label orx-run --runs 3 --workers 1,auto --baseline bench/baseline-stock-041.json",
+  "primary_metric": "geomean_speedup_all",
+  "direction": "maximize",
+  "stages": [
+    { "id": "benchmark", "label": "Oracle-Gated Benchmark", "unit": "models" }
+  ]
+}

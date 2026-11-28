@@ -1,0 +1,12 @@
+<view>
+  <stages />
+  <metrics>
+    <metric key="geomean_speedup_all" label="Geomean Speedup (all)" format="0.00x" higher-is-better="true" />
+    <metric key="geomean_speedup_auto" label="Geomean Speedup (auto)" format="0.00x" higher-is-better="true" />
+    <metric key="geomean_speedup_w1" label="Geomean Speedup (w=1)" format="0.00x" higher-is-better="true" />
+    <metric key="total_auto_ms" label="Total Wall (auto)" format="0.0 ms" higher-is-better="false" />
+    <metric key="peak_rss_mb" label="Peak RSS" format="0.0 MB" higher-is-better="false" />
+  </metrics>
+  <bars group="model" metric="speedup_x" label="Per-Model Speedup vs everystate 0.4.1" />
+  <cells row="id" status="status" label="Oracle Parity Matrix" />
+</view>
