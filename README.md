@@ -1,31 +1,35 @@
-# Formal Verification & Fast TLA+ Autoresearch
+# Formal Verification: Fast Bit-Packed TLA+ Model Checker in Rust
 
-[![Open In Colab — GPU Bit-Packed TLA+ BFS](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/danialhasan/formal-verification/blob/main/probe/gpu-bfs/gpu_tla_bfs_colab.ipynb)
+Drop-in, MIT-licensed, TLC-compatible TLA+ model checker in Rust (no Java required), forked from [`mattzcarey/everystate`](https://github.com/mattzcarey/everystate) (`875466d`) and upgraded with an auto-detected finite-domain bit-packed compiler (`engine/src/bitpack.rs`), a frozen Java `TLC` parity oracle, a 16-spec adversarial soundness suite, and a 14-case differential fuzzer.
 
-Personal OpenResearch workspace for engineering and benchmarking a faster, **100%-sound, TLC-compatible TLA+ model checker** in Rust (`engine/`, MIT-licensed fork of [`mattzcarey/everystate`](https://github.com/mattzcarey/everystate) at `875466d`), driven by multi-model autoresearch lanes, a frozen JVM TLC oracle gate, cross-family adversarial soundness auditing, differential fuzzing, and CPU/GPU bit-packed hardware-ceiling probes.
+![Round-3 Benchmark: Bit-Packed Rust TLA+ Engine vs Stock everystate 0.4.1 and Java TLC](bench/round3_benchmark.svg)
 
----
+- **27.8x single-thread / 21.8x multi-thread geometric-mean speedup** over stock `everystate 0.4.1` (**104.8x / 68.6x** faster than Java `TLC` running on the Java Virtual Machine) across the 5-model corpus on Apple M2 Pro.
+- **82.5 ms total wall time** across all 5 performance models (down from `7,367.5 ms` in stock `0.4.1` and `5,692.8 ms` in Java `TLC`), peaking at **818.2x on `GameOfLife` (`8.0 ms`)** and **43.2x on `Commit` (`w=1`)**, using **26.8 MB peak RAM** (**56.3x less memory** than Java `TLC`).
+- **100% exact Java `TLC` parity:** `32/32` adversarial soundness checks (`16` specs x `2` worker modes), `14/14` differential fuzzer cases, `27/27` multi-worker determinism checks, and `21/21` CommunityModules tests, with **4 real compiler soundness bugs caught cold** by blind auditors before merge.
+- **GPU silicon-ceiling probe (`probe/gpu-bfs/`):** `10.90 billion` generated states/sec on a single NVIDIA Tesla T4 GPU [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/danialhasan/formal-verification/blob/main/probe/gpu-bfs/gpu_tla_bfs_colab.ipynb).
 
-## Install & Use (Drop-In TLC-Compatible CLI)
-
-Anyone can install and run this engine today on standard `.tla` + `.cfg` files (no Java required):
+## Install
 
 ```bash
-# Option 1: Install directly from GitHub via Cargo (Rust 1.85+)
-cargo install --git https://github.com/danialhasan/formal-verification --path engine
+# macOS Apple Silicon (Homebrew)
+brew install danialhasan/tap/everystate
 
-# Option 2: Prebuilt macOS Apple Silicon binary (GitHub Releases)
+# macOS Apple Silicon (direct GitHub Release binary)
 curl -fsSL https://github.com/danialhasan/formal-verification/releases/latest/download/everystate-aarch64-apple-darwin.tar.gz | tar -xz -C ~/.local/bin
 
-# Run any TLA+ spec
+# Any platform from source (Rust 1.85+)
+cargo install --git https://github.com/danialhasan/formal-verification --path engine
+
+# Run any TLA+ spec (drop-in TLC CLI flags)
 everystate -workers auto -config MySpec.cfg MySpec.tla
 ```
 
 ---
 
-## Verified Round-3 Performance (`main`, M2 Pro, median of 3 runs, 100% Exact TLC Oracle Parity)
+## Detailed Benchmark Table (Apple M2 Pro, Median of 3, 100% Exact Java `TLC` Parity)
 
-| Model | States (Gen / Dist / Depth) | JVM `tlc` (`w=1` / `auto`) | Stock `everystate 0.4.1` (`w=1` / `auto`) | Round 2 `main` (`w=1` / `auto`) | **Round 3 `main` (Bit-Packed)** (`w=1` / `auto`) | Speedup vs `0.4.1` (`w=1` / `auto`) | Speedup vs JVM `tlc` (`w=1` / `auto`) |
+| Model | States (Gen / Dist / Depth) | Java `TLC` (JVM, `w=1` / `auto`) | Stock `everystate 0.4.1` (`w=1` / `auto`) | Round 2 `main` (`w=1` / `auto`) | **Round 3 `main` (Bit-Packed)** (`w=1` / `auto`) | Speedup vs `0.4.1` (`w=1` / `auto`) | Speedup vs Java `TLC` (`w=1` / `auto`) |
 |---|---|---:|---:|---:|---:|---:|---:|
 | **Pipeline36** *(36 vars, 12 invs, 3 liveness)* | 18,605 / 4,209 / 28 | 1127.2 / 807.0 ms | 88.7 / 83.0 ms | 33.4 / 29.6 ms | **12.3 / 13.7 ms** | **7.21× / 6.05×** | **91.6× / 58.9×** |
 | **Commit** *(2PC, 2.3M transitions)* | 2,304,538 / 282,251 / 23 | 5256.8 / 1662.0 ms | 2029.6 / 470.3 ms | 1721.9 / 343.7 ms | **47.0 / 29.8 ms** | **43.15× / 15.77×** | **111.8× / 55.8×** |
