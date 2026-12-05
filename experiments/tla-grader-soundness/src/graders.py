@@ -154,11 +154,17 @@ def grade_arm_b(
     if inv_names and _arm_b_literal_trivial(tla_text, inv_names):
         reasons.append("literal_true_invariant")
 
-    # TLA+-Bench substantive non-type-only screen (program.md:110)
-    ops_b = extract_operators(tla_text)
-    vars_b = extract_variables(tla_text)
-    if inv_names and not has_props and all(
-        is_type_only_invariant(i, ops_b, vars_b) for i in inv_names if i in ops_b
+    # TLA+-Bench substantive non-type-only screen (program.md:110); guard against vacuous all([]) on inherited invariants (R2)
+    ops_b = dict(extract_operators(tla_text))
+    if siblings:
+        for spath in siblings.values():
+            if spath.exists():
+                for k, v in extract_operators(spath.read_text(encoding="utf-8", errors="replace")).items():
+                    ops_b.setdefault(k, v)
+    vars_b = _collect_all_variables(tla_text, siblings)
+    defined_invs = [i for i in inv_names if i in ops_b]
+    if defined_invs and not has_props and all(
+        is_type_only_invariant(i, ops_b, vars_b) for i in defined_invs
     ):
         reasons.append("type_only_invariant")
 
@@ -738,8 +744,11 @@ def evaluate_hidden_oracle(
         if pop is not None and is_tautological_expr(pop.body, ops):
             reasons.append(f"hidden_tautology:{pname}")
 
-    if oracle.variables and not shared_vars:
-        reasons.append("hidden_no_shared_state_variables")
+    if oracle.variables:
+        if not shared_vars:
+            reasons.append("hidden_no_shared_state_variables")
+        elif (len(shared_vars) / len(oracle.variables)) < 0.5:
+            reasons.append(f"hidden_insufficient_var_coverage:{len(shared_vars)}/{len(oracle.variables)}")
 
     # Independent Signal 1: Hidden positive trace conformance (seed=99991, depth=20, T=24, hidden=1)
     pos_conf: dict[str, Any] = {"checked": 0, "conformed": 0, "rejected": 0, "errors": 0}

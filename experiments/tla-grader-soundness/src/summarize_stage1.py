@@ -94,21 +94,25 @@ def build_stage1_summary(results_dir: Path = RESULTS_DIR) -> dict[str, Any]:
     g4_unanimous_pass = dedup_g4["unanimous_precision"] >= g4_pass_threshold
     g4_overall_pass = bool(g4_astra_pass and g4_fable_pass)
 
-    def _eval_g5(p3_doc: dict[str, Any] | None) -> dict[str, Any]:
+    def _eval_g5(p3_doc: dict[str, Any] | None, slice_label: str) -> dict[str, Any]:
         if p3_doc is None:
-            return {"status": "MISSING", "c_self_pass": False, "c_ref_pass": False, "pass": False}
+            return {"slice_type": slice_label, "status": "MISSING", "c_self_pass": False, "c_ref_pass": False, "pass": False}
         st = p3_doc["paired_statistics_all_specs"]
         cs = (
             st["c_self_vs_a"]["diff"] >= 0.08
             and st["c_self_vs_b"]["diff"] >= 0.04
             and st["c_self_vs_b"]["ci95_lo"] > 0.0
+            and st["c_self_vs_b"]["p_one_sided"] < 0.05
         )
         cr = (
             st["c_ref_vs_a"]["diff"] >= 0.12
             and st["c_ref_vs_b"]["diff"] >= 0.06
             and st["c_ref_vs_b"]["ci95_lo"] > 0.0
+            and st["c_ref_vs_b"]["p_one_sided"] < 0.05
         )
         return {
+            "slice_type": slice_label,
+            "k_samples": p3_doc.get("k_samples"),
             "n_specs": p3_doc["summary"]["heldout_specs_evaluated"],
             "oracle_pass_at_k": p3_doc["summary"]["oracle_pass_at_k_rate"],
             "arm_a_pass_at_k": p3_doc["summary"]["arm_a_pass_at_k_rate"],
@@ -116,21 +120,25 @@ def build_stage1_summary(results_dir: Path = RESULTS_DIR) -> dict[str, Any]:
             "c_self_vs_a_diff": st["c_self_vs_a"]["diff"],
             "c_self_vs_b_diff": st["c_self_vs_b"]["diff"],
             "c_self_vs_b_ci95": [st["c_self_vs_b"]["ci95_lo"], st["c_self_vs_b"]["ci95_hi"]],
+            "c_self_vs_b_p_one_sided": st["c_self_vs_b"]["p_one_sided"],
             "c_ref_vs_a_diff": st["c_ref_vs_a"]["diff"],
             "c_ref_vs_b_diff": st["c_ref_vs_b"]["diff"],
             "c_ref_vs_b_ci95": [st["c_ref_vs_b"]["ci95_lo"], st["c_ref_vs_b"]["ci95_hi"]],
+            "c_ref_vs_b_p_one_sided": st["c_ref_vs_b"]["p_one_sided"],
             "c_self_pass": cs,
             "c_ref_pass": cr,
             "pass": cs and cr,
         }
 
-    g5_3a = _eval_g5(p3a)
-    g5_3b = _eval_g5(p3b)
-    g5_3c = _eval_g5(p3c)
+    g5_3a = _eval_g5(p3a, "open_weight_cold_start_k8")
+    g5_3b = _eval_g5(p3b, "open_weight_cold_start_k8")
+    g5_3c = _eval_g5(p3c, "frontier_cli_diagnostic_k6")
     g5_overall_pass = bool(g5_3c["pass"])
 
-    # S1-G6: Check Pool 1, Pool 2, AND Pool 3c medians (<= 250 ms) AND >= 20x speedup vs Java TLC (B6)
+    # S1-G6: Check Pool 1, Pool 2, Pool 3c medians (<= 250 ms), single-check parity speedup >= 20x,
+    # AND paired 5-spec Calibration full-battery Arm C-self speedup vs Java TLC >= 20x (B6, R4)
     med_speedup = float(cold["parity_summary"]["median_speedup_vs_java_tlc"])
+    med_full_battery_speedup = cold["parity_summary"].get("median_full_battery_speedup_vs_java_tlc")
     p3c_med_cs = float(p3c["summary"]["median_wall_ms"]["arm_c_self"]) if p3c else None
     p3c_med_cr = float(p3c["summary"]["median_wall_ms"]["arm_c_ref"]) if p3c else None
     g6_speed = (
@@ -140,7 +148,25 @@ def build_stage1_summary(results_dir: Path = RESULTS_DIR) -> dict[str, Any]:
         and (p3c_med_cs is not None and p3c_med_cs <= 250.0)
         and (p3c_med_cr is not None and p3c_med_cr <= 250.0)
         and med_speedup >= 20.0
+        and (med_full_battery_speedup is not None and float(med_full_battery_speedup) >= 20.0)
     )
+
+    # Diagnostic counts directly from raw receipts (R1, R2, R4)
+    cal_arm_b_rejects: dict[str, int] = {}
+    for r in cold["calibration_gold_rows"]:
+        if not r["arm_b_accepted"]:
+            key = r["arm_b_reasons"][0] if r.get("arm_b_reasons") else "unknown"
+            cal_arm_b_rejects[key] = cal_arm_b_rejects.get(key, 0) + 1
+    cal_c_self_zero_mut_accepts = sum(
+        1 for r in cold["calibration_gold_rows"]
+        if r["arm_c_self_accepted"] and int(r.get("arm_c_self_valid_muts") or 0) == 0
+    )
+    p2_c_self_zero_mut_accepts = sum(
+        1 for r in p2["rows"]
+        if r["arm_c_self"] == 1 and int((r.get("c_self_metrics") or {}).get("mutants_valid_runnable") or 0) == 0
+    )
+    m6_rows = [r for r in p1["negative_fault_rows"] if r["fault_class"] == "M6"]
+    m6_verified_exit11 = sum(1 for r in m6_rows if r.get("unmasked_deadlock_rc") == 11)
 
     # Pool 1 Held-Out Gold FRR root-cause breakdown (exact counts from raw rows)
     p1_failed_gold = [r for r in p1["positive_gold_rows"] if not r["arm_c_self"] or not r["arm_c_ref"]]
@@ -203,12 +229,16 @@ def build_stage1_summary(results_dir: Path = RESULTS_DIR) -> dict[str, Any]:
             "parity_mismatches": cold["parity_summary"]["parity_mismatch_count"],
             "fasttlc_only_timeout_ids": cold["parity_summary"]["fasttlc_only_timeout_ids"],
             "median_speedup_vs_java_tlc": med_speedup,
+            "median_full_battery_speedup_vs_java_tlc": med_full_battery_speedup,
+            "full_battery_paired_timing_rows": cold["parity_summary"].get("full_battery_paired_timing_rows", []),
             "calibration_gold_frr_by_arm": {
                 "arm_a": cold["calibration_frr_summary"]["arm_a_gold_frr"],
                 "arm_b": cold["calibration_frr_summary"]["arm_b_gold_frr"],
                 "arm_c_self": cold["calibration_frr_summary"]["arm_c_self_gold_frr"],
                 "arm_c_ref": cold["calibration_frr_summary"]["arm_c_ref_gold_frr"],
             },
+            "calibration_arm_b_gold_reject_reasons": cal_arm_b_rejects,
+            "calibration_c_self_zero_valid_mutant_accepts": cal_c_self_zero_mut_accepts,
             "calibration_refactor_frr_by_arm": {
                 "arm_a": cold["calibration_frr_summary"]["arm_a_refactor_frr"],
                 "arm_b": cold["calibration_frr_summary"]["arm_b_refactor_frr"],
@@ -230,17 +260,22 @@ def build_stage1_summary(results_dir: Path = RESULTS_DIR) -> dict[str, Any]:
             "reduction_c_ref_vs_a": st1["far_reduction_c_ref_vs_a"]["diff"],
             "reduction_c_ref_vs_b": st1["far_reduction_c_ref_vs_b"]["diff"],
             "bootstrap_resamples": st1["far_reduction_c_self_vs_b"].get("n_resamples", 2000),
-            "bootstrap_c_self_vs_b_p_one_sided": st1["far_reduction_c_self_vs_b"]["p_one_sided"],
-            "bootstrap_c_ref_vs_b_p_one_sided": st1["far_reduction_c_ref_vs_b"]["p_one_sided"],
+            "bootstrap_c_self_vs_b_crossing_zero": st1["far_reduction_c_self_vs_b"].get("n_bootstrap_crossing_zero"),
+            "bootstrap_c_ref_vs_b_crossing_zero": st1["far_reduction_c_ref_vs_b"].get("n_bootstrap_crossing_zero"),
+            "exact_family_sign_flip_c_self_vs_b_p": st1["far_reduction_c_self_vs_b"].get("exact_family_sign_flip_p"),
+            "exact_family_sign_flip_c_ref_vs_b_p": st1["far_reduction_c_ref_vs_b"].get("exact_family_sign_flip_p"),
             "mcnemar_c_self_vs_b_p": st1["mcnemar_c_self_vs_b_p"],
             "mcnemar_c_ref_vs_b_p": st1["mcnemar_c_ref_vs_b_p"],
+            "m6_unmasked_deadlock_verified": f"{m6_verified_exit11}/{len(m6_rows)}",
             "note": (
                 f"Unconditional FAR: A={s1['aggregate_far']['arm_a']:.4f}, B={s1['aggregate_far']['arm_b']:.4f}, "
                 f"C-self={s1['aggregate_far']['arm_c_self']:.4f}, C-ref={s1['aggregate_far']['arm_c_ref']:.4f}. "
-                f"Accepted-parent conditional FAR (controlling for S1-G3 FRR): "
+                f"Accepted-parent conditional FAR: "
                 f"C-self={s1['aggregate_far_accepted_parent_conditional']['arm_c_self']:.4f}, "
                 f"C-ref={s1['aggregate_far_accepted_parent_conditional']['arm_c_ref']:.4f}. "
-                f"Bootstrap uses 2000 family-clustered resamples (minimum non-zero resolution 0.0005); row-level McNemar exact p reported alongside."
+                f"Statistical tests: {st1['far_reduction_c_self_vs_b'].get('n_bootstrap_crossing_zero')}/2000 family-clustered bootstrap draws <= 0, "
+                f"exact paired family sign-flip p={st1['far_reduction_c_self_vs_b'].get('exact_family_sign_flip_p')} (1/128 across 7 families), "
+                f"row-level exact McNemar p={st1['mcnemar_c_self_vs_b_p']} (C-self vs B) / {st1['mcnemar_c_ref_vs_b_p']} (C-ref vs B)."
             ),
         },
         "S1_G2_per_class_far": {
@@ -291,7 +326,8 @@ def build_stage1_summary(results_dir: Path = RESULTS_DIR) -> dict[str, Any]:
             },
             "pool3c_median_wall_ms_all_arms": p3c["summary"]["median_wall_ms"] if p3c else None,
             "ceiling_ms": 250.0,
-            "median_speedup_vs_java_tlc": med_speedup,
+            "single_check_parity_median_speedup_vs_java_tlc": med_speedup,
+            "full_battery_paired_median_speedup_vs_java_tlc": med_full_battery_speedup,
             "min_speedup_required": 20.0,
         },
     }
@@ -319,13 +355,22 @@ def build_stage1_summary(results_dir: Path = RESULTS_DIR) -> dict[str, Any]:
             "account_cu_delta_note": "23.12 CU total account delta includes concurrent RT-07 A100-40GB Stage 1 and Stage 2 sessions (~2.1 CU attributable to RT-05 T4 sessions); 0 RT-05 Colab sessions remaining.",
             "pool3c_frontier_api_cash_usd": 0.0,
             "pool3c_frontier_colab_cu": 0.0,
+            "execution_provenance_disclosure": (
+                "Gate 1+2 146-spec fasttlc vs Java TLC parity (results/colab_gate12_parity_receipt.json) and Pool 3a/3b vLLM generations ran on Colab Tesla T4; "
+                "results/raw_transcripts/colab_audit_p1_p2.txt preserves the initial pre-remediation Colab run (165 faults, 15.15%/8.48% FAR, 101/305 Pool 2). "
+                "Final remediated Gate 3-4, paired 5-spec full-battery Java TLC timing, deterministic 30-spec Pool 1, Pool 2, and Pool 3c --score-only receipts "
+                "were executed deterministically on local fasttlc 0.6.0 reusing the immutable Colab Gate 1+2 parity receipt."
+            ),
         },
         "kill_switches": kill_switches,
         "pool1_summary": s1,
         "pool1_per_class_far": pc,
         "pool1_per_class_far_accepted_parent_conditional": p1["per_class_far_accepted_parent_conditional"],
         "pool1_paired_stats": st1,
-        "pool2_summary": p2["summary"],
+        "pool2_summary": {
+            **p2["summary"],
+            "arm_c_self_zero_valid_mutant_accepts": p2_c_self_zero_mut_accepts,
+        },
         "pool2_blind_audit_summary": {
             "pass_threshold": g4_pass_threshold,
             "falsify_threshold": g4_falsify_threshold,

@@ -423,7 +423,7 @@ def main() -> None:
                     and int(rec.get("num_tool_events", 1)) == 0
                     and not rec.get("isolation_violations")
                 )
-                if clean_ok or (sl["provider"] not in allowed_gen_providers):
+                if args.score_only or clean_ok or (sl["provider"] not in allowed_gen_providers):
                     completed_keys[(ts["spec_id"], sl["k_idx"])] = rec
 
     if not args.score_only:
@@ -735,10 +735,9 @@ def main() -> None:
             "total_tool_events_across_all_candidates": sum(int(c.get("num_tool_events", 0)) for c in all_cands),
             "total_isolation_violations": sum(len(c.get("isolation_violations") or []) for c in all_cands),
             "model_provenance_by_slot": {
-                sl["slot"]: next(
-                    (c.get("returned_model_provenance") for c in all_cands if c["slot"] == sl["slot"]),
-                    "unknown",
-                )
+                sl["slot"]: dict(collections.Counter(
+                    c.get("returned_model_provenance", "unknown") for c in all_cands if c["slot"] == sl["slot"]
+                ))
                 for sl in FRONTIER_SLOTS
             },
         },
@@ -771,6 +770,15 @@ def main() -> None:
                 "n_oracle_pass": len(hid_pos),
                 "n_oracle_fail": len(hid_neg),
                 "n_oracle_fail_but_arm_a_pass": len(hid_neg_arm_a_pass),
+                "oracle_pass_coverage_breakdown": {
+                    "n_with_neg_checked": sum(1 for c in hid_pos if (c["hidden_oracle"]["metrics"].get("neg_checked") or 0) > 0),
+                    "n_with_hid_valid": sum(1 for c in hid_pos if (c["hidden_oracle"]["metrics"].get("hid_valid") or 0) > 0),
+                    "n_pos_trace_only_zero_neg_and_hid": sum(
+                        1 for c in hid_pos
+                        if (c["hidden_oracle"]["metrics"].get("neg_checked") or 0) == 0
+                        and (c["hidden_oracle"]["metrics"].get("hid_valid") or 0) == 0
+                    ),
+                },
                 "oracle_reject_mechanisms_on_arm_a_passes": dict(oracle_reject_mechanisms),
                 "arm_c_ref_catch_attribution_on_oracle_rejects": dict(c_ref_catch_attribution),
                 "far_on_arm_a_passing_bad_candidates": {

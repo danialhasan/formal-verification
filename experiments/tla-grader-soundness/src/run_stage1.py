@@ -71,9 +71,28 @@ def _family_bootstrap_diff_ci(
     hi = diffs[int(0.975 * n_boot)]
     # One-sided bootstrap p-value against null diff <= 0 (when expecting positive) or >= 0 (when expecting negative)
     if obs_diff >= 0:
-        p_val = sum(1 for d in diffs if d <= 0.0) / n_boot
+        n_le_zero = sum(1 for d in diffs if d <= 0.0)
+        p_val = n_le_zero / n_boot
     else:
-        p_val = sum(1 for d in diffs if d >= 0.0) / n_boot
+        n_le_zero = sum(1 for d in diffs if d >= 0.0)
+        p_val = n_le_zero / n_boot
+
+    # Exact paired family sign-flip permutation p-value across clusters (R4: exact 1/2^|F| resolution!)
+    fam_diffs = [
+        (sum(float(r[key_a]) for r in by_fam[fm]) - sum(float(r[key_b]) for r in by_fam[fm])) / len(by_fam[fm])
+        for fm in fams
+    ]
+    exact_sign_flip_p = 1.0
+    if len(fams) <= 14:
+        obs_fmean = sum(fam_diffs) / len(fam_diffs)
+        extreme = 0
+        total_perms = 1 << len(fams)
+        for mask in range(total_perms):
+            s_val = sum((fd if (mask >> i) & 1 else -fd) for i, fd in enumerate(fam_diffs)) / len(fam_diffs)
+            if (obs_fmean >= 0 and s_val >= obs_fmean - 1e-12) or (obs_fmean < 0 and s_val <= obs_fmean + 1e-12):
+                extreme += 1
+        exact_sign_flip_p = round(extreme / total_perms, 6)
+
     return {
         "mean_a": round(obs_a, 4),
         "mean_b": round(obs_b, 4),
@@ -81,19 +100,23 @@ def _family_bootstrap_diff_ci(
         "ci95_lo": round(lo, 4),
         "ci95_hi": round(hi, 4),
         "p_one_sided": round(p_val, 5),
+        "n_resamples": n_boot,
+        "n_bootstrap_crossing_zero": n_le_zero,
+        "exact_family_sign_flip_p": exact_sign_flip_p,
         "n_families": len(fams),
         "n_items": len(rows),
     }
 
 
 def _mcnemar_exact_p(b_cnt: int, c_cnt: int) -> float:
-    """Two-sided exact binomial McNemar p-value on discordant pairs (b, c)."""
+    """Two-sided exact binomial McNemar p-value on discordant pairs (b, c) preserving scientific precision."""
     n = b_cnt + c_cnt
     if n == 0:
         return 1.0
     k = min(b_cnt, c_cnt)
     p = sum(math.comb(n, i) for i in range(k + 1)) * (0.5 ** n)
-    return round(min(1.0, 2.0 * p), 6)
+    val = min(1.0, 2.0 * p)
+    return float(f"{val:.4e}") if val < 1e-4 else round(val, 6)
 
 
 # =============================================================================
@@ -199,11 +222,30 @@ def run_pool1(
 
         # Negative: strictly disjoint Pool 1 fault injection (M1..M6)
         faults = generate_pool1_faults(tla_text, cfg_text, sid, provenance="pool1_fault_injector")
+        m6a_verified_emitted = False
         for flt in faults:
+            unmasked_deadlock_rc: Optional[int] = None
+            # R1: For ALL M6 deadlock-masking faults, verify with live fasttlc that the unmasked mutant
+            # genuinely hits exit 11 (status == 'deadlock') under the gold cfg (deadlock checking ON)!
+            if flt.fault_class == "M6":
+                if flt.operator_name == "P1_M6_next_deadlock_masked_by_unchanged" and m6a_verified_emitted:
+                    continue
+                if not flt.unmasked_tla:
+                    continue
+                umr = run_fasttlc(flt.unmasked_tla, cfg_text, mod, fasttlc_bin=fasttlc_bin, timeout_s=10.0, siblings=siblings)
+                if umr.exit_code != 11 or umr.status != "deadlock":
+                    continue
+                unmasked_deadlock_rc = umr.exit_code
+
             fr = run_fasttlc(flt.tla_text, flt.cfg_text, mod, fasttlc_bin=fasttlc_bin, timeout_s=10.0, siblings=siblings)
             # Exclude syntactic accidents (parse/config/runtime crashes) from Pool 1 fault benchmark!
             if fr.crash_or_timeout:
                 continue
+            # For M6, also ensure the masking actually hid the deadlock (otherwise Arm A fails on liveness/invariant, not masking)
+            if flt.fault_class == "M6" and flt.operator_name in ("P1_M6_deadlock_masked_by_unchanged", "P1_M6_next_deadlock_masked_by_unchanged"):
+                if fr.exit_code == 11:
+                    continue
+                m6a_verified_emitted = True
             # For M1/M3, verify the mutation is a REAL semantic protocol bug (breaks property OR changes state space)
             if flt.fault_class in ("M1", "M3"):
                 if fr.exit_code == 0 and fr.generated == base_rf.generated and fr.distinct == base_rf.distinct and flt.cfg_text == cfg_text:
@@ -221,7 +263,7 @@ def run_pool1(
                 latencies_c_self_battery.append(fvcs.wall_ms)
                 latencies_c_ref_battery.append(fvcr.wall_ms)
 
-            neg_fault_rows.append({
+            row_rec: dict[str, Any] = {
                 "spec_id": sid,
                 "module": mod,
                 "protocol_family": fam,
@@ -241,7 +283,10 @@ def run_pool1(
                 "c_self_ms": fvcs.wall_ms,
                 "c_ref_ms": fvcr.wall_ms,
                 "c_self_battery_ran": (fvcs.metrics.get("mutants_attempted") or 0) > 0,
-            })
+            }
+            if unmasked_deadlock_rc is not None:
+                row_rec["unmasked_deadlock_rc"] = unmasked_deadlock_rc
+            neg_fault_rows.append(row_rec)
 
         print(f"  [pool1] {sid}_{mod} ({fam}): gold_ok=({vcs.accepted},{vcr.accepted}) faults_scored_total={len(neg_fault_rows)}", flush=True)
 

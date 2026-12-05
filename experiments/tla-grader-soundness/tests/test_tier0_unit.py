@@ -54,6 +54,7 @@ class TestTlaAst(unittest.TestCase):
             "(x > 0) => TRUE",
             "\\A z \\in {} : FALSE",
             "[](1 = 1)",
+            "[](P \\/ ~P)",
             "<>(TRUE)",
         ]:
             self.assertTrue(is_tautological_expr(expr), f"Expected tautology: {expr}")
@@ -63,6 +64,8 @@ class TestTlaAst(unittest.TestCase):
             "Cardinality(cs) <= 1",
             "\\A p \\in Procs : pc[p] # \"cs\"",
             "x = y",
+            "[]P \\/ ~P",
+            "[]P /\\ []TRUE",
         ]:
             self.assertFalse(is_tautological_expr(expr), f"Unexpected tautology: {expr}")
 
@@ -135,6 +138,32 @@ class TestTlaAst(unittest.TestCase):
         g_s = {m.target_site for m in generate_grader_internal_mutants(tla_single, cfg)}
         p_s = {f.target_site for f in generate_pool1_faults(tla_single, cfg, 9998)}
         self.assertTrue(g_s.isdisjoint(p_s), f"Single-guard site collision: {g_s & p_s}")
+        # Single-action single-IF spec must also remain strictly site-disjoint (R4)
+        tla_if = (
+            "---- MODULE SingleIf ----\n"
+            "EXTENDS Naturals\n"
+            "VARIABLE x\n"
+            "Init == x = 0\n"
+            "Next == x' = IF x < 3 THEN x + 1 ELSE 0\n"
+            "Spec == Init /\\ [][Next]_x\n"
+            "Safe == x <= 3\n"
+            "====\n"
+        )
+        g_if = [m for m in generate_grader_internal_mutants(tla_if, cfg) if m.operator_name == "G_if_then_force_first"]
+        self.assertEqual(len(g_if), 0, "Single-action single-IF must reserve IF site for Pool 1")
+        # R3 alpha-renamer must NOT rewrite tokens inside quoted string literals (R4)
+        tla_str = (
+            "---- MODULE StrAlpha ----\n"
+            "VARIABLE st\n"
+            'Init == st = [p \\in {"p"} |-> "p"]\n'
+            "Next == UNCHANGED st\n"
+            "Spec == Init /\\ [][Next]_st\n"
+            'Safe == \\A p \\in {"p"} : st[p] = "p"\n'
+            "====\n"
+        )
+        r3_str = [r for r in generate_positive_refactors(tla_str, cfg, 9997) if r.operator_name == "R3_bound_var_rename"]
+        self.assertEqual(len(r3_str), 1)
+        self.assertIn('st[__alpha_p] = "p"', r3_str[0].tla_text)
 
 
 class TestGradersOnCalibrationSpecs(unittest.TestCase):
@@ -162,11 +191,37 @@ class TestGradersOnCalibrationSpecs(unittest.TestCase):
         ho = evaluate_hidden_oracle(tla, cfg, oracle, FASTTLC_BIN)
         self.assertTrue(ho.accepted, f"Hidden oracle false reject on HourClock: {ho}")
 
-        # B1 regression: hidden oracle MUST fail closed on empty shared_vars and NOT call detect_deadlock_masking
+        # B1 + R3 regression: hidden oracle MUST fail closed on empty shared_vars AND on <50% partial var coverage
         zero_var_tla = "---- MODULE HourClock ----\nHCini == TRUE\nHCnxt == TRUE\nHC == TRUE\n====\n"
         ho_zv = evaluate_hidden_oracle(zero_var_tla, cfg, oracle, FASTTLC_BIN)
         self.assertFalse(ho_zv.accepted)
         self.assertIn("hidden_no_shared_state_variables", ho_zv.reject_reasons)
+
+        # R2 regression: Arm B MUST NOT falsely reject inherited invariants via vacuous all([])
+        from src.graders import HiddenOracleBundle
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            parent_p = Path(td) / "ParentMod.tla"
+            parent_p.write_text(
+                "---- MODULE ParentMod ----\nEXTENDS Naturals\nVARIABLES x, y\n"
+                "Init == x = 0 /\\ y = 0\nNext == x < 2 /\\ x' = x + 1 /\\ y' = x'\n"
+                "Spec == Init /\\ [][Next]_<<x, y>>\n"
+                "EqInv == x = y\n====\n",
+                encoding="utf-8",
+            )
+            wrap_tla = "---- MODULE WrapMod ----\nEXTENDS ParentMod\n====\n"
+            wrap_cfg = "SPECIFICATION Spec\nINVARIANT EqInv\n"
+            vb_wrap = grade_arm_b(wrap_tla, wrap_cfg, "WrapMod", FASTTLC_BIN, siblings={"ParentMod": parent_p})
+            self.assertNotIn("type_only_invariant", vb_wrap.reject_reasons)
+            # Partial-var coverage < 50% (1/3 vars) must be rejected by Hidden Oracle (R3)
+            partial_oracle = HiddenOracleBundle(
+                module_name="HourClock", tla_text=tla, cfg_text=cfg,
+                variables=["hr", "v2", "v3"], cfg_spec=parse_cfg(cfg),
+                hidden_positive_traces=[], hidden_bad_mutants=[], hidden_negative_traces=[],
+            )
+            ho_part = evaluate_hidden_oracle(tla, cfg, partial_oracle, FASTTLC_BIN)
+            self.assertFalse(ho_part.accepted)
+            self.assertIn("hidden_insufficient_var_coverage:1/3", ho_part.reject_reasons)
 
         # Semantics-preserving refactors must pass (0% FRR)
         for r in generate_positive_refactors(tla, cfg, 930):

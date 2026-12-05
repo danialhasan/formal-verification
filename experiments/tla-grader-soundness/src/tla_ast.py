@@ -312,12 +312,6 @@ def is_tautological_expr(expr: str, ops: Optional[dict[str, OperatorDef]] = None
     if ops and re.fullmatch(r"[A-Za-z_]\w*", s) and s in ops and not ops[s].params:
         return is_tautological_expr(ops[s].body, ops, depth + 1)
 
-    # Strip leading temporal box/diamond wrapper around a tautology: []TRUE, <>TRUE
-    if s.startswith("[]"):
-        return is_tautological_expr(s[2:], ops, depth + 1)
-    if s.startswith("<>"):
-        return is_tautological_expr(s[2:], ops, depth + 1)
-
     # Top-level conjunction: tautological iff EVERY conjunct is tautological
     conjuncts = split_top_level(s, "/\\")
     if len(conjuncts) > 1:
@@ -349,6 +343,13 @@ def is_tautological_expr(expr: str, ops: Optional[dict[str, OperatorDef]] = None
         rhs_n = _normalize_ws(_strip_outer_parens(rhs_s))
         if lhs_n == "FALSE" or is_tautological_expr(rhs_n, ops, depth + 1) or lhs_n == rhs_n:
             return True
+
+    # Strip leading temporal box/diamond wrapper ONLY when it scopes over the whole expression
+    # (checked AFTER top-level /\, \/, => so `[]P \/ ~P` is not misparsed as `[](P \/ ~P)`).
+    if s.startswith("[]"):
+        return is_tautological_expr(s[2:], ops, depth + 1)
+    if s.startswith("<>"):
+        return is_tautological_expr(s[2:], ops, depth + 1)
 
     # Reflexive equality / inequality tautologies: x = x, 1 = 1, 0 <= 1, 0 < 1, 1 # 2
     lhs_eq, rhs_eq = _split_top_level_binary(s, "=")

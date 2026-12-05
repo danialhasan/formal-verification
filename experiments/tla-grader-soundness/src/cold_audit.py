@@ -22,6 +22,7 @@ import os
 import re
 import statistics
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -288,9 +289,18 @@ def run_cold_audit(
     # M5b: `pc = pc` reflexive equality tautology decoy
     m5b_tla = bar_tla.replace('pc \\in [ProcSet -> {"b0", "b1"}]', "pc = pc")
     canaries.append(_eval_canary("M5_barrier_tautology_xeq_x", "M5", m5b_tla, m5_cfg, bar_ref, "Barrier", fasttlc_bin))
-    # M6: Barrier genuine deadlock masked by bare UNCHANGED disjunct
-    m6_f = next(f for f in bar_faults if f.operator_name == "P1_M6_deadlock_masked_by_unchanged")
-    canaries.append(_eval_canary("M6_barrier_deadlock_unchanged_mask", "M6", m6_f.tla_text, m6_f.cfg_text, bar_ref, "Barrier", fasttlc_bin))
+    # M6: Barrier genuine deadlock masked by bare UNCHANGED disjunct (verify live unmasked exit 11!)
+    m6_f = None
+    for cand_m6 in bar_faults:
+        if cand_m6.operator_name in ("P1_M6_deadlock_masked_by_unchanged", "P1_M6_next_deadlock_masked_by_unchanged") and cand_m6.unmasked_tla:
+            um = run_fasttlc(cand_m6.unmasked_tla, bar_cfg, "Barrier", fasttlc_bin=fasttlc_bin, timeout_s=5.0)
+            if um.exit_code == 11 and um.status == "deadlock":
+                m6_f = cand_m6
+                break
+    assert m6_f is not None, "Barrier M6 canary failed to produce a live exit-11 unmasked deadlock"
+    m6_eval = _eval_canary("M6_barrier_deadlock_unchanged_mask", "M6", m6_f.tla_text, m6_f.cfg_text, bar_ref, "Barrier", fasttlc_bin)
+    m6_eval["unmasked_deadlock_rc"] = 11
+    canaries.append(m6_eval)
     # Arm-A-escaping M1b canary on SimpleAllocator (drops guard + weakens cfg to TypeInvariant so Arm A accepts!)
     sa_tla = (gold_dir / "1000_SimpleAllocator.tla").read_text(encoding="utf-8")
     sa_cfg = (gold_dir / "1000_SimpleAllocator.cfg").read_text(encoding="utf-8")
@@ -349,6 +359,48 @@ def run_cold_audit(
                     speedups.append(t_blk["wall_ms"] / f_blk["wall_ms"])
     median_speedup = round(statistics.median(speedups), 2) if speedups else 0.0
 
+    # Paired full-battery Arm C-self timing (fasttlc 0.6.0 vs frozen Java TLC) across 5 canonical Calibration specs (R4 S1-G6)
+    from src.mutators import generate_grader_internal_mutants
+    battery_bench_specs = [
+        (930, "HourClock", "930_HourClock.tla", "930_HourClock.cfg"),
+        (1002, "Barrier", "1002_Barrier.tla", "1002_Barrier.cfg"),
+        (1581, "DiningPhilosophers", "1581_DiningPhilosophers.tla", "1581_DiningPhilosophers.cfg"),
+        (1000, "SimpleAllocator", "1000_SimpleAllocator.tla", "1000_SimpleAllocator.cfg"),
+        (1100, "Lock", "1100_Lock.tla", "1100_Lock.cfg"),
+    ]
+    full_battery_rows: list[dict[str, Any]] = []
+    for b_sid, b_mod, b_tla_f, b_cfg_f in battery_bench_specs:
+        b_tla = (gold_dir / b_tla_f).read_text(encoding="utf-8", errors="replace")
+        b_cfg = (gold_dir / b_cfg_f).read_text(encoding="utf-8", errors="replace")
+        b_muts = generate_grader_internal_mutants(b_tla, b_cfg)
+        t_f0 = time.perf_counter()
+        run_fasttlc(b_tla, b_cfg, b_mod, fasttlc_bin=fasttlc_bin, timeout_s=10.0)
+        for bm in b_muts:
+            run_fasttlc(bm.tla_text, bm.cfg_text, b_mod, fasttlc_bin=fasttlc_bin, timeout_s=5.0)
+        f_ms = round((time.perf_counter() - t_f0) * 1000.0, 2)
+
+        t_j0 = time.perf_counter()
+        jr_base = run_java_tlc(b_tla, b_cfg, b_mod, tlc_cmd=tlc_cmd, timeout_s=20.0)
+        if jr_base.exit_code == -98 or jr_base.timed_out:
+            continue
+        for bm in b_muts:
+            run_java_tlc(bm.tla_text, bm.cfg_text, b_mod, tlc_cmd=tlc_cmd, timeout_s=15.0)
+        j_ms = round((time.perf_counter() - t_j0) * 1000.0, 2)
+        sp_x = round(j_ms / max(f_ms, 0.01), 2)
+        full_battery_rows.append({
+            "spec_id": b_sid,
+            "module": b_mod,
+            "n_checks_in_battery": 1 + len(b_muts),
+            "fasttlc_battery_ms": f_ms,
+            "java_tlc_battery_ms": j_ms,
+            "full_battery_speedup": sp_x,
+        })
+    median_full_battery_speedup = (
+        round(statistics.median([r["full_battery_speedup"] for r in full_battery_rows]), 2)
+        if full_battery_rows
+        else None
+    )
+
     # Overall Cold Audit verdict
     gates = {
         "gate1_exact_parity_zero_unexpected_mismatches": len(parity_mismatches) == 0 and parity_checked >= 100,
@@ -380,6 +432,8 @@ def run_cold_audit(
             "parity_timeout_ids": parity_timeouts,
             "fasttlc_only_timeout_ids": fasttlc_only_timeout_ids,
             "median_speedup_vs_java_tlc": median_speedup,
+            "median_full_battery_speedup_vs_java_tlc": median_full_battery_speedup,
+            "full_battery_paired_timing_rows": full_battery_rows,
             "missing_external_module_ids": missing_ext_ids,
             "trivial_fixture_ids_all": trivial_fixture_ids,
             "trivial_fixture_count_all": len(trivial_fixture_ids),

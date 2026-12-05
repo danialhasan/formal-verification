@@ -55,6 +55,8 @@ STALE_README_PATTERNS = [
     "198 cands",
     "198/198",
     "80.0%, PASS",
+    "p < 0.0005",
+    "Zero Held-Out Tuning",
 ]
 
 
@@ -138,6 +140,13 @@ def verify_all(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[str]:
         errors.append(f"Cold Audit paired parse-error drift: raw={pe_exact} vs receipt={cold['parity_summary']['parity_paired_parse_error']}")
     if recomp_speedup != cold["parity_summary"]["median_speedup_vs_java_tlc"]:
         errors.append(f"Cold Audit median speedup drift: raw={recomp_speedup} vs receipt={cold['parity_summary']['median_speedup_vs_java_tlc']}")
+    fb_rows = cold["parity_summary"].get("full_battery_paired_timing_rows") or []
+    if len(fb_rows) < 5:
+        errors.append(f"Cold Audit full_battery_paired_timing_rows incomplete: {len(fb_rows)} < 5")
+    else:
+        recomp_fb = round(statistics.median([r["full_battery_speedup"] for r in fb_rows]), 2)
+        if recomp_fb != cold["parity_summary"].get("median_full_battery_speedup_vs_java_tlc"):
+            errors.append(f"Cold Audit full-battery median speedup drift: raw={recomp_fb} vs receipt={cold['parity_summary'].get('median_full_battery_speedup_vs_java_tlc')}")
     if cold["calibration_frr_summary"]["refactor_counts_by_type"].get("R3_bound_var_rename", 0) <= 0:
         errors.append("Cold Audit Calibration R3_bound_var_rename count must be > 0")
 
@@ -179,6 +188,9 @@ def verify_all(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[str]:
 
     if p1["summary"]["refactor_counts_by_type"].get("R3_bound_var_rename", 0) <= 0:
         errors.append("Pool 1 Held-Out R3_bound_var_rename count must be > 0")
+    m6_rows = [r for r in neg if r["fault_class"] == "M6"]
+    if not m6_rows or any(r.get("unmasked_deadlock_rc") != 11 for r in m6_rows):
+        errors.append("Pool 1 M6 rows must all carry live-verified unmasked_deadlock_rc == 11")
 
     # ------------------------------------------------------------------
     # 4. Recompute Pool 2 & dual-family blind audit (raw n=30 + dedup n=28)
@@ -251,6 +263,8 @@ def verify_all(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[str]:
             errors.append("Pool 3c Hidden Oracle circularity/leakage flags invalid")
 
         all_cands = [c for r in sr for c in r["candidates"]]
+        if len(all_cands) != len(p1_sids) * 6:
+            errors.append(f"Pool 3c candidate count mismatch: got {len(all_cands)}, expected {len(p1_sids) * 6}")
         tool_events = sum(int(c.get("num_tool_events", 0)) for c in all_cands)
         iso_viols = sum(len(c.get("isolation_violations") or []) for c in all_cands)
         if tool_events != 0 or iso_viols != 0:
@@ -305,8 +319,12 @@ def verify_all(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[str]:
         errors.append(f"overall_stage1_decision mismatch: {summary.get('overall_stage1_decision')} vs {expected_dec}")
 
     g6 = summary["kill_switches"]["S1_G6_verifier_speed"]
-    if g6.get("median_speedup_vs_java_tlc", 0.0) < 20.0 or g6.get("pool3c_median_wall_ms_all_arms") is None:
-        errors.append("S1-G6 missing Pool 3c medians or >=20x speedup verification")
+    if (
+        g6.get("single_check_parity_median_speedup_vs_java_tlc", 0.0) < 20.0
+        or (g6.get("full_battery_paired_median_speedup_vs_java_tlc") or 0.0) < 20.0
+        or g6.get("pool3c_median_wall_ms_all_arms") is None
+    ):
+        errors.append("S1-G6 missing Pool 3c medians or >=20x single-check/full-battery speedup verification")
 
     # ------------------------------------------------------------------
     # 7. Verify README.md numeric parity against stage1_summary.json (M5)
@@ -324,7 +342,9 @@ def verify_all(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[str]:
             f"{summary['pool1_summary']['gold_frr']['arm_c_self'] * 100:.2f}%",
             f"{summary['pool2_blind_audit_summary']['deduplicated_n28']['astra_precision'] * 100:.2f}%",
             f"{summary['pool2_blind_audit_summary']['deduplicated_n28']['fable_precision'] * 100:.2f}%",
-            f"{summary['kill_switches']['S1_G0_cold_instrument_audit']['median_speedup_vs_java_tlc']:.2f}x",
+            f"{g6['single_check_parity_median_speedup_vs_java_tlc']:.2f}x",
+            f"{g6['full_battery_paired_median_speedup_vs_java_tlc']:.2f}x",
+            "0.0078",
             "2559.61",
         ]
         for tok in key_checks:
@@ -350,7 +370,9 @@ def verify_all(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[str]:
         for pat in SECRET_PATTERNS:
             if pat.search(txt):
                 errors.append(f"Secret token pattern {pat.pattern} matched in {rel}")
-        # Zero U+2014 em dashes in authored prose/code/summaries (exclude verbatim third-party LLM output blobs)
+        # Zero U+2014 em dashes in authored prose/code/summaries (exclude verbatim third-party upstream
+        # strings in results/pool2_blind_audit_sample.json [2 chars], results/raw_transcripts/pool3c_frontier/prompts/
+        # [12 chars in 7 TLA+-Bench descriptions], and raw LLM transcripts/JSONL)
         if not rel.startswith("results/raw_transcripts/") and not rel.endswith(".jsonl") and rel != "results/pool2_blind_audit_sample.json":
             if "\u2014" in txt:
                 errors.append(f"U+2014 em dash found in {rel}")

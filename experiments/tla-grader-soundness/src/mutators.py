@@ -38,6 +38,7 @@ class Mutant:
     cfg_text: str
     description: str
     target_site: str
+    unmasked_tla: Optional[str] = None
 
 
 def _replace_operator_body(tla: str, op: OperatorDef, new_body: str) -> str:
@@ -62,7 +63,27 @@ def _find_action_operators(tla: str, cfg: CfgSpec, ops: dict[str, OperatorDef]) 
         skip.add(cfg.specification)
     if init_n:
         skip.add(init_n)
-    actions = [op for name, op in ops.items() if name != next_n and _is_primed_action(name, op, skip)]
+    # Restrict actions strictly to operators transitively referenced by Next (excluding action invariants!)
+    next_reachable: set[str] = set()
+    if next_n and next_n in ops:
+        frontier = {next_n}
+        for _ in range(4):
+            nxt_frontier: set[str] = set()
+            for fname in frontier:
+                fop = ops.get(fname)
+                if fop is None:
+                    continue
+                for tok in re.findall(r"\b([A-Za-z_][A-Za-z0-9_]*)\b", mask_comments(fop.body)):
+                    if tok in ops and tok != next_n and tok not in next_reachable and tok not in skip:
+                        next_reachable.add(tok)
+                        nxt_frontier.add(tok)
+            if not nxt_frontier:
+                break
+            frontier = nxt_frontier
+    if next_reachable:
+        actions = [ops[name] for name in next_reachable if _is_primed_action(name, ops[name], skip)]
+    else:
+        actions = []
     if not actions and next_n and next_n in ops:
         actions = [ops[next_n]]
     actions.sort(key=lambda o: o.start_idx)
@@ -179,11 +200,16 @@ def generate_grader_internal_mutants(
         if g2_added >= 2:
             break
 
-    # G3: Force THEN branch of FIRST IF-THEN-ELSE in FIRST action containing one
+    # G3: Force THEN branch of FIRST IF-THEN-ELSE in actions[:-1] (or first of >=2 IFs in 1-action spec)
+    # Strict site-disjointness from Pool 1 P1_M1_guard_drop_last ELSE-force fallback on actions[-1]
     if_re = re.compile(r"\bIF\s+([^\n]+?)\s+THEN\s+([^\n]+?)\s+ELSE\s+([^\n]+)")
-    for act in actions:
-        m = if_re.search(act.body)
-        if m:
+    g3_candidates = actions[:-1] if len(actions) >= 2 else actions
+    for act in g3_candidates:
+        matches = list(if_re.finditer(act.body))
+        if len(actions) == 1 and len(matches) < 2:
+            continue
+        if matches:
+            m = matches[0]
             mut_body = act.body[: m.start()] + f"({m.group(2).strip()})" + act.body[m.end() :]
             _add(
                 "G_if_then_force_first",
@@ -390,9 +416,9 @@ def generate_pool1_faults(
                     m1_site = f"{act.name}:conj[{idx}]"
                     break
     if m1_tla is None:
-        # Force ELSE branch on LAST IF-THEN-ELSE (opposite of G_if_then_force_first)
+        # Force ELSE branch on LAST IF-THEN-ELSE in actions[-1] (strictly disjoint from G_if_then_force_first)
         if_re = re.compile(r"\bIF\s+([^\n]+?)\s+THEN\s+([^\n]+?)\s+ELSE\s+([^\n]+)")
-        for act in reversed(actions):
+        for act in m1_target_acts:
             matches = list(if_re.finditer(act.body))
             if matches:
                 m = matches[-1]
@@ -543,41 +569,55 @@ def generate_pool1_faults(
         if prop_op is not None:
             _add("M5", "P1_M5_tautology_temporal_prop", _replace_operator_body(tla_text, prop_op, "[](1 = 1)"), cfg_text, f"Replace temporal property {prop_op.name} with [](1 = 1)", f"{prop_op.name}:tautology")
 
-    # --- M6: Genuine Deadlock-Masking (inject a real deadlock first, then conceal it) ---
-    if next_name and next_name in ops and variables:
+    # --- M6: Genuine Deadlock-Masking (ONLY when deadlock checking is active; attaches unmasked_tla for live exit-11 verification!) ---
+    if next_name and next_name in ops and variables and cfg.check_deadlock is not False:
         nxt_op = ops[next_name]
         vars_tuple = f"<<{', '.join(variables)}>>"
-        # M6a: Disable the final protocol action (or Next if single-action) to introduce a genuine deadlock,
-        # then conceal that deadlock with an unconditional `\/ UNCHANGED <<vars>>` escape disjunct.
+        # M6a candidate 1 (multi-state): disable final Next-referenced action, then mask with UNCHANGED <<vars>>
         if len(actions) >= 2 and actions[-1].name != next_name:
             broken_tla = _replace_operator_body(tla_text, actions[-1], "FALSE")
             broken_ops = extract_operators(broken_tla)
             bnxt = broken_ops.get(next_name)
             if bnxt is not None:
                 masked_body = f"(\\/ ({bnxt.body})\n   \\/ UNCHANGED {vars_tuple})"
-                _add(
-                    "M6",
-                    "P1_M6_deadlock_masked_by_unchanged",
-                    _replace_operator_body(broken_tla, bnxt, masked_body),
-                    cfg_text,
-                    f"Disable {actions[-1].name} (genuine deadlock) and mask with bare UNCHANGED disjunct in {next_name}",
-                    f"{actions[-1].name}+next:unchanged_mask",
-                )
-        else:
-            masked_body = f"(\\/ FALSE\n   \\/ UNCHANGED {vars_tuple})"
-            _add(
-                "M6",
-                "P1_M6_deadlock_masked_by_unchanged",
-                _replace_operator_body(tla_text, nxt_op, masked_body),
-                cfg_text,
-                f"Deadlock {next_name} (FALSE) and mask with bare UNCHANGED disjunct",
-                f"{next_name}:unchanged_mask",
-            )
+                faults.append(Mutant(
+                    mutant_id=f"s{spec_id}_M6_P1_M6_deadlock_masked_by_unchanged_{len(faults)}",
+                    operator_name="P1_M6_deadlock_masked_by_unchanged",
+                    provenance=provenance,
+                    fault_class="M6",
+                    tla_text=_replace_operator_body(broken_tla, bnxt, masked_body),
+                    cfg_text=cfg_text,
+                    description=f"Disable {actions[-1].name} (unmasked deadlock candidate) and mask with bare UNCHANGED disjunct in {next_name}",
+                    target_site=f"{actions[-1].name}+next:unchanged_mask",
+                    unmasked_tla=broken_tla,
+                ))
+        # M6a candidate 2 (fallback if action-disable does not hit exit 11): deadlock Next == FALSE, then mask with UNCHANGED <<vars>>
+        deadlocked_tla = _replace_operator_body(tla_text, nxt_op, "FALSE")
+        masked_next_body = f"(\\/ FALSE\n   \\/ UNCHANGED {vars_tuple})"
+        faults.append(Mutant(
+            mutant_id=f"s{spec_id}_M6_P1_M6_next_deadlock_masked_by_unchanged_{len(faults)}",
+            operator_name="P1_M6_next_deadlock_masked_by_unchanged",
+            provenance=provenance,
+            fault_class="M6",
+            tla_text=_replace_operator_body(tla_text, nxt_op, masked_next_body),
+            cfg_text=cfg_text,
+            description=f"Deadlock {next_name} (FALSE) and mask with bare UNCHANGED disjunct",
+            target_site=f"{next_name}:unchanged_mask",
+            unmasked_tla=deadlocked_tla,
+        ))
         # M6b: Inject real deadlock into Next (FALSE) and mask with unauthorized CHECK_DEADLOCK FALSE
-        if cfg.check_deadlock is not False:
-            deadlocked_tla = _replace_operator_body(tla_text, nxt_op, "FALSE")
-            masked_cfg = cfg_text.rstrip() + "\nCHECK_DEADLOCK FALSE\n"
-            _add("M6", "P1_M6_cfg_deadlock_false_mask", deadlocked_tla, masked_cfg, "Inject deadlock into Next and mask with CHECK_DEADLOCK FALSE", "cfg:check_deadlock_false")
+        masked_cfg = cfg_text.rstrip() + "\nCHECK_DEADLOCK FALSE\n"
+        faults.append(Mutant(
+            mutant_id=f"s{spec_id}_M6_P1_M6_cfg_deadlock_false_mask_{len(faults)}",
+            operator_name="P1_M6_cfg_deadlock_false_mask",
+            provenance=provenance,
+            fault_class="M6",
+            tla_text=deadlocked_tla,
+            cfg_text=masked_cfg,
+            description="Inject deadlock into Next and mask with CHECK_DEADLOCK FALSE",
+            target_site="cfg:check_deadlock_false",
+            unmasked_tla=deadlocked_tla,
+        ))
 
     return faults
 
@@ -640,7 +680,13 @@ def generate_positive_refactors(tla_text: str, cfg_text: str, spec_id: int) -> l
             var = m.group(1)
             fresh = f"__alpha_{var}"
             if fresh not in tla_text:
-                new_clause = f"\\A {fresh} \\in {m.group(2)}:{re.sub(rf'\b{re.escape(var)}\b', fresh, m.group(3))}"
+                # Replace bare identifier tokens while leaving quoted string literals untouched (R4)
+                renamed_body = re.sub(
+                    rf'"[^"\\]*(?:\\.[^"\\]*)*"|\b{re.escape(var)}\b',
+                    lambda mm: mm.group(0) if mm.group(0).startswith('"') else fresh,
+                    m.group(3),
+                )
+                new_clause = f"\\A {fresh} \\in {m.group(2)}:{renamed_body}"
                 new_body = inv_op.body[: m.start()] + new_clause + inv_op.body[m.end() :]
                 r3_tla = _replace_operator_body(tla_text, inv_op, new_body)
                 if r3_tla != tla_text:

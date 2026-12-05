@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-05T10:09:37.622186+00:00",
+  "timestamp_utc": "2026-12-05T10:36:23.999851+00:00",
   "pool": "Pool 3c: Zero-API-Spend Late-2026 Frontier CLI Best-of-K Selection (30 Held-Out Specs, 1:1 Matched to Pool 1/3a/3b)",
   "k_samples": 6,
   "timeout_s_uniform": 240.0,
@@ -545,11 +545,11 @@
           "oracle_vars": 3,
           "pos_conformed": 24,
           "pos_checked": 24,
-          "neg_checked": 0,
-          "neg_rejected": 0,
+          "neg_checked": 2,
+          "neg_rejected": 2,
           "neg_conformed": 0,
-          "hid_killed": 0,
-          "hid_valid": 0
+          "hid_killed": 2,
+          "hid_valid": 2
         }
       },
       {
@@ -616,12 +616,25 @@
     "total_tool_events_across_all_candidates": 0,
     "total_isolation_violations": 0,
     "model_provenance_by_slot": {
-      "openai_sol": "requested_model_echo",
-      "openai_astra": "requested_model_echo",
-      "anthropic_opus": "returned_by_cli_json",
-      "anthropic_fable": "returned_by_cli_json",
-      "google_neon_med": "returned_by_cli_json",
-      "google_carbon_low": "returned_by_cli_json"
+      "openai_sol": {
+        "requested_model_echo": 30
+      },
+      "openai_astra": {
+        "requested_model_echo": 30
+      },
+      "anthropic_opus": {
+        "returned_by_cli_json": 30
+      },
+      "anthropic_fable": {
+        "returned_by_cli_json": 30
+      },
+      "google_neon_med": {
+        "returned_by_cli_json": 28,
+        "requested_model_echo": 2
+      },
+      "google_carbon_low": {
+        "returned_by_cli_json": 30
+      }
     }
   },
   "summary": {
@@ -630,50 +643,57 @@
     "oracle_pass_at_k_rate": 0.5667,
     "arm_a_pass_at_k_rate": 0.9,
     "best_of_k_all_specs": {
-      "arm_a": 0.4611,
-      "arm_b": 0.4611,
+      "arm_a": 0.45,
+      "arm_b": 0.45,
       "arm_c_self": 0.3667,
       "arm_c_ref": 0.4667
     },
     "best_of_k_given_arm_a_pass_subset": {
       "n_specs": 27,
-      "arm_a": 0.5123,
-      "arm_b": 0.5123,
+      "arm_a": 0.5,
+      "arm_b": 0.5,
       "arm_c_self": 0.4074,
       "arm_c_ref": 0.5185
     },
     "best_of_k_contrastive_subset": {
       "n_specs": 6,
-      "arm_a": 0.4722,
-      "arm_b": 0.4722,
+      "arm_a": 0.4166,
+      "arm_b": 0.4166,
       "arm_c_self": 0.1667,
       "arm_c_ref": 0.6667
     },
     "candidate_level_vs_hidden_oracle": {
-      "n_oracle_pass": 62,
-      "n_oracle_fail": 118,
-      "n_oracle_fail_but_arm_a_pass": 45,
+      "n_oracle_pass": 61,
+      "n_oracle_fail": 119,
+      "n_oracle_fail_but_arm_a_pass": 46,
+      "oracle_pass_coverage_breakdown": {
+        "n_with_neg_checked": 10,
+        "n_with_hid_valid": 8,
+        "n_pos_trace_only_zero_neg_and_hid": 50
+      },
       "oracle_reject_mechanisms_on_arm_a_passes": {
         "hidden_pos_conformance_low": 42,
+        "hidden_insufficient_var_coverage": 2,
         "hidden_no_shared_state_variables": 3
       },
       "arm_c_ref_catch_attribution_on_oracle_rejects": {
         "same_mechanism_pos_trace_conformance": 26,
         "arm_c_self_zero_mutation_kills": 14,
         "arm_c_self_bare_unchanged": 2,
+        "independent_ref_mutant_or_neg_trace": 1,
         "other_arm_c_rule": 3
       },
       "far_on_arm_a_passing_bad_candidates": {
         "arm_a": 1.0,
-        "arm_b": 0.8667,
-        "arm_c_self": 0.6444,
+        "arm_b": 0.8696,
+        "arm_c_self": 0.6522,
         "arm_c_ref": 0.0
       },
       "recall_on_oracle_passing_candidates": {
         "arm_a": 1.0,
         "arm_b": 1.0,
-        "arm_c_self": 0.8548,
-        "arm_c_ref": 0.7903
+        "arm_c_self": 0.8525,
+        "arm_c_ref": 0.8033
       }
     },
     "per_frontier_slot": {
@@ -684,10 +704,10 @@
         "arm_b": 14,
         "arm_c_self": 11,
         "arm_c_ref": 6,
-        "hidden_oracle": 7,
-        "arm_a_false_accept": 7,
-        "arm_b_false_accept": 7,
-        "arm_c_self_false_accept": 4
+        "hidden_oracle": 6,
+        "arm_a_false_accept": 8,
+        "arm_b_false_accept": 8,
+        "arm_c_self_false_accept": 5
       },
       "openai_astra": {
         "total": 30,
@@ -766,50 +786,62 @@
       "fasttlc_assumption": 14
     },
     "median_wall_ms": {
-      "arm_a": 7.0,
-      "arm_b": 11.32,
-      "arm_c_self": 46.39,
-      "arm_c_ref": 108.12
+      "arm_a": 7.15,
+      "arm_b": 10.78,
+      "arm_c_self": 44.8,
+      "arm_c_ref": 106.41
     }
   },
   "paired_statistics_all_specs": {
     "c_self_vs_a": {
       "mean_a": 0.3667,
-      "mean_b": 0.4611,
-      "diff": -0.0944,
-      "ci95_lo": -0.1717,
-      "ci95_hi": -0.0129,
+      "mean_b": 0.45,
+      "diff": -0.0833,
+      "ci95_lo": -0.1654,
+      "ci95_hi": -0.0021,
       "p_one_sided": 0.016,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 32,
+      "exact_family_sign_flip_p": 0.125,
       "n_families": 7,
       "n_items": 30
     },
     "c_self_vs_b": {
       "mean_a": 0.3667,
-      "mean_b": 0.4611,
-      "diff": -0.0944,
-      "ci95_lo": -0.1717,
-      "ci95_hi": -0.0129,
+      "mean_b": 0.45,
+      "diff": -0.0833,
+      "ci95_lo": -0.1654,
+      "ci95_hi": -0.0021,
       "p_one_sided": 0.016,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 32,
+      "exact_family_sign_flip_p": 0.125,
       "n_families": 7,
       "n_items": 30
     },
     "c_ref_vs_a": {
       "mean_a": 0.4667,
-      "mean_b": 0.4611,
-      "diff": 0.0056,
+      "mean_b": 0.45,
+      "diff": 0.0167,
       "ci95_lo": -0.1159,
-      "ci95_hi": 0.1524,
-      "p_one_sided": 0.4435,
+      "ci95_hi": 0.1871,
+      "p_one_sided": 0.434,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 868,
+      "exact_family_sign_flip_p": 0.5,
       "n_families": 7,
       "n_items": 30
     },
     "c_ref_vs_b": {
       "mean_a": 0.4667,
-      "mean_b": 0.4611,
-      "diff": 0.0056,
+      "mean_b": 0.45,
+      "diff": 0.0167,
       "ci95_lo": -0.1159,
-      "ci95_hi": 0.1524,
-      "p_one_sided": 0.4435,
+      "ci95_hi": 0.1871,
+      "p_one_sided": 0.434,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 868,
+      "exact_family_sign_flip_p": 0.5,
       "n_families": 7,
       "n_items": 30
     }
@@ -817,41 +849,53 @@
   "paired_statistics_arm_a_pass_subset": {
     "c_self_vs_a": {
       "mean_a": 0.4074,
-      "mean_b": 0.5123,
-      "diff": -0.1049,
-      "ci95_lo": -0.1874,
-      "ci95_hi": -0.0154,
+      "mean_b": 0.5,
+      "diff": -0.0926,
+      "ci95_lo": -0.1838,
+      "ci95_hi": -0.0026,
       "p_one_sided": 0.016,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 32,
+      "exact_family_sign_flip_p": 0.125,
       "n_families": 7,
       "n_items": 27
     },
     "c_self_vs_b": {
       "mean_a": 0.4074,
-      "mean_b": 0.5123,
-      "diff": -0.1049,
-      "ci95_lo": -0.1874,
-      "ci95_hi": -0.0154,
+      "mean_b": 0.5,
+      "diff": -0.0926,
+      "ci95_lo": -0.1838,
+      "ci95_hi": -0.0026,
       "p_one_sided": 0.016,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 32,
+      "exact_family_sign_flip_p": 0.125,
       "n_families": 7,
       "n_items": 27
     },
     "c_ref_vs_a": {
       "mean_a": 0.5185,
-      "mean_b": 0.5123,
-      "diff": 0.0062,
+      "mean_b": 0.5,
+      "diff": 0.0185,
       "ci95_lo": -0.1235,
-      "ci95_hi": 0.1643,
-      "p_one_sided": 0.4435,
+      "ci95_hi": 0.2,
+      "p_one_sided": 0.434,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 868,
+      "exact_family_sign_flip_p": 0.5,
       "n_families": 7,
       "n_items": 27
     },
     "c_ref_vs_b": {
       "mean_a": 0.5185,
-      "mean_b": 0.5123,
-      "diff": 0.0062,
+      "mean_b": 0.5,
+      "diff": 0.0185,
       "ci95_lo": -0.1235,
-      "ci95_hi": 0.1643,
-      "p_one_sided": 0.4435,
+      "ci95_hi": 0.2,
+      "p_one_sided": 0.434,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 868,
+      "exact_family_sign_flip_p": 0.5,
       "n_families": 7,
       "n_items": 27
     }
@@ -887,7 +931,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.13
+            "wall_ms": 3.7
           },
           "arm_b": {
             "accepted": false,
@@ -895,7 +939,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.13
+            "wall_ms": 3.7
           },
           "arm_c_self": {
             "accepted": false,
@@ -903,7 +947,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.13
+            "wall_ms": 3.7
           },
           "arm_c_ref": {
             "accepted": false,
@@ -912,7 +956,7 @@
               "base_check_parse_error_rc150",
               "no_shared_state_variables"
             ],
-            "wall_ms": 4.29
+            "wall_ms": 3.86
           },
           "hidden_oracle": {
             "accepted": false,
@@ -945,7 +989,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.77
+            "wall_ms": 3.42
           },
           "arm_b": {
             "accepted": false,
@@ -953,7 +997,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.77
+            "wall_ms": 3.42
           },
           "arm_c_self": {
             "accepted": false,
@@ -961,7 +1005,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.77
+            "wall_ms": 3.42
           },
           "arm_c_ref": {
             "accepted": false,
@@ -970,7 +1014,7 @@
               "base_check_parse_error_rc150",
               "no_shared_state_variables"
             ],
-            "wall_ms": 3.94
+            "wall_ms": 3.58
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1003,19 +1047,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 25.67
+            "wall_ms": 25.93
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 35.05
+            "wall_ms": 34.95
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.88,
             "reasons": [],
-            "wall_ms": 139.7
+            "wall_ms": 142.38
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1023,7 +1067,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 240.56
+            "wall_ms": 243.33
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1062,7 +1106,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.51
+            "wall_ms": 3.74
           },
           "arm_b": {
             "accepted": false,
@@ -1070,7 +1114,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.51
+            "wall_ms": 3.74
           },
           "arm_c_self": {
             "accepted": false,
@@ -1078,7 +1122,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.51
+            "wall_ms": 3.74
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1087,7 +1131,7 @@
               "base_check_parse_error_rc150",
               "no_shared_state_variables"
             ],
-            "wall_ms": 3.68
+            "wall_ms": 3.94
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1120,7 +1164,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.44
+            "wall_ms": 3.59
           },
           "arm_b": {
             "accepted": false,
@@ -1128,7 +1172,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.44
+            "wall_ms": 3.59
           },
           "arm_c_self": {
             "accepted": false,
@@ -1136,7 +1180,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.44
+            "wall_ms": 3.59
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1145,7 +1189,7 @@
               "base_check_parse_error_rc150",
               "no_shared_state_variables"
             ],
-            "wall_ms": 3.59
+            "wall_ms": 3.77
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1178,7 +1222,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.53
+            "wall_ms": 3.78
           },
           "arm_b": {
             "accepted": false,
@@ -1186,7 +1230,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.53
+            "wall_ms": 3.78
           },
           "arm_c_self": {
             "accepted": false,
@@ -1194,7 +1238,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.53
+            "wall_ms": 3.78
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1203,7 +1247,7 @@
               "base_check_parse_error_rc150",
               "no_shared_state_variables"
             ],
-            "wall_ms": 3.68
+            "wall_ms": 3.95
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1250,7 +1294,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.93
+            "wall_ms": 5.18
           },
           "arm_b": {
             "accepted": false,
@@ -1258,7 +1302,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 4.93
+            "wall_ms": 5.18
           },
           "arm_c_self": {
             "accepted": false,
@@ -1266,7 +1310,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 4.93
+            "wall_ms": 5.18
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1275,7 +1319,7 @@
               "base_check_deadlock_rc11",
               "bare_unchanged_disjunct_in_next"
             ],
-            "wall_ms": 5.45
+            "wall_ms": 5.66
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1308,7 +1352,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.84
+            "wall_ms": 4.77
           },
           "arm_b": {
             "accepted": false,
@@ -1316,7 +1360,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 4.84
+            "wall_ms": 4.77
           },
           "arm_c_self": {
             "accepted": false,
@@ -1324,7 +1368,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 4.84
+            "wall_ms": 4.77
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1332,7 +1376,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 5.27
+            "wall_ms": 5.22
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1365,13 +1409,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 51.32
+            "wall_ms": 52.45
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 107.33
+            "wall_ms": 110.57
           },
           "arm_c_self": {
             "accepted": false,
@@ -1379,7 +1423,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 2879.72
+            "wall_ms": 2870.2
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1387,7 +1431,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 2880.14
+            "wall_ms": 2870.63
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1426,13 +1470,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 19.6
+            "wall_ms": 18.34
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 45.0
+            "wall_ms": 41.75
           },
           "arm_c_self": {
             "accepted": false,
@@ -1440,7 +1484,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 900.8
+            "wall_ms": 881.99
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1448,7 +1492,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 901.31
+            "wall_ms": 882.53
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1487,7 +1531,7 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 8.26
+            "wall_ms": 8.52
           },
           "arm_b": {
             "accepted": false,
@@ -1495,7 +1539,7 @@
             "reasons": [
               "type_only_invariant"
             ],
-            "wall_ms": 8.88
+            "wall_ms": 9.14
           },
           "arm_c_self": {
             "accepted": false,
@@ -1503,7 +1547,7 @@
             "reasons": [
               "bare_unchanged_disjunct_in_next"
             ],
-            "wall_ms": 22.53
+            "wall_ms": 22.03
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1511,7 +1555,7 @@
             "reasons": [
               "bare_unchanged_disjunct_in_next"
             ],
-            "wall_ms": 22.95
+            "wall_ms": 22.45
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1550,7 +1594,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.87
+            "wall_ms": 4.9
           },
           "arm_b": {
             "accepted": false,
@@ -1558,7 +1602,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 4.87
+            "wall_ms": 4.9
           },
           "arm_c_self": {
             "accepted": false,
@@ -1566,7 +1610,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 4.87
+            "wall_ms": 4.9
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1621,7 +1665,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 7.0
+            "wall_ms": 6.69
           },
           "arm_b": {
             "accepted": false,
@@ -1629,7 +1673,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 7.0
+            "wall_ms": 6.69
           },
           "arm_c_self": {
             "accepted": false,
@@ -1637,7 +1681,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 7.0
+            "wall_ms": 6.69
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1645,7 +1689,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 7.83
+            "wall_ms": 7.6
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1678,7 +1722,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 8.38
+            "wall_ms": 8.1
           },
           "arm_b": {
             "accepted": false,
@@ -1686,7 +1730,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 8.38
+            "wall_ms": 8.1
           },
           "arm_c_self": {
             "accepted": false,
@@ -1694,7 +1738,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 8.38
+            "wall_ms": 8.1
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1702,7 +1746,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 9.2
+            "wall_ms": 8.96
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1735,13 +1779,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 25.96
+            "wall_ms": 26.65
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 90.25
+            "wall_ms": 79.76
           },
           "arm_c_self": {
             "accepted": false,
@@ -1749,7 +1793,7 @@
             "reasons": [
               "bare_unchanged_disjunct_in_next"
             ],
-            "wall_ms": 53.14
+            "wall_ms": 49.55
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1757,7 +1801,7 @@
             "reasons": [
               "bare_unchanged_disjunct_in_next"
             ],
-            "wall_ms": 53.7
+            "wall_ms": 50.12
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1796,7 +1840,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 6.31
+            "wall_ms": 7.24
           },
           "arm_b": {
             "accepted": false,
@@ -1804,7 +1848,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 6.31
+            "wall_ms": 7.24
           },
           "arm_c_self": {
             "accepted": false,
@@ -1812,7 +1856,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 6.31
+            "wall_ms": 7.24
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1820,7 +1864,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 7.05
+            "wall_ms": 8.05
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1853,19 +1897,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 904.56
+            "wall_ms": 938.26
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 1743.53
+            "wall_ms": 1790.34
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.8125,
             "reasons": [],
-            "wall_ms": 4390.65
+            "wall_ms": 4470.88
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1873,7 +1917,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 4649.33
+            "wall_ms": 4710.96
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1912,7 +1956,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 473.03
+            "wall_ms": 467.03
           },
           "arm_b": {
             "accepted": false,
@@ -1920,7 +1964,7 @@
             "reasons": [
               "base_check_invariant_rc12"
             ],
-            "wall_ms": 473.03
+            "wall_ms": 467.03
           },
           "arm_c_self": {
             "accepted": false,
@@ -1928,7 +1972,7 @@
             "reasons": [
               "base_check_invariant_rc12"
             ],
-            "wall_ms": 473.03
+            "wall_ms": 467.03
           },
           "arm_c_ref": {
             "accepted": false,
@@ -1936,7 +1980,7 @@
             "reasons": [
               "base_check_invariant_rc12"
             ],
-            "wall_ms": 474.01
+            "wall_ms": 468.08
           },
           "hidden_oracle": {
             "accepted": false,
@@ -1983,13 +2027,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 6.16
+            "wall_ms": 6.13
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 17.02
+            "wall_ms": 17.6
           },
           "arm_c_self": {
             "accepted": false,
@@ -1997,7 +2041,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 59.0
+            "wall_ms": 62.06
           },
           "arm_c_ref": {
             "accepted": false,
@@ -2005,7 +2049,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 59.58
+            "wall_ms": 62.7
           },
           "hidden_oracle": {
             "accepted": false,
@@ -2044,19 +2088,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 5.06
+            "wall_ms": 5.66
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 15.43
+            "wall_ms": 16.91
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.82,
             "reasons": [],
-            "wall_ms": 55.94
+            "wall_ms": 62.6
           },
           "arm_c_ref": {
             "accepted": false,
@@ -2064,7 +2108,7 @@
             "reasons": [
               "failed_pos_trace_conformance:12/16"
             ],
-            "wall_ms": 133.64
+            "wall_ms": 142.05
           },
           "hidden_oracle": {
             "accepted": false,
@@ -2103,13 +2147,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 9.49
+            "wall_ms": 9.6
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 25.67
+            "wall_ms": 24.94
           },
           "arm_c_self": {
             "accepted": false,
@@ -2117,7 +2161,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 69.68
+            "wall_ms": 68.58
           },
           "arm_c_ref": {
             "accepted": false,
@@ -2125,7 +2169,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 70.31
+            "wall_ms": 69.22
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2162,13 +2206,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 9.02
+            "wall_ms": 9.1
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 23.63
+            "wall_ms": 23.77
           },
           "arm_c_self": {
             "accepted": false,
@@ -2176,7 +2220,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 68.16
+            "wall_ms": 68.74
           },
           "arm_c_ref": {
             "accepted": false,
@@ -2184,7 +2228,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 68.84
+            "wall_ms": 69.43
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2221,19 +2265,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 5.61
+            "wall_ms": 5.46
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 17.75
+            "wall_ms": 16.34
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.75,
             "reasons": [],
-            "wall_ms": 63.95
+            "wall_ms": 61.79
           },
           "arm_c_ref": {
             "accepted": false,
@@ -2241,7 +2285,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 145.82
+            "wall_ms": 139.59
           },
           "hidden_oracle": {
             "accepted": false,
@@ -2280,13 +2324,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 9.24
+            "wall_ms": 8.6
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 25.7
+            "wall_ms": 22.35
           },
           "arm_c_self": {
             "accepted": false,
@@ -2294,7 +2338,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 71.46
+            "wall_ms": 65.16
           },
           "arm_c_ref": {
             "accepted": false,
@@ -2302,7 +2346,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 72.35
+            "wall_ms": 66.03
           },
           "hidden_oracle": {
             "accepted": false,
@@ -2355,25 +2399,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.73
+            "wall_ms": 3.85
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 10.82
+            "wall_ms": 8.54
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.775,
             "reasons": [],
-            "wall_ms": 48.65
+            "wall_ms": 41.87
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 129.48
+            "wall_ms": 116.46
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2410,25 +2454,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 3.8
+            "wall_ms": 3.88
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.7
+            "wall_ms": 8.57
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.775,
             "reasons": [],
-            "wall_ms": 44.7
+            "wall_ms": 43.01
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 117.21
+            "wall_ms": 117.14
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2465,13 +2509,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 3.58
+            "wall_ms": 4.28
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 7.83
+            "wall_ms": 9.44
           },
           "arm_c_self": {
             "accepted": false,
@@ -2479,7 +2523,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 29.52
+            "wall_ms": 32.16
           },
           "arm_c_ref": {
             "accepted": false,
@@ -2487,7 +2531,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 29.73
+            "wall_ms": 32.4
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2524,13 +2568,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 5.34
+            "wall_ms": 3.83
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 12.0
+            "wall_ms": 8.31
           },
           "arm_c_self": {
             "accepted": false,
@@ -2538,7 +2582,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 41.65
+            "wall_ms": 32.49
           },
           "arm_c_ref": {
             "accepted": false,
@@ -2546,7 +2590,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 41.9
+            "wall_ms": 32.74
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2583,13 +2627,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.11
+            "wall_ms": 3.86
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.99
+            "wall_ms": 8.54
           },
           "arm_c_self": {
             "accepted": false,
@@ -2597,7 +2641,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 33.47
+            "wall_ms": 31.77
           },
           "arm_c_ref": {
             "accepted": false,
@@ -2605,7 +2649,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 33.69
+            "wall_ms": 32.02
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2642,13 +2686,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.03
+            "wall_ms": 3.81
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.96
+            "wall_ms": 8.78
           },
           "arm_c_self": {
             "accepted": false,
@@ -2656,7 +2700,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 30.42
+            "wall_ms": 36.05
           },
           "arm_c_ref": {
             "accepted": false,
@@ -2664,7 +2708,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 30.64
+            "wall_ms": 36.31
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2715,7 +2759,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.86
+            "wall_ms": 3.91
           },
           "arm_b": {
             "accepted": false,
@@ -2723,7 +2767,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.86
+            "wall_ms": 3.91
           },
           "arm_c_self": {
             "accepted": false,
@@ -2731,7 +2775,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.86
+            "wall_ms": 3.91
           },
           "arm_c_ref": {
             "accepted": false,
@@ -2739,7 +2783,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.3
+            "wall_ms": 4.35
           },
           "hidden_oracle": {
             "accepted": false,
@@ -2772,7 +2816,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.42
+            "wall_ms": 3.69
           },
           "arm_b": {
             "accepted": false,
@@ -2780,7 +2824,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.42
+            "wall_ms": 3.69
           },
           "arm_c_self": {
             "accepted": false,
@@ -2788,7 +2832,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.42
+            "wall_ms": 3.69
           },
           "arm_c_ref": {
             "accepted": false,
@@ -2796,7 +2840,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.84
+            "wall_ms": 4.13
           },
           "hidden_oracle": {
             "accepted": false,
@@ -2829,13 +2873,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 3.68
+            "wall_ms": 3.94
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.49
+            "wall_ms": 9.07
           },
           "arm_c_self": {
             "accepted": false,
@@ -2843,7 +2887,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 26.17
+            "wall_ms": 29.43
           },
           "arm_c_ref": {
             "accepted": false,
@@ -2851,7 +2895,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 26.78
+            "wall_ms": 30.08
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2888,13 +2932,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 3.74
+            "wall_ms": 4.01
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 9.36
+            "wall_ms": 9.65
           },
           "arm_c_self": {
             "accepted": false,
@@ -2902,7 +2946,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 33.88
+            "wall_ms": 30.15
           },
           "arm_c_ref": {
             "accepted": false,
@@ -2910,7 +2954,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 35.19
+            "wall_ms": 31.45
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2947,7 +2991,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.62
+            "wall_ms": 3.59
           },
           "arm_b": {
             "accepted": false,
@@ -2955,7 +2999,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.62
+            "wall_ms": 3.59
           },
           "arm_c_self": {
             "accepted": false,
@@ -2963,7 +3007,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.62
+            "wall_ms": 3.59
           },
           "arm_c_ref": {
             "accepted": false,
@@ -2971,7 +3015,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.03
+            "wall_ms": 4.06
           },
           "hidden_oracle": {
             "accepted": false,
@@ -3004,7 +3048,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.37
+            "wall_ms": 3.52
           },
           "arm_b": {
             "accepted": false,
@@ -3012,7 +3056,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.37
+            "wall_ms": 3.52
           },
           "arm_c_self": {
             "accepted": false,
@@ -3020,7 +3064,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.37
+            "wall_ms": 3.52
           },
           "arm_c_ref": {
             "accepted": false,
@@ -3028,7 +3072,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.77
+            "wall_ms": 3.95
           },
           "hidden_oracle": {
             "accepted": false,
@@ -3075,25 +3119,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.39
+            "wall_ms": 4.41
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.51
+            "wall_ms": 8.54
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 25.12
+            "wall_ms": 25.56
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 100.22
+            "wall_ms": 101.02
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3130,25 +3174,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.22
+            "wall_ms": 4.35
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.25
+            "wall_ms": 8.52
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 27.68
+            "wall_ms": 28.46
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 103.12
+            "wall_ms": 102.56
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3185,25 +3229,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.6
+            "wall_ms": 4.55
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 9.12
+            "wall_ms": 8.93
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 31.07
+            "wall_ms": 30.18
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 111.51
+            "wall_ms": 108.91
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3240,25 +3284,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.47
+            "wall_ms": 5.09
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.86
+            "wall_ms": 9.93
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 25.41
+            "wall_ms": 27.68
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 100.37
+            "wall_ms": 107.76
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3295,25 +3339,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.17
+            "wall_ms": 4.58
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.18
+            "wall_ms": 8.9
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 24.1
+            "wall_ms": 27.26
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 97.84
+            "wall_ms": 109.58
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3350,7 +3394,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.39
+            "wall_ms": 3.76
           },
           "arm_b": {
             "accepted": false,
@@ -3358,7 +3402,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.39
+            "wall_ms": 3.76
           },
           "arm_c_self": {
             "accepted": false,
@@ -3366,7 +3410,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.39
+            "wall_ms": 3.76
           },
           "arm_c_ref": {
             "accepted": false,
@@ -3374,7 +3418,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.64
+            "wall_ms": 4.06
           },
           "hidden_oracle": {
             "accepted": false,
@@ -3421,7 +3465,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.49
+            "wall_ms": 3.78
           },
           "arm_b": {
             "accepted": false,
@@ -3429,7 +3473,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.49
+            "wall_ms": 3.78
           },
           "arm_c_self": {
             "accepted": false,
@@ -3437,7 +3481,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.49
+            "wall_ms": 3.78
           },
           "arm_c_ref": {
             "accepted": false,
@@ -3445,7 +3489,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.65
+            "wall_ms": 4.0
           },
           "hidden_oracle": {
             "accepted": false,
@@ -3478,25 +3522,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 3.59
+            "wall_ms": 4.0
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 7.58
+            "wall_ms": 8.58
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 12.47
+            "wall_ms": 13.54
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 80.61
+            "wall_ms": 83.37
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3533,25 +3577,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.14
+            "wall_ms": 3.86
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.38
+            "wall_ms": 8.11
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 13.93
+            "wall_ms": 13.35
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 85.65
+            "wall_ms": 82.47
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3588,25 +3632,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.21
+            "wall_ms": 3.84
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.38
+            "wall_ms": 8.1
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 14.4
+            "wall_ms": 13.28
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 85.98
+            "wall_ms": 81.21
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3643,25 +3687,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.07
+            "wall_ms": 3.85
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.39
+            "wall_ms": 8.05
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 13.97
+            "wall_ms": 13.54
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 83.36
+            "wall_ms": 79.72
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3698,25 +3742,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 3.82
+            "wall_ms": 3.72
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.05
+            "wall_ms": 7.75
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 13.19
+            "wall_ms": 12.97
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 83.16
+            "wall_ms": 77.69
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3767,19 +3811,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 392.28
+            "wall_ms": 385.22
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 398.83
+            "wall_ms": 392.14
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 2688.45
+            "wall_ms": 2754.86
           },
           "arm_c_ref": {
             "accepted": false,
@@ -3787,7 +3831,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 2821.52
+            "wall_ms": 2897.32
           },
           "hidden_oracle": {
             "accepted": false,
@@ -3826,7 +3870,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 245.45
+            "wall_ms": 230.63
           },
           "arm_b": {
             "accepted": false,
@@ -3834,7 +3878,7 @@
             "reasons": [
               "base_check_liveness_rc13"
             ],
-            "wall_ms": 245.45
+            "wall_ms": 230.63
           },
           "arm_c_self": {
             "accepted": false,
@@ -3842,7 +3886,7 @@
             "reasons": [
               "base_check_liveness_rc13"
             ],
-            "wall_ms": 245.45
+            "wall_ms": 230.63
           },
           "arm_c_ref": {
             "accepted": false,
@@ -3850,7 +3894,7 @@
             "reasons": [
               "base_check_liveness_rc13"
             ],
-            "wall_ms": 246.15
+            "wall_ms": 231.39
           },
           "hidden_oracle": {
             "accepted": false,
@@ -3883,19 +3927,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 358.0
+            "wall_ms": 361.39
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 364.86
+            "wall_ms": 368.45
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 2555.66
+            "wall_ms": 2556.66
           },
           "arm_c_ref": {
             "accepted": false,
@@ -3903,7 +3947,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 2663.82
+            "wall_ms": 2666.29
           },
           "hidden_oracle": {
             "accepted": false,
@@ -3942,19 +3986,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 342.79
+            "wall_ms": 339.71
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 349.51
+            "wall_ms": 346.27
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 2417.32
+            "wall_ms": 2454.42
           },
           "arm_c_ref": {
             "accepted": false,
@@ -3962,7 +4006,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 2513.27
+            "wall_ms": 2547.62
           },
           "hidden_oracle": {
             "accepted": false,
@@ -4001,13 +4045,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 318.25
+            "wall_ms": 333.12
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 324.44
+            "wall_ms": 339.74
           },
           "arm_c_self": {
             "accepted": false,
@@ -4015,7 +4059,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 1031.59
+            "wall_ms": 1016.16
           },
           "arm_c_ref": {
             "accepted": false,
@@ -4023,7 +4067,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 1032.3
+            "wall_ms": 1016.92
           },
           "hidden_oracle": {
             "accepted": false,
@@ -4062,13 +4106,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 357.02
+            "wall_ms": 365.03
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 363.92
+            "wall_ms": 371.78
           },
           "arm_c_self": {
             "accepted": false,
@@ -4076,7 +4120,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 1109.15
+            "wall_ms": 1130.06
           },
           "arm_c_ref": {
             "accepted": false,
@@ -4084,7 +4128,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 1109.96
+            "wall_ms": 1130.83
           },
           "hidden_oracle": {
             "accepted": false,
@@ -4137,7 +4181,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 15017.15
+            "wall_ms": 15011.34
           },
           "arm_b": {
             "accepted": false,
@@ -4145,7 +4189,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15017.15
+            "wall_ms": 15011.34
           },
           "arm_c_self": {
             "accepted": false,
@@ -4153,7 +4197,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15017.15
+            "wall_ms": 15011.34
           },
           "arm_c_ref": {
             "accepted": false,
@@ -4162,7 +4206,7 @@
               "base_check_timeout_rc-1",
               "bare_unchanged_disjunct_in_next"
             ],
-            "wall_ms": 15017.91
+            "wall_ms": 15012.19
           },
           "hidden_oracle": {
             "accepted": false,
@@ -4195,7 +4239,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 7083.62
+            "wall_ms": 7116.78
           },
           "arm_b": {
             "accepted": false,
@@ -4203,7 +4247,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 7083.62
+            "wall_ms": 7116.78
           },
           "arm_c_self": {
             "accepted": false,
@@ -4211,7 +4255,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 7083.62
+            "wall_ms": 7116.78
           },
           "arm_c_ref": {
             "accepted": false,
@@ -4219,7 +4263,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 7084.27
+            "wall_ms": 7117.51
           },
           "hidden_oracle": {
             "accepted": false,
@@ -4252,7 +4296,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 15069.92
+            "wall_ms": 15048.14
           },
           "arm_b": {
             "accepted": false,
@@ -4260,7 +4304,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15069.92
+            "wall_ms": 15048.14
           },
           "arm_c_self": {
             "accepted": false,
@@ -4268,7 +4312,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15069.92
+            "wall_ms": 15048.14
           },
           "arm_c_ref": {
             "accepted": false,
@@ -4277,7 +4321,7 @@
               "base_check_timeout_rc-1",
               "bare_unchanged_disjunct_in_next"
             ],
-            "wall_ms": 15070.69
+            "wall_ms": 15048.79
           },
           "hidden_oracle": {
             "accepted": false,
@@ -4310,7 +4354,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3796.06
+            "wall_ms": 3827.16
           },
           "arm_b": {
             "accepted": false,
@@ -4318,7 +4362,7 @@
             "reasons": [
               "base_check_liveness_rc13"
             ],
-            "wall_ms": 3796.06
+            "wall_ms": 3827.16
           },
           "arm_c_self": {
             "accepted": false,
@@ -4326,7 +4370,7 @@
             "reasons": [
               "base_check_liveness_rc13"
             ],
-            "wall_ms": 3796.06
+            "wall_ms": 3827.16
           },
           "arm_c_ref": {
             "accepted": false,
@@ -4335,7 +4379,7 @@
               "base_check_liveness_rc13",
               "bare_unchanged_disjunct_in_next"
             ],
-            "wall_ms": 3796.77
+            "wall_ms": 3827.9
           },
           "hidden_oracle": {
             "accepted": false,
@@ -4368,7 +4412,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 15032.67
+            "wall_ms": 15018.46
           },
           "arm_b": {
             "accepted": false,
@@ -4376,7 +4420,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15032.67
+            "wall_ms": 15018.46
           },
           "arm_c_self": {
             "accepted": false,
@@ -4384,7 +4428,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15032.67
+            "wall_ms": 15018.46
           },
           "arm_c_ref": {
             "accepted": false,
@@ -4392,7 +4436,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15033.29
+            "wall_ms": 15019.11
           },
           "hidden_oracle": {
             "accepted": false,
@@ -4425,7 +4469,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 15048.07
+            "wall_ms": 15045.69
           },
           "arm_b": {
             "accepted": false,
@@ -4433,7 +4477,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15048.07
+            "wall_ms": 15045.69
           },
           "arm_c_self": {
             "accepted": false,
@@ -4441,7 +4485,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15048.08
+            "wall_ms": 15045.69
           },
           "arm_c_ref": {
             "accepted": false,
@@ -4450,7 +4494,7 @@
               "base_check_timeout_rc-1",
               "bare_unchanged_disjunct_in_next"
             ],
-            "wall_ms": 15048.94
+            "wall_ms": 15046.34
           },
           "hidden_oracle": {
             "accepted": false,
@@ -4497,7 +4541,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 5.52
+            "wall_ms": 5.47
           },
           "arm_b": {
             "accepted": false,
@@ -4505,7 +4549,7 @@
             "reasons": [
               "base_check_runtime_error_rc76"
             ],
-            "wall_ms": 5.52
+            "wall_ms": 5.47
           },
           "arm_c_self": {
             "accepted": false,
@@ -4513,7 +4557,7 @@
             "reasons": [
               "base_check_runtime_error_rc76"
             ],
-            "wall_ms": 5.52
+            "wall_ms": 5.47
           },
           "arm_c_ref": {
             "accepted": false,
@@ -4521,7 +4565,7 @@
             "reasons": [
               "base_check_runtime_error_rc76"
             ],
-            "wall_ms": 6.96
+            "wall_ms": 6.78
           },
           "hidden_oracle": {
             "accepted": false,
@@ -4554,19 +4598,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 422.77
+            "wall_ms": 420.75
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 632.07
+            "wall_ms": 633.23
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.925,
             "reasons": [],
-            "wall_ms": 1105.65
+            "wall_ms": 1126.16
           },
           "arm_c_ref": {
             "accepted": false,
@@ -4574,7 +4618,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 1188.06
+            "wall_ms": 1227.97
           },
           "hidden_oracle": {
             "accepted": false,
@@ -4613,19 +4657,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 32.6
+            "wall_ms": 33.79
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 54.43
+            "wall_ms": 56.66
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.9,
             "reasons": [],
-            "wall_ms": 135.19
+            "wall_ms": 142.58
           },
           "arm_c_ref": {
             "accepted": false,
@@ -4633,7 +4677,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 218.03
+            "wall_ms": 222.87
           },
           "hidden_oracle": {
             "accepted": false,
@@ -4672,19 +4716,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 35.78
+            "wall_ms": 36.71
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 60.15
+            "wall_ms": 60.99
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.82,
             "reasons": [],
-            "wall_ms": 933.06
+            "wall_ms": 922.94
           },
           "arm_c_ref": {
             "accepted": false,
@@ -4692,7 +4736,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 1020.96
+            "wall_ms": 1005.7
           },
           "hidden_oracle": {
             "accepted": false,
@@ -4731,13 +4775,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 47.13
+            "wall_ms": 45.08
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 74.36
+            "wall_ms": 70.18
           },
           "arm_c_self": {
             "accepted": false,
@@ -4745,7 +4789,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 5459.71
+            "wall_ms": 5447.85
           },
           "arm_c_ref": {
             "accepted": false,
@@ -4753,7 +4797,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 5460.98
+            "wall_ms": 5449.08
           },
           "hidden_oracle": {
             "accepted": false,
@@ -4792,7 +4836,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 6.02
+            "wall_ms": 5.88
           },
           "arm_b": {
             "accepted": false,
@@ -4800,7 +4844,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 6.02
+            "wall_ms": 5.88
           },
           "arm_c_self": {
             "accepted": false,
@@ -4808,7 +4852,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 6.02
+            "wall_ms": 5.88
           },
           "arm_c_ref": {
             "accepted": false,
@@ -4816,7 +4860,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 7.38
+            "wall_ms": 7.39
           },
           "hidden_oracle": {
             "accepted": false,
@@ -4863,25 +4907,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 23.93
+            "wall_ms": 23.5
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 40.2
+            "wall_ms": 39.03
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 60.89
+            "wall_ms": 58.73
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 135.01
+            "wall_ms": 131.08
           },
           "hidden_oracle": {
             "accepted": true,
@@ -4918,25 +4962,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 23.76
+            "wall_ms": 23.02
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 39.93
+            "wall_ms": 38.89
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 60.24
+            "wall_ms": 57.92
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 141.66
+            "wall_ms": 135.26
           },
           "hidden_oracle": {
             "accepted": true,
@@ -4973,25 +5017,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 24.24
+            "wall_ms": 24.35
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 40.78
+            "wall_ms": 41.05
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 60.05
+            "wall_ms": 61.51
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 148.55
+            "wall_ms": 154.13
           },
           "hidden_oracle": {
             "accepted": true,
@@ -5028,25 +5072,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 21.73
+            "wall_ms": 22.92
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 36.32
+            "wall_ms": 37.78
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 54.83
+            "wall_ms": 57.85
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 140.35
+            "wall_ms": 152.96
           },
           "hidden_oracle": {
             "accepted": true,
@@ -5083,25 +5127,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 23.83
+            "wall_ms": 25.52
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 39.76
+            "wall_ms": 42.36
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 61.82
+            "wall_ms": 62.61
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 154.55
+            "wall_ms": 155.34
           },
           "hidden_oracle": {
             "accepted": true,
@@ -5138,25 +5182,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 22.32
+            "wall_ms": 22.24
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 37.01
+            "wall_ms": 36.73
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 57.68
+            "wall_ms": 57.42
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 139.87
+            "wall_ms": 138.06
           },
           "hidden_oracle": {
             "accepted": true,
@@ -5207,7 +5251,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.79
+            "wall_ms": 3.86
           },
           "arm_b": {
             "accepted": false,
@@ -5215,7 +5259,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.79
+            "wall_ms": 3.86
           },
           "arm_c_self": {
             "accepted": false,
@@ -5223,7 +5267,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.79
+            "wall_ms": 3.86
           },
           "arm_c_ref": {
             "accepted": false,
@@ -5231,7 +5275,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.64
+            "wall_ms": 4.73
           },
           "hidden_oracle": {
             "accepted": false,
@@ -5264,7 +5308,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 7.27
+            "wall_ms": 7.1
           },
           "arm_b": {
             "accepted": false,
@@ -5272,7 +5316,7 @@
             "reasons": [
               "base_check_runtime_error_rc76"
             ],
-            "wall_ms": 7.27
+            "wall_ms": 7.1
           },
           "arm_c_self": {
             "accepted": false,
@@ -5280,7 +5324,7 @@
             "reasons": [
               "base_check_runtime_error_rc76"
             ],
-            "wall_ms": 7.27
+            "wall_ms": 7.1
           },
           "arm_c_ref": {
             "accepted": false,
@@ -5288,7 +5332,7 @@
             "reasons": [
               "base_check_runtime_error_rc76"
             ],
-            "wall_ms": 8.07
+            "wall_ms": 7.89
           },
           "hidden_oracle": {
             "accepted": false,
@@ -5321,19 +5365,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 367.76
+            "wall_ms": 365.79
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 626.39
+            "wall_ms": 620.46
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 1001.15
+            "wall_ms": 1002.6
           },
           "arm_c_ref": {
             "accepted": false,
@@ -5341,7 +5385,7 @@
             "reasons": [
               "failed_pos_trace_conformance:5/16"
             ],
-            "wall_ms": 1280.61
+            "wall_ms": 1286.71
           },
           "hidden_oracle": {
             "accepted": false,
@@ -5380,19 +5424,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 399.77
+            "wall_ms": 406.59
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 667.44
+            "wall_ms": 683.53
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.925,
             "reasons": [],
-            "wall_ms": 2052.38
+            "wall_ms": 2014.96
           },
           "arm_c_ref": {
             "accepted": false,
@@ -5400,7 +5444,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 2315.8
+            "wall_ms": 2289.7
           },
           "hidden_oracle": {
             "accepted": false,
@@ -5439,7 +5483,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 15004.08
+            "wall_ms": 15002.66
           },
           "arm_b": {
             "accepted": false,
@@ -5447,7 +5491,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15004.08
+            "wall_ms": 15002.66
           },
           "arm_c_self": {
             "accepted": false,
@@ -5455,7 +5499,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15004.08
+            "wall_ms": 15002.66
           },
           "arm_c_ref": {
             "accepted": false,
@@ -5463,7 +5507,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15005.03
+            "wall_ms": 15003.66
           },
           "hidden_oracle": {
             "accepted": false,
@@ -5496,7 +5540,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 5.9
+            "wall_ms": 5.01
           },
           "arm_b": {
             "accepted": false,
@@ -5504,7 +5548,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 5.9
+            "wall_ms": 5.01
           },
           "arm_c_self": {
             "accepted": false,
@@ -5512,7 +5556,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 5.9
+            "wall_ms": 5.01
           },
           "arm_c_ref": {
             "accepted": false,
@@ -5520,7 +5564,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 7.1
+            "wall_ms": 6.26
           },
           "hidden_oracle": {
             "accepted": false,
@@ -5567,25 +5611,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 336.21
+            "wall_ms": 331.83
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 341.41
+            "wall_ms": 336.92
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 757.28
+            "wall_ms": 747.67
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 1088.02
+            "wall_ms": 1077.56
           },
           "hidden_oracle": {
             "accepted": true,
@@ -5622,25 +5666,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 90.49
+            "wall_ms": 90.61
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 95.99
+            "wall_ms": 96.21
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 368.13
+            "wall_ms": 353.19
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 715.49
+            "wall_ms": 674.79
           },
           "hidden_oracle": {
             "accepted": true,
@@ -5677,25 +5721,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 42.66
+            "wall_ms": 43.82
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 47.05
+            "wall_ms": 48.85
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.925,
             "reasons": [],
-            "wall_ms": 232.97
+            "wall_ms": 241.37
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 552.7
+            "wall_ms": 571.28
           },
           "hidden_oracle": {
             "accepted": true,
@@ -5732,25 +5776,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 43.03
+            "wall_ms": 42.6
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 48.05
+            "wall_ms": 47.74
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.925,
             "reasons": [],
-            "wall_ms": 236.53
+            "wall_ms": 241.67
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 613.45
+            "wall_ms": 592.94
           },
           "hidden_oracle": {
             "accepted": true,
@@ -5787,25 +5831,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 39.6
+            "wall_ms": 41.17
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 44.46
+            "wall_ms": 46.15
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 208.66
+            "wall_ms": 217.24
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 538.39
+            "wall_ms": 554.48
           },
           "hidden_oracle": {
             "accepted": true,
@@ -5842,25 +5886,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 40.84
+            "wall_ms": 41.19
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 45.9
+            "wall_ms": 46.3
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 215.09
+            "wall_ms": 215.12
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 554.61
+            "wall_ms": 526.93
           },
           "hidden_oracle": {
             "accepted": true,
@@ -5911,7 +5955,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.96
+            "wall_ms": 4.57
           },
           "arm_b": {
             "accepted": false,
@@ -5919,7 +5963,7 @@
             "reasons": [
               "base_check_runtime_error_rc255"
             ],
-            "wall_ms": 4.96
+            "wall_ms": 4.57
           },
           "arm_c_self": {
             "accepted": false,
@@ -5927,7 +5971,7 @@
             "reasons": [
               "base_check_runtime_error_rc255"
             ],
-            "wall_ms": 4.96
+            "wall_ms": 4.57
           },
           "arm_c_ref": {
             "accepted": false,
@@ -5935,7 +5979,7 @@
             "reasons": [
               "base_check_runtime_error_rc255"
             ],
-            "wall_ms": 5.21
+            "wall_ms": 4.82
           },
           "hidden_oracle": {
             "accepted": false,
@@ -5968,25 +6012,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.63
+            "wall_ms": 4.34
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 4.83
+            "wall_ms": 4.55
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 28.33
+            "wall_ms": 28.09
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 111.12
+            "wall_ms": 105.07
           },
           "hidden_oracle": {
             "accepted": true,
@@ -6023,25 +6067,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.35
+            "wall_ms": 4.57
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 4.6
+            "wall_ms": 4.82
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 26.84
+            "wall_ms": 28.29
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 101.4
+            "wall_ms": 109.21
           },
           "hidden_oracle": {
             "accepted": true,
@@ -6078,25 +6122,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.49
+            "wall_ms": 4.78
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 4.78
+            "wall_ms": 5.07
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 26.98
+            "wall_ms": 28.28
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 104.87
+            "wall_ms": 105.06
           },
           "hidden_oracle": {
             "accepted": true,
@@ -6133,25 +6177,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.61
+            "wall_ms": 4.31
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 4.83
+            "wall_ms": 4.55
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 29.09
+            "wall_ms": 28.09
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 110.14
+            "wall_ms": 104.16
           },
           "hidden_oracle": {
             "accepted": true,
@@ -6188,25 +6232,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.67
+            "wall_ms": 4.37
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 4.93
+            "wall_ms": 4.63
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 29.55
+            "wall_ms": 28.07
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 112.24
+            "wall_ms": 104.24
           },
           "hidden_oracle": {
             "accepted": true,
@@ -6257,7 +6301,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 18.18
+            "wall_ms": 17.37
           },
           "arm_b": {
             "accepted": false,
@@ -6265,7 +6309,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 18.18
+            "wall_ms": 17.37
           },
           "arm_c_self": {
             "accepted": false,
@@ -6273,7 +6317,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 18.18
+            "wall_ms": 17.37
           },
           "arm_c_ref": {
             "accepted": false,
@@ -6281,7 +6325,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 18.58
+            "wall_ms": 17.74
           },
           "hidden_oracle": {
             "accepted": false,
@@ -6314,25 +6358,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 17.82
+            "wall_ms": 17.81
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 30.05
+            "wall_ms": 30.16
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 5086.21
+            "wall_ms": 57.56
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 5176.89
+            "wall_ms": 144.23
           },
           "hidden_oracle": {
             "accepted": true,
@@ -6369,7 +6413,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 17.26
+            "wall_ms": 17.63
           },
           "arm_b": {
             "accepted": false,
@@ -6377,7 +6421,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 17.26
+            "wall_ms": 17.63
           },
           "arm_c_self": {
             "accepted": false,
@@ -6385,7 +6429,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 17.26
+            "wall_ms": 17.63
           },
           "arm_c_ref": {
             "accepted": false,
@@ -6393,7 +6437,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 17.66
+            "wall_ms": 18.0
           },
           "hidden_oracle": {
             "accepted": false,
@@ -6426,7 +6470,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 17.53
+            "wall_ms": 16.75
           },
           "arm_b": {
             "accepted": false,
@@ -6434,7 +6478,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 17.53
+            "wall_ms": 16.75
           },
           "arm_c_self": {
             "accepted": false,
@@ -6442,7 +6486,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 17.53
+            "wall_ms": 16.75
           },
           "arm_c_ref": {
             "accepted": false,
@@ -6450,7 +6494,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 17.97
+            "wall_ms": 17.16
           },
           "hidden_oracle": {
             "accepted": false,
@@ -6532,7 +6576,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 35.58
+            "wall_ms": 34.16
           },
           "arm_b": {
             "accepted": false,
@@ -6540,7 +6584,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 35.58
+            "wall_ms": 34.16
           },
           "arm_c_self": {
             "accepted": false,
@@ -6548,7 +6592,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 35.58
+            "wall_ms": 34.16
           },
           "arm_c_ref": {
             "accepted": false,
@@ -6556,7 +6600,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 35.94
+            "wall_ms": 34.48
           },
           "hidden_oracle": {
             "accepted": false,
@@ -6603,7 +6647,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.64
+            "wall_ms": 4.04
           },
           "arm_b": {
             "accepted": false,
@@ -6611,7 +6655,7 @@
             "reasons": [
               "base_check_runtime_error_rc255"
             ],
-            "wall_ms": 4.64
+            "wall_ms": 4.04
           },
           "arm_c_self": {
             "accepted": false,
@@ -6619,7 +6663,7 @@
             "reasons": [
               "base_check_runtime_error_rc255"
             ],
-            "wall_ms": 4.64
+            "wall_ms": 4.04
           },
           "arm_c_ref": {
             "accepted": false,
@@ -6627,7 +6671,7 @@
             "reasons": [
               "base_check_runtime_error_rc255"
             ],
-            "wall_ms": 5.33
+            "wall_ms": 4.68
           },
           "hidden_oracle": {
             "accepted": false,
@@ -6660,7 +6704,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.93
+            "wall_ms": 3.65
           },
           "arm_b": {
             "accepted": false,
@@ -6668,7 +6712,7 @@
             "reasons": [
               "base_check_runtime_error_rc255"
             ],
-            "wall_ms": 3.93
+            "wall_ms": 3.65
           },
           "arm_c_self": {
             "accepted": false,
@@ -6676,7 +6720,7 @@
             "reasons": [
               "base_check_runtime_error_rc255"
             ],
-            "wall_ms": 3.93
+            "wall_ms": 3.65
           },
           "arm_c_ref": {
             "accepted": false,
@@ -6684,7 +6728,7 @@
             "reasons": [
               "base_check_runtime_error_rc255"
             ],
-            "wall_ms": 4.58
+            "wall_ms": 4.27
           },
           "hidden_oracle": {
             "accepted": false,
@@ -6717,7 +6761,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.5
+            "wall_ms": 4.34
           },
           "arm_b": {
             "accepted": false,
@@ -6725,7 +6769,7 @@
             "reasons": [
               "base_check_runtime_error_rc255"
             ],
-            "wall_ms": 4.5
+            "wall_ms": 4.34
           },
           "arm_c_self": {
             "accepted": false,
@@ -6733,7 +6777,7 @@
             "reasons": [
               "base_check_runtime_error_rc255"
             ],
-            "wall_ms": 4.5
+            "wall_ms": 4.34
           },
           "arm_c_ref": {
             "accepted": false,
@@ -6741,7 +6785,7 @@
             "reasons": [
               "base_check_runtime_error_rc255"
             ],
-            "wall_ms": 5.08
+            "wall_ms": 4.88
           },
           "hidden_oracle": {
             "accepted": false,
@@ -6774,19 +6818,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.61
+            "wall_ms": 4.29
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 5.15
+            "wall_ms": 4.82
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 45.87
+            "wall_ms": 43.29
           },
           "arm_c_ref": {
             "accepted": false,
@@ -6794,7 +6838,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 121.54
+            "wall_ms": 116.1
           },
           "hidden_oracle": {
             "accepted": false,
@@ -6882,7 +6926,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.66
+            "wall_ms": 4.61
           },
           "arm_b": {
             "accepted": false,
@@ -6890,7 +6934,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 4.66
+            "wall_ms": 4.61
           },
           "arm_c_self": {
             "accepted": false,
@@ -6898,7 +6942,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 4.66
+            "wall_ms": 4.61
           },
           "arm_c_ref": {
             "accepted": false,
@@ -6906,7 +6950,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 5.26
+            "wall_ms": 5.19
           },
           "hidden_oracle": {
             "accepted": false,
@@ -6953,7 +6997,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.49
+            "wall_ms": 4.46
           },
           "arm_b": {
             "accepted": false,
@@ -6961,7 +7005,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 4.49
+            "wall_ms": 4.46
           },
           "arm_c_self": {
             "accepted": false,
@@ -6969,7 +7013,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 4.49
+            "wall_ms": 4.46
           },
           "arm_c_ref": {
             "accepted": false,
@@ -6977,7 +7021,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 4.71
+            "wall_ms": 4.72
           },
           "hidden_oracle": {
             "accepted": false,
@@ -7005,177 +7049,6 @@
           "num_tool_events": 0,
           "isolation_violations": [],
           "raw_text_sha256": "b087cd1b4359e418db682abe6efcdf2c5a3d963801899cf5e152497e0d579004",
-          "base_status": "assumption",
-          "base_distinct": 12,
-          "arm_a": {
-            "accepted": false,
-            "score": 0.0,
-            "wall_ms": 3.87
-          },
-          "arm_b": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "base_check_assumption_rc10"
-            ],
-            "wall_ms": 3.87
-          },
-          "arm_c_self": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "base_check_assumption_rc10"
-            ],
-            "wall_ms": 3.87
-          },
-          "arm_c_ref": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "base_check_assumption_rc10"
-            ],
-            "wall_ms": 4.06
-          },
-          "hidden_oracle": {
-            "accepted": false,
-            "reasons": [
-              "ref_cfg_assumption_rc10"
-            ],
-            "metrics": {
-              "distinct": 12,
-              "pos_checked": 0,
-              "neg_checked": 0,
-              "hid_valid": 0
-            }
-          }
-        },
-        {
-          "k_idx": 2,
-          "slot": "anthropic_opus",
-          "provider": "anthropic",
-          "returned_model": "claude-opus-5-5",
-          "returned_model_provenance": "returned_by_cli_json",
-          "cli_command": "claude -p --model opus --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
-          "cli_rc": 0,
-          "transport_status": "ok",
-          "num_turns": 1,
-          "num_tool_events": 0,
-          "isolation_violations": [],
-          "raw_text_sha256": "446f1a895feb50d8ddeb9f3bfa6ccbefde4410cc4bbf41f9cb87c87aec28f215",
-          "base_status": "assumption",
-          "base_distinct": 12,
-          "arm_a": {
-            "accepted": false,
-            "score": 0.0,
-            "wall_ms": 4.4
-          },
-          "arm_b": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "base_check_assumption_rc10"
-            ],
-            "wall_ms": 4.4
-          },
-          "arm_c_self": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "base_check_assumption_rc10"
-            ],
-            "wall_ms": 4.4
-          },
-          "arm_c_ref": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "base_check_assumption_rc10"
-            ],
-            "wall_ms": 4.68
-          },
-          "hidden_oracle": {
-            "accepted": false,
-            "reasons": [
-              "ref_cfg_assumption_rc10"
-            ],
-            "metrics": {
-              "distinct": 12,
-              "pos_checked": 0,
-              "neg_checked": 0,
-              "hid_valid": 0
-            }
-          }
-        },
-        {
-          "k_idx": 3,
-          "slot": "anthropic_fable",
-          "provider": "anthropic",
-          "returned_model": "claude-fable-5-2",
-          "returned_model_provenance": "returned_by_cli_json",
-          "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
-          "cli_rc": 0,
-          "transport_status": "ok",
-          "num_turns": 1,
-          "num_tool_events": 0,
-          "isolation_violations": [],
-          "raw_text_sha256": "3f19ad8bd649e1a0f4453edd43e886ebc9d7b7e1feb8262166aaecc82eee5f4b",
-          "base_status": "assumption",
-          "base_distinct": 12,
-          "arm_a": {
-            "accepted": false,
-            "score": 0.0,
-            "wall_ms": 4.39
-          },
-          "arm_b": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "base_check_assumption_rc10"
-            ],
-            "wall_ms": 4.39
-          },
-          "arm_c_self": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "base_check_assumption_rc10"
-            ],
-            "wall_ms": 4.39
-          },
-          "arm_c_ref": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "base_check_assumption_rc10"
-            ],
-            "wall_ms": 4.63
-          },
-          "hidden_oracle": {
-            "accepted": false,
-            "reasons": [
-              "ref_cfg_assumption_rc10"
-            ],
-            "metrics": {
-              "distinct": 12,
-              "pos_checked": 0,
-              "neg_checked": 0,
-              "hid_valid": 0
-            }
-          }
-        },
-        {
-          "k_idx": 4,
-          "slot": "google_neon_med",
-          "provider": "google",
-          "returned_model": "gemini-4-neon-medium",
-          "returned_model_provenance": "returned_by_cli_json",
-          "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
-          "cli_rc": 0,
-          "transport_status": "ok",
-          "num_turns": 1,
-          "num_tool_events": 0,
-          "isolation_violations": [],
-          "raw_text_sha256": "ae159df60438dd009eea41ca15e4611f8e15ec923a832bfed4497bfe52ea9e14",
           "base_status": "assumption",
           "base_distinct": 12,
           "arm_a": {
@@ -7221,6 +7094,177 @@
           }
         },
         {
+          "k_idx": 2,
+          "slot": "anthropic_opus",
+          "provider": "anthropic",
+          "returned_model": "claude-opus-5-5",
+          "returned_model_provenance": "returned_by_cli_json",
+          "cli_command": "claude -p --model opus --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "num_turns": 1,
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "raw_text_sha256": "446f1a895feb50d8ddeb9f3bfa6ccbefde4410cc4bbf41f9cb87c87aec28f215",
+          "base_status": "assumption",
+          "base_distinct": 12,
+          "arm_a": {
+            "accepted": false,
+            "score": 0.0,
+            "wall_ms": 4.33
+          },
+          "arm_b": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "base_check_assumption_rc10"
+            ],
+            "wall_ms": 4.33
+          },
+          "arm_c_self": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "base_check_assumption_rc10"
+            ],
+            "wall_ms": 4.33
+          },
+          "arm_c_ref": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "base_check_assumption_rc10"
+            ],
+            "wall_ms": 4.63
+          },
+          "hidden_oracle": {
+            "accepted": false,
+            "reasons": [
+              "ref_cfg_assumption_rc10"
+            ],
+            "metrics": {
+              "distinct": 12,
+              "pos_checked": 0,
+              "neg_checked": 0,
+              "hid_valid": 0
+            }
+          }
+        },
+        {
+          "k_idx": 3,
+          "slot": "anthropic_fable",
+          "provider": "anthropic",
+          "returned_model": "claude-fable-5-2",
+          "returned_model_provenance": "returned_by_cli_json",
+          "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "num_turns": 1,
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "raw_text_sha256": "3f19ad8bd649e1a0f4453edd43e886ebc9d7b7e1feb8262166aaecc82eee5f4b",
+          "base_status": "assumption",
+          "base_distinct": 12,
+          "arm_a": {
+            "accepted": false,
+            "score": 0.0,
+            "wall_ms": 4.34
+          },
+          "arm_b": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "base_check_assumption_rc10"
+            ],
+            "wall_ms": 4.34
+          },
+          "arm_c_self": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "base_check_assumption_rc10"
+            ],
+            "wall_ms": 4.34
+          },
+          "arm_c_ref": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "base_check_assumption_rc10"
+            ],
+            "wall_ms": 4.61
+          },
+          "hidden_oracle": {
+            "accepted": false,
+            "reasons": [
+              "ref_cfg_assumption_rc10"
+            ],
+            "metrics": {
+              "distinct": 12,
+              "pos_checked": 0,
+              "neg_checked": 0,
+              "hid_valid": 0
+            }
+          }
+        },
+        {
+          "k_idx": 4,
+          "slot": "google_neon_med",
+          "provider": "google",
+          "returned_model": "gemini-4-neon-medium",
+          "returned_model_provenance": "returned_by_cli_json",
+          "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "num_turns": 1,
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "raw_text_sha256": "ae159df60438dd009eea41ca15e4611f8e15ec923a832bfed4497bfe52ea9e14",
+          "base_status": "assumption",
+          "base_distinct": 12,
+          "arm_a": {
+            "accepted": false,
+            "score": 0.0,
+            "wall_ms": 4.24
+          },
+          "arm_b": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "base_check_assumption_rc10"
+            ],
+            "wall_ms": 4.24
+          },
+          "arm_c_self": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "base_check_assumption_rc10"
+            ],
+            "wall_ms": 4.24
+          },
+          "arm_c_ref": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "base_check_assumption_rc10"
+            ],
+            "wall_ms": 4.49
+          },
+          "hidden_oracle": {
+            "accepted": false,
+            "reasons": [
+              "ref_cfg_assumption_rc10"
+            ],
+            "metrics": {
+              "distinct": 12,
+              "pos_checked": 0,
+              "neg_checked": 0,
+              "hid_valid": 0
+            }
+          }
+        },
+        {
           "k_idx": 5,
           "slot": "google_carbon_low",
           "provider": "google",
@@ -7238,7 +7282,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.36
+            "wall_ms": 4.69
           },
           "arm_b": {
             "accepted": false,
@@ -7246,7 +7290,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 4.36
+            "wall_ms": 4.69
           },
           "arm_c_self": {
             "accepted": false,
@@ -7254,7 +7298,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 4.36
+            "wall_ms": 4.69
           },
           "arm_c_ref": {
             "accepted": false,
@@ -7262,7 +7306,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 4.58
+            "wall_ms": 4.94
           },
           "hidden_oracle": {
             "accepted": false,
@@ -7309,7 +7353,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.85
+            "wall_ms": 3.78
           },
           "arm_b": {
             "accepted": false,
@@ -7317,7 +7361,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.85
+            "wall_ms": 3.78
           },
           "arm_c_self": {
             "accepted": false,
@@ -7325,7 +7369,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.85
+            "wall_ms": 3.78
           },
           "arm_c_ref": {
             "accepted": false,
@@ -7333,7 +7377,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.53
+            "wall_ms": 4.47
           },
           "hidden_oracle": {
             "accepted": false,
@@ -7366,19 +7410,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.72
+            "wall_ms": 4.8
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 10.88
+            "wall_ms": 10.83
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 36.35
+            "wall_ms": 36.55
           },
           "arm_c_ref": {
             "accepted": false,
@@ -7386,7 +7430,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 114.87
+            "wall_ms": 116.04
           },
           "hidden_oracle": {
             "accepted": false,
@@ -7425,19 +7469,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 4.78
+            "wall_ms": 4.87
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 11.05
+            "wall_ms": 11.09
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 5099.77
+            "wall_ms": 5089.72
           },
           "arm_c_ref": {
             "accepted": false,
@@ -7445,7 +7489,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 5178.86
+            "wall_ms": 5163.48
           },
           "hidden_oracle": {
             "accepted": false,
@@ -7484,7 +7528,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.83
+            "wall_ms": 5.1
           },
           "arm_b": {
             "accepted": false,
@@ -7492,7 +7536,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 4.83
+            "wall_ms": 5.1
           },
           "arm_c_self": {
             "accepted": false,
@@ -7500,7 +7544,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 4.83
+            "wall_ms": 5.1
           },
           "arm_c_ref": {
             "accepted": false,
@@ -7508,7 +7552,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 6.09
+            "wall_ms": 6.4
           },
           "hidden_oracle": {
             "accepted": false,
@@ -7541,7 +7585,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 5.08
+            "wall_ms": 4.51
           },
           "arm_b": {
             "accepted": false,
@@ -7549,7 +7593,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 5.08
+            "wall_ms": 4.51
           },
           "arm_c_self": {
             "accepted": false,
@@ -7557,7 +7601,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 5.08
+            "wall_ms": 4.51
           },
           "arm_c_ref": {
             "accepted": false,
@@ -7565,7 +7609,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 6.11
+            "wall_ms": 5.59
           },
           "hidden_oracle": {
             "accepted": false,
@@ -7598,7 +7642,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 5.08
+            "wall_ms": 4.7
           },
           "arm_b": {
             "accepted": false,
@@ -7606,7 +7650,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 5.08
+            "wall_ms": 4.7
           },
           "arm_c_self": {
             "accepted": false,
@@ -7614,7 +7658,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 5.08
+            "wall_ms": 4.7
           },
           "arm_c_ref": {
             "accepted": false,
@@ -7622,7 +7666,7 @@
             "reasons": [
               "base_check_assumption_rc10"
             ],
-            "wall_ms": 5.99
+            "wall_ms": 5.63
           },
           "hidden_oracle": {
             "accepted": false,
@@ -7669,7 +7713,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 15011.34
+            "wall_ms": 15010.62
           },
           "arm_b": {
             "accepted": false,
@@ -7677,7 +7721,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15011.34
+            "wall_ms": 15010.62
           },
           "arm_c_self": {
             "accepted": false,
@@ -7685,7 +7729,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15011.34
+            "wall_ms": 15010.62
           },
           "arm_c_ref": {
             "accepted": false,
@@ -7693,7 +7737,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15012.18
+            "wall_ms": 15011.49
           },
           "hidden_oracle": {
             "accepted": false,
@@ -7726,7 +7770,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 15012.56
+            "wall_ms": 15011.19
           },
           "arm_b": {
             "accepted": false,
@@ -7734,7 +7778,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15012.56
+            "wall_ms": 15011.19
           },
           "arm_c_self": {
             "accepted": false,
@@ -7742,7 +7786,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15012.56
+            "wall_ms": 15011.19
           },
           "arm_c_ref": {
             "accepted": false,
@@ -7750,7 +7794,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15013.38
+            "wall_ms": 15011.98
           },
           "hidden_oracle": {
             "accepted": false,
@@ -7783,19 +7827,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 43.25
+            "wall_ms": 42.72
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 49.56
+            "wall_ms": 48.69
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 405.0
+            "wall_ms": 395.41
           },
           "arm_c_ref": {
             "accepted": false,
@@ -7803,7 +7847,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 531.67
+            "wall_ms": 505.11
           },
           "hidden_oracle": {
             "accepted": false,
@@ -7842,19 +7886,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 30.78
+            "wall_ms": 31.39
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 37.01
+            "wall_ms": 37.54
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.775,
             "reasons": [],
-            "wall_ms": 172.34
+            "wall_ms": 172.77
           },
           "arm_c_ref": {
             "accepted": false,
@@ -7862,7 +7906,7 @@
             "reasons": [
               "failed_pos_trace_conformance:2/16"
             ],
-            "wall_ms": 273.91
+            "wall_ms": 272.92
           },
           "hidden_oracle": {
             "accepted": false,
@@ -7901,19 +7945,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 13.59
+            "wall_ms": 13.22
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 20.32
+            "wall_ms": 18.82
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.925,
             "reasons": [],
-            "wall_ms": 216.4
+            "wall_ms": 209.07
           },
           "arm_c_ref": {
             "accepted": false,
@@ -7921,7 +7965,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 319.77
+            "wall_ms": 316.12
           },
           "hidden_oracle": {
             "accepted": false,
@@ -7960,7 +8004,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 15014.66
+            "wall_ms": 15009.34
           },
           "arm_b": {
             "accepted": false,
@@ -7968,7 +8012,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15014.66
+            "wall_ms": 15009.34
           },
           "arm_c_self": {
             "accepted": false,
@@ -7976,7 +8020,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15014.66
+            "wall_ms": 15009.34
           },
           "arm_c_ref": {
             "accepted": false,
@@ -7984,7 +8028,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15015.61
+            "wall_ms": 15010.28
           },
           "hidden_oracle": {
             "accepted": false,
@@ -8008,9 +8052,9 @@
       "k": 6,
       "oracle_pass_at_k": 1,
       "arm_a_pass_at_k": 1,
-      "sel_arm_a": 0.6667,
-      "sel_arm_b": 0.6667,
-      "sel_arm_c_self": 0.0,
+      "sel_arm_a": 0.3333,
+      "sel_arm_b": 0.3333,
+      "sel_arm_c_self": 0.5,
       "sel_arm_c_ref": 1.0,
       "candidates": [
         {
@@ -8031,19 +8075,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 365.6
+            "wall_ms": 373.38
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 372.89
+            "wall_ms": 379.65
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.82,
             "reasons": [],
-            "wall_ms": 1801.23
+            "wall_ms": 1577.33
           },
           "arm_c_ref": {
             "accepted": false,
@@ -8051,11 +8095,13 @@
             "reasons": [
               "accepted_buggy_neg_trace:1/1"
             ],
-            "wall_ms": 2525.39
+            "wall_ms": 2340.15
           },
           "hidden_oracle": {
-            "accepted": true,
-            "reasons": [],
+            "accepted": false,
+            "reasons": [
+              "hidden_insufficient_var_coverage:1/7"
+            ],
             "metrics": {
               "distinct": 50880,
               "shared_vars": 1,
@@ -8088,19 +8134,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 354.25
+            "wall_ms": 357.69
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 360.47
+            "wall_ms": 364.12
           },
           "arm_c_self": {
             "accepted": true,
-            "score": 0.9,
+            "score": 0.85,
             "reasons": [],
-            "wall_ms": 1385.09
+            "wall_ms": 1468.24
           },
           "arm_c_ref": {
             "accepted": false,
@@ -8108,7 +8154,7 @@
             "reasons": [
               "no_shared_state_variables"
             ],
-            "wall_ms": 1385.92
+            "wall_ms": 1469.03
           },
           "hidden_oracle": {
             "accepted": false,
@@ -8147,7 +8193,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.51
+            "wall_ms": 4.65
           },
           "arm_b": {
             "accepted": false,
@@ -8155,7 +8201,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.51
+            "wall_ms": 4.65
           },
           "arm_c_self": {
             "accepted": false,
@@ -8163,7 +8209,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.51
+            "wall_ms": 4.65
           },
           "arm_c_ref": {
             "accepted": false,
@@ -8171,7 +8217,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 5.58
+            "wall_ms": 5.49
           },
           "hidden_oracle": {
             "accepted": false,
@@ -8204,25 +8250,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 322.15
+            "wall_ms": 325.23
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 328.65
+            "wall_ms": 331.91
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 1422.66
+            "wall_ms": 1409.98
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 1608.38
+            "wall_ms": 1592.58
           },
           "hidden_oracle": {
             "accepted": true,
@@ -8259,7 +8305,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.48
+            "wall_ms": 3.83
           },
           "arm_b": {
             "accepted": false,
@@ -8267,7 +8313,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.48
+            "wall_ms": 3.83
           },
           "arm_c_self": {
             "accepted": false,
@@ -8275,7 +8321,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.48
+            "wall_ms": 3.83
           },
           "arm_c_ref": {
             "accepted": false,
@@ -8283,7 +8329,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.39
+            "wall_ms": 4.81
           },
           "hidden_oracle": {
             "accepted": false,
@@ -8316,7 +8362,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.53
+            "wall_ms": 3.69
           },
           "arm_b": {
             "accepted": false,
@@ -8324,7 +8370,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.53
+            "wall_ms": 3.69
           },
           "arm_c_self": {
             "accepted": false,
@@ -8332,7 +8378,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.53
+            "wall_ms": 3.69
           },
           "arm_c_ref": {
             "accepted": false,
@@ -8340,7 +8386,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.25
+            "wall_ms": 4.51
           },
           "hidden_oracle": {
             "accepted": false,
@@ -8387,25 +8433,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 3.74
+            "wall_ms": 4.02
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.03
+            "wall_ms": 8.55
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 47.48
+            "wall_ms": 49.3
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 137.68
+            "wall_ms": 145.03
           },
           "hidden_oracle": {
             "accepted": true,
@@ -8442,25 +8488,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 3.88
+            "wall_ms": 4.08
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.39
+            "wall_ms": 9.27
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 49.57
+            "wall_ms": 51.8
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 144.82
+            "wall_ms": 148.36
           },
           "hidden_oracle": {
             "accepted": true,
@@ -8497,25 +8543,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 3.89
+            "wall_ms": 3.75
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.84
+            "wall_ms": 8.18
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 46.42
+            "wall_ms": 44.9
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 141.68
+            "wall_ms": 136.43
           },
           "hidden_oracle": {
             "accepted": true,
@@ -8552,25 +8598,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 3.79
+            "wall_ms": 4.0
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.39
+            "wall_ms": 9.52
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 45.44
+            "wall_ms": 46.28
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 141.08
+            "wall_ms": 137.42
           },
           "hidden_oracle": {
             "accepted": true,
@@ -8607,25 +8653,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 3.64
+            "wall_ms": 3.62
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.39
+            "wall_ms": 8.09
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 49.15
+            "wall_ms": 46.73
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 141.14
+            "wall_ms": 135.78
           },
           "hidden_oracle": {
             "accepted": true,
@@ -8662,25 +8708,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 3.84
+            "wall_ms": 3.93
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 8.39
+            "wall_ms": 8.82
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 49.26
+            "wall_ms": 50.14
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 172.29
+            "wall_ms": 145.08
           },
           "hidden_oracle": {
             "accepted": true,
@@ -8731,19 +8777,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 108.09
+            "wall_ms": 112.97
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 113.79
+            "wall_ms": 119.39
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.925,
             "reasons": [],
-            "wall_ms": 383.29
+            "wall_ms": 400.72
           },
           "arm_c_ref": {
             "accepted": false,
@@ -8751,7 +8797,7 @@
             "reasons": [
               "no_shared_state_variables"
             ],
-            "wall_ms": 384.16
+            "wall_ms": 401.63
           },
           "hidden_oracle": {
             "accepted": false,
@@ -8790,19 +8836,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 68.51
+            "wall_ms": 68.89
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 76.14
+            "wall_ms": 75.76
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.82,
             "reasons": [],
-            "wall_ms": 797.03
+            "wall_ms": 802.24
           },
           "arm_c_ref": {
             "accepted": false,
@@ -8810,7 +8856,7 @@
             "reasons": [
               "no_shared_state_variables"
             ],
-            "wall_ms": 797.96
+            "wall_ms": 803.16
           },
           "hidden_oracle": {
             "accepted": false,
@@ -8849,25 +8895,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 11.29
+            "wall_ms": 10.65
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 16.71
+            "wall_ms": 15.86
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.775,
             "reasons": [],
-            "wall_ms": 72.37
+            "wall_ms": 69.82
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 161.72
+            "wall_ms": 158.89
           },
           "hidden_oracle": {
             "accepted": true,
@@ -8904,25 +8950,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 18.16
+            "wall_ms": 18.19
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 23.96
+            "wall_ms": 24.09
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.775,
             "reasons": [],
-            "wall_ms": 112.75
+            "wall_ms": 113.91
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 213.93
+            "wall_ms": 213.56
           },
           "hidden_oracle": {
             "accepted": true,
@@ -8959,19 +9005,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 26.53
+            "wall_ms": 26.99
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 31.79
+            "wall_ms": 32.89
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.925,
             "reasons": [],
-            "wall_ms": 237.32
+            "wall_ms": 247.49
           },
           "arm_c_ref": {
             "accepted": false,
@@ -8979,7 +9025,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 347.01
+            "wall_ms": 362.38
           },
           "hidden_oracle": {
             "accepted": false,
@@ -9018,19 +9064,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 24.55
+            "wall_ms": 24.34
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 30.11
+            "wall_ms": 29.92
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.925,
             "reasons": [],
-            "wall_ms": 230.75
+            "wall_ms": 223.99
           },
           "arm_c_ref": {
             "accepted": false,
@@ -9038,7 +9084,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 341.2
+            "wall_ms": 326.42
           },
           "hidden_oracle": {
             "accepted": false,
@@ -9070,7 +9116,7 @@
       "arm_a_pass_at_k": 1,
       "sel_arm_a": 0.4,
       "sel_arm_b": 0.4,
-      "sel_arm_c_self": 1.0,
+      "sel_arm_c_self": 0.5,
       "sel_arm_c_ref": 1.0,
       "candidates": [
         {
@@ -9091,19 +9137,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 5.36
+            "wall_ms": 5.23
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 10.66
+            "wall_ms": 10.46
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 44.15
+            "wall_ms": 42.79
           },
           "arm_c_ref": {
             "accepted": false,
@@ -9111,11 +9157,12 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 467.48
+            "wall_ms": 482.21
           },
           "hidden_oracle": {
             "accepted": false,
             "reasons": [
+              "hidden_insufficient_var_coverage:1/7",
               "hidden_pos_conformance_low:10/24"
             ],
             "metrics": {
@@ -9150,7 +9197,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.34
+            "wall_ms": 4.23
           },
           "arm_b": {
             "accepted": false,
@@ -9158,7 +9205,7 @@
             "reasons": [
               "base_check_runtime_error_rc76"
             ],
-            "wall_ms": 4.34
+            "wall_ms": 4.23
           },
           "arm_c_self": {
             "accepted": false,
@@ -9166,7 +9213,7 @@
             "reasons": [
               "base_check_runtime_error_rc76"
             ],
-            "wall_ms": 4.34
+            "wall_ms": 4.23
           },
           "arm_c_ref": {
             "accepted": false,
@@ -9174,7 +9221,7 @@
             "reasons": [
               "base_check_runtime_error_rc76"
             ],
-            "wall_ms": 5.19
+            "wall_ms": 5.05
           },
           "hidden_oracle": {
             "accepted": false,
@@ -9207,25 +9254,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 7.82
+            "wall_ms": 7.78
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 13.63
+            "wall_ms": 13.69
           },
           "arm_c_self": {
             "accepted": true,
-            "score": 0.85,
+            "score": 0.925,
             "reasons": [],
-            "wall_ms": 54.88
+            "wall_ms": 117.5
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 164.37
+            "wall_ms": 234.01
           },
           "hidden_oracle": {
             "accepted": true,
@@ -9262,19 +9309,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 108.86
+            "wall_ms": 114.1
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 114.87
+            "wall_ms": 120.82
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.9,
             "reasons": [],
-            "wall_ms": 268.08
+            "wall_ms": 278.44
           },
           "arm_c_ref": {
             "accepted": false,
@@ -9282,7 +9329,7 @@
             "reasons": [
               "failed_pos_trace_conformance:13/16"
             ],
-            "wall_ms": 347.2
+            "wall_ms": 360.63
           },
           "hidden_oracle": {
             "accepted": true,
@@ -9319,19 +9366,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 27.24
+            "wall_ms": 27.04
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 33.64
+            "wall_ms": 33.29
           },
           "arm_c_self": {
             "accepted": true,
-            "score": 0.88,
+            "score": 0.925,
             "reasons": [],
-            "wall_ms": 287.36
+            "wall_ms": 261.23
           },
           "arm_c_ref": {
             "accepted": false,
@@ -9339,7 +9386,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 396.74
+            "wall_ms": 369.03
           },
           "hidden_oracle": {
             "accepted": false,
@@ -9378,19 +9425,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 116.14
+            "wall_ms": 113.63
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 122.13
+            "wall_ms": 118.99
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 491.87
+            "wall_ms": 484.17
           },
           "arm_c_ref": {
             "accepted": false,
@@ -9398,7 +9445,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 599.59
+            "wall_ms": 590.49
           },
           "hidden_oracle": {
             "accepted": false,
@@ -9451,13 +9498,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 16.29
+            "wall_ms": 16.93
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 37.77
+            "wall_ms": 39.76
           },
           "arm_c_self": {
             "accepted": false,
@@ -9465,7 +9512,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 52.06
+            "wall_ms": 53.63
           },
           "arm_c_ref": {
             "accepted": false,
@@ -9473,7 +9520,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 52.56
+            "wall_ms": 54.13
           },
           "hidden_oracle": {
             "accepted": false,
@@ -9512,7 +9559,7 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 19.4
+            "wall_ms": 19.23
           },
           "arm_b": {
             "accepted": false,
@@ -9520,7 +9567,7 @@
             "reasons": [
               "type_only_invariant"
             ],
-            "wall_ms": 19.93
+            "wall_ms": 19.79
           },
           "arm_c_self": {
             "accepted": false,
@@ -9528,7 +9575,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 84.02
+            "wall_ms": 84.46
           },
           "arm_c_ref": {
             "accepted": false,
@@ -9536,7 +9583,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 84.56
+            "wall_ms": 84.93
           },
           "hidden_oracle": {
             "accepted": false,
@@ -9575,7 +9622,7 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 14.78
+            "wall_ms": 14.95
           },
           "arm_b": {
             "accepted": false,
@@ -9583,7 +9630,7 @@
             "reasons": [
               "type_only_invariant"
             ],
-            "wall_ms": 15.4
+            "wall_ms": 15.56
           },
           "arm_c_self": {
             "accepted": false,
@@ -9591,7 +9638,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 49.77
+            "wall_ms": 50.09
           },
           "arm_c_ref": {
             "accepted": false,
@@ -9599,7 +9646,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 50.31
+            "wall_ms": 50.65
           },
           "hidden_oracle": {
             "accepted": false,
@@ -9638,7 +9685,7 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 15.26
+            "wall_ms": 14.16
           },
           "arm_b": {
             "accepted": false,
@@ -9646,7 +9693,7 @@
             "reasons": [
               "type_only_invariant"
             ],
-            "wall_ms": 15.87
+            "wall_ms": 14.74
           },
           "arm_c_self": {
             "accepted": false,
@@ -9654,7 +9701,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 54.94
+            "wall_ms": 56.73
           },
           "arm_c_ref": {
             "accepted": false,
@@ -9662,7 +9709,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 55.48
+            "wall_ms": 57.27
           },
           "hidden_oracle": {
             "accepted": false,
@@ -9701,7 +9748,7 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 13.72
+            "wall_ms": 12.83
           },
           "arm_b": {
             "accepted": false,
@@ -9709,7 +9756,7 @@
             "reasons": [
               "type_only_invariant"
             ],
-            "wall_ms": 14.33
+            "wall_ms": 13.43
           },
           "arm_c_self": {
             "accepted": false,
@@ -9717,7 +9764,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 46.35
+            "wall_ms": 43.71
           },
           "arm_c_ref": {
             "accepted": false,
@@ -9725,7 +9772,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 46.94
+            "wall_ms": 44.23
           },
           "hidden_oracle": {
             "accepted": false,
@@ -9764,7 +9811,7 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 14.76
+            "wall_ms": 14.45
           },
           "arm_b": {
             "accepted": false,
@@ -9772,7 +9819,7 @@
             "reasons": [
               "type_only_invariant"
             ],
-            "wall_ms": 15.37
+            "wall_ms": 15.05
           },
           "arm_c_self": {
             "accepted": false,
@@ -9780,7 +9827,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 49.44
+            "wall_ms": 48.51
           },
           "arm_c_ref": {
             "accepted": false,
@@ -9788,7 +9835,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 50.03
+            "wall_ms": 49.07
           },
           "hidden_oracle": {
             "accepted": false,
@@ -9841,7 +9888,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 7.24
+            "wall_ms": 7.37
           },
           "arm_b": {
             "accepted": false,
@@ -9849,7 +9896,7 @@
             "reasons": [
               "base_check_liveness_rc13"
             ],
-            "wall_ms": 7.24
+            "wall_ms": 7.37
           },
           "arm_c_self": {
             "accepted": false,
@@ -9857,7 +9904,7 @@
             "reasons": [
               "base_check_liveness_rc13"
             ],
-            "wall_ms": 7.24
+            "wall_ms": 7.37
           },
           "arm_c_ref": {
             "accepted": false,
@@ -9865,7 +9912,7 @@
             "reasons": [
               "base_check_liveness_rc13"
             ],
-            "wall_ms": 7.82
+            "wall_ms": 7.91
           },
           "hidden_oracle": {
             "accepted": false,
@@ -9898,25 +9945,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 7.13
+            "wall_ms": 7.2
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 11.9
+            "wall_ms": 12.42
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.9571,
             "reasons": [],
-            "wall_ms": 78.67
+            "wall_ms": 79.74
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 162.84
+            "wall_ms": 168.16
           },
           "hidden_oracle": {
             "accepted": true,
@@ -9953,7 +10000,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 7.01
+            "wall_ms": 7.61
           },
           "arm_b": {
             "accepted": false,
@@ -9961,7 +10008,7 @@
             "reasons": [
               "base_check_runtime_error_rc255"
             ],
-            "wall_ms": 7.01
+            "wall_ms": 7.61
           },
           "arm_c_self": {
             "accepted": false,
@@ -9969,7 +10016,7 @@
             "reasons": [
               "base_check_runtime_error_rc255"
             ],
-            "wall_ms": 7.01
+            "wall_ms": 7.61
           },
           "arm_c_ref": {
             "accepted": false,
@@ -9977,7 +10024,7 @@
             "reasons": [
               "base_check_runtime_error_rc255"
             ],
-            "wall_ms": 7.59
+            "wall_ms": 8.16
           },
           "hidden_oracle": {
             "accepted": false,
@@ -10010,7 +10057,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.14
+            "wall_ms": 4.09
           },
           "arm_b": {
             "accepted": false,
@@ -10018,7 +10065,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.14
+            "wall_ms": 4.09
           },
           "arm_c_self": {
             "accepted": false,
@@ -10026,7 +10073,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.14
+            "wall_ms": 4.09
           },
           "arm_c_ref": {
             "accepted": false,
@@ -10034,7 +10081,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.65
+            "wall_ms": 4.6
           },
           "hidden_oracle": {
             "accepted": false,
@@ -10067,7 +10114,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.41
+            "wall_ms": 3.59
           },
           "arm_b": {
             "accepted": false,
@@ -10075,7 +10122,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.41
+            "wall_ms": 3.59
           },
           "arm_c_self": {
             "accepted": false,
@@ -10083,7 +10130,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.41
+            "wall_ms": 3.59
           },
           "arm_c_ref": {
             "accepted": false,
@@ -10091,7 +10138,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.96
+            "wall_ms": 4.1
           },
           "hidden_oracle": {
             "accepted": false,
@@ -10124,7 +10171,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 6.58
+            "wall_ms": 6.69
           },
           "arm_b": {
             "accepted": false,
@@ -10132,7 +10179,7 @@
             "reasons": [
               "base_check_liveness_rc13"
             ],
-            "wall_ms": 6.58
+            "wall_ms": 6.69
           },
           "arm_c_self": {
             "accepted": false,
@@ -10140,7 +10187,7 @@
             "reasons": [
               "base_check_liveness_rc13"
             ],
-            "wall_ms": 6.58
+            "wall_ms": 6.69
           },
           "arm_c_ref": {
             "accepted": false,
@@ -10148,7 +10195,7 @@
             "reasons": [
               "base_check_liveness_rc13"
             ],
-            "wall_ms": 7.09
+            "wall_ms": 7.2
           },
           "hidden_oracle": {
             "accepted": false,
@@ -10195,25 +10242,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 5.98
+            "wall_ms": 6.3
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 10.19
+            "wall_ms": 10.72
           },
           "arm_c_self": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 37.36
+            "wall_ms": 39.28
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 137.5
+            "wall_ms": 131.73
           },
           "hidden_oracle": {
             "accepted": true,
@@ -10250,25 +10297,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 6.09
+            "wall_ms": 6.05
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 10.41
+            "wall_ms": 10.14
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.9,
             "reasons": [],
-            "wall_ms": 42.25
+            "wall_ms": 41.91
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 134.48
+            "wall_ms": 135.51
           },
           "hidden_oracle": {
             "accepted": true,
@@ -10305,25 +10352,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 5.79
+            "wall_ms": 5.78
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 9.92
+            "wall_ms": 9.86
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.925,
             "reasons": [],
-            "wall_ms": 48.33
+            "wall_ms": 44.7
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 143.62
+            "wall_ms": 134.09
           },
           "hidden_oracle": {
             "accepted": true,
@@ -10360,25 +10407,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 6.46
+            "wall_ms": 5.55
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 11.6
+            "wall_ms": 9.91
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.9,
             "reasons": [],
-            "wall_ms": 44.17
+            "wall_ms": 40.81
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 144.18
+            "wall_ms": 131.78
           },
           "hidden_oracle": {
             "accepted": true,
@@ -10415,25 +10462,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 5.97
+            "wall_ms": 5.94
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 10.28
+            "wall_ms": 10.21
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.9,
             "reasons": [],
-            "wall_ms": 41.97
+            "wall_ms": 40.62
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 140.3
+            "wall_ms": 138.93
           },
           "hidden_oracle": {
             "accepted": true,
@@ -10470,25 +10517,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 5.82
+            "wall_ms": 6.26
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 9.9
+            "wall_ms": 10.63
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.925,
             "reasons": [],
-            "wall_ms": 44.61
+            "wall_ms": 47.2
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 130.36
+            "wall_ms": 138.31
           },
           "hidden_oracle": {
             "accepted": true,
@@ -10539,19 +10586,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 35.47
+            "wall_ms": 35.2
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 41.81
+            "wall_ms": 40.0
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.925,
             "reasons": [],
-            "wall_ms": 174.81
+            "wall_ms": 170.29
           },
           "arm_c_ref": {
             "accepted": false,
@@ -10559,7 +10606,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 276.91
+            "wall_ms": 270.79
           },
           "hidden_oracle": {
             "accepted": false,
@@ -10572,8 +10619,8 @@
               "oracle_vars": 3,
               "pos_conformed": 0,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 2,
+              "neg_rejected": 2,
               "neg_conformed": 0,
               "hid_killed": 0,
               "hid_valid": 0
@@ -10598,19 +10645,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 36.5
+            "wall_ms": 35.78
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 41.47
+            "wall_ms": 40.14
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.88,
             "reasons": [],
-            "wall_ms": 214.74
+            "wall_ms": 210.67
           },
           "arm_c_ref": {
             "accepted": false,
@@ -10618,7 +10665,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 323.62
+            "wall_ms": 309.05
           },
           "hidden_oracle": {
             "accepted": false,
@@ -10631,8 +10678,8 @@
               "oracle_vars": 3,
               "pos_conformed": 0,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 2,
+              "neg_rejected": 2,
               "neg_conformed": 0,
               "hid_killed": 0,
               "hid_valid": 0
@@ -10657,25 +10704,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 38.07
+            "wall_ms": 37.85
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 43.05
+            "wall_ms": 42.51
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.88,
             "reasons": [],
-            "wall_ms": 196.86
+            "wall_ms": 194.58
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 334.69
+            "wall_ms": 331.57
           },
           "hidden_oracle": {
             "accepted": true,
@@ -10686,11 +10733,11 @@
               "oracle_vars": 3,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 2,
+              "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 2,
+              "hid_valid": 2
             }
           }
         },
@@ -10712,7 +10759,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.22
+            "wall_ms": 4.52
           },
           "arm_b": {
             "accepted": false,
@@ -10720,7 +10767,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 4.22
+            "wall_ms": 4.52
           },
           "arm_c_self": {
             "accepted": false,
@@ -10728,7 +10775,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 4.22
+            "wall_ms": 4.52
           },
           "arm_c_ref": {
             "accepted": false,
@@ -10736,7 +10783,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 4.66
+            "wall_ms": 4.94
           },
           "hidden_oracle": {
             "accepted": false,
@@ -10769,25 +10816,25 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 36.34
+            "wall_ms": 36.94
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 40.5
+            "wall_ms": 41.46
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.88,
             "reasons": [],
-            "wall_ms": 180.82
+            "wall_ms": 195.7
           },
           "arm_c_ref": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 313.67
+            "wall_ms": 335.27
           },
           "hidden_oracle": {
             "accepted": true,
@@ -10798,11 +10845,11 @@
               "oracle_vars": 3,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 2,
+              "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 2,
+              "hid_valid": 2
             }
           }
         },
@@ -10824,7 +10871,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.81
+            "wall_ms": 4.47
           },
           "arm_b": {
             "accepted": false,
@@ -10832,7 +10879,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 4.81
+            "wall_ms": 4.47
           },
           "arm_c_self": {
             "accepted": false,
@@ -10840,7 +10887,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 4.81
+            "wall_ms": 4.47
           },
           "arm_c_ref": {
             "accepted": false,
@@ -10848,7 +10895,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 5.2
+            "wall_ms": 4.85
           },
           "hidden_oracle": {
             "accepted": false,
@@ -10895,7 +10942,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 15004.04
+            "wall_ms": 15003.06
           },
           "arm_b": {
             "accepted": false,
@@ -10903,7 +10950,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15004.04
+            "wall_ms": 15003.06
           },
           "arm_c_self": {
             "accepted": false,
@@ -10911,7 +10958,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15004.04
+            "wall_ms": 15003.06
           },
           "arm_c_ref": {
             "accepted": false,
@@ -10919,7 +10966,7 @@
             "reasons": [
               "base_check_timeout_rc-1"
             ],
-            "wall_ms": 15005.38
+            "wall_ms": 15004.4
           },
           "hidden_oracle": {
             "accepted": false,
@@ -10952,7 +10999,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 71.54
+            "wall_ms": 73.33
           },
           "arm_b": {
             "accepted": false,
@@ -10960,7 +11007,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 71.54
+            "wall_ms": 73.33
           },
           "arm_c_self": {
             "accepted": false,
@@ -10968,7 +11015,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 71.54
+            "wall_ms": 73.33
           },
           "arm_c_ref": {
             "accepted": false,
@@ -10976,7 +11023,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 72.75
+            "wall_ms": 74.56
           },
           "hidden_oracle": {
             "accepted": false,
@@ -11009,7 +11056,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 38.5
+            "wall_ms": 40.63
           },
           "arm_b": {
             "accepted": false,
@@ -11017,7 +11064,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 38.5
+            "wall_ms": 40.63
           },
           "arm_c_self": {
             "accepted": false,
@@ -11025,7 +11072,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 38.5
+            "wall_ms": 40.63
           },
           "arm_c_ref": {
             "accepted": false,
@@ -11033,7 +11080,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 39.6
+            "wall_ms": 41.76
           },
           "hidden_oracle": {
             "accepted": false,
@@ -11066,7 +11113,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 48.26
+            "wall_ms": 48.61
           },
           "arm_b": {
             "accepted": false,
@@ -11074,7 +11121,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 48.26
+            "wall_ms": 48.61
           },
           "arm_c_self": {
             "accepted": false,
@@ -11082,7 +11129,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 48.26
+            "wall_ms": 48.61
           },
           "arm_c_ref": {
             "accepted": false,
@@ -11090,7 +11137,7 @@
             "reasons": [
               "base_check_deadlock_rc11"
             ],
-            "wall_ms": 49.46
+            "wall_ms": 49.87
           },
           "hidden_oracle": {
             "accepted": false,
@@ -11123,7 +11170,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 4.6
+            "wall_ms": 4.5
           },
           "arm_b": {
             "accepted": false,
@@ -11131,7 +11178,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.6
+            "wall_ms": 4.5
           },
           "arm_c_self": {
             "accepted": false,
@@ -11139,7 +11186,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.6
+            "wall_ms": 4.5
           },
           "arm_c_ref": {
             "accepted": false,
@@ -11147,7 +11194,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 5.21
+            "wall_ms": 5.18
           },
           "hidden_oracle": {
             "accepted": false,
@@ -11180,7 +11227,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.9
+            "wall_ms": 4.02
           },
           "arm_b": {
             "accepted": false,
@@ -11188,7 +11235,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.9
+            "wall_ms": 4.02
           },
           "arm_c_self": {
             "accepted": false,
@@ -11196,7 +11243,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.9
+            "wall_ms": 4.02
           },
           "arm_c_ref": {
             "accepted": false,
@@ -11204,7 +11251,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 5.12
+            "wall_ms": 5.22
           },
           "hidden_oracle": {
             "accepted": false,
@@ -11251,13 +11298,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 21.73
+            "wall_ms": 22.06
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 27.51
+            "wall_ms": 27.95
           },
           "arm_c_self": {
             "accepted": false,
@@ -11265,7 +11312,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 105.46
+            "wall_ms": 102.7
           },
           "arm_c_ref": {
             "accepted": false,
@@ -11273,7 +11320,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 106.11
+            "wall_ms": 103.41
           },
           "hidden_oracle": {
             "accepted": false,
@@ -11312,19 +11359,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 478.63
+            "wall_ms": 456.68
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 485.17
+            "wall_ms": 462.87
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.9,
             "reasons": [],
-            "wall_ms": 940.64
+            "wall_ms": 914.46
           },
           "arm_c_ref": {
             "accepted": false,
@@ -11332,7 +11379,7 @@
             "reasons": [
               "failed_pos_trace_conformance:0/16"
             ],
-            "wall_ms": 1021.43
+            "wall_ms": 996.44
           },
           "hidden_oracle": {
             "accepted": false,
@@ -11371,13 +11418,13 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 16.39
+            "wall_ms": 16.49
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 22.2
+            "wall_ms": 22.39
           },
           "arm_c_self": {
             "accepted": false,
@@ -11385,7 +11432,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 101.3
+            "wall_ms": 99.91
           },
           "arm_c_ref": {
             "accepted": false,
@@ -11393,7 +11440,7 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 102.08
+            "wall_ms": 100.68
           },
           "hidden_oracle": {
             "accepted": true,
@@ -11430,19 +11477,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 17.97
+            "wall_ms": 16.08
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 24.02
+            "wall_ms": 21.34
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 90.72
+            "wall_ms": 86.59
           },
           "arm_c_ref": {
             "accepted": false,
@@ -11450,7 +11497,7 @@
             "reasons": [
               "failed_pos_trace_conformance:14/16"
             ],
-            "wall_ms": 176.44
+            "wall_ms": 170.87
           },
           "hidden_oracle": {
             "accepted": true,
@@ -11487,7 +11534,7 @@
           "arm_a": {
             "accepted": false,
             "score": 0.0,
-            "wall_ms": 3.95
+            "wall_ms": 3.68
           },
           "arm_b": {
             "accepted": false,
@@ -11495,7 +11542,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.95
+            "wall_ms": 3.68
           },
           "arm_c_self": {
             "accepted": false,
@@ -11503,7 +11550,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 3.95
+            "wall_ms": 3.68
           },
           "arm_c_ref": {
             "accepted": false,
@@ -11511,7 +11558,7 @@
             "reasons": [
               "base_check_parse_error_rc150"
             ],
-            "wall_ms": 4.8
+            "wall_ms": 4.53
           },
           "hidden_oracle": {
             "accepted": false,
@@ -11544,19 +11591,19 @@
           "arm_a": {
             "accepted": true,
             "score": 1.0,
-            "wall_ms": 31.46
+            "wall_ms": 30.03
           },
           "arm_b": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 37.33
+            "wall_ms": 35.54
           },
           "arm_c_self": {
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 141.22
+            "wall_ms": 134.29
           },
           "arm_c_ref": {
             "accepted": false,
@@ -11564,7 +11611,7 @@
             "reasons": [
               "failed_pos_trace_conformance:14/16"
             ],
-            "wall_ms": 228.24
+            "wall_ms": 216.04
           },
           "hidden_oracle": {
             "accepted": true,
