@@ -2,7 +2,18 @@
   "spec_id": 9111,
   "module": "OrderedShardLock",
   "protocol_family": "sharded_ordered_locks",
-  "timestamp_utc": "2026-12-05T12:15:06.285238+00:00",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 14.6
+    }
+  ],
+  "timestamp_utc": "2026-12-05T19:39:40.417370+00:00",
   "provider": "google",
   "slot": "google_carbon_low",
   "k_idx": 2,
@@ -22,17 +33,17 @@
     "agy.result(turns=1,steps=2)"
   ],
   "isolation_violations": [],
-  "wall_s": 16.83,
+  "wall_s": 14.6,
   "usage": {
     "input_tokens": 26314,
-    "output_tokens": 520,
+    "output_tokens": 499,
     "thinking_tokens": 0,
     "cache_read_tokens": 0,
-    "total_tokens": 26834
+    "total_tokens": 26813
   },
   "prompt_sha256": "91c4630013fb888ff655c76581bcd2647490ca87a6d13624f07d5154d522dfa3",
-  "stdout_sha256": "096cf0f97ba51a276f1f1697b36d9c5f2590122583552edd51397fcf845776c4",
-  "raw_text_sha256": "4b8d91cc55c26a78c2f2e3acfb3d6530f21a945413d0d490c9c7a28d6d1c7a46",
-  "raw_text": "---- MODULE OrderedShardLock ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANT Workers\n\nVARIABLES lock1, lock2, phase\n\nvars == <<lock1, lock2, phase>>\n\nPhases == {\"idle\", \"hold1\", \"hold12\"}\n\nTypeOK ==\n    /\\ lock1 \\in Workers \\cup {\"free\"}\n    /\\ lock2 \\in Workers \\cup {\"free\"}\n    /\\ phase \\in [Workers -> Phases]\n\nInit ==\n    /\\ lock1 = \"free\"\n    /\\ lock2 = \"free\"\n    /\\ phase = [w \\in Workers |-> \"idle\"]\n\nGrab1(w) ==\n    /\\ phase[w] = \"idle\"\n    /\\ lock1 = \"free\"\n    /\\ lock1' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold1\"]\n    /\\ UNCHANGED lock2\n\nGrab2(w) ==\n    /\\ phase[w] = \"hold1\"\n    /\\ lock1 = w\n    /\\ lock2 = \"free\"\n    /\\ lock2' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold12\"]\n    /\\ UNCHANGED lock1\n\nReleaseAll(w) ==\n    /\\ phase[w] = \"hold12\"\n    /\\ lock1 = w\n    /\\ lock2 = w\n    /\\ lock1' = \"free\"\n    /\\ lock2' = \"free\"\n    /\\ phase' = [phase EXCEPT ![w] = \"idle\"]\n\nNext ==\n    \\E w \\in Workers :\n        \\/ Grab1(w)\n        \\/ Grab2(w)\n        \\/ ReleaseAll(w)\n\nSpec == Init /\\ [][Next]_vars\n\nMutualExclusion ==\n    Cardinality({w \\in Workers : phase[w] = \"hold12\"}) <= 1\n\nLockOwnershipConsistent ==\n    /\\ \\A w \\in Workers :\n        /\\ (phase[w] \\in {\"hold1\", \"hold12\"} <=> lock1 = w)\n        /\\ (phase[w] = \"hold12\" <=> lock2 = w)\n    /\\ (lock1 = \"free\" <=> \\A w \\in Workers : phase[w] = \"idle\")\n    /\\ (lock2 = \"free\" <=> \\A w \\in Workers : phase[w] /= \"hold12\")\n\n====\n",
-  "extracted_tla": "---- MODULE OrderedShardLock ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANT Workers\n\nVARIABLES lock1, lock2, phase\n\nvars == <<lock1, lock2, phase>>\n\nPhases == {\"idle\", \"hold1\", \"hold12\"}\n\nTypeOK ==\n    /\\ lock1 \\in Workers \\cup {\"free\"}\n    /\\ lock2 \\in Workers \\cup {\"free\"}\n    /\\ phase \\in [Workers -> Phases]\n\nInit ==\n    /\\ lock1 = \"free\"\n    /\\ lock2 = \"free\"\n    /\\ phase = [w \\in Workers |-> \"idle\"]\n\nGrab1(w) ==\n    /\\ phase[w] = \"idle\"\n    /\\ lock1 = \"free\"\n    /\\ lock1' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold1\"]\n    /\\ UNCHANGED lock2\n\nGrab2(w) ==\n    /\\ phase[w] = \"hold1\"\n    /\\ lock1 = w\n    /\\ lock2 = \"free\"\n    /\\ lock2' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold12\"]\n    /\\ UNCHANGED lock1\n\nReleaseAll(w) ==\n    /\\ phase[w] = \"hold12\"\n    /\\ lock1 = w\n    /\\ lock2 = w\n    /\\ lock1' = \"free\"\n    /\\ lock2' = \"free\"\n    /\\ phase' = [phase EXCEPT ![w] = \"idle\"]\n\nNext ==\n    \\E w \\in Workers :\n        \\/ Grab1(w)\n        \\/ Grab2(w)\n        \\/ ReleaseAll(w)\n\nSpec == Init /\\ [][Next]_vars\n\nMutualExclusion ==\n    Cardinality({w \\in Workers : phase[w] = \"hold12\"}) <= 1\n\nLockOwnershipConsistent ==\n    /\\ \\A w \\in Workers :\n        /\\ (phase[w] \\in {\"hold1\", \"hold12\"} <=> lock1 = w)\n        /\\ (phase[w] = \"hold12\" <=> lock2 = w)\n    /\\ (lock1 = \"free\" <=> \\A w \\in Workers : phase[w] = \"idle\")\n    /\\ (lock2 = \"free\" <=> \\A w \\in Workers : phase[w] /= \"hold12\")\n\n====\n"
+  "stdout_sha256": "a08d86ab9f75d276fc7319f21a750a7709d26e812281143348506f81dcb917fa",
+  "raw_text_sha256": "4f25871db191d70b71ff2d285871f895febdc0ebdb57ecbe274ec3eb21f70567",
+  "raw_text": "---- MODULE OrderedShardLock ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANT Workers\n\nVARIABLES lock1, lock2, phase\n\nvars == <<lock1, lock2, phase>>\n\nPhases == {\"idle\", \"hold1\", \"hold12\"}\n\nTypeOK ==\n    /\\ lock1 \\in Workers \\cup {\"free\"}\n    /\\ lock2 \\in Workers \\cup {\"free\"}\n    /\\ phase \\in [Workers -> Phases]\n\nInit ==\n    /\\ lock1 = \"free\"\n    /\\ lock2 = \"free\"\n    /\\ phase = [w \\in Workers |-> \"idle\"]\n\nGrab1(w) ==\n    /\\ phase[w] = \"idle\"\n    /\\ lock1 = \"free\"\n    /\\ lock1' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold1\"]\n    /\\ UNCHANGED lock2\n\nGrab2(w) ==\n    /\\ phase[w] = \"hold1\"\n    /\\ lock2 = \"free\"\n    /\\ lock2' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold12\"]\n    /\\ UNCHANGED lock1\n\nReleaseAll(w) ==\n    /\\ phase[w] = \"hold12\"\n    /\\ lock1' = \"free\"\n    /\\ lock2' = \"free\"\n    /\\ phase' = [phase EXCEPT ![w] = \"idle\"]\n\nNext ==\n    \\E w \\in Workers :\n        \\/ Grab1(w)\n        \\/ Grab2(w)\n        \\/ ReleaseAll(w)\n\nSpec == Init /\\ [][Next]_vars\n\nMutualExclusion ==\n    Cardinality({w \\in Workers : phase[w] = \"hold12\"}) <= 1\n\nLockOwnershipConsistent ==\n    /\\ \\A w \\in Workers :\n        /\\ (phase[w] \\in {\"hold1\", \"hold12\"} <=> lock1 = w)\n        /\\ (phase[w] = \"hold12\" <=> lock2 = w)\n    /\\ (lock1 = \"free\" <=> \\A w \\in Workers : phase[w] = \"idle\")\n    /\\ (lock2 = \"free\" <=> \\A w \\in Workers : phase[w] /= \"hold12\")\n\n====\n",
+  "extracted_tla": "---- MODULE OrderedShardLock ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANT Workers\n\nVARIABLES lock1, lock2, phase\n\nvars == <<lock1, lock2, phase>>\n\nPhases == {\"idle\", \"hold1\", \"hold12\"}\n\nTypeOK ==\n    /\\ lock1 \\in Workers \\cup {\"free\"}\n    /\\ lock2 \\in Workers \\cup {\"free\"}\n    /\\ phase \\in [Workers -> Phases]\n\nInit ==\n    /\\ lock1 = \"free\"\n    /\\ lock2 = \"free\"\n    /\\ phase = [w \\in Workers |-> \"idle\"]\n\nGrab1(w) ==\n    /\\ phase[w] = \"idle\"\n    /\\ lock1 = \"free\"\n    /\\ lock1' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold1\"]\n    /\\ UNCHANGED lock2\n\nGrab2(w) ==\n    /\\ phase[w] = \"hold1\"\n    /\\ lock2 = \"free\"\n    /\\ lock2' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold12\"]\n    /\\ UNCHANGED lock1\n\nReleaseAll(w) ==\n    /\\ phase[w] = \"hold12\"\n    /\\ lock1' = \"free\"\n    /\\ lock2' = \"free\"\n    /\\ phase' = [phase EXCEPT ![w] = \"idle\"]\n\nNext ==\n    \\E w \\in Workers :\n        \\/ Grab1(w)\n        \\/ Grab2(w)\n        \\/ ReleaseAll(w)\n\nSpec == Init /\\ [][Next]_vars\n\nMutualExclusion ==\n    Cardinality({w \\in Workers : phase[w] = \"hold12\"}) <= 1\n\nLockOwnershipConsistent ==\n    /\\ \\A w \\in Workers :\n        /\\ (phase[w] \\in {\"hold1\", \"hold12\"} <=> lock1 = w)\n        /\\ (phase[w] = \"hold12\" <=> lock2 = w)\n    /\\ (lock1 = \"free\" <=> \\A w \\in Workers : phase[w] = \"idle\")\n    /\\ (lock2 = \"free\" <=> \\A w \\in Workers : phase[w] /= \"hold12\")\n\n====\n"
 }

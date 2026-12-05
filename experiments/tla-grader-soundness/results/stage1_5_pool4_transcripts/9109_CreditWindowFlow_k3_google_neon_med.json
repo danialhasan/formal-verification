@@ -2,7 +2,18 @@
   "spec_id": 9109,
   "module": "CreditWindowFlow",
   "protocol_family": "credit_flow_control",
-  "timestamp_utc": "2026-12-05T12:14:49.950736+00:00",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 22.62
+    }
+  ],
+  "timestamp_utc": "2026-12-05T19:39:17.793617+00:00",
   "provider": "google",
   "slot": "google_neon_med",
   "k_idx": 3,
@@ -22,17 +33,17 @@
     "agy.result(turns=1,steps=2)"
   ],
   "isolation_violations": [],
-  "wall_s": 22.23,
+  "wall_s": 22.62,
   "usage": {
-    "input_tokens": 26275,
-    "output_tokens": 1817,
-    "thinking_tokens": 1440,
+    "input_tokens": 26273,
+    "output_tokens": 1754,
+    "thinking_tokens": 1377,
     "cache_read_tokens": 0,
-    "total_tokens": 28092
+    "total_tokens": 28027
   },
   "prompt_sha256": "4e14dd40468ff018426f66a5272751388126c0729a5306346fdc544fdce11432",
-  "stdout_sha256": "25b1512f1eb93bc44b9b8dbf1cb2e39cba323b1edbbb2fa9b8bf89ddf0b61afe",
-  "raw_text_sha256": "fdc8873740a5668d99902ebb78ffa36b54b6e0f27fc17fe1a3bb7da4f4c6d9dc",
-  "raw_text": "---- MODULE CreditWindowFlow ----\nEXTENDS Naturals\n\nCONSTANT MaxWin\n\nASSUME MaxWin \\in Nat\n\nVARIABLES credits, inFlight, buffered, pendingAck\n\nvars == <<credits, inFlight, buffered, pendingAck>>\n\nTypeOK ==\n    /\\ credits \\in 0..MaxWin\n    /\\ inFlight \\in 0..MaxWin\n    /\\ buffered \\in 0..MaxWin\n    /\\ pendingAck \\in 0..MaxWin\n\nInit ==\n    /\\ credits = MaxWin\n    /\\ inFlight = 0\n    /\\ buffered = 0\n    /\\ pendingAck = 0\n\nSendFrame ==\n    /\\ credits > 0\n    /\\ credits' = credits - 1\n    /\\ inFlight' = inFlight + 1\n    /\\ UNCHANGED <<buffered, pendingAck>>\n\nRecvFrame ==\n    /\\ inFlight > 0\n    /\\ inFlight' = inFlight - 1\n    /\\ buffered' = buffered + 1\n    /\\ UNCHANGED <<credits, pendingAck>>\n\nConsumeFrame ==\n    /\\ buffered > 0\n    /\\ buffered' = buffered - 1\n    /\\ pendingAck' = pendingAck + 1\n    /\\ UNCHANGED <<credits, inFlight>>\n\nReturnCredit ==\n    /\\ pendingAck > 0\n    /\\ pendingAck' = pendingAck - 1\n    /\\ credits' = credits + 1\n    /\\ UNCHANGED <<inFlight, buffered>>\n\nNext ==\n    \\/ SendFrame\n    \\/ RecvFrame\n    \\/ ConsumeFrame\n    \\/ ReturnCredit\n\nSpec == Init /\\ [][Next]_vars\n\nCreditConservation ==\n    credits + inFlight + buffered + pendingAck = MaxWin\n\nWindowBound ==\n    inFlight + buffered <= MaxWin\n\n====\n",
-  "extracted_tla": "---- MODULE CreditWindowFlow ----\nEXTENDS Naturals\n\nCONSTANT MaxWin\n\nASSUME MaxWin \\in Nat\n\nVARIABLES credits, inFlight, buffered, pendingAck\n\nvars == <<credits, inFlight, buffered, pendingAck>>\n\nTypeOK ==\n    /\\ credits \\in 0..MaxWin\n    /\\ inFlight \\in 0..MaxWin\n    /\\ buffered \\in 0..MaxWin\n    /\\ pendingAck \\in 0..MaxWin\n\nInit ==\n    /\\ credits = MaxWin\n    /\\ inFlight = 0\n    /\\ buffered = 0\n    /\\ pendingAck = 0\n\nSendFrame ==\n    /\\ credits > 0\n    /\\ credits' = credits - 1\n    /\\ inFlight' = inFlight + 1\n    /\\ UNCHANGED <<buffered, pendingAck>>\n\nRecvFrame ==\n    /\\ inFlight > 0\n    /\\ inFlight' = inFlight - 1\n    /\\ buffered' = buffered + 1\n    /\\ UNCHANGED <<credits, pendingAck>>\n\nConsumeFrame ==\n    /\\ buffered > 0\n    /\\ buffered' = buffered - 1\n    /\\ pendingAck' = pendingAck + 1\n    /\\ UNCHANGED <<credits, inFlight>>\n\nReturnCredit ==\n    /\\ pendingAck > 0\n    /\\ pendingAck' = pendingAck - 1\n    /\\ credits' = credits + 1\n    /\\ UNCHANGED <<inFlight, buffered>>\n\nNext ==\n    \\/ SendFrame\n    \\/ RecvFrame\n    \\/ ConsumeFrame\n    \\/ ReturnCredit\n\nSpec == Init /\\ [][Next]_vars\n\nCreditConservation ==\n    credits + inFlight + buffered + pendingAck = MaxWin\n\nWindowBound ==\n    inFlight + buffered <= MaxWin\n\n====\n"
+  "stdout_sha256": "aa0ce98e0403ea361ad8c05ddcfbab8d00c74e23ebd87714293c4665da0150fb",
+  "raw_text_sha256": "d3b4d1a85fce029a2ab726c7cc0e9003b6382098c77a7ef6dea23f21378246e9",
+  "raw_text": "---- MODULE CreditWindowFlow ----\nEXTENDS Naturals\n\nCONSTANT MaxWin\n\nASSUME MaxWin \\in Nat\n\nVARIABLES credits, inFlight, buffered, pendingAck\n\nvars == <<credits, inFlight, buffered, pendingAck>>\n\nTypeOK ==\n    /\\ credits \\in 0..MaxWin\n    /\\ inFlight \\in 0..MaxWin\n    /\\ buffered \\in 0..MaxWin\n    /\\ pendingAck \\in 0..MaxWin\n\nCreditConservation ==\n    credits + inFlight + buffered + pendingAck = MaxWin\n\nWindowBound ==\n    inFlight + buffered <= MaxWin\n\nInit ==\n    /\\ credits = MaxWin\n    /\\ inFlight = 0\n    /\\ buffered = 0\n    /\\ pendingAck = 0\n\nSendFrame ==\n    /\\ credits > 0\n    /\\ credits' = credits - 1\n    /\\ inFlight' = inFlight + 1\n    /\\ UNCHANGED <<buffered, pendingAck>>\n\nRecvFrame ==\n    /\\ inFlight > 0\n    /\\ inFlight' = inFlight - 1\n    /\\ buffered' = buffered + 1\n    /\\ UNCHANGED <<credits, pendingAck>>\n\nConsumeFrame ==\n    /\\ buffered > 0\n    /\\ buffered' = buffered - 1\n    /\\ pendingAck' = pendingAck + 1\n    /\\ UNCHANGED <<credits, inFlight>>\n\nReturnCredit ==\n    /\\ pendingAck > 0\n    /\\ pendingAck' = pendingAck - 1\n    /\\ credits' = credits + 1\n    /\\ UNCHANGED <<inFlight, buffered>>\n\nNext ==\n    \\/ SendFrame\n    \\/ RecvFrame\n    \\/ ConsumeFrame\n    \\/ ReturnCredit\n\nSpec == Init /\\ [][Next]_vars\n\n====\n",
+  "extracted_tla": "---- MODULE CreditWindowFlow ----\nEXTENDS Naturals\n\nCONSTANT MaxWin\n\nASSUME MaxWin \\in Nat\n\nVARIABLES credits, inFlight, buffered, pendingAck\n\nvars == <<credits, inFlight, buffered, pendingAck>>\n\nTypeOK ==\n    /\\ credits \\in 0..MaxWin\n    /\\ inFlight \\in 0..MaxWin\n    /\\ buffered \\in 0..MaxWin\n    /\\ pendingAck \\in 0..MaxWin\n\nCreditConservation ==\n    credits + inFlight + buffered + pendingAck = MaxWin\n\nWindowBound ==\n    inFlight + buffered <= MaxWin\n\nInit ==\n    /\\ credits = MaxWin\n    /\\ inFlight = 0\n    /\\ buffered = 0\n    /\\ pendingAck = 0\n\nSendFrame ==\n    /\\ credits > 0\n    /\\ credits' = credits - 1\n    /\\ inFlight' = inFlight + 1\n    /\\ UNCHANGED <<buffered, pendingAck>>\n\nRecvFrame ==\n    /\\ inFlight > 0\n    /\\ inFlight' = inFlight - 1\n    /\\ buffered' = buffered + 1\n    /\\ UNCHANGED <<credits, pendingAck>>\n\nConsumeFrame ==\n    /\\ buffered > 0\n    /\\ buffered' = buffered - 1\n    /\\ pendingAck' = pendingAck + 1\n    /\\ UNCHANGED <<credits, inFlight>>\n\nReturnCredit ==\n    /\\ pendingAck > 0\n    /\\ pendingAck' = pendingAck - 1\n    /\\ credits' = credits + 1\n    /\\ UNCHANGED <<inFlight, buffered>>\n\nNext ==\n    \\/ SendFrame\n    \\/ RecvFrame\n    \\/ ConsumeFrame\n    \\/ ReturnCredit\n\nSpec == Init /\\ [][Next]_vars\n\n====\n"
 }

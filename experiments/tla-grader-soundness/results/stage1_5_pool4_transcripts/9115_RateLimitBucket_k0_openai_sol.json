@@ -2,7 +2,18 @@
   "spec_id": 9115,
   "module": "RateLimitBucket",
   "protocol_family": "token_bucket_ratelimit",
-  "timestamp_utc": "2026-12-05T12:13:50.085241+00:00",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 3.24
+    }
+  ],
+  "timestamp_utc": "2026-12-05T19:38:28.749636+00:00",
   "provider": "openai",
   "slot": "openai_sol",
   "k_idx": 0,
@@ -21,7 +32,7 @@
     "turn.completed"
   ],
   "isolation_violations": [],
-  "wall_s": 3.31,
+  "wall_s": 3.24,
   "usage": {
     "input_tokens": 24481,
     "cached_input_tokens": 21120,
@@ -30,8 +41,8 @@
     "reasoning_output_tokens": 0
   },
   "prompt_sha256": "ba15dd0986bf4b2faa168b4b6ee2412bd7b87dfd0074ff6e1b13c48eecc653c2",
-  "stdout_sha256": "251fadb932b15a146c02694c5ce2c70cf60035612aa8bc81bd005c774a54c219",
-  "raw_text_sha256": "9227c671cda822d24295c71a08ca3d61db676eb214e66c722dff72155c17b255",
-  "raw_text": "---- MODULE RateLimitBucket ----\nEXTENDS Naturals\n\nCONSTANTS Cap, MaxRefills\n\nVARIABLES tokens, refills, served\n\nvars == <<tokens, refills, served>>\n\nInit ==\n    /\\ tokens = Cap\n    /\\ refills = 0\n    /\\ served = 0\n\nServeReq ==\n    /\\ tokens > 0\n    /\\ tokens' = tokens - 1\n    /\\ served' = served + 1\n    /\\ UNCHANGED refills\n\nRefillOne ==\n    /\\ tokens < Cap\n    /\\ refills < MaxRefills\n    /\\ tokens' = tokens + 1\n    /\\ refills' = refills + 1\n    /\\ UNCHANGED served\n\nIdleDone ==\n    /\\ tokens = 0\n    /\\ refills = MaxRefills\n    /\\ UNCHANGED vars\n\nNext == ServeReq \\/ RefillOne \\/ IdleDone\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ tokens \\in 0..Cap\n    /\\ refills \\in 0..MaxRefills\n    /\\ served \\in 0..(Cap + MaxRefills)\n\nRateBudgetInvariant ==\n    /\\ served + tokens = Cap + refills\n    /\\ tokens <= Cap\n\n====",
-  "extracted_tla": "---- MODULE RateLimitBucket ----\nEXTENDS Naturals\n\nCONSTANTS Cap, MaxRefills\n\nVARIABLES tokens, refills, served\n\nvars == <<tokens, refills, served>>\n\nInit ==\n    /\\ tokens = Cap\n    /\\ refills = 0\n    /\\ served = 0\n\nServeReq ==\n    /\\ tokens > 0\n    /\\ tokens' = tokens - 1\n    /\\ served' = served + 1\n    /\\ UNCHANGED refills\n\nRefillOne ==\n    /\\ tokens < Cap\n    /\\ refills < MaxRefills\n    /\\ tokens' = tokens + 1\n    /\\ refills' = refills + 1\n    /\\ UNCHANGED served\n\nIdleDone ==\n    /\\ tokens = 0\n    /\\ refills = MaxRefills\n    /\\ UNCHANGED vars\n\nNext == ServeReq \\/ RefillOne \\/ IdleDone\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ tokens \\in 0..Cap\n    /\\ refills \\in 0..MaxRefills\n    /\\ served \\in 0..(Cap + MaxRefills)\n\nRateBudgetInvariant ==\n    /\\ served + tokens = Cap + refills\n    /\\ tokens <= Cap\n\n====\n"
+  "stdout_sha256": "e30f4cee5a329d6c9cd4797e0800753becdd13a67c2dd0ac3b210620368dbfb3",
+  "raw_text_sha256": "ab28f82c3cd8224b58d95abd704b7b4c3182631070415c48f3c73f386f6bdcf1",
+  "raw_text": "---- MODULE RateLimitBucket ----\nEXTENDS Naturals\n\nCONSTANTS Cap, MaxRefills\nVARIABLES tokens, refills, served\n\nvars == <<tokens, refills, served>>\n\nInit ==\n    /\\ tokens = Cap\n    /\\ refills = 0\n    /\\ served = 0\n\nServeReq ==\n    /\\ tokens > 0\n    /\\ tokens' = tokens - 1\n    /\\ served' = served + 1\n    /\\ UNCHANGED refills\n\nRefillOne ==\n    /\\ tokens < Cap\n    /\\ refills < MaxRefills\n    /\\ tokens' = tokens + 1\n    /\\ refills' = refills + 1\n    /\\ UNCHANGED served\n\nIdleDone ==\n    /\\ tokens = 0\n    /\\ refills = MaxRefills\n    /\\ UNCHANGED vars\n\nNext == ServeReq \\/ RefillOne \\/ IdleDone\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ tokens \\in 0..Cap\n    /\\ refills \\in 0..MaxRefills\n    /\\ served \\in 0..(Cap + MaxRefills)\n\nRateBudgetInvariant ==\n    /\\ served + tokens = Cap + refills\n    /\\ tokens <= Cap\n\n====",
+  "extracted_tla": "---- MODULE RateLimitBucket ----\nEXTENDS Naturals\n\nCONSTANTS Cap, MaxRefills\nVARIABLES tokens, refills, served\n\nvars == <<tokens, refills, served>>\n\nInit ==\n    /\\ tokens = Cap\n    /\\ refills = 0\n    /\\ served = 0\n\nServeReq ==\n    /\\ tokens > 0\n    /\\ tokens' = tokens - 1\n    /\\ served' = served + 1\n    /\\ UNCHANGED refills\n\nRefillOne ==\n    /\\ tokens < Cap\n    /\\ refills < MaxRefills\n    /\\ tokens' = tokens + 1\n    /\\ refills' = refills + 1\n    /\\ UNCHANGED served\n\nIdleDone ==\n    /\\ tokens = 0\n    /\\ refills = MaxRefills\n    /\\ UNCHANGED vars\n\nNext == ServeReq \\/ RefillOne \\/ IdleDone\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ tokens \\in 0..Cap\n    /\\ refills \\in 0..MaxRefills\n    /\\ served \\in 0..(Cap + MaxRefills)\n\nRateBudgetInvariant ==\n    /\\ served + tokens = Cap + refills\n    /\\ tokens <= Cap\n\n====\n"
 }

@@ -2,7 +2,18 @@
   "spec_id": 9114,
   "module": "SagaBatchOrders",
   "protocol_family": "saga_compensation_workflow",
-  "timestamp_utc": "2026-12-05T12:15:48.632519+00:00",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 18.11
+    }
+  ],
+  "timestamp_utc": "2026-12-05T19:40:26.482302+00:00",
   "provider": "google",
   "slot": "google_carbon_low",
   "k_idx": 2,
@@ -22,17 +33,17 @@
     "agy.result(turns=1,steps=2)"
   ],
   "isolation_violations": [],
-  "wall_s": 14.74,
+  "wall_s": 18.11,
   "usage": {
-    "input_tokens": 26300,
+    "input_tokens": 26304,
     "output_tokens": 429,
     "thinking_tokens": 0,
     "cache_read_tokens": 0,
-    "total_tokens": 26729
+    "total_tokens": 26733
   },
   "prompt_sha256": "c67bcdd004f64cd91e25d47190909ab1fa60fbb99803cdbfd09e55c30e49b331",
-  "stdout_sha256": "05f91896fdfc929f6caae7973c695ae92b7d2cdf70a1c42cd6577e578d87e122",
-  "raw_text_sha256": "6da9b1ca81cf8e130715c841142c836125121734ef69ec46216225eebdc3ec91",
-  "raw_text": "---- MODULE SagaBatchOrders ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Orders, Stock\n\nASSUME Stock \\in Nat /\\ IsFiniteSet(Orders)\n\nVARIABLES status, inventory\n\nvars == <<status, inventory>>\n\nStatuses == {\"new\", \"reserved\", \"paid\", \"shipped\", \"refunded\"}\n\nTypeOK ==\n    /\\ status \\in [Orders -> Statuses]\n    /\\ inventory \\in 0..Stock\n\nInventoryConservation ==\n    inventory + Cardinality({o \\in Orders : status[o] \\in {\"reserved\", \"paid\", \"shipped\"}}) = Stock\n\nInit ==\n    /\\ status = [o \\in Orders |-> \"new\"]\n    /\\ inventory = Stock\n\nReserve(o) ==\n    /\\ status[o] = \"new\"\n    /\\ inventory > 0\n    /\\ status' = [status EXCEPT ![o] = \"reserved\"]\n    /\\ inventory' = inventory - 1\n\nPay(o) ==\n    /\\ status[o] = \"reserved\"\n    /\\ status' = [status EXCEPT ![o] = \"paid\"]\n    /\\ UNCHANGED inventory\n\nShip(o) ==\n    /\\ status[o] = \"paid\"\n    /\\ status' = [status EXCEPT ![o] = \"shipped\"]\n    /\\ UNCHANGED inventory\n\nCancelRefund(o) ==\n    /\\ status[o] \\in {\"reserved\", \"paid\"}\n    /\\ status' = [status EXCEPT ![o] = \"refunded\"]\n    /\\ inventory' = inventory + 1\n\nTerminalStutter ==\n    /\\ \\A o \\in Orders : status[o] \\in {\"shipped\", \"refunded\"}\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ \\E o \\in Orders :\n        \\/ Reserve(o)\n        \\/ Pay(o)\n        \\/ Ship(o)\n        \\/ CancelRefund(o)\n    \\/ TerminalStutter\n\nSpec == Init /\\ [][Next]_vars\n\n====\n",
-  "extracted_tla": "---- MODULE SagaBatchOrders ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Orders, Stock\n\nASSUME Stock \\in Nat /\\ IsFiniteSet(Orders)\n\nVARIABLES status, inventory\n\nvars == <<status, inventory>>\n\nStatuses == {\"new\", \"reserved\", \"paid\", \"shipped\", \"refunded\"}\n\nTypeOK ==\n    /\\ status \\in [Orders -> Statuses]\n    /\\ inventory \\in 0..Stock\n\nInventoryConservation ==\n    inventory + Cardinality({o \\in Orders : status[o] \\in {\"reserved\", \"paid\", \"shipped\"}}) = Stock\n\nInit ==\n    /\\ status = [o \\in Orders |-> \"new\"]\n    /\\ inventory = Stock\n\nReserve(o) ==\n    /\\ status[o] = \"new\"\n    /\\ inventory > 0\n    /\\ status' = [status EXCEPT ![o] = \"reserved\"]\n    /\\ inventory' = inventory - 1\n\nPay(o) ==\n    /\\ status[o] = \"reserved\"\n    /\\ status' = [status EXCEPT ![o] = \"paid\"]\n    /\\ UNCHANGED inventory\n\nShip(o) ==\n    /\\ status[o] = \"paid\"\n    /\\ status' = [status EXCEPT ![o] = \"shipped\"]\n    /\\ UNCHANGED inventory\n\nCancelRefund(o) ==\n    /\\ status[o] \\in {\"reserved\", \"paid\"}\n    /\\ status' = [status EXCEPT ![o] = \"refunded\"]\n    /\\ inventory' = inventory + 1\n\nTerminalStutter ==\n    /\\ \\A o \\in Orders : status[o] \\in {\"shipped\", \"refunded\"}\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ \\E o \\in Orders :\n        \\/ Reserve(o)\n        \\/ Pay(o)\n        \\/ Ship(o)\n        \\/ CancelRefund(o)\n    \\/ TerminalStutter\n\nSpec == Init /\\ [][Next]_vars\n\n====\n"
+  "stdout_sha256": "442f2638bcf43868ccc0662ca3917029d80b49a77aa1996030875d6c51d1dc89",
+  "raw_text_sha256": "073a09d9860aae0030133c88be450abe86cc4dbb95ba137c2179852571b07f30",
+  "raw_text": "---- MODULE SagaBatchOrders ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Orders, Stock\n\nASSUME IsFiniteSet(Orders) /\\ Stock \\in Nat\n\nVARIABLES status, inventory\n\nvars == <<status, inventory>>\n\nStatuses == {\"new\", \"reserved\", \"paid\", \"shipped\", \"refunded\"}\n\nTypeOK ==\n    /\\ status \\in [Orders -> Statuses]\n    /\\ inventory \\in 0..Stock\n\nInventoryConservation ==\n    inventory + Cardinality({o \\in Orders : status[o] \\in {\"reserved\", \"paid\", \"shipped\"}}) = Stock\n\nInit ==\n    /\\ status = [o \\in Orders |-> \"new\"]\n    /\\ inventory = Stock\n\nReserve(o) ==\n    /\\ status[o] = \"new\"\n    /\\ inventory > 0\n    /\\ status' = [status EXCEPT ![o] = \"reserved\"]\n    /\\ inventory' = inventory - 1\n\nPay(o) ==\n    /\\ status[o] = \"reserved\"\n    /\\ status' = [status EXCEPT ![o] = \"paid\"]\n    /\\ UNCHANGED inventory\n\nShip(o) ==\n    /\\ status[o] = \"paid\"\n    /\\ status' = [status EXCEPT ![o] = \"shipped\"]\n    /\\ UNCHANGED inventory\n\nCancelRefund(o) ==\n    /\\ status[o] \\in {\"reserved\", \"paid\"}\n    /\\ status' = [status EXCEPT ![o] = \"refunded\"]\n    /\\ inventory' = inventory + 1\n\nTerminalStutter ==\n    /\\ \\A o \\in Orders : status[o] \\in {\"shipped\", \"refunded\"}\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ \\E o \\in Orders :\n        \\/ Reserve(o)\n        \\/ Pay(o)\n        \\/ Ship(o)\n        \\/ CancelRefund(o)\n    \\/ TerminalStutter\n\nSpec == Init /\\ [][Next]_vars\n\n====\n",
+  "extracted_tla": "---- MODULE SagaBatchOrders ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Orders, Stock\n\nASSUME IsFiniteSet(Orders) /\\ Stock \\in Nat\n\nVARIABLES status, inventory\n\nvars == <<status, inventory>>\n\nStatuses == {\"new\", \"reserved\", \"paid\", \"shipped\", \"refunded\"}\n\nTypeOK ==\n    /\\ status \\in [Orders -> Statuses]\n    /\\ inventory \\in 0..Stock\n\nInventoryConservation ==\n    inventory + Cardinality({o \\in Orders : status[o] \\in {\"reserved\", \"paid\", \"shipped\"}}) = Stock\n\nInit ==\n    /\\ status = [o \\in Orders |-> \"new\"]\n    /\\ inventory = Stock\n\nReserve(o) ==\n    /\\ status[o] = \"new\"\n    /\\ inventory > 0\n    /\\ status' = [status EXCEPT ![o] = \"reserved\"]\n    /\\ inventory' = inventory - 1\n\nPay(o) ==\n    /\\ status[o] = \"reserved\"\n    /\\ status' = [status EXCEPT ![o] = \"paid\"]\n    /\\ UNCHANGED inventory\n\nShip(o) ==\n    /\\ status[o] = \"paid\"\n    /\\ status' = [status EXCEPT ![o] = \"shipped\"]\n    /\\ UNCHANGED inventory\n\nCancelRefund(o) ==\n    /\\ status[o] \\in {\"reserved\", \"paid\"}\n    /\\ status' = [status EXCEPT ![o] = \"refunded\"]\n    /\\ inventory' = inventory + 1\n\nTerminalStutter ==\n    /\\ \\A o \\in Orders : status[o] \\in {\"shipped\", \"refunded\"}\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ \\E o \\in Orders :\n        \\/ Reserve(o)\n        \\/ Pay(o)\n        \\/ Ship(o)\n        \\/ CancelRefund(o)\n    \\/ TerminalStutter\n\nSpec == Init /\\ [][Next]_vars\n\n====\n"
 }

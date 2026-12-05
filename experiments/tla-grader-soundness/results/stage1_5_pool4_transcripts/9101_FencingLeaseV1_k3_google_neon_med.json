@@ -2,7 +2,18 @@
   "spec_id": 9101,
   "module": "FencingLeaseV1",
   "protocol_family": "fencing_token_leases",
-  "timestamp_utc": "2026-12-05T12:12:43.638261+00:00",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 30.34
+    }
+  ],
+  "timestamp_utc": "2026-12-05T19:37:27.653688+00:00",
   "provider": "google",
   "slot": "google_neon_med",
   "k_idx": 3,
@@ -22,17 +33,17 @@
     "agy.result(turns=1,steps=2)"
   ],
   "isolation_violations": [],
-  "wall_s": 43.52,
+  "wall_s": 30.34,
   "usage": {
-    "input_tokens": 26652,
-    "output_tokens": 3908,
-    "thinking_tokens": 3518,
+    "input_tokens": 26841,
+    "output_tokens": 2464,
+    "thinking_tokens": 2073,
     "cache_read_tokens": 0,
-    "total_tokens": 30560
+    "total_tokens": 29305
   },
-  "prompt_sha256": "cae0e1ad0a481b898f89ec3192730d1c4e11390478e3fdca03397230a6fd6fd7",
-  "stdout_sha256": "36a1d48d7e8a70cd6c84023a56c173bfdc5bf29f28033f49cdcc95c2846e7fc7",
-  "raw_text_sha256": "9c1d2c2175599e962029b49d86ecc806f843cc2fa57bb5ef2eb8def070cdf29c",
-  "raw_text": "---- MODULE FencingLeaseV1 ----\nEXTENDS Naturals\n\nCONSTANTS Clients, MaxEpoch\n\nVARIABLES nextTok, active, holderTok, storageEpoch\n\nvars == <<nextTok, active, holderTok, storageEpoch>>\n\nTypeOK ==\n    /\\ nextTok \\in 1..(MaxEpoch + 1)\n    /\\ active \\in Clients \\cup {\"none\"}\n    /\\ holderTok \\in [Clients -> 0..MaxEpoch]\n    /\\ storageEpoch \\in 0..MaxEpoch\n\nInit ==\n    /\\ nextTok = 1\n    /\\ active = \"none\"\n    /\\ holderTok = [c \\in Clients |-> 0]\n    /\\ storageEpoch = 0\n\nGrantLease(c) ==\n    /\\ nextTok <= MaxEpoch\n    /\\ active' = c\n    /\\ holderTok' = [holderTok EXCEPT ![c] = nextTok]\n    /\\ nextTok' = nextTok + 1\n    /\\ UNCHANGED storageEpoch\n\nExpireLease ==\n    /\\ active # \"none\"\n    /\\ active' = \"none\"\n    /\\ UNCHANGED <<nextTok, holderTok, storageEpoch>>\n\nStorageWrite(c) ==\n    /\\ holderTok[c] > 0\n    /\\ holderTok[c] >= storageEpoch\n    /\\ storageEpoch' = holderTok[c]\n    /\\ UNCHANGED <<nextTok, active, holderTok>>\n\nNext ==\n    \\/ \\E c \\in Clients : GrantLease(c)\n    \\/ ExpireLease\n    \\/ \\E c \\in Clients : StorageWrite(c)\n\nSpec == Init /\\ [][Next]_vars\n\nEpochMonotonicity ==\n    /\\ storageEpoch < nextTok\n    /\\ active # \"none\" => holderTok[active] >= storageEpoch\n\nEpochSafety == EpochMonotonicity\n\n====\n",
-  "extracted_tla": "---- MODULE FencingLeaseV1 ----\nEXTENDS Naturals\n\nCONSTANTS Clients, MaxEpoch\n\nVARIABLES nextTok, active, holderTok, storageEpoch\n\nvars == <<nextTok, active, holderTok, storageEpoch>>\n\nTypeOK ==\n    /\\ nextTok \\in 1..(MaxEpoch + 1)\n    /\\ active \\in Clients \\cup {\"none\"}\n    /\\ holderTok \\in [Clients -> 0..MaxEpoch]\n    /\\ storageEpoch \\in 0..MaxEpoch\n\nInit ==\n    /\\ nextTok = 1\n    /\\ active = \"none\"\n    /\\ holderTok = [c \\in Clients |-> 0]\n    /\\ storageEpoch = 0\n\nGrantLease(c) ==\n    /\\ nextTok <= MaxEpoch\n    /\\ active' = c\n    /\\ holderTok' = [holderTok EXCEPT ![c] = nextTok]\n    /\\ nextTok' = nextTok + 1\n    /\\ UNCHANGED storageEpoch\n\nExpireLease ==\n    /\\ active # \"none\"\n    /\\ active' = \"none\"\n    /\\ UNCHANGED <<nextTok, holderTok, storageEpoch>>\n\nStorageWrite(c) ==\n    /\\ holderTok[c] > 0\n    /\\ holderTok[c] >= storageEpoch\n    /\\ storageEpoch' = holderTok[c]\n    /\\ UNCHANGED <<nextTok, active, holderTok>>\n\nNext ==\n    \\/ \\E c \\in Clients : GrantLease(c)\n    \\/ ExpireLease\n    \\/ \\E c \\in Clients : StorageWrite(c)\n\nSpec == Init /\\ [][Next]_vars\n\nEpochMonotonicity ==\n    /\\ storageEpoch < nextTok\n    /\\ active # \"none\" => holderTok[active] >= storageEpoch\n\nEpochSafety == EpochMonotonicity\n\n====\n"
+  "prompt_sha256": "a726767e08c5075d924792157279fabcddeb1701c88e68fefce815a35eae16da",
+  "stdout_sha256": "da1535d31bbc83edd8a2b834d6cc0eee81d10f2666026116dd37696f07a971b9",
+  "raw_text_sha256": "9ecf3c43db3aa0fe19b332dfe2775cf6f1b15a6c8999ad42f06e0cc09c260364",
+  "raw_text": "---- MODULE FencingLeaseV1 ----\nEXTENDS Naturals\n\nCONSTANTS Clients, MaxEpoch\n\nVARIABLES nextTok, active, holderTok, storageEpoch\n\nvars == <<nextTok, active, holderTok, storageEpoch>>\n\nTypeOK ==\n    /\\ nextTok \\in 1..(MaxEpoch + 1)\n    /\\ active \\in Clients \\cup {\"none\"}\n    /\\ holderTok \\in [Clients -> 0..MaxEpoch]\n    /\\ storageEpoch \\in 0..MaxEpoch\n\nInit ==\n    /\\ nextTok = 1\n    /\\ active = \"none\"\n    /\\ holderTok = [c \\in Clients |-> 0]\n    /\\ storageEpoch = 0\n\nGrantLease(c) ==\n    /\\ nextTok <= MaxEpoch\n    /\\ active = \"none\"\n    /\\ active' = c\n    /\\ holderTok' = [holderTok EXCEPT ![c] = nextTok]\n    /\\ nextTok' = nextTok + 1\n    /\\ UNCHANGED storageEpoch\n\nExpireLease ==\n    /\\ active # \"none\"\n    /\\ active' = \"none\"\n    /\\ UNCHANGED <<nextTok, holderTok, storageEpoch>>\n\nStorageWrite(c) ==\n    /\\ holderTok[c] > 0\n    /\\ holderTok[c] >= storageEpoch\n    /\\ storageEpoch' = holderTok[c]\n    /\\ UNCHANGED <<nextTok, active, holderTok>>\n\nNext ==\n    \\/ \\E c \\in Clients : GrantLease(c)\n    \\/ ExpireLease\n    \\/ \\E c \\in Clients : StorageWrite(c)\n\nSpec == Init /\\ [][Next]_vars\n\nEpochSafety ==\n    /\\ storageEpoch < nextTok\n    /\\ (active # \"none\") => (holderTok[active] >= storageEpoch)\n\n====\n",
+  "extracted_tla": "---- MODULE FencingLeaseV1 ----\nEXTENDS Naturals\n\nCONSTANTS Clients, MaxEpoch\n\nVARIABLES nextTok, active, holderTok, storageEpoch\n\nvars == <<nextTok, active, holderTok, storageEpoch>>\n\nTypeOK ==\n    /\\ nextTok \\in 1..(MaxEpoch + 1)\n    /\\ active \\in Clients \\cup {\"none\"}\n    /\\ holderTok \\in [Clients -> 0..MaxEpoch]\n    /\\ storageEpoch \\in 0..MaxEpoch\n\nInit ==\n    /\\ nextTok = 1\n    /\\ active = \"none\"\n    /\\ holderTok = [c \\in Clients |-> 0]\n    /\\ storageEpoch = 0\n\nGrantLease(c) ==\n    /\\ nextTok <= MaxEpoch\n    /\\ active = \"none\"\n    /\\ active' = c\n    /\\ holderTok' = [holderTok EXCEPT ![c] = nextTok]\n    /\\ nextTok' = nextTok + 1\n    /\\ UNCHANGED storageEpoch\n\nExpireLease ==\n    /\\ active # \"none\"\n    /\\ active' = \"none\"\n    /\\ UNCHANGED <<nextTok, holderTok, storageEpoch>>\n\nStorageWrite(c) ==\n    /\\ holderTok[c] > 0\n    /\\ holderTok[c] >= storageEpoch\n    /\\ storageEpoch' = holderTok[c]\n    /\\ UNCHANGED <<nextTok, active, holderTok>>\n\nNext ==\n    \\/ \\E c \\in Clients : GrantLease(c)\n    \\/ ExpireLease\n    \\/ \\E c \\in Clients : StorageWrite(c)\n\nSpec == Init /\\ [][Next]_vars\n\nEpochSafety ==\n    /\\ storageEpoch < nextTok\n    /\\ (active # \"none\") => (holderTok[active] >= storageEpoch)\n\n====\n"
 }

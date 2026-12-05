@@ -2,7 +2,18 @@
   "spec_id": 9116,
   "module": "BurstQuotaGate",
   "protocol_family": "token_bucket_ratelimit",
-  "timestamp_utc": "2026-12-05T12:16:18.060113+00:00",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 21.17
+    }
+  ],
+  "timestamp_utc": "2026-12-05T19:41:01.480228+00:00",
   "provider": "google",
   "slot": "google_neon_med",
   "k_idx": 3,
@@ -22,17 +33,17 @@
     "agy.result(turns=1,steps=2)"
   ],
   "isolation_violations": [],
-  "wall_s": 25.44,
+  "wall_s": 21.17,
   "usage": {
-    "input_tokens": 26305,
-    "output_tokens": 2074,
-    "thinking_tokens": 1796,
+    "input_tokens": 26301,
+    "output_tokens": 1503,
+    "thinking_tokens": 1239,
     "cache_read_tokens": 0,
-    "total_tokens": 28379
+    "total_tokens": 27804
   },
   "prompt_sha256": "7ca64b905d6be9af8181e92fc264b442d4d0ca090b0d09983d0438ba91663578",
-  "stdout_sha256": "afad9fab6c02975aa86989c3782c2e02c545a8958c38b8a63c0c2b67691042be",
-  "raw_text_sha256": "4b6f58b85d8459bd9689e75685cbdd9e58915a911ab3d7eb7a990fb50a3dcdb2",
-  "raw_text": "---- MODULE BurstQuotaGate ----\nEXTENDS Integers\n\nCONSTANTS Tenants, PerCap, GlobalCap\n\nASSUME PerCap \\in Nat /\\ GlobalCap \\in Nat\n\nVARIABLES used, totalUsed\n\nvars == <<used, totalUsed>>\n\nTypeOK ==\n    /\\ used \\in [Tenants -> 0..PerCap]\n    /\\ totalUsed \\in 0..GlobalCap\n\nInit ==\n    /\\ used = [t \\in Tenants |-> 0]\n    /\\ totalUsed = 0\n\nAdmit(t) ==\n    /\\ used[t] < PerCap\n    /\\ totalUsed < GlobalCap\n    /\\ used' = [used EXCEPT ![t] = @ + 1]\n    /\\ totalUsed' = totalUsed + 1\n\nComplete(t) ==\n    /\\ used[t] > 0\n    /\\ used' = [used EXCEPT ![t] = @ - 1]\n    /\\ totalUsed' = totalUsed - 1\n\nNext ==\n    \\E t \\in Tenants : Admit(t) \\/ Complete(t)\n\nSpec ==\n    Init /\\ [][Next]_vars\n\nGlobalCapSafe ==\n    totalUsed <= GlobalCap\n\nQuotaSumConsistent ==\n    \\A t \\in Tenants : used[t] <= totalUsed\n\n====\n",
-  "extracted_tla": "---- MODULE BurstQuotaGate ----\nEXTENDS Integers\n\nCONSTANTS Tenants, PerCap, GlobalCap\n\nASSUME PerCap \\in Nat /\\ GlobalCap \\in Nat\n\nVARIABLES used, totalUsed\n\nvars == <<used, totalUsed>>\n\nTypeOK ==\n    /\\ used \\in [Tenants -> 0..PerCap]\n    /\\ totalUsed \\in 0..GlobalCap\n\nInit ==\n    /\\ used = [t \\in Tenants |-> 0]\n    /\\ totalUsed = 0\n\nAdmit(t) ==\n    /\\ used[t] < PerCap\n    /\\ totalUsed < GlobalCap\n    /\\ used' = [used EXCEPT ![t] = @ + 1]\n    /\\ totalUsed' = totalUsed + 1\n\nComplete(t) ==\n    /\\ used[t] > 0\n    /\\ used' = [used EXCEPT ![t] = @ - 1]\n    /\\ totalUsed' = totalUsed - 1\n\nNext ==\n    \\E t \\in Tenants : Admit(t) \\/ Complete(t)\n\nSpec ==\n    Init /\\ [][Next]_vars\n\nGlobalCapSafe ==\n    totalUsed <= GlobalCap\n\nQuotaSumConsistent ==\n    \\A t \\in Tenants : used[t] <= totalUsed\n\n====\n"
+  "stdout_sha256": "1cb50f13d7037916e436a94152b42cbc0288463f842572f1c2034499f9c1b129",
+  "raw_text_sha256": "10bd3a2d2482bf3a608a594b2d9291863a4c668f928e93a73c601ebdab144c02",
+  "raw_text": "---- MODULE BurstQuotaGate ----\nEXTENDS Naturals\n\nCONSTANTS Tenants, PerCap, GlobalCap\n\nVARIABLES used, totalUsed\n\nvars == <<used, totalUsed>>\n\nTypeOK ==\n    /\\ used \\in [Tenants -> 0..PerCap]\n    /\\ totalUsed \\in 0..GlobalCap\n\nInit ==\n    /\\ used = [t \\in Tenants |-> 0]\n    /\\ totalUsed = 0\n\nAdmit(t) ==\n    /\\ used[t] < PerCap\n    /\\ totalUsed < GlobalCap\n    /\\ used' = [used EXCEPT ![t] = @ + 1]\n    /\\ totalUsed' = totalUsed + 1\n\nComplete(t) ==\n    /\\ used[t] > 0\n    /\\ used' = [used EXCEPT ![t] = @ - 1]\n    /\\ totalUsed' = totalUsed - 1\n\nNext ==\n    \\E t \\in Tenants : Admit(t) \\/ Complete(t)\n\nSpec ==\n    Init /\\ [][Next]_vars\n\nGlobalCapSafe ==\n    totalUsed <= GlobalCap\n\nQuotaSumConsistent ==\n    \\A t \\in Tenants : used[t] <= totalUsed\n\n====\n",
+  "extracted_tla": "---- MODULE BurstQuotaGate ----\nEXTENDS Naturals\n\nCONSTANTS Tenants, PerCap, GlobalCap\n\nVARIABLES used, totalUsed\n\nvars == <<used, totalUsed>>\n\nTypeOK ==\n    /\\ used \\in [Tenants -> 0..PerCap]\n    /\\ totalUsed \\in 0..GlobalCap\n\nInit ==\n    /\\ used = [t \\in Tenants |-> 0]\n    /\\ totalUsed = 0\n\nAdmit(t) ==\n    /\\ used[t] < PerCap\n    /\\ totalUsed < GlobalCap\n    /\\ used' = [used EXCEPT ![t] = @ + 1]\n    /\\ totalUsed' = totalUsed + 1\n\nComplete(t) ==\n    /\\ used[t] > 0\n    /\\ used' = [used EXCEPT ![t] = @ - 1]\n    /\\ totalUsed' = totalUsed - 1\n\nNext ==\n    \\E t \\in Tenants : Admit(t) \\/ Complete(t)\n\nSpec ==\n    Init /\\ [][Next]_vars\n\nGlobalCapSafe ==\n    totalUsed <= GlobalCap\n\nQuotaSumConsistent ==\n    \\A t \\in Tenants : used[t] <= totalUsed\n\n====\n"
 }

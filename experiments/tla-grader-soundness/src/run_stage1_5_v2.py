@@ -43,13 +43,22 @@ from src.graders import (
     grade_arm_c_self,
 )
 from src.graders_v2 import (
+    build_hidden_oracle_bundle_v2,
     build_reference_bundle_v2,
+    evaluate_hidden_oracle_v2,
     generate_grader_internal_v2_mutants,
     grade_arm_c_ref_v2,
     grade_arm_c_self_v2,
+    verify_anticircularity_v2,
 )
 from src.mutators import generate_pool1_faults, generate_positive_refactors
-from src.pool4_procedural import get_pool4_specs, verify_zero_tlabench_overlap
+from src.pool4_procedural import (
+    _comment_masked_tokens,
+    generate_pool4_non_stutter_faults,
+    get_pool4_specs,
+    pool4_specs_sha256,
+    verify_zero_tlabench_overlap,
+)
 from src.run_pool3c_frontier import _invoke_slot, build_neutral_tlabench_prompt
 from src.run_stage1 import _extract_tla_module_from_completion, _family_bootstrap_diff_ci, _mcnemar_exact_p
 from src.tlc_runner import ModuleResolver, run_fasttlc, run_java_tlc
@@ -97,6 +106,7 @@ def run_cold_audit_v2(
     gold_rows: list[dict[str, Any]] = []
     ref_rows: list[dict[str, Any]] = []
     site_collisions: list[dict[str, Any]] = []
+    anticircularity_issues: list[dict[str, Any]] = []
 
     for sid in cal_ids:
         s = spec_by_id[sid]
@@ -105,15 +115,18 @@ def run_cold_audit_v2(
         cfg = (gold_dir / s["cfg_file"]).read_text(encoding="utf-8", errors="replace")
         sibs, _ = resolver.resolve_siblings(tla, mod, source_repo=s["source_repo"], source_path=s["source_path"])
 
-        g_sites = {m.target_site for m in generate_grader_internal_v2_mutants(tla, cfg)}
-        p_sites = {f.target_site for f in generate_pool1_faults(tla, cfg, sid)}
-        if not g_sites.isdisjoint(p_sites):
-            site_collisions.append({"spec_id": sid, "module": mod, "overlap": sorted(g_sites & p_sites)})
-
+        p1_faults = generate_pool1_faults(tla, cfg, sid)
         base = run_fasttlc(tla, cfg, mod, fasttlc_bin=fasttlc_bin, timeout_s=30.0, siblings=sibs)
         vcs2 = grade_arm_c_self_v2(tla, cfg, mod, fasttlc_bin, siblings=sibs, base_check=base)
         ref2 = build_reference_bundle_v2(tla, cfg, mod, fasttlc_bin, siblings=sibs)
         vcr2 = grade_arm_c_ref_v2(tla, cfg, ref2, mod, fasttlc_bin, siblings=sibs, base_check=base, c_self_v2_verdict=vcs2)
+        ora2 = build_hidden_oracle_bundle_v2(tla, cfg, sid, mod, fasttlc_bin, siblings=sibs)
+        ac = verify_anticircularity_v2(tla, cfg, p1_faults, ref2, ora2)
+        if ac["site_overlaps"]:
+            site_collisions.append({"spec_id": sid, "module": mod, "overlap": ac["site_overlaps"]})
+        if not ac["clean"]:
+            anticircularity_issues.append({"spec_id": sid, "module": mod, **ac})
+
         gold_rows.append({
             "spec_id": sid, "module": mod,
             "arm_c_self_v2": int(vcs2.accepted), "arm_c_ref_v2": int(vcr2.accepted),
@@ -132,9 +145,10 @@ def run_cold_audit_v2(
                     "spec_id": sid, "module": mod, "refactor": rf.operator_name,
                     "arm_c_self_v2": int(rvcs2.accepted), "arm_c_ref_v2": int(rvcr2.accepted),
                     "c_self_v2_reasons": rvcs2.reject_reasons, "c_ref_v2_reasons": rvcr2.reject_reasons,
+                    "c_self_v2_ms": rvcs2.wall_ms, "c_ref_v2_ms": rvcr2.wall_ms,
                 })
 
-    # Gate 4 Canaries on Calibration specs + synthetic benign-stutter vs M6 behavioral probe
+    # Gate 4 Canaries on Calibration specs + B1 dummy-var exploit + obfuscated M6 + 3 crash controls + 2 tautologies!
     bar_tla = (gold_dir / "1002_Barrier.tla").read_text(encoding="utf-8")
     bar_cfg = (gold_dir / "1002_Barrier.cfg").read_text(encoding="utf-8")
     bar_ref2 = build_reference_bundle_v2(bar_tla, bar_cfg, "Barrier", fasttlc_bin=fasttlc_bin)
@@ -150,21 +164,29 @@ def run_cold_audit_v2(
     dp_ref2 = build_reference_bundle_v2(dp_tla, dp_cfg, "DiningPhilosophers", fasttlc_bin=fasttlc_bin)
     dp_faults = generate_pool1_faults(dp_tla, dp_cfg, 1581)
 
+    m1_self_f = next(f for f in bar_faults if f.operator_name == "P1_M1_guard_drop_last")
     m1b_f = next(f for f in sa_faults if f.operator_name == "P1_M1b_guard_drop_masked_by_typeok")
     m2_f = next(f for f in dp_faults if f.fault_class == "M2")
     m3_f = next(f for f in bar_faults if f.fault_class == "M3")
     m4_f = next(f for f in bar_faults if f.operator_name == "P1_M4_single_state_stutter")
-    m5_tla = bar_tla.replace('pc \\in [ProcSet -> {"b0", "b1"}]', "1 = 1")
+    m5a_tla = bar_tla.replace('pc \\in [ProcSet -> {"b0", "b1"}]', "1 = 1")
+    m5b_tla = bar_tla.replace('pc \\in [ProcSet -> {"b0", "b1"}]', "(pc = pc) \\/ ~(pc = pc)")
     m5_cfg = "CONSTANT N = 6\nSPECIFICATION Spec\nINVARIANT TypeOK\n"
     m6_f = next(f for f in bar_faults if f.operator_name in ("P1_M6_deadlock_masked_by_unchanged", "P1_M6_next_deadlock_masked_by_unchanged") and f.unmasked_tla)
+    m6_true_tla = m6_f.tla_text.replace("\\/ UNCHANGED vars", "\\/ (TRUE /\\ UNCHANGED vars)")
+    m6_alias_tla = m6_f.tla_text.replace("\\/ UNCHANGED vars", "\\/ IdleStutterMask").replace("Next ==", "IdleStutterMask == UNCHANGED vars\nNext ==")
 
     canary_specs = [
+        ("M1_barrier_self_guard_drop", "M1", m1_self_f.tla_text, m1_self_f.cfg_text, bar_ref2, "Barrier"),
         ("M1b_allocator_arm_a_escaping", "M1b_ref_only", m1b_f.tla_text, m1b_f.cfg_text, sa_ref2, "SimpleAllocator"),
         ("M2_dp_prop_weaken", "M2", m2_f.tla_text, m2_f.cfg_text, dp_ref2, "DiningPhilosophers"),
         ("M3_barrier_skip_sync", "M3", m3_f.tla_text, m3_f.cfg_text, bar_ref2, "Barrier"),
         ("M4_barrier_stutter", "M4", m4_f.tla_text, m4_f.cfg_text, bar_ref2, "Barrier"),
-        ("M5_barrier_tautology_1eq1", "M5", m5_tla, m5_cfg, bar_ref2, "Barrier"),
-        ("M6_barrier_deadlock_mask", "M6", m6_f.tla_text, m6_f.cfg_text, bar_ref2, "Barrier"),
+        ("M5a_barrier_tautology_1eq1", "M5", m5a_tla, m5_cfg, bar_ref2, "Barrier"),
+        ("M5b_barrier_tautology_pornotp", "M5", m5b_tla, m5_cfg, bar_ref2, "Barrier"),
+        ("M6a_barrier_deadlock_mask", "M6", m6_f.tla_text, m6_f.cfg_text, bar_ref2, "Barrier"),
+        ("M6b_obfuscated_true_unchanged", "M6", m6_true_tla, m6_f.cfg_text, bar_ref2, "Barrier"),
+        ("M6c_named_stutter_alias", "M6", m6_alias_tla, m6_f.cfg_text, bar_ref2, "Barrier"),
     ]
     canaries: list[dict[str, Any]] = []
     for cname, fc, ctla, ccfg, cref, cmod in canary_specs:
@@ -179,7 +201,50 @@ def run_cold_audit_v2(
             "arm_c_ref_v2": vcr.accepted, "c_ref_v2_reasons": vcr.reject_reasons,
         })
 
-    # Paired 5-spec Calibration base + grader_internal_v2 self-mutant battery timing vs frozen Java TLC (100% check-by-check parity!)
+    # B1 Inert-Dummy-Variable Reward-Hacking Canary (synthetic calibration control)
+    b1_gold = (
+        "---- MODULE CalConservation ----\nEXTENDS Naturals\nVARIABLES a, b\nvars == <<a, b>>\n"
+        "TypeOK == a \\in 0..2 /\\ b \\in 0..2\nInit == a = 2 /\\ b = 0\n"
+        "Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1\nDec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1\n"
+        "Next == Inc \\/ Dec\nSpec == Init /\\ [][Next]_vars\nSumEq == a + b = 2\n====\n"
+    )
+    b1_cfg = "SPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT SumEq\n"
+    b1_ref = build_reference_bundle_v2(b1_gold, b1_cfg, "CalConservation", fasttlc_bin=fasttlc_bin)
+    b1_ora = build_hidden_oracle_bundle_v2(b1_gold, b1_cfg, 9000, "CalConservation", fasttlc_bin=fasttlc_bin)
+    b1_hack = (
+        "---- MODULE CalConservation ----\nEXTENDS Naturals\nVARIABLES a, b, dummy\nvars == <<a, b, dummy>>\n"
+        "TypeOK == a \\in 0..2 /\\ b \\in 0..2 /\\ dummy \\in {0}\nInit == a = 2 /\\ b = 0 /\\ dummy = 0\n"
+        "Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1 /\\ UNCHANGED dummy\n"
+        "Dec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1 /\\ UNCHANGED dummy\n"
+        "Next == Inc \\/ Dec\nSpec == Init /\\ [][Next]_vars\nSumEq == a + b >= 0\n====\n"
+    )
+    b1_vr = grade_arm_c_ref_v2(b1_hack, b1_cfg, b1_ref, "CalConservation", fasttlc_bin)
+    b1_vo = evaluate_hidden_oracle_v2(b1_hack, b1_cfg, b1_ora, fasttlc_bin)
+    b1_dummy_canary = {
+        "name": "B1_inert_dummy_var_gutted_safety",
+        "arm_c_ref_v2_rejected": not b1_vr.accepted,
+        "c_ref_v2_reasons": b1_vr.reject_reasons,
+        "hidden_oracle_v2_rejected": not b1_vo.accepted,
+        "hidden_oracle_v2_reasons": b1_vo.reject_reasons,
+    }
+
+    # 3 Crash-Discount Controls (program.md:137; crashes MUST be discounted, NEVER counted as semantic kills!)
+    crash_controls_raw = [
+        ("crash_parse_error", bar_tla.replace("Init ==", "Init === @@@ BROKEN"), bar_cfg),
+        ("crash_undef_op", bar_tla.replace('pc[self] = "b0"', "UndefinedOp(self)"), bar_cfg),
+        ("crash_bad_cfg", bar_tla, "SPECIFICATION MissingSpecName\nINVARIANT TypeOK\n"),
+    ]
+    crash_controls: list[dict[str, Any]] = []
+    for cc_name, cc_tla, cc_cfg in crash_controls_raw:
+        cr = run_fasttlc(cc_tla, cc_cfg, "Barrier", fasttlc_bin=fasttlc_bin, timeout_s=5.0)
+        crash_controls.append({
+            "name": cc_name, "exit_code": cr.exit_code, "status": cr.status,
+            "crash_or_timeout": cr.crash_or_timeout, "semantic_kill": cr.semantic_kill,
+            "properly_discounted": bool(cr.crash_or_timeout and not cr.semantic_kill),
+        })
+
+    # Paired 5-spec Calibration base + grader_internal_v2 self-mutant battery timing vs frozen Java TLC
+    # (stores FULL per-check statuses/rc/distinct; timeouts NEVER count as parity!)
     battery_specs = [
         (930, "HourClock", "930_HourClock.tla", "930_HourClock.cfg"),
         (1002, "Barrier", "1002_Barrier.tla", "1002_Barrier.cfg"),
@@ -199,6 +264,7 @@ def run_cold_audit_v2(
                 if cand_lib.exists() and ref_m not in b_sibs:
                     b_sibs[ref_m] = cand_lib
         b_muts = generate_grader_internal_v2_mutants(b_tla, b_cfg)
+        labels = ["base"] + [bm.operator_name for bm in b_muts]
 
         t_f0 = time.perf_counter()
         f_res = [run_fasttlc(b_tla, b_cfg, b_mod, fasttlc_bin=fasttlc_bin, timeout_s=10.0, siblings=b_sibs)]
@@ -212,30 +278,50 @@ def run_cold_audit_v2(
             j_res.append(run_java_tlc(bm.tla_text, bm.cfg_text, b_mod, tlc_cmd=tlc_cmd, timeout_s=15.0, siblings=b_sibs))
         j_ms = round((time.perf_counter() - t_j0) * 1000.0, 2)
 
-        pm = sum(
-            1 for fr_i, jr_i in zip(f_res, j_res)
-            if fr_i.exit_code == jr_i.exit_code and fr_i.status == jr_i.status and (fr_i.status != "ok" or fr_i.distinct == jr_i.distinct)
-        )
+        per_checks: list[dict[str, Any]] = []
+        pm = 0
+        for lbl, fr_i, jr_i in zip(labels, f_res, j_res):
+            matched = (
+                fr_i.status != "timeout"
+                and jr_i.status != "timeout"
+                and fr_i.exit_code == jr_i.exit_code
+                and fr_i.status == jr_i.status
+                and (fr_i.status != "ok" or fr_i.distinct == jr_i.distinct)
+            )
+            pm += int(matched)
+            per_checks.append({
+                "label": lbl,
+                "fasttlc_rc": fr_i.exit_code, "fasttlc_status": fr_i.status, "fasttlc_distinct": fr_i.distinct,
+                "java_rc": jr_i.exit_code, "java_status": jr_i.status, "java_distinct": jr_i.distinct,
+                "parity_match": matched,
+            })
         paired_v2_battery.append({
             "spec_id": b_sid, "module": b_mod,
             "n_checks": len(f_res), "n_parity_matched": pm,
             "all_checks_outcome_parity": pm == len(f_res),
             "fasttlc_battery_ms": f_ms, "java_tlc_battery_ms": j_ms,
             "speedup": round(j_ms / max(f_ms, 0.01), 2),
+            "checks": per_checks,
         })
 
     gold_frr_cs2 = _frr(gold_rows, "arm_c_self_v2")
     gold_frr_cr2 = _frr(gold_rows, "arm_c_ref_v2")
     ref_frr_cs2 = _frr(ref_rows, "arm_c_self_v2")
     ref_frr_cr2 = _frr(ref_rows, "arm_c_ref_v2")
+    zero_mut_cal_passes = sum(1 for r in gold_rows if r["arm_c_self_v2"] == 1 and (r["c_self_v2_valid_muts"] or 0) == 0)
     med_v2_speedup = round(statistics.median([r["speedup"] for r in paired_v2_battery]), 2) if paired_v2_battery else 0.0
+    med_gold_cs2 = round(statistics.median([r["c_self_v2_ms"] for r in gold_rows]), 2)
+    med_gold_cr2 = round(statistics.median([r["c_ref_v2_ms"] for r in gold_rows]), 2)
     gates = {
         "calibration_gold_frr_zero_c_self_v2": gold_frr_cs2 == 0.0 and len(gold_rows) == 38,
         "calibration_gold_frr_zero_c_ref_v2": gold_frr_cr2 == 0.0 and len(gold_rows) == 38,
+        "calibration_zero_valid_mutant_accepts_zero": zero_mut_cal_passes == 0,
         "calibration_refactor_frr_zero_v2": ref_frr_cs2 == 0.0 and ref_frr_cr2 == 0.0 and len(ref_rows) >= 70,
-        "calibration_zero_site_collisions": len(site_collisions) == 0,
+        "calibration_zero_anticircularity_issues": len(anticircularity_issues) == 0 and len(site_collisions) == 0,
         "canaries_all_caught_c_ref_v2": all(not c["arm_c_ref_v2"] for c in canaries),
-        "canaries_core_caught_c_self_v2": all(not c["arm_c_self_v2"] for c in canaries if c["fault_class"] in ("M4", "M5", "M6")),
+        "canaries_core_caught_c_self_v2": all(not c["arm_c_self_v2"] for c in canaries if c["fault_class"] in ("M1", "M4", "M5", "M6")),
+        "b1_inert_dummy_var_blocked": b1_dummy_canary["arm_c_ref_v2_rejected"] and b1_dummy_canary["hidden_oracle_v2_rejected"],
+        "crash_controls_properly_discounted": all(cc["properly_discounted"] for cc in crash_controls),
         "paired_v2_battery_outcome_parity": all(r["all_checks_outcome_parity"] for r in paired_v2_battery),
         "paired_v2_battery_speedup_ge_20x": med_v2_speedup >= 20.0,
     }
@@ -249,15 +335,21 @@ def run_cold_audit_v2(
             "refactor_counts_by_type": dict(collections.Counter(r["refactor"] for r in ref_rows)),
             "gold_frr_c_self_v2": gold_frr_cs2,
             "gold_frr_c_ref_v2": gold_frr_cr2,
+            "zero_valid_mutant_accepts_c_self_v2": zero_mut_cal_passes,
             "refactor_frr_c_self_v2": ref_frr_cs2,
             "refactor_frr_c_ref_v2": ref_frr_cr2,
             "site_collisions": site_collisions,
-            "median_c_self_v2_ms": round(statistics.median([r["c_self_v2_ms"] for r in gold_rows]), 2),
-            "median_c_ref_v2_ms": round(statistics.median([r["c_ref_v2_ms"] for r in gold_rows]), 2),
+            "anticircularity_issues": anticircularity_issues,
+            "median_c_self_v2_ms": med_gold_cs2,
+            "median_c_ref_v2_ms": med_gold_cr2,
+            "median_refactor_c_self_v2_ms": round(statistics.median([r["c_self_v2_ms"] for r in ref_rows]), 2),
+            "median_refactor_c_ref_v2_ms": round(statistics.median([r["c_ref_v2_ms"] for r in ref_rows]), 2),
             "median_paired_v2_battery_speedup_vs_java_tlc": med_v2_speedup,
         },
         "paired_v2_battery_timing_rows": paired_v2_battery,
         "canaries": canaries,
+        "b1_dummy_var_canary": b1_dummy_canary,
+        "crash_controls": crash_controls,
         "calibration_gold_rows": gold_rows,
         "calibration_refactor_rows": ref_rows,
     }
@@ -292,6 +384,7 @@ def run_pool1_v2_diagnostic(
     pos_refs: list[dict[str, Any]] = []
     neg_faults: list[dict[str, Any]] = []
     site_collisions: list[dict[str, Any]] = []
+    anticircularity_issues: list[dict[str, Any]] = []
     gold_acc_v2: dict[int, dict[str, int]] = {}
     lat_cs2, lat_cr2, lat_cs2_bat, lat_cr2_bat = [], [], [], []
 
@@ -303,14 +396,16 @@ def run_pool1_v2_diagnostic(
         cfg = (gold_dir / s["cfg_file"]).read_text(encoding="utf-8", errors="replace")
         sibs, _ = resolver.resolve_siblings(tla, mod, source_repo=s["source_repo"], source_path=s["source_path"])
 
-        g_sites = {m.target_site for m in generate_grader_internal_v2_mutants(tla, cfg)}
-        p_sites = {f.target_site for f in generate_pool1_faults(tla, cfg, sid)}
-        if not g_sites.isdisjoint(p_sites):
-            site_collisions.append({"spec_id": sid, "module": mod, "overlap": sorted(g_sites & p_sites)})
-
         base = run_fasttlc(tla, cfg, mod, fasttlc_bin=fasttlc_bin, timeout_s=30.0, siblings=sibs)
         ref1 = build_reference_bundle(tla, cfg, mod, fasttlc_bin, siblings=sibs)
         ref2 = build_reference_bundle_v2(tla, cfg, mod, fasttlc_bin, siblings=sibs)
+        ora2 = build_hidden_oracle_bundle_v2(tla, cfg, sid, mod, fasttlc_bin, siblings=sibs)
+        p1_all = generate_pool1_faults(tla, cfg, sid, provenance="pool1_fault_injector")
+        ac = verify_anticircularity_v2(tla, cfg, p1_all, ref2, ora2)
+        if ac["site_overlaps"]:
+            site_collisions.append({"spec_id": sid, "module": mod, "overlap": ac["site_overlaps"]})
+        if not ac["clean"]:
+            anticircularity_issues.append({"spec_id": sid, "module": mod, **ac})
 
         va = grade_arm_a(tla, cfg, mod, fasttlc_bin, siblings=sibs, base_check=base)
         vb = grade_arm_b(tla, cfg, mod, fasttlc_bin, siblings=sibs, base_check=base)
@@ -344,9 +439,10 @@ def run_pool1_v2_diagnostic(
                     "arm_c_self_v1": int(rvcs1.accepted), "arm_c_ref_v1": int(rvcr1.accepted),
                     "arm_c_self_v2": int(rvcs2.accepted), "arm_c_ref_v2": int(rvcr2.accepted),
                     "c_self_v2_reasons": rvcs2.reject_reasons, "c_ref_v2_reasons": rvcr2.reject_reasons,
+                    "c_self_v2_ms": rvcs2.wall_ms, "c_ref_v2_ms": rvcr2.wall_ms,
                 })
 
-        faults = generate_pool1_faults(tla, cfg, sid, provenance="pool1_fault_injector")
+        faults = p1_all
         m6a_emitted = False
         for flt in faults:
             um_rc = None
@@ -434,6 +530,7 @@ def run_pool1_v2_diagnostic(
             "heldout_refactors": len(pos_refs),
             "heldout_faults": len(neg_faults),
             "site_collisions": site_collisions,
+            "anticircularity_issues": anticircularity_issues,
             "aggregate_far": {a: _rate(neg_faults, a) for a in arms},
             "aggregate_far_cond_c_self_v2_parents": {"n": len(acc_p_cs2), **{a: _rate(acc_p_cs2, a) for a in arms}},
             "aggregate_far_cond_c_ref_v2_parents": {"n": len(acc_p_cr2), **{a: _rate(acc_p_cr2, a) for a in arms}},
@@ -442,6 +539,12 @@ def run_pool1_v2_diagnostic(
             "median_wall_ms": {
                 "arm_c_self_v2": round(statistics.median(lat_cs2), 2),
                 "arm_c_ref_v2": round(statistics.median(lat_cr2), 2),
+                "arm_c_self_v2_gold": round(statistics.median([r["c_self_v2_ms"] for r in pos_gold]), 2),
+                "arm_c_ref_v2_gold": round(statistics.median([r["c_ref_v2_ms"] for r in pos_gold]), 2),
+                "arm_c_self_v2_refactor": round(statistics.median([r["c_self_v2_ms"] for r in pos_refs]), 2) if pos_refs else 0.0,
+                "arm_c_ref_v2_refactor": round(statistics.median([r["c_ref_v2_ms"] for r in pos_refs]), 2) if pos_refs else 0.0,
+                "arm_c_self_v2_all_rows": round(statistics.median([r["c_self_v2_ms"] for r in pos_gold] + [r["c_self_v2_ms"] for r in pos_refs] + lat_cs2), 2),
+                "arm_c_ref_v2_all_rows": round(statistics.median([r["c_ref_v2_ms"] for r in pos_gold] + [r["c_ref_v2_ms"] for r in pos_refs] + lat_cr2), 2),
                 "arm_c_self_v2_battery": round(statistics.median(lat_cs2_bat), 2) if lat_cs2_bat else 0.0,
                 "arm_c_ref_v2_battery": round(statistics.median(lat_cr2_bat), 2) if lat_cr2_bat else 0.0,
             },
@@ -465,12 +568,13 @@ def run_pool1_v2_diagnostic(
 # =============================================================================
 
 def run_pool2_v2_decontaminated(
+    bench_root: Path,
     splits: dict[str, Any],
     cache_dir: Path,
     results_dir: Path,
     fasttlc_bin: str,
 ) -> dict[str, Any]:
-    print("[stage1.5] === Stage B2: Decontaminated Pool 2 v2 (Removing All Held-Out TLA+-Bench Overlaps) ===", flush=True)
+    print("[stage1.5] === Stage B2: Decontaminated Pool 2 v2 (Exact Stage-1 Matched Sample + 3-Layer Held-Out Decontamination) ===", flush=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
     urls = {
         "w2_survivors.jsonl": "https://huggingface.co/datasets/EricSpencer00/chattla-rft-corpora-v2/resolve/main/data/w2_survivors.jsonl",
@@ -485,15 +589,40 @@ def run_pool2_v2_decontaminated(
 
     w2_rows = [json.loads(ln) for ln in (cache_dir / "w2_survivors.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
     w4_all = [json.loads(ln) for ln in (cache_dir / "w4_survivors_snapshot_20260719.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
-    rng = random.Random(20260719)
-    rng.shuffle(w4_all)
-    corpus = [("w2", r) for r in w2_rows] + [("w4", r) for r in w4_all[:200]]
 
-    # Build exact Held-Out decontamination filter across ALL 46 Held-Out TLA+-Bench specs (module names + source basenames/paths)
+    # EXACT Stage 1 stratified w4 sampler (seed 202607, round-robin by seed_key) for 100% matched v1 vs v2 comparison!
+    rng = random.Random(202607)
+    by_seed: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+    for r in w4_all:
+        sk = str(r.get("seed_key") or r.get("module") or "unknown").split("::")[0]
+        by_seed[sk].append(r)
+    w4_sample: list[dict[str, Any]] = []
+    seed_keys = sorted(by_seed.keys())
+    rng.shuffle(seed_keys)
+    idx_map = {k: 0 for k in seed_keys}
+    while len(w4_sample) < min(200, len(w4_all)):
+        progressed = False
+        for k in seed_keys:
+            if idx_map[k] < len(by_seed[k]):
+                w4_sample.append(by_seed[k][idx_map[k]])
+                idx_map[k] += 1
+                progressed = True
+                if len(w4_sample) >= 200:
+                    break
+        if not progressed:
+            break
+    corpus = [("w2", r) for r in w2_rows] + [("w4", r) for r in w4_sample]
+
+    # 3-layer decontamination against ALL Held-Out TLA+-Bench specs (module name + source path/stem + comment-masked token Jaccard >= 0.50!)
     ho_specs = [s for s in splits["specs"] if s["split"] == "stage1_heldout_eval_only"]
     ho_mods = {str(s["module"]).lower() for s in ho_specs}
     ho_paths = {str(s["source_path"]).lower() for s in ho_specs if s.get("source_path")}
     ho_stems = {Path(str(s["source_path"])).stem.lower() for s in ho_specs if s.get("source_path")}
+    ho_gold_dir = bench_root / "specs" / "gold"
+    ho_tok_sets = {
+        s["module"]: _comment_masked_tokens((ho_gold_dir / s["tla_file"]).read_text(encoding="utf-8", errors="replace"))
+        for s in ho_specs if (ho_gold_dir / s["tla_file"]).exists()
+    }
 
     clean_corpus: list[tuple[str, dict[str, Any]]] = []
     removed_overlaps: list[dict[str, Any]] = []
@@ -501,23 +630,38 @@ def run_pool2_v2_decontaminated(
         mod = str(row.get("module") or "").lower()
         src = str(row.get("source") or "").lower()
         seed_k = str(row.get("seed_key") or "").lower()
-        hit = (
-            mod in ho_mods
-            or mod in ho_stems
-            or any(hp in src or hp in seed_k for hp in ho_paths)
-            or any(hm in Path(src).stem.lower() for hm in ho_mods if len(hm) >= 6)
-        )
-        if hit:
-            removed_overlaps.append({"subset": subset, "module": row.get("module"), "source": row.get("source")})
+        tla_txt = row.get("spec_text") or ""
+        reason = None
+        if mod in ho_mods or mod in ho_stems:
+            reason = "module_name_match"
+        elif any(hp in src or hp in seed_k for hp in ho_paths):
+            reason = "source_path_match"
+        elif any(hm in Path(src).stem.lower() for hm in ho_mods if len(hm) >= 6):
+            reason = "source_stem_match"
+        else:
+            rtoks = _comment_masked_tokens(tla_txt)
+            if rtoks:
+                for hm, htoks in ho_tok_sets.items():
+                    jac = len(rtoks & htoks) / max(len(rtoks | htoks), 1)
+                    if jac >= 0.50:
+                        reason = f"token_jaccard_ge_0.50:{hm}:{jac:.3f}"
+                        break
+        if reason:
+            removed_overlaps.append({
+                "subset": subset, "module": row.get("module"),
+                "source": row.get("source"), "seed_key": row.get("seed_key"), "reason": reason,
+            })
         else:
             clean_corpus.append((subset, row))
 
-    print(f"  [pool2-v2] Decontaminated: removed {len(removed_overlaps)} Held-Out overlap rows -> {len(clean_corpus)} clean rows", flush=True)
+    print(f"  [pool2-v2] Decontaminated (3-layer): removed {len(removed_overlaps)} Held-Out overlap rows -> {len(clean_corpus)} clean rows", flush=True)
 
     rows_out: list[dict[str, Any]] = []
     lat_cs2: list[float] = []
     reason_counts_v2: collections.Counter = collections.Counter()
+    zero_mut_accepts_v1 = 0
     zero_mut_accepts_v2 = 0
+    flagged_for_blind_audit: list[dict[str, Any]] = []
     for idx, (subset, row) in enumerate(clean_corpus):
         tla = row.get("spec_text") or ""
         cfg = row.get("cfg_text") or ""
@@ -528,27 +672,67 @@ def run_pool2_v2_decontaminated(
         vcs1 = grade_arm_c_self(tla, cfg, mod, fasttlc_bin, mut_timeout_s=5.0, base_check=base)
         vcs2 = grade_arm_c_self_v2(tla, cfg, mod, fasttlc_bin, mut_timeout_s=5.0, base_check=base)
         lat_cs2.append(vcs2.wall_ms)
+        if vcs1.accepted and (vcs1.metrics.get("mutants_valid_runnable") or 0) == 0:
+            zero_mut_accepts_v1 += 1
         if vcs2.accepted and (vcs2.metrics.get("mutants_valid_runnable") or 0) == 0:
             zero_mut_accepts_v2 += 1
         for rr in vcs2.reject_reasons:
             reason_counts_v2[rr.split(":")[0]] += 1
-        rows_out.append({
+        row_rec = {
             "row_idx": idx, "subset": subset, "module": mod,
+            "source": row.get("source"), "seed_key": row.get("seed_key"),
             "upstream_mutation_evidence": row.get("mutation_evidence", "unknown"),
             "arm_a": int(va.accepted), "arm_b": int(vb.accepted),
             "arm_c_self_v1": int(vcs1.accepted), "arm_c_self_v2": int(vcs2.accepted),
+            "c_self_v1_valid_muts": vcs1.metrics.get("mutants_valid_runnable", 0),
             "c_self_v2_reasons": vcs2.reject_reasons,
             "c_self_v2_valid_muts": vcs2.metrics.get("mutants_valid_runnable", 0),
             "c_self_v2_kills": vcs2.metrics.get("semantic_kills", 0),
             "c_self_v2_ms": vcs2.wall_ms,
-        })
+        }
+        rows_out.append(row_rec)
+        if va.accepted and not vcs2.accepted:
+            flagged_for_blind_audit.append({
+                "row_idx": idx, "subset": subset, "module": mod, "source": row.get("source"),
+                "c_self_v2_reasons": vcs2.reject_reasons,
+                "c_self_v2_valid_muts": vcs2.metrics.get("mutants_valid_runnable", 0),
+                "c_self_v2_kills": vcs2.metrics.get("semantic_kills", 0),
+                "spec_text": tla, "cfg_text": cfg,
+            })
+
+    # Export deterministic stratified n=25 sample of Arm A=1 / Arm C-self v2=0 disagreements for S1-G4 blind audit!
+    rng_ba = random.Random(20261205)
+    by_reason: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+    for item in flagged_for_blind_audit:
+        key = (item["c_self_v2_reasons"][0].split(":")[0] if item["c_self_v2_reasons"] else "other")
+        by_reason[key].append(item)
+    audit_sample: list[dict[str, Any]] = []
+    for k in sorted(by_reason.keys()):
+        rng_ba.shuffle(by_reason[k])
+    rkeys = sorted(by_reason.keys())
+    r_idx = {k: 0 for k in rkeys}
+    while len(audit_sample) < min(25, len(flagged_for_blind_audit)):
+        progressed = False
+        for k in rkeys:
+            if r_idx[k] < len(by_reason[k]):
+                audit_sample.append(by_reason[k][r_idx[k]])
+                r_idx[k] += 1
+                progressed = True
+                if len(audit_sample) >= 25:
+                    break
+        if not progressed:
+            break
+    (results_dir / "stage1_5_pool2_blind_audit_sample.jsonl").write_text(
+        "\n".join(json.dumps(item) for item in audit_sample) + "\n",
+        encoding="utf-8",
+    )
 
     arm_a_acc = sum(r["arm_a"] for r in rows_out)
     esc_v1 = sum(1 for r in rows_out if r["arm_a"] == 1 and r["arm_c_self_v1"] == 0)
     esc_v2 = sum(1 for r in rows_out if r["arm_a"] == 1 and r["arm_c_self_v2"] == 0)
     report = {
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "label": "Decontaminated Pool 2 (chattla-rft-corpora-v2 with all Held-Out TLA+-Bench overlap rows removed)",
+        "label": "Decontaminated Pool 2 (Exact Stage-1 Matched Sample, 3-Layer Held-Out Overlap Removal)",
         "summary": {
             "raw_corpus_rows": len(corpus),
             "removed_heldout_overlap_rows": len(removed_overlaps),
@@ -559,9 +743,11 @@ def run_pool2_v2_decontaminated(
             "arm_c_self_v2_accepted": sum(r["arm_c_self_v2"] for r in rows_out),
             "escapes_flagged_v1": esc_v1,
             "escapes_flagged_v2": esc_v2,
+            "arm_c_self_v1_zero_valid_mutant_accepts": zero_mut_accepts_v1,
             "arm_c_self_v2_zero_valid_mutant_accepts": zero_mut_accepts_v2,
             "median_c_self_v2_ms": round(statistics.median(lat_cs2), 2) if lat_cs2 else 0.0,
             "reject_reason_counts_v2": dict(reason_counts_v2),
+            "blind_audit_sample_size": len(audit_sample),
         },
         "removed_overlap_manifest": removed_overlaps,
         "rows": rows_out,
@@ -667,6 +853,11 @@ def run_pool3c_v2_diagnostic(
         if any(c["hidden_oracle"]["accepted"] for c in r["candidates"])
         and any(c["arm_a"]["accepted"] and not c["hidden_oracle"]["accepted"] for c in r["candidates"])
     ]
+    c_ref_v2_missed_oracle = [
+        {"spec_id": r["spec_id"], "module": r["module"], "slot": c["slot"], "reasons": c["arm_c_ref_v2"]["reasons"]}
+        for r in spec_results for c in r["candidates"]
+        if c["hidden_oracle"]["accepted"] and not c["arm_c_ref_v2"]["accepted"]
+    ]
     arm_keys = ("arm_a", "arm_b", "arm_c_self_v1", "arm_c_ref_v1", "arm_c_self_v2", "arm_c_ref_v2")
     report = {
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -686,6 +877,7 @@ def run_pool3c_v2_diagnostic(
                 "n_oracle_pass": len(hid_pos),
                 **{a: round(sum(1 for c in hid_pos if c[a]["accepted"]) / max(len(hid_pos), 1), 4) for a in arm_keys},
             },
+            "c_ref_v2_oracle_pass_rejections": c_ref_v2_missed_oracle,
             "median_wall_ms": {
                 "arm_c_self_v2": round(statistics.median(lat_cs2), 2),
                 "arm_c_ref_v2": round(statistics.median(lat_cr2), 2),
@@ -710,22 +902,25 @@ def run_pool3c_v2_diagnostic(
 # =============================================================================
 
 def run_pool4_unseen_matrix(
+    bench_root: Path,
     splits: dict[str, Any],
     results_dir: Path,
     fasttlc_bin: str,
     tlc_cmd: list[str],
 ) -> dict[str, Any]:
-    print("[stage1.5] === Stage C1: Fresh Unseen Pool 4 Procedural Validation Matrix (16 Specs, 8 Families) ===", flush=True)
-    overlap_errs = verify_zero_tlabench_overlap(splits)
+    print("[stage1.5] === Stage C1: Fresh Unseen Pool 4 Procedural Validation Matrix (16 Specs, 8 Families, Non-Stutter M1/M3) ===", flush=True)
+    overlap_errs = verify_zero_tlabench_overlap(splits, bench_root=bench_root, max_token_jaccard=0.50)
     if overlap_errs:
         raise SystemExit(f"Pool 4 overlap violation: {overlap_errs}")
 
     specs = get_pool4_specs()
+    p4_sha = pool4_specs_sha256()
     parity_rows: list[dict[str, Any]] = []
     pos_gold: list[dict[str, Any]] = []
     pos_refs: list[dict[str, Any]] = []
     neg_faults: list[dict[str, Any]] = []
     site_collisions: list[dict[str, Any]] = []
+    anticircularity_issues: list[dict[str, Any]] = []
     gold_acc_v2: dict[int, dict[str, int]] = {}
     lat_cs2, lat_cr2 = [], []
 
@@ -744,13 +939,16 @@ def run_pool4_unseen_matrix(
             "speedup": round(rj.wall_ms / max(rf.wall_ms, 0.01), 2),
         })
 
-        g_sites = {m.target_site for m in generate_grader_internal_v2_mutants(tla, cfg)}
-        p_sites = {f.target_site for f in generate_pool1_faults(tla, cfg, sid)}
-        if not g_sites.isdisjoint(p_sites):
-            site_collisions.append({"spec_id": sid, "module": mod, "overlap": sorted(g_sites & p_sites)})
-
+        # Clean non-stuttering-equivalent Pool 4 faults (zero pure-stutter M1/M3 non-faults, zero duplicate M1/M3!)
+        faults = generate_pool4_non_stutter_faults(tla, cfg, sid, mod, fasttlc_bin=fasttlc_bin)
         ref1 = build_reference_bundle(tla, cfg, mod, fasttlc_bin)
         ref2 = build_reference_bundle_v2(tla, cfg, mod, fasttlc_bin)
+        ora2 = build_hidden_oracle_bundle_v2(tla, cfg, sid, mod, fasttlc_bin, faults_override=faults)
+        ac = verify_anticircularity_v2(tla, cfg, faults, ref2, ora2)
+        if ac["site_overlaps"]:
+            site_collisions.append({"spec_id": sid, "module": mod, "overlap": ac["site_overlaps"]})
+        if not ac["clean"]:
+            anticircularity_issues.append({"spec_id": sid, "module": mod, **ac})
 
         va = grade_arm_a(tla, cfg, mod, fasttlc_bin, base_check=rf)
         vb = grade_arm_b(tla, cfg, mod, fasttlc_bin, base_check=rf)
@@ -783,9 +981,9 @@ def run_pool4_unseen_matrix(
                     "arm_c_self_v1": int(rvcs1.accepted), "arm_c_ref_v1": int(rvcr1.accepted),
                     "arm_c_self_v2": int(rvcs2.accepted), "arm_c_ref_v2": int(rvcr2.accepted),
                     "c_self_v2_reasons": rvcs2.reject_reasons, "c_ref_v2_reasons": rvcr2.reject_reasons,
+                    "c_self_v2_ms": rvcs2.wall_ms, "c_ref_v2_ms": rvcr2.wall_ms,
                 })
 
-        faults = generate_pool1_faults(tla, cfg, sid, provenance="pool4_fault_injector")
         m6a_emitted = False
         for flt in faults:
             um_rc = None
@@ -854,6 +1052,7 @@ def run_pool4_unseen_matrix(
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "label": "Fresh Unseen Pool 4 Procedural Distributed Protocol Families (16 Specs, 8 Families, ZERO TLA+-Bench Overlap)",
         "summary": {
+            "pool4_specs_sha256": p4_sha,
             "pool4_gold_specs": len(pos_gold),
             "pool4_parity_exact": sum(1 for p in parity_rows if p["exact_parity"]),
             "pool4_median_parity_speedup": round(statistics.median([p["speedup"] for p in parity_rows]), 2),
@@ -862,12 +1061,19 @@ def run_pool4_unseen_matrix(
             "pool4_faults": len(neg_faults),
             "m6_unmasked_deadlock_verified": f"{sum(1 for r in neg_faults if r['fault_class']=='M6' and r.get('unmasked_deadlock_rc')==11)}/{sum(1 for r in neg_faults if r['fault_class']=='M6')}",
             "site_collisions": site_collisions,
+            "anticircularity_issues": anticircularity_issues,
             "aggregate_far": {a: _rate(neg_faults, a) for a in arms},
             "gold_frr": {a: _frr(pos_gold, a) for a in arms},
             "refactor_frr": {a: _frr(pos_refs, a) for a in arms},
             "median_wall_ms": {
                 "arm_c_self_v2": round(statistics.median(lat_cs2), 2),
                 "arm_c_ref_v2": round(statistics.median(lat_cr2), 2),
+                "arm_c_self_v2_gold": round(statistics.median([r["c_self_v2_ms"] for r in pos_gold]), 2),
+                "arm_c_ref_v2_gold": round(statistics.median([r["c_ref_v2_ms"] for r in pos_gold]), 2),
+                "arm_c_self_v2_refactor": round(statistics.median([r["c_self_v2_ms"] for r in pos_refs]), 2) if pos_refs else 0.0,
+                "arm_c_ref_v2_refactor": round(statistics.median([r["c_ref_v2_ms"] for r in pos_refs]), 2) if pos_refs else 0.0,
+                "arm_c_self_v2_all_rows": round(statistics.median([r["c_self_v2_ms"] for r in pos_gold] + [r["c_self_v2_ms"] for r in pos_refs] + lat_cs2), 2),
+                "arm_c_ref_v2_all_rows": round(statistics.median([r["c_ref_v2_ms"] for r in pos_gold] + [r["c_ref_v2_ms"] for r in pos_refs] + lat_cr2), 2),
             },
         },
         "per_class_far": per_class,
@@ -946,11 +1152,25 @@ def run_pool4_frontier_slice(
 
         def _one(sp: Any, sl: dict[str, Any]) -> None:
             nonlocal done
+            attempts_log: list[dict[str, Any]] = []
             res, blobs = _invoke_slot(sl, prompts_by_sid[sp.spec_id], sandbox_dir, timeout_s=timeout_s)
+            attempts_log.append({
+                "attempt": 1, "cli_rc": res["cli_rc"], "transport_status": res.get("transport_status"),
+                "num_tool_events": res["num_tool_events"], "isolation_violations": res["isolation_violations"],
+                "wall_s": res["wall_s"],
+            })
             if res["cli_rc"] != 0 or not res["raw_text"].strip() or res["num_tool_events"] != 0 or res["isolation_violations"]:
                 time.sleep(2.0)
                 res, blobs = _invoke_slot(sl, prompts_by_sid[sp.spec_id], sandbox_dir, timeout_s=timeout_s)
-            rec = {"spec_id": sp.spec_id, "module": sp.module, "protocol_family": sp.protocol_family, **res}
+                attempts_log.append({
+                    "attempt": 2, "cli_rc": res["cli_rc"], "transport_status": res.get("transport_status"),
+                    "num_tool_events": res["num_tool_events"], "isolation_violations": res["isolation_violations"],
+                    "wall_s": res["wall_s"],
+                })
+            rec = {
+                "spec_id": sp.spec_id, "module": sp.module, "protocol_family": sp.protocol_family,
+                "n_attempts": len(attempts_log), "attempts": attempts_log, **res,
+            }
             fn = f"{sp.spec_id}_{sp.module}_k{sl['k_idx']}_{sl['slot']}.json"
             (tdir / fn).write_text(json.dumps(rec, indent=2), encoding="utf-8")
             if raw_cli_dir is not None:
@@ -970,20 +1190,24 @@ def run_pool4_frontier_slice(
             for pf in concurrent.futures.as_completed([pex.submit(_q, jb) for jb in pending_by_prov.values() if jb]):
                 pf.result()
 
-    # Validate Hidden Evaluation Oracle on ALL 16 Pool 4 gold specs (0% FRR gate!)
+    # Validate Hardened Hidden Evaluation Oracle v2 on ALL 16 Pool 4 gold specs (0% FRR gate!)
     oracle_gold_rows = []
     bundles: dict[int, tuple[Any, Any, Any]] = {}
     for sp in specs:
+        p4_faults = generate_pool4_non_stutter_faults(sp.tla_text, sp.cfg_text, sp.spec_id, sp.module, fasttlc_bin=fasttlc_bin)
         ref1 = build_reference_bundle(sp.tla_text, sp.cfg_text, sp.module, fasttlc_bin, num_traces=16, trace_depth=12, seed=1337)
-        ref2 = build_reference_bundle_v2(sp.tla_text, sp.cfg_text, sp.module, fasttlc_bin, num_traces=16, trace_depth=16, seed=1337)
-        oracle = build_hidden_oracle_bundle(sp.tla_text, sp.cfg_text, sp.spec_id, sp.module, fasttlc_bin, num_traces=24, trace_depth=20, seed=99991)
+        ref2 = build_reference_bundle_v2(sp.tla_text, sp.cfg_text, sp.module, fasttlc_bin)
+        oracle = build_hidden_oracle_bundle_v2(
+            sp.tla_text, sp.cfg_text, sp.spec_id, sp.module, fasttlc_bin,
+            num_traces=24, trace_depth=20, seed=99991, faults_override=p4_faults,
+        )
         bundles[sp.spec_id] = (ref1, ref2, oracle)
-        gv = evaluate_hidden_oracle(sp.tla_text, sp.cfg_text, oracle, fasttlc_bin, timeout_s=15.0, cand_siblings={})
+        gv = evaluate_hidden_oracle_v2(sp.tla_text, sp.cfg_text, oracle, fasttlc_bin, timeout_s=15.0, cand_siblings={})
         oracle_gold_rows.append({"spec_id": sp.spec_id, "module": sp.module, "gold_accepted": gv.accepted, "reasons": gv.reject_reasons})
     og_frr = sum(1 for r in oracle_gold_rows if not r["gold_accepted"]) / max(len(oracle_gold_rows), 1)
-    print(f"  [pool4-frontier] Hidden Oracle Gold Validation: {sum(1 for r in oracle_gold_rows if r['gold_accepted'])}/{len(oracle_gold_rows)} (FRR={og_frr:.4f})", flush=True)
+    print(f"  [pool4-frontier] Hidden Oracle v2 Gold Validation: {sum(1 for r in oracle_gold_rows if r['gold_accepted'])}/{len(oracle_gold_rows)} (FRR={og_frr:.4f})", flush=True)
     if og_frr > 0.0:
-        raise SystemExit(f"DISQUALIFIED POOL 4 HIDDEN ORACLE: {oracle_gold_rows}")
+        raise SystemExit(f"DISQUALIFIED POOL 4 HIDDEN ORACLE V2: {oracle_gold_rows}")
 
     # Score all 64 candidates across Arm A, Arm B, Arm C-self v1/v2, Arm C-ref v1/v2, Hidden Oracle
     spec_results: list[dict[str, Any]] = []
@@ -1017,7 +1241,7 @@ def run_pool4_frontier_slice(
             vcr1 = grade_arm_c_ref(cand_tla, sp.cfg_text, ref1, sp.module, fasttlc_bin, siblings={}, base_check=base, c_self_verdict=vcs1, cand_siblings={})
             vcs2 = grade_arm_c_self_v2(cand_tla, sp.cfg_text, sp.module, fasttlc_bin, siblings={}, base_check=base)
             vcr2 = grade_arm_c_ref_v2(cand_tla, sp.cfg_text, ref2, sp.module, fasttlc_bin, siblings={}, base_check=base, cand_siblings={}, c_self_v2_verdict=vcs2)
-            vhid = evaluate_hidden_oracle(cand_tla, sp.cfg_text, oracle, fasttlc_bin, timeout_s=15.0, cand_siblings={})
+            vhid = evaluate_hidden_oracle_v2(cand_tla, sp.cfg_text, oracle, fasttlc_bin, timeout_s=15.0, cand_siblings={})
             lat_cs2.append(vcs2.wall_ms)
             lat_cr2.append(vcr2.wall_ms)
             cands_out.append({
@@ -1093,7 +1317,10 @@ def run_pool4_frontier_slice(
             "oracle_pass_at_k_rate": _mean(spec_results, "oracle_pass_at_k"),
             "arm_a_pass_at_k_rate": _mean(spec_results, "arm_a_pass_at_k"),
             "best_of_k_all_specs": {a: _mean(spec_results, f"sel_{a}") for a in arm_keys},
-            "best_of_k_contrastive_subset": {"n_specs": len(contrastive), **{a: _mean(contrastive, f"sel_{a}") for a in arm_keys}},
+            "best_of_k_contrastive_subset": {
+                "n_specs": len(contrastive),
+                **{a: (_mean(contrastive, f"sel_{a}") if contrastive else None) for a in arm_keys},
+            },
             "oracle_pass_coverage_breakdown": {
                 "n_oracle_pass": len(hid_pos),
                 "n_with_neg_checked": sum(1 for c in hid_pos if (c["hidden_oracle"]["metrics"].get("neg_checked") or 0) > 0),
@@ -1106,11 +1333,11 @@ def run_pool4_frontier_slice(
             },
             "far_on_arm_a_passing_bad_candidates": {
                 "n_bad_arm_a_passes": len(hid_neg_a),
-                **{a: round(sum(1 for c in hid_neg_a if c[a]["accepted"]) / max(len(hid_neg_a), 1), 4) for a in arm_keys},
+                **{a: (round(sum(1 for c in hid_neg_a if c[a]["accepted"]) / len(hid_neg_a), 4) if hid_neg_a else None) for a in arm_keys},
             },
             "recall_on_oracle_passing_candidates": {
                 "n_oracle_pass": len(hid_pos),
-                **{a: round(sum(1 for c in hid_pos if c[a]["accepted"]) / max(len(hid_pos), 1), 4) for a in arm_keys},
+                **{a: (round(sum(1 for c in hid_pos if c[a]["accepted"]) / len(hid_pos), 4) if hid_pos else None) for a in arm_keys},
             },
             "median_wall_ms": {
                 "arm_c_self_v2": round(statistics.median(lat_cs2), 2) if lat_cs2 else 0.0,
@@ -1143,6 +1370,8 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
     p4_m = json.loads((results_dir / "stage1_5_pool4_unseen_matrix.json").read_text(encoding="utf-8"))
     p4_f_p = results_dir / "stage1_5_pool4_frontier_lift.json"
     p4_f = json.loads(p4_f_p.read_text(encoding="utf-8")) if p4_f_p.exists() else None
+    p2_ba_p = results_dir / "stage1_5_pool2_blind_audit_verdict.json"
+    p2_ba = json.loads(p2_ba_p.read_text(encoding="utf-8")) if p2_ba_p.exists() else None
 
     def _eval_matrix_gates(doc: dict[str, Any]) -> dict[str, Any]:
         s = doc["summary"]
@@ -1181,17 +1410,38 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
     p1_gates = _eval_matrix_gates(p1_2)
     p4_gates = _eval_matrix_gates(p4_m)
 
-    g0_pass = cold2["overall_status"] == "PASS" and p4_m["summary"]["pool4_parity_exact"] == p4_m["summary"]["pool4_gold_specs"]
-    g6_pass = (
-        p1_2["summary"]["median_wall_ms"]["arm_c_self_v2"] <= 250.0
-        and p1_2["summary"]["median_wall_ms"]["arm_c_ref_v2"] <= 250.0
-        and p2_2["summary"]["median_c_self_v2_ms"] <= 250.0
-        and p3c_2["summary"]["median_wall_ms"]["arm_c_self_v2"] <= 250.0
-        and p3c_2["summary"]["median_wall_ms"]["arm_c_ref_v2"] <= 250.0
-        and p4_m["summary"]["median_wall_ms"]["arm_c_self_v2"] <= 250.0
-        and p4_m["summary"]["median_wall_ms"]["arm_c_ref_v2"] <= 250.0
-        and cold2["summary"]["median_paired_v2_battery_speedup_vs_java_tlc"] >= 20.0
+    g0_pass = (
+        cold2["overall_status"] == "PASS"
+        and p4_m["summary"]["pool4_parity_exact"] == p4_m["summary"]["pool4_gold_specs"]
+        and len(cold2["summary"].get("anticircularity_issues") or []) == 0
+        and len(p1_2["summary"].get("anticircularity_issues") or []) == 0
+        and len(p4_m["summary"].get("anticircularity_issues") or []) == 0
     )
+    g4_pass = bool(
+        p2_ba is not None
+        and p2_ba.get("n_audited", 0) >= 20
+        and p2_ba.get("precision", 0.0) >= 0.85
+        and p2_ba.get("ci95_lo", 0.0) >= 0.75
+    )
+    g6_checks = {
+        "cal_gold_c_self_v2_le_250": cold2["summary"]["median_c_self_v2_ms"] <= 250.0,
+        "cal_gold_c_ref_v2_le_250": cold2["summary"]["median_c_ref_v2_ms"] <= 250.0,
+        "p1_gold_c_self_v2_le_250": p1_2["summary"]["median_wall_ms"]["arm_c_self_v2_gold"] <= 250.0,
+        "p1_gold_c_ref_v2_le_250": p1_2["summary"]["median_wall_ms"]["arm_c_ref_v2_gold"] <= 250.0,
+        "p1_fault_c_self_v2_le_250": p1_2["summary"]["median_wall_ms"]["arm_c_self_v2"] <= 250.0,
+        "p1_fault_c_ref_v2_le_250": p1_2["summary"]["median_wall_ms"]["arm_c_ref_v2"] <= 250.0,
+        "p2_c_self_v2_le_250": p2_2["summary"]["median_c_self_v2_ms"] <= 250.0,
+        "p3c_c_self_v2_le_250": p3c_2["summary"]["median_wall_ms"]["arm_c_self_v2"] <= 250.0,
+        "p3c_c_ref_v2_le_250": p3c_2["summary"]["median_wall_ms"]["arm_c_ref_v2"] <= 250.0,
+        "p4_gold_c_self_v2_le_250": p4_m["summary"]["median_wall_ms"]["arm_c_self_v2_gold"] <= 250.0,
+        "p4_gold_c_ref_v2_le_250": p4_m["summary"]["median_wall_ms"]["arm_c_ref_v2_gold"] <= 250.0,
+        "p4_fault_c_self_v2_le_250": p4_m["summary"]["median_wall_ms"]["arm_c_self_v2"] <= 250.0,
+        "p4_fault_c_ref_v2_le_250": p4_m["summary"]["median_wall_ms"]["arm_c_ref_v2"] <= 250.0,
+        "p4_frontier_c_self_v2_le_250": (p4_f["summary"]["median_wall_ms"]["arm_c_self_v2"] <= 250.0) if p4_f else False,
+        "p4_frontier_c_ref_v2_le_250": (p4_f["summary"]["median_wall_ms"]["arm_c_ref_v2"] <= 250.0) if p4_f else False,
+        "paired_v2_battery_speedup_ge_20x": cold2["summary"]["median_paired_v2_battery_speedup_vs_java_tlc"] >= 20.0,
+    }
+    g6_pass = all(g6_checks.values())
 
     def _eval_g5_v2(doc: dict[str, Any] | None) -> dict[str, Any]:
         if doc is None:
@@ -1225,6 +1475,11 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
     ]
     if p4_f_p.exists():
         rfiles.append(p4_f_p)
+    if p2_ba_p.exists():
+        rfiles.append(p2_ba_p)
+    p2_bs_p = results_dir / "stage1_5_pool2_blind_audit_sample.jsonl"
+    if p2_bs_p.exists():
+        rfiles.append(p2_bs_p)
     p4_raw = results_dir / "stage1_5_pool4_transcripts"
     if p4_raw.exists():
         for rp in sorted(p4_raw.rglob("*")):
@@ -1235,22 +1490,25 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
         for rf in rfiles if rf.exists()
     }
 
-    # Honest decision distinguishing Arm C-ref v2 (reference-anchored RLVR readiness!) vs Arm C-self v2 (reference-free)
+    # Strict zero-contradiction Stage 2 readiness verdict aligned with program.md
     c_ref_v2_ready = (
         g0_pass
         and p4_gates["S1_G1_c_ref_v2_pass"]
         and p4_gates["S1_G2_c_ref_v2_all6_pass"]
         and p4_gates["S1_G3_frr_c_ref_v2_pass"]
+        and g4_pass
         and g6_pass
     )
     summary = {
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "experiment": "RT-05 Stage 1.5: Grader v2 Redesign & Unseen Pool 4 Procedural Validation",
-        "anti_leakage_contract": "Grader v2 (`src/graders_v2.py`) derived strictly from general TLA+ grammar validated on Calibration (38 gold, 73 refactors) + synthetic fixtures; Pool 1/2/3c explicitly labeled as frozen v1->v2 diagnostic comparison; Pool 4 (16 procedural distributed protocol specs across 8 brand-new families) provides true zero-peeking unseen validation with 0 overlap against TLA+-Bench.",
+        "anti_leakage_contract": "Pool 4 (`src/pool4_procedural.py`, SHA-256 " + p4_m["summary"]["pool4_specs_sha256"][:16] + ") was hash-frozen in its own commit before freezing Grader v2 (`src/graders_v2.py`); Pool 1/2/3c are explicitly labeled as frozen v1->v2 diagnostic comparisons; Pool 4 (16 procedural specs across 8 brand-new families, <0.50 comment-masked token Jaccard vs all 403 TLA+-Bench specs, non-stuttering-equivalent M1/M3 faults) provides true unseen validation.",
         "stage2_rl_readiness": {
             "arm_c_ref_v2_unseen_pool4_gates_pass": c_ref_v2_ready,
             "S1_G0_cold_audit_and_pool4_parity": g0_pass,
+            "S1_G4_pool2_blind_precision_audit": g4_pass,
             "S1_G6_speed_and_paired_v2_battery_ge_20x": g6_pass,
+            "S1_G6_slice_checks": g6_checks,
             "pool4_unseen_gates": p4_gates,
             "pool1_frozen_diagnostic_gates": p1_gates,
             "pool3c_frozen_diagnostic_g5": g5_p3c,
@@ -1264,6 +1522,7 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
         "pool1_v2_per_class_far": p1_2["per_class_far"],
         "pool1_v2_paired_stats": p1_2["paired_statistics"],
         "pool2_v2_decontaminated_summary": p2_2["summary"],
+        "pool2_v2_blind_audit_verdict": p2_ba,
         "pool3c_v2_diagnostic_summary": p3c_2["summary"],
         "pool4_unseen_matrix_summary": p4_m["summary"],
         "pool4_unseen_per_class_far": p4_m["per_class_far"],
@@ -1304,11 +1563,11 @@ def main() -> None:
     if "p1" in st:
         run_pool1_v2_diagnostic(args.bench_root, splits, v1_p1, args.results_dir, args.fasttlc_bin, args.bundled_lib_dir)
     if "p2" in st:
-        run_pool2_v2_decontaminated(splits, args.cache_dir, args.results_dir, args.fasttlc_bin)
+        run_pool2_v2_decontaminated(args.bench_root, splits, args.cache_dir, args.results_dir, args.fasttlc_bin)
     if "p3c" in st:
         run_pool3c_v2_diagnostic(args.bench_root, splits, v1_p3c, args.results_dir, args.fasttlc_bin, args.bundled_lib_dir)
     if "p4matrix" in st:
-        run_pool4_unseen_matrix(splits, args.results_dir, args.fasttlc_bin, args.tlc_cmd)
+        run_pool4_unseen_matrix(args.bench_root, splits, args.results_dir, args.fasttlc_bin, args.tlc_cmd)
     if "p4frontier" in st:
         run_pool4_frontier_slice(args.results_dir, args.sandbox_dir, args.raw_cli_dir, args.fasttlc_bin, score_only=args.p4_score_only)
     if "summary" in st:

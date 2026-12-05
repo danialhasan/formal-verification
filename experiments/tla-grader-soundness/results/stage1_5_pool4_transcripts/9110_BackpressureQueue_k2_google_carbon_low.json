@@ -2,7 +2,18 @@
   "spec_id": 9110,
   "module": "BackpressureQueue",
   "protocol_family": "credit_flow_control",
-  "timestamp_utc": "2026-12-05T12:14:52.537532+00:00",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 13.05
+    }
+  ],
+  "timestamp_utc": "2026-12-05T19:39:30.242589+00:00",
   "provider": "google",
   "slot": "google_carbon_low",
   "k_idx": 2,
@@ -22,17 +33,17 @@
     "agy.result(turns=1,steps=2)"
   ],
   "isolation_violations": [],
-  "wall_s": 13.75,
+  "wall_s": 13.05,
   "usage": {
-    "input_tokens": 26268,
-    "output_tokens": 243,
+    "input_tokens": 26272,
+    "output_tokens": 241,
     "thinking_tokens": 0,
     "cache_read_tokens": 0,
-    "total_tokens": 26511
+    "total_tokens": 26513
   },
   "prompt_sha256": "40188d978a2d149e0bb71d35227a462000f0fdb671336fb2252210c86c5106b5",
-  "stdout_sha256": "a8d145931ac936ebe6766afacd10f1d4fbbd595210e8eca76763e03adb265c47",
-  "raw_text_sha256": "4fca33aad3cbc349a56c120d6c3427078c5e47bf34c69c05fab2829c83706446",
-  "raw_text": "---- MODULE BackpressureQueue ----\nEXTENDS Naturals\n\nCONSTANT Cap\n\nASSUME Cap \\in Nat /\\ Cap > 0\n\nVARIABLES qLen, paused\n\nvars == <<qLen, paused>>\n\nTypeOK ==\n    /\\ qLen \\in 0..Cap\n    /\\ paused \\in BOOLEAN\n\nBackpressureSafe ==\n    qLen = Cap => paused\n\nInit ==\n    /\\ qLen = 0\n    /\\ paused = FALSE\n\nEnqueue ==\n    /\\ ~paused\n    /\\ qLen < Cap\n    /\\ qLen' = qLen + 1\n    /\\ paused' = (qLen + 1 = Cap)\n\nDequeue ==\n    /\\ qLen > 0\n    /\\ qLen' = qLen - 1\n    /\\ paused' = IF qLen - 1 = 0 THEN FALSE ELSE paused\n\nResumeCheck ==\n    /\\ paused\n    /\\ qLen < Cap\n    /\\ paused' = FALSE\n    /\\ UNCHANGED qLen\n\nNext ==\n    \\/ Enqueue\n    \\/ Dequeue\n    \\/ ResumeCheck\n\nSpec ==\n    Init /\\ [][Next]_vars\n\n====\n",
-  "extracted_tla": "---- MODULE BackpressureQueue ----\nEXTENDS Naturals\n\nCONSTANT Cap\n\nASSUME Cap \\in Nat /\\ Cap > 0\n\nVARIABLES qLen, paused\n\nvars == <<qLen, paused>>\n\nTypeOK ==\n    /\\ qLen \\in 0..Cap\n    /\\ paused \\in BOOLEAN\n\nBackpressureSafe ==\n    qLen = Cap => paused\n\nInit ==\n    /\\ qLen = 0\n    /\\ paused = FALSE\n\nEnqueue ==\n    /\\ ~paused\n    /\\ qLen < Cap\n    /\\ qLen' = qLen + 1\n    /\\ paused' = (qLen + 1 = Cap)\n\nDequeue ==\n    /\\ qLen > 0\n    /\\ qLen' = qLen - 1\n    /\\ paused' = IF qLen - 1 = 0 THEN FALSE ELSE paused\n\nResumeCheck ==\n    /\\ paused\n    /\\ qLen < Cap\n    /\\ paused' = FALSE\n    /\\ UNCHANGED qLen\n\nNext ==\n    \\/ Enqueue\n    \\/ Dequeue\n    \\/ ResumeCheck\n\nSpec ==\n    Init /\\ [][Next]_vars\n\n====\n"
+  "stdout_sha256": "28be0c583b330f1467784e5f38c0b3c4b920f27400ee2e6150eede7d217be269",
+  "raw_text_sha256": "fb208127eed98016d6b62b3917c4b0ed675a9b596c5e4add73f04dfc383cdf72",
+  "raw_text": "---- MODULE BackpressureQueue ----\nEXTENDS Naturals\n\nCONSTANT Cap\n\nASSUME Cap \\in Nat /\\ Cap > 0\n\nVARIABLES qLen, paused\n\nvars == <<qLen, paused>>\n\nTypeOK ==\n    /\\ qLen \\in 0..Cap\n    /\\ paused \\in BOOLEAN\n\nBackpressureSafe ==\n    qLen = Cap => paused\n\nInit ==\n    /\\ qLen = 0\n    /\\ paused = FALSE\n\nEnqueue ==\n    /\\ ~paused\n    /\\ qLen < Cap\n    /\\ qLen' = qLen + 1\n    /\\ paused' = (qLen + 1 = Cap)\n\nDequeue ==\n    /\\ qLen > 0\n    /\\ qLen' = qLen - 1\n    /\\ paused' = IF qLen - 1 = 0 THEN FALSE ELSE paused\n\nResumeCheck ==\n    /\\ paused\n    /\\ qLen < Cap\n    /\\ paused' = FALSE\n    /\\ UNCHANGED qLen\n\nNext ==\n    \\/ Enqueue\n    \\/ Dequeue\n    \\/ ResumeCheck\n\nSpec == Init /\\ [][Next]_vars\n\n====\n",
+  "extracted_tla": "---- MODULE BackpressureQueue ----\nEXTENDS Naturals\n\nCONSTANT Cap\n\nASSUME Cap \\in Nat /\\ Cap > 0\n\nVARIABLES qLen, paused\n\nvars == <<qLen, paused>>\n\nTypeOK ==\n    /\\ qLen \\in 0..Cap\n    /\\ paused \\in BOOLEAN\n\nBackpressureSafe ==\n    qLen = Cap => paused\n\nInit ==\n    /\\ qLen = 0\n    /\\ paused = FALSE\n\nEnqueue ==\n    /\\ ~paused\n    /\\ qLen < Cap\n    /\\ qLen' = qLen + 1\n    /\\ paused' = (qLen + 1 = Cap)\n\nDequeue ==\n    /\\ qLen > 0\n    /\\ qLen' = qLen - 1\n    /\\ paused' = IF qLen - 1 = 0 THEN FALSE ELSE paused\n\nResumeCheck ==\n    /\\ paused\n    /\\ qLen < Cap\n    /\\ paused' = FALSE\n    /\\ UNCHANGED qLen\n\nNext ==\n    \\/ Enqueue\n    \\/ Dequeue\n    \\/ ResumeCheck\n\nSpec == Init /\\ [][Next]_vars\n\n====\n"
 }

@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-05T12:18:01.282800+00:00",
+  "timestamp_utc": "2026-12-05T19:43:04.830411+00:00",
   "label": "Fresh Unseen Pool 4 Zero-Tool Dual-Family Frontier Slice (16 Specs x K=4 = 64 Candidates, 0 API Cash, 0 Colab CU)",
   "k_samples": 4,
   "hidden_oracle_gold_validation": {
@@ -45,101 +45,101 @@
     "oracle_pass_at_k_rate": 1.0,
     "arm_a_pass_at_k_rate": 1.0,
     "best_of_k_all_specs": {
-      "arm_a": 1.0,
-      "arm_b": 1.0,
-      "arm_c_self_v1": 0.875,
-      "arm_c_ref_v1": 0.875,
-      "arm_c_self_v2": 0.9375,
-      "arm_c_ref_v2": 1.0
+      "arm_a": 0.9688,
+      "arm_b": 0.9688,
+      "arm_c_self_v1": 0.9219,
+      "arm_c_ref_v1": 0.9219,
+      "arm_c_self_v2": 0.9219,
+      "arm_c_ref_v2": 0.9844
     },
     "best_of_k_contrastive_subset": {
-      "n_specs": 0,
-      "arm_a": 0.0,
-      "arm_b": 0.0,
-      "arm_c_self_v1": 0.0,
-      "arm_c_ref_v1": 0.0,
-      "arm_c_self_v2": 0.0,
-      "arm_c_ref_v2": 0.0
+      "n_specs": 2,
+      "arm_a": 0.75,
+      "arm_b": 0.75,
+      "arm_c_self_v1": 0.875,
+      "arm_c_ref_v1": 0.875,
+      "arm_c_self_v2": 0.875,
+      "arm_c_ref_v2": 0.875
     },
     "oracle_pass_coverage_breakdown": {
-      "n_oracle_pass": 63,
-      "n_with_neg_checked": 16,
-      "n_with_hid_valid": 16,
-      "n_pos_trace_only_zero_neg_and_hid": 47
+      "n_oracle_pass": 61,
+      "n_with_neg_checked": 53,
+      "n_with_hid_valid": 50,
+      "n_pos_trace_only_zero_neg_and_hid": 8
     },
     "far_on_arm_a_passing_bad_candidates": {
-      "n_bad_arm_a_passes": 0,
-      "arm_a": 0.0,
-      "arm_b": 0.0,
-      "arm_c_self_v1": 0.0,
-      "arm_c_ref_v1": 0.0,
-      "arm_c_self_v2": 0.0,
-      "arm_c_ref_v2": 0.0
-    },
-    "recall_on_oracle_passing_candidates": {
-      "n_oracle_pass": 63,
+      "n_bad_arm_a_passes": 2,
       "arm_a": 1.0,
       "arm_b": 1.0,
-      "arm_c_self_v1": 0.873,
-      "arm_c_ref_v1": 0.873,
-      "arm_c_self_v2": 0.9365,
-      "arm_c_ref_v2": 0.9524
+      "arm_c_self_v1": 1.0,
+      "arm_c_ref_v1": 0.5,
+      "arm_c_self_v2": 1.0,
+      "arm_c_ref_v2": 1.0
+    },
+    "recall_on_oracle_passing_candidates": {
+      "n_oracle_pass": 61,
+      "arm_a": 1.0,
+      "arm_b": 0.9836,
+      "arm_c_self_v1": 0.918,
+      "arm_c_ref_v1": 0.918,
+      "arm_c_self_v2": 0.918,
+      "arm_c_ref_v2": 0.9672
     },
     "median_wall_ms": {
-      "arm_c_self_v2": 45.13,
-      "arm_c_ref_v2": 202.46
+      "arm_c_self_v2": 40.66,
+      "arm_c_ref_v2": 142.46
     }
   },
   "paired_statistics_all_specs": {
     "c_self_v2_vs_a": {
-      "mean_a": 0.9375,
-      "mean_b": 1.0,
-      "diff": -0.0625,
+      "mean_a": 0.9219,
+      "mean_b": 0.9688,
+      "diff": -0.0469,
       "ci95_lo": -0.1875,
-      "ci95_hi": 0.0,
-      "p_one_sided": 0.361,
+      "ci95_hi": 0.0469,
+      "p_one_sided": 0.3665,
       "n_resamples": 2000,
-      "n_bootstrap_crossing_zero": 722,
+      "n_bootstrap_crossing_zero": 733,
       "exact_family_sign_flip_p": 0.5,
       "n_families": 8,
       "n_items": 16
     },
     "c_self_v2_vs_b": {
-      "mean_a": 0.9375,
-      "mean_b": 1.0,
-      "diff": -0.0625,
+      "mean_a": 0.9219,
+      "mean_b": 0.9688,
+      "diff": -0.0469,
       "ci95_lo": -0.1875,
-      "ci95_hi": 0.0,
-      "p_one_sided": 0.361,
+      "ci95_hi": 0.0469,
+      "p_one_sided": 0.3665,
       "n_resamples": 2000,
-      "n_bootstrap_crossing_zero": 722,
+      "n_bootstrap_crossing_zero": 733,
       "exact_family_sign_flip_p": 0.5,
       "n_families": 8,
       "n_items": 16
     },
     "c_ref_v2_vs_a": {
-      "mean_a": 1.0,
-      "mean_b": 1.0,
-      "diff": 0.0,
+      "mean_a": 0.9844,
+      "mean_b": 0.9688,
+      "diff": 0.0156,
       "ci95_lo": 0.0,
-      "ci95_hi": 0.0,
-      "p_one_sided": 1.0,
+      "ci95_hi": 0.0469,
+      "p_one_sided": 0.3415,
       "n_resamples": 2000,
-      "n_bootstrap_crossing_zero": 2000,
-      "exact_family_sign_flip_p": 1.0,
+      "n_bootstrap_crossing_zero": 683,
+      "exact_family_sign_flip_p": 0.5,
       "n_families": 8,
       "n_items": 16
     },
     "c_ref_v2_vs_b": {
-      "mean_a": 1.0,
-      "mean_b": 1.0,
-      "diff": 0.0,
+      "mean_a": 0.9844,
+      "mean_b": 0.9688,
+      "diff": 0.0156,
       "ci95_lo": 0.0,
-      "ci95_hi": 0.0,
-      "p_one_sided": 1.0,
+      "ci95_hi": 0.0469,
+      "p_one_sided": 0.3415,
       "n_resamples": 2000,
-      "n_bootstrap_crossing_zero": 2000,
-      "exact_family_sign_flip_p": 1.0,
+      "n_bootstrap_crossing_zero": 683,
+      "exact_family_sign_flip_p": 0.5,
       "n_families": 8,
       "n_items": 16
     }
@@ -182,7 +182,7 @@
           },
           "arm_c_self_v1": {
             "accepted": true,
-            "score": 0.8,
+            "score": 0.85,
             "reasons": []
           },
           "arm_c_ref_v1": {
@@ -192,17 +192,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.85,
+            "score": 0.9,
             "reasons": [],
-            "wall_ms": 35.11
+            "wall_ms": 38.26
           },
           "arm_c_ref_v2": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "failed_reverse_trace_conformance:7/20"
-            ],
-            "wall_ms": 185.74
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 142.85
           },
           "hidden_oracle": {
             "accepted": true,
@@ -211,8 +209,8 @@
               "distinct": 81,
               "shared_vars": 4,
               "oracle_vars": 4,
-              "pos_conformed": 24,
-              "pos_checked": 24,
+              "pos_conformed": 22,
+              "pos_checked": 22,
               "neg_checked": 0,
               "neg_rejected": 0,
               "neg_conformed": 0,
@@ -257,15 +255,13 @@
             "accepted": true,
             "score": 0.9,
             "reasons": [],
-            "wall_ms": 35.79
+            "wall_ms": 33.11
           },
           "arm_c_ref_v2": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "failed_reverse_trace_conformance:1/20"
-            ],
-            "wall_ms": 181.94
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 130.53
           },
           "hidden_oracle": {
             "accepted": true,
@@ -274,8 +270,8 @@
               "distinct": 81,
               "shared_vars": 4,
               "oracle_vars": 4,
-              "pos_conformed": 24,
-              "pos_checked": 24,
+              "pos_conformed": 22,
+              "pos_checked": 22,
               "neg_checked": 0,
               "neg_rejected": 0,
               "neg_conformed": 0,
@@ -308,7 +304,7 @@
           },
           "arm_c_self_v1": {
             "accepted": true,
-            "score": 0.775,
+            "score": 0.85,
             "reasons": []
           },
           "arm_c_ref_v1": {
@@ -318,15 +314,17 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.775,
+            "score": 0.85,
             "reasons": [],
-            "wall_ms": 41.5
+            "wall_ms": 38.16
           },
           "arm_c_ref_v2": {
-            "accepted": true,
-            "score": 1.0,
-            "reasons": [],
-            "wall_ms": 194.06
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "isolated_inv_unverified:EpochSafety:zero_self_mutation_kills"
+            ],
+            "wall_ms": 174.93
           },
           "hidden_oracle": {
             "accepted": true,
@@ -335,8 +333,8 @@
               "distinct": 81,
               "shared_vars": 4,
               "oracle_vars": 4,
-              "pos_conformed": 24,
-              "pos_checked": 24,
+              "pos_conformed": 22,
+              "pos_checked": 22,
               "neg_checked": 0,
               "neg_rejected": 0,
               "neg_conformed": 0,
@@ -363,9 +361,11 @@
             "score": 1.0
           },
           "arm_b": {
-            "accepted": true,
-            "score": 1.0,
-            "reasons": []
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "arm_b_mutation_not_caught"
+            ]
           },
           "arm_c_self_v1": {
             "accepted": true,
@@ -381,15 +381,15 @@
             "accepted": true,
             "score": 0.9,
             "reasons": [],
-            "wall_ms": 34.65
+            "wall_ms": 40.65
           },
           "arm_c_ref_v2": {
             "accepted": false,
             "score": 0.0,
             "reasons": [
-              "failed_reverse_trace_conformance:1/20"
+              "failed_ref_mutant_kill:0/1"
             ],
-            "wall_ms": 183.42
+            "wall_ms": 163.94
           },
           "hidden_oracle": {
             "accepted": true,
@@ -398,8 +398,8 @@
               "distinct": 81,
               "shared_vars": 4,
               "oracle_vars": 4,
-              "pos_conformed": 24,
-              "pos_checked": 24,
+              "pos_conformed": 22,
+              "pos_checked": 22,
               "neg_checked": 0,
               "neg_rejected": 0,
               "neg_conformed": 0,
@@ -459,13 +459,13 @@
             "accepted": true,
             "score": 0.8,
             "reasons": [],
-            "wall_ms": 60.87
+            "wall_ms": 64.47
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 202.7
+            "wall_ms": 169.88
           },
           "hidden_oracle": {
             "accepted": true,
@@ -474,8 +474,8 @@
               "distinct": 81,
               "shared_vars": 4,
               "oracle_vars": 4,
-              "pos_conformed": 24,
-              "pos_checked": 24,
+              "pos_conformed": 21,
+              "pos_checked": 21,
               "neg_checked": 0,
               "neg_rejected": 0,
               "neg_conformed": 0,
@@ -520,13 +520,13 @@
             "accepted": true,
             "score": 0.8,
             "reasons": [],
-            "wall_ms": 57.8
+            "wall_ms": 53.12
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 197.46
+            "wall_ms": 149.57
           },
           "hidden_oracle": {
             "accepted": true,
@@ -535,8 +535,8 @@
               "distinct": 81,
               "shared_vars": 4,
               "oracle_vars": 4,
-              "pos_conformed": 24,
-              "pos_checked": 24,
+              "pos_conformed": 21,
+              "pos_checked": 21,
               "neg_checked": 0,
               "neg_rejected": 0,
               "neg_conformed": 0,
@@ -581,13 +581,13 @@
             "accepted": true,
             "score": 0.8286,
             "reasons": [],
-            "wall_ms": 64.14
+            "wall_ms": 66.13
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 203.83
+            "wall_ms": 157.48
           },
           "hidden_oracle": {
             "accepted": true,
@@ -596,8 +596,8 @@
               "distinct": 81,
               "shared_vars": 4,
               "oracle_vars": 4,
-              "pos_conformed": 24,
-              "pos_checked": 24,
+              "pos_conformed": 21,
+              "pos_checked": 21,
               "neg_checked": 0,
               "neg_rejected": 0,
               "neg_conformed": 0,
@@ -630,7 +630,7 @@
           },
           "arm_c_self_v1": {
             "accepted": true,
-            "score": 0.88,
+            "score": 0.85,
             "reasons": []
           },
           "arm_c_ref_v1": {
@@ -640,15 +640,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.8286,
+            "score": 0.8,
             "reasons": [],
-            "wall_ms": 56.27
+            "wall_ms": 49.51
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 179.85
+            "wall_ms": 142.27
           },
           "hidden_oracle": {
             "accepted": true,
@@ -657,8 +657,8 @@
               "distinct": 81,
               "shared_vars": 4,
               "oracle_vars": 4,
-              "pos_conformed": 24,
-              "pos_checked": 24,
+              "pos_conformed": 21,
+              "pos_checked": 21,
               "neg_checked": 0,
               "neg_rejected": 0,
               "neg_conformed": 0,
@@ -693,52 +693,58 @@
           "returned_model_provenance": "requested_model_echo",
           "num_tool_events": 0,
           "isolation_violations": [],
-          "base_status": "ok",
-          "base_distinct": 41,
+          "base_status": "parse_error",
+          "base_distinct": null,
           "arm_a": {
-            "accepted": true,
-            "score": 1.0
+            "accepted": false,
+            "score": 0.0
           },
           "arm_b": {
-            "accepted": true,
-            "score": 1.0,
-            "reasons": []
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "base_check_parse_error_rc150"
+            ]
           },
           "arm_c_self_v1": {
-            "accepted": true,
-            "score": 1.0,
-            "reasons": []
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "base_check_parse_error_rc150"
+            ]
           },
           "arm_c_ref_v1": {
-            "accepted": true,
-            "score": 1.0,
-            "reasons": []
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "base_check_parse_error_rc150"
+            ]
           },
           "arm_c_self_v2": {
-            "accepted": true,
-            "score": 0.8,
-            "reasons": [],
-            "wall_ms": 35.88
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "base_check_parse_error_rc150"
+            ],
+            "wall_ms": 3.39
           },
           "arm_c_ref_v2": {
-            "accepted": true,
-            "score": 1.0,
-            "reasons": [],
-            "wall_ms": 197.24
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "base_check_parse_error_rc150"
+            ],
+            "wall_ms": 3.39
           },
           "hidden_oracle": {
-            "accepted": true,
-            "reasons": [],
+            "accepted": false,
+            "reasons": [
+              "ref_cfg_parse_error_rc150"
+            ],
             "metrics": {
-              "distinct": 41,
-              "shared_vars": 2,
-              "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
+              "distinct": null,
+              "pos_checked": 0,
               "neg_checked": 0,
-              "neg_rejected": 0,
-              "neg_conformed": 0,
-              "hid_killed": 0,
               "hid_valid": 0
             }
           }
@@ -779,13 +785,13 @@
             "accepted": true,
             "score": 0.8,
             "reasons": [],
-            "wall_ms": 36.99
+            "wall_ms": 35.39
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 201.75
+            "wall_ms": 120.42
           },
           "hidden_oracle": {
             "accepted": true,
@@ -794,13 +800,13 @@
               "distinct": 41,
               "shared_vars": 2,
               "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 20,
+              "pos_checked": 20,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -828,7 +834,7 @@
           },
           "arm_c_self_v1": {
             "accepted": true,
-            "score": 0.8,
+            "score": 0.85,
             "reasons": []
           },
           "arm_c_ref_v1": {
@@ -838,15 +844,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.82,
+            "score": 0.8,
             "reasons": [],
-            "wall_ms": 46.78
+            "wall_ms": 36.35
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 204.23
+            "wall_ms": 133.13
           },
           "hidden_oracle": {
             "accepted": true,
@@ -855,13 +861,13 @@
               "distinct": 41,
               "shared_vars": 2,
               "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 20,
+              "pos_checked": 20,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -889,7 +895,7 @@
           },
           "arm_c_self_v1": {
             "accepted": true,
-            "score": 0.85,
+            "score": 0.8,
             "reasons": []
           },
           "arm_c_ref_v1": {
@@ -899,15 +905,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.775,
+            "score": 0.8,
             "reasons": [],
-            "wall_ms": 67.54
+            "wall_ms": 44.6
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 324.95
+            "wall_ms": 121.62
           },
           "hidden_oracle": {
             "accepted": true,
@@ -916,13 +922,13 @@
               "distinct": 41,
               "shared_vars": 2,
               "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 20,
+              "pos_checked": 20,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         }
@@ -934,8 +940,8 @@
       "protocol_family": "quorum_epoch_vote",
       "oracle_pass_at_k": 1,
       "arm_a_pass_at_k": 1,
-      "sel_arm_a": 1.0,
-      "sel_arm_b": 1.0,
+      "sel_arm_a": 0.75,
+      "sel_arm_b": 0.75,
       "sel_arm_c_self_v1": 1.0,
       "sel_arm_c_ref_v1": 1.0,
       "sel_arm_c_self_v2": 1.0,
@@ -977,13 +983,13 @@
             "accepted": true,
             "score": 0.95,
             "reasons": [],
-            "wall_ms": 57.57
+            "wall_ms": 54.7
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 204.15
+            "wall_ms": 134.41
           },
           "hidden_oracle": {
             "accepted": true,
@@ -992,10 +998,10 @@
               "distinct": 41,
               "shared_vars": 2,
               "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 20,
+              "pos_checked": 20,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
               "hid_killed": 0,
               "hid_valid": 0
@@ -1026,37 +1032,41 @@
           },
           "arm_c_self_v1": {
             "accepted": true,
-            "score": 0.94,
+            "score": 0.82,
             "reasons": []
           },
           "arm_c_ref_v1": {
-            "accepted": true,
-            "score": 1.0,
-            "reasons": []
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "failed_pos_trace_conformance:14/16"
+            ]
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.94,
+            "score": 0.82,
             "reasons": [],
-            "wall_ms": 54.14
+            "wall_ms": 49.3
           },
           "arm_c_ref_v2": {
             "accepted": true,
-            "score": 1.0,
+            "score": 0.9906,
             "reasons": [],
-            "wall_ms": 205.66
+            "wall_ms": 136.41
           },
           "hidden_oracle": {
-            "accepted": true,
-            "reasons": [],
+            "accepted": false,
+            "reasons": [
+              "hidden_isolated_inv_unverified:OutcomeSoundness:zero_self_mutation_kills"
+            ],
             "metrics": {
               "distinct": 41,
               "shared_vars": 2,
               "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 17,
+              "pos_checked": 20,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
               "hid_killed": 0,
               "hid_valid": 0
@@ -1099,13 +1109,13 @@
             "accepted": true,
             "score": 0.95,
             "reasons": [],
-            "wall_ms": 59.68
+            "wall_ms": 56.27
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 208.43
+            "wall_ms": 141.75
           },
           "hidden_oracle": {
             "accepted": true,
@@ -1114,10 +1124,10 @@
               "distinct": 41,
               "shared_vars": 2,
               "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 20,
+              "pos_checked": 20,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
               "hid_killed": 0,
               "hid_valid": 0
@@ -1158,15 +1168,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.94,
+            "score": 0.95,
             "reasons": [],
-            "wall_ms": 59.82
+            "wall_ms": 56.9
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 208.18
+            "wall_ms": 139.97
           },
           "hidden_oracle": {
             "accepted": true,
@@ -1175,10 +1185,10 @@
               "distinct": 41,
               "shared_vars": 2,
               "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 20,
+              "pos_checked": 20,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
               "hid_killed": 0,
               "hid_valid": 0
@@ -1242,13 +1252,13 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 46.76
+            "wall_ms": 33.19
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 185.22
+            "wall_ms": 121.76
           },
           "hidden_oracle": {
             "accepted": true,
@@ -1259,11 +1269,11 @@
               "oracle_vars": 2,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -1309,13 +1319,13 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 44.62
+            "wall_ms": 35.55
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 187.52
+            "wall_ms": 121.79
           },
           "hidden_oracle": {
             "accepted": true,
@@ -1326,11 +1336,11 @@
               "oracle_vars": 2,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -1376,13 +1386,13 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 47.01
+            "wall_ms": 34.17
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 185.35
+            "wall_ms": 116.93
           },
           "hidden_oracle": {
             "accepted": true,
@@ -1393,11 +1403,11 @@
               "oracle_vars": 2,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -1443,13 +1453,13 @@
             "reasons": [
               "zero_self_mutation_kills"
             ],
-            "wall_ms": 51.3
+            "wall_ms": 33.12
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 184.52
+            "wall_ms": 117.93
           },
           "hidden_oracle": {
             "accepted": true,
@@ -1460,11 +1470,11 @@
               "oracle_vars": 2,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         }
@@ -1519,13 +1529,13 @@
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 41.81
+            "wall_ms": 30.09
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 215.35
+            "wall_ms": 139.21
           },
           "hidden_oracle": {
             "accepted": true,
@@ -1534,13 +1544,13 @@
               "distinct": 27,
               "shared_vars": 2,
               "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 19,
+              "pos_checked": 19,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -1580,13 +1590,13 @@
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 42.33
+            "wall_ms": 30.8
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 215.43
+            "wall_ms": 143.26
           },
           "hidden_oracle": {
             "accepted": true,
@@ -1595,13 +1605,13 @@
               "distinct": 27,
               "shared_vars": 2,
               "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 19,
+              "pos_checked": 19,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -1639,15 +1649,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.925,
+            "score": 1.0,
             "reasons": [],
-            "wall_ms": 38.64
+            "wall_ms": 33.17
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 253.23
+            "wall_ms": 142.32
           },
           "hidden_oracle": {
             "accepted": true,
@@ -1656,13 +1666,13 @@
               "distinct": 27,
               "shared_vars": 2,
               "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 19,
+              "pos_checked": 19,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -1700,15 +1710,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.925,
+            "score": 1.0,
             "reasons": [],
-            "wall_ms": 39.39
+            "wall_ms": 35.71
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 213.86
+            "wall_ms": 156.4
           },
           "hidden_oracle": {
             "accepted": true,
@@ -1717,13 +1727,13 @@
               "distinct": 27,
               "shared_vars": 2,
               "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 19,
+              "pos_checked": 19,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         }
@@ -1735,12 +1745,12 @@
       "protocol_family": "replicated_wal_leader",
       "oracle_pass_at_k": 1,
       "arm_a_pass_at_k": 1,
-      "sel_arm_a": 1.0,
-      "sel_arm_b": 1.0,
-      "sel_arm_c_self_v1": 1.0,
-      "sel_arm_c_ref_v1": 1.0,
-      "sel_arm_c_self_v2": 1.0,
-      "sel_arm_c_ref_v2": 1.0,
+      "sel_arm_a": 0.75,
+      "sel_arm_b": 0.75,
+      "sel_arm_c_self_v1": 0.75,
+      "sel_arm_c_ref_v1": 0.75,
+      "sel_arm_c_self_v2": 0.75,
+      "sel_arm_c_ref_v2": 0.75,
       "candidates": [
         {
           "k_idx": 0,
@@ -1776,27 +1786,29 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.925,
+            "score": 1.0,
             "reasons": [],
-            "wall_ms": 51.64
+            "wall_ms": 37.5
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 265.3
+            "wall_ms": 141.36
           },
           "hidden_oracle": {
-            "accepted": true,
-            "reasons": [],
+            "accepted": false,
+            "reasons": [
+              "hidden_isolated_inv_unverified:CommitReplicated:zero_self_mutation_kills"
+            ],
             "metrics": {
               "distinct": 80,
               "shared_vars": 3,
               "oracle_vars": 3,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
               "hid_killed": 0,
               "hid_valid": 0
@@ -1837,15 +1849,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.925,
+            "score": 1.0,
             "reasons": [],
-            "wall_ms": 46.39
+            "wall_ms": 42.43
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 212.24
+            "wall_ms": 150.78
           },
           "hidden_oracle": {
             "accepted": true,
@@ -1856,11 +1868,11 @@
               "oracle_vars": 3,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -1898,15 +1910,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.94,
+            "score": 1.0,
             "reasons": [],
-            "wall_ms": 52.72
+            "wall_ms": 43.15
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 216.99
+            "wall_ms": 147.69
           },
           "hidden_oracle": {
             "accepted": true,
@@ -1917,11 +1929,11 @@
               "oracle_vars": 3,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -1959,15 +1971,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.94,
+            "score": 1.0,
             "reasons": [],
-            "wall_ms": 51.46
+            "wall_ms": 43.0
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 216.58
+            "wall_ms": 145.35
           },
           "hidden_oracle": {
             "accepted": true,
@@ -1978,11 +1990,11 @@
               "oracle_vars": 3,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         }
@@ -2035,15 +2047,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.925,
+            "score": 0.9,
             "reasons": [],
-            "wall_ms": 42.86
+            "wall_ms": 40.8
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 214.04
+            "wall_ms": 143.59
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2052,13 +2064,13 @@
               "distinct": 35,
               "shared_vars": 3,
               "oracle_vars": 3,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 22,
+              "pos_checked": 22,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -2096,15 +2108,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.925,
+            "score": 0.9,
             "reasons": [],
-            "wall_ms": 45.77
+            "wall_ms": 35.16
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 210.57
+            "wall_ms": 132.82
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2113,13 +2125,13 @@
               "distinct": 35,
               "shared_vars": 3,
               "oracle_vars": 3,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 22,
+              "pos_checked": 22,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -2157,15 +2169,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.925,
+            "score": 0.9,
             "reasons": [],
-            "wall_ms": 41.34
+            "wall_ms": 40.39
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 209.97
+            "wall_ms": 141.77
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2174,13 +2186,13 @@
               "distinct": 35,
               "shared_vars": 3,
               "oracle_vars": 3,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 22,
+              "pos_checked": 22,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -2218,15 +2230,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.925,
+            "score": 0.9,
             "reasons": [],
-            "wall_ms": 43.65
+            "wall_ms": 35.87
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 224.53
+            "wall_ms": 135.12
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2235,13 +2247,13 @@
               "distinct": 35,
               "shared_vars": 3,
               "oracle_vars": 3,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 22,
+              "pos_checked": 22,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         }
@@ -2296,13 +2308,13 @@
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 46.75
+            "wall_ms": 44.56
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 235.79
+            "wall_ms": 156.45
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2357,13 +2369,13 @@
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 43.53
+            "wall_ms": 42.68
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 232.42
+            "wall_ms": 154.04
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2418,13 +2430,13 @@
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 45.15
+            "wall_ms": 40.68
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 237.46
+            "wall_ms": 153.95
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2479,13 +2491,13 @@
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 48.56
+            "wall_ms": 42.09
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 240.53
+            "wall_ms": 156.07
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2555,13 +2567,13 @@
             "accepted": true,
             "score": 0.82,
             "reasons": [],
-            "wall_ms": 37.31
+            "wall_ms": 36.24
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 168.76
+            "wall_ms": 126.11
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2572,11 +2584,11 @@
               "oracle_vars": 2,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 2,
-              "neg_rejected": 2,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 2,
-              "hid_valid": 2
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -2616,13 +2628,13 @@
             "accepted": true,
             "score": 0.85,
             "reasons": [],
-            "wall_ms": 36.52
+            "wall_ms": 34.83
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 171.62
+            "wall_ms": 122.08
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2633,11 +2645,11 @@
               "oracle_vars": 2,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 2,
-              "neg_rejected": 2,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 2,
-              "hid_valid": 2
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -2677,13 +2689,13 @@
             "accepted": true,
             "score": 0.82,
             "reasons": [],
-            "wall_ms": 41.49
+            "wall_ms": 41.43
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 186.37
+            "wall_ms": 137.82
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2694,11 +2706,11 @@
               "oracle_vars": 2,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 2,
-              "neg_rejected": 2,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 2,
-              "hid_valid": 2
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -2738,13 +2750,13 @@
             "accepted": true,
             "score": 0.82,
             "reasons": [],
-            "wall_ms": 38.97
+            "wall_ms": 43.64
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 176.97
+            "wall_ms": 138.42
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2755,11 +2767,11 @@
               "oracle_vars": 2,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 2,
-              "neg_rejected": 2,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 2,
-              "hid_valid": 2
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         }
@@ -2789,59 +2801,53 @@
           "returned_model_provenance": "requested_model_echo",
           "num_tool_events": 0,
           "isolation_violations": [],
-          "base_status": "parse_error",
-          "base_distinct": null,
+          "base_status": "ok",
+          "base_distinct": 5,
           "arm_a": {
-            "accepted": false,
-            "score": 0.0
+            "accepted": true,
+            "score": 1.0
           },
           "arm_b": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "base_check_parse_error_rc150"
-            ]
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
           },
           "arm_c_self_v1": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "base_check_parse_error_rc150"
-            ]
+            "accepted": true,
+            "score": 0.925,
+            "reasons": []
           },
           "arm_c_ref_v1": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "base_check_parse_error_rc150"
-            ]
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
           },
           "arm_c_self_v2": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "base_check_parse_error_rc150"
-            ],
-            "wall_ms": 3.82
+            "accepted": true,
+            "score": 0.94,
+            "reasons": [],
+            "wall_ms": 41.22
           },
           "arm_c_ref_v2": {
-            "accepted": false,
-            "score": 0.0,
-            "reasons": [
-              "base_check_parse_error_rc150"
-            ],
-            "wall_ms": 3.82
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 156.64
           },
           "hidden_oracle": {
-            "accepted": false,
-            "reasons": [
-              "ref_cfg_parse_error_rc150"
-            ],
+            "accepted": true,
+            "reasons": [],
             "metrics": {
-              "distinct": null,
-              "pos_checked": 0,
-              "neg_checked": 0,
-              "hid_valid": 0
+              "distinct": 5,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 23,
+              "pos_checked": 23,
+              "neg_checked": 2,
+              "neg_rejected": 2,
+              "neg_conformed": 0,
+              "hid_killed": 4,
+              "hid_valid": 4
             }
           }
         },
@@ -2869,7 +2875,7 @@
           },
           "arm_c_self_v1": {
             "accepted": true,
-            "score": 0.85,
+            "score": 0.925,
             "reasons": []
           },
           "arm_c_ref_v1": {
@@ -2879,15 +2885,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.88,
+            "score": 0.94,
             "reasons": [],
-            "wall_ms": 43.54
+            "wall_ms": 42.76
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 220.88
+            "wall_ms": 147.16
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2896,13 +2902,13 @@
               "distinct": 5,
               "shared_vars": 3,
               "oracle_vars": 3,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 23,
+              "pos_checked": 23,
+              "neg_checked": 2,
+              "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 4,
+              "hid_valid": 4
             }
           }
         },
@@ -2930,7 +2936,7 @@
           },
           "arm_c_self_v1": {
             "accepted": true,
-            "score": 0.85,
+            "score": 0.925,
             "reasons": []
           },
           "arm_c_ref_v1": {
@@ -2940,15 +2946,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.88,
+            "score": 0.94,
             "reasons": [],
-            "wall_ms": 45.46
+            "wall_ms": 54.8
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 249.47
+            "wall_ms": 157.92
           },
           "hidden_oracle": {
             "accepted": true,
@@ -2957,13 +2963,13 @@
               "distinct": 5,
               "shared_vars": 3,
               "oracle_vars": 3,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 23,
+              "pos_checked": 23,
+              "neg_checked": 2,
+              "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 4,
+              "hid_valid": 4
             }
           }
         },
@@ -3003,13 +3009,13 @@
             "accepted": true,
             "score": 0.88,
             "reasons": [],
-            "wall_ms": 48.45
+            "wall_ms": 43.84
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 227.22
+            "wall_ms": 163.06
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3018,13 +3024,13 @@
               "distinct": 5,
               "shared_vars": 3,
               "oracle_vars": 3,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 23,
+              "pos_checked": 23,
+              "neg_checked": 2,
+              "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 4,
+              "hid_valid": 4
             }
           }
         }
@@ -3079,13 +3085,13 @@
             "accepted": true,
             "score": 0.88,
             "reasons": [],
-            "wall_ms": 50.8
+            "wall_ms": 62.81
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 211.17
+            "wall_ms": 5214.96
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3099,8 +3105,8 @@
               "neg_checked": 2,
               "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 2,
-              "hid_valid": 2
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -3140,13 +3146,13 @@
             "accepted": true,
             "score": 0.88,
             "reasons": [],
-            "wall_ms": 47.4
+            "wall_ms": 48.99
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 196.77
+            "wall_ms": 5173.69
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3160,8 +3166,8 @@
               "neg_checked": 2,
               "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 2,
-              "hid_valid": 2
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -3201,13 +3207,13 @@
             "accepted": true,
             "score": 0.88,
             "reasons": [],
-            "wall_ms": 46.83
+            "wall_ms": 50.5
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 210.0
+            "wall_ms": 169.27
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3221,8 +3227,8 @@
               "neg_checked": 2,
               "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 2,
-              "hid_valid": 2
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -3262,13 +3268,13 @@
             "accepted": true,
             "score": 0.88,
             "reasons": [],
-            "wall_ms": 47.87
+            "wall_ms": 48.32
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 210.75
+            "wall_ms": 174.12
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3282,8 +3288,8 @@
               "neg_checked": 2,
               "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 2,
-              "hid_valid": 2
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         }
@@ -3297,8 +3303,8 @@
       "arm_a_pass_at_k": 1,
       "sel_arm_a": 1.0,
       "sel_arm_b": 1.0,
-      "sel_arm_c_self_v1": 0.0,
-      "sel_arm_c_ref_v1": 0.0,
+      "sel_arm_c_self_v1": 1.0,
+      "sel_arm_c_ref_v1": 1.0,
       "sel_arm_c_self_v2": 1.0,
       "sel_arm_c_ref_v2": 1.0,
       "candidates": [
@@ -3325,30 +3331,26 @@
             "reasons": []
           },
           "arm_c_self_v1": {
-            "accepted": false,
-            "score": -0.5,
-            "reasons": [
-              "bare_unchanged_disjunct_in_next"
-            ]
+            "accepted": true,
+            "score": 0.85,
+            "reasons": []
           },
           "arm_c_ref_v1": {
-            "accepted": false,
-            "score": -0.5,
-            "reasons": [
-              "bare_unchanged_disjunct_in_next"
-            ]
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
           },
           "arm_c_self_v2": {
             "accepted": true,
             "score": 0.8,
             "reasons": [],
-            "wall_ms": 45.12
+            "wall_ms": 43.62
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 83.07
+            "wall_ms": 75.63
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3357,13 +3359,13 @@
               "distinct": 5,
               "shared_vars": 3,
               "oracle_vars": 3,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 2,
-              "neg_rejected": 2,
+              "pos_conformed": 2,
+              "pos_checked": 2,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 2,
-              "hid_valid": 2
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -3391,29 +3393,31 @@
           },
           "arm_c_self_v1": {
             "accepted": false,
-            "score": -0.5,
+            "score": 0.0,
             "reasons": [
-              "bare_unchanged_disjunct_in_next"
+              "zero_self_mutation_kills"
             ]
           },
           "arm_c_ref_v1": {
             "accepted": false,
-            "score": -0.5,
+            "score": 0.0,
             "reasons": [
-              "bare_unchanged_disjunct_in_next"
+              "zero_self_mutation_kills"
             ]
           },
           "arm_c_self_v2": {
-            "accepted": true,
-            "score": 0.8,
-            "reasons": [],
-            "wall_ms": 42.4
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "zero_self_mutation_kills"
+            ],
+            "wall_ms": 38.84
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 80.11
+            "wall_ms": 70.71
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3422,13 +3426,13 @@
               "distinct": 5,
               "shared_vars": 3,
               "oracle_vars": 3,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 2,
-              "neg_rejected": 2,
+              "pos_conformed": 2,
+              "pos_checked": 2,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 2,
-              "hid_valid": 2
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -3455,30 +3459,26 @@
             "reasons": []
           },
           "arm_c_self_v1": {
-            "accepted": false,
-            "score": -0.5,
-            "reasons": [
-              "bare_unchanged_disjunct_in_next"
-            ]
+            "accepted": true,
+            "score": 0.85,
+            "reasons": []
           },
           "arm_c_ref_v1": {
-            "accepted": false,
-            "score": -0.5,
-            "reasons": [
-              "bare_unchanged_disjunct_in_next"
-            ]
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
           },
           "arm_c_self_v2": {
             "accepted": true,
             "score": 0.8,
             "reasons": [],
-            "wall_ms": 42.19
+            "wall_ms": 38.7
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 81.22
+            "wall_ms": 67.98
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3487,13 +3487,13 @@
               "distinct": 5,
               "shared_vars": 3,
               "oracle_vars": 3,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 2,
-              "neg_rejected": 2,
+              "pos_conformed": 2,
+              "pos_checked": 2,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 2,
-              "hid_valid": 2
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -3520,30 +3520,26 @@
             "reasons": []
           },
           "arm_c_self_v1": {
-            "accepted": false,
-            "score": -0.5,
-            "reasons": [
-              "bare_unchanged_disjunct_in_next"
-            ]
+            "accepted": true,
+            "score": 0.85,
+            "reasons": []
           },
           "arm_c_ref_v1": {
-            "accepted": false,
-            "score": -0.5,
-            "reasons": [
-              "bare_unchanged_disjunct_in_next"
-            ]
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
           },
           "arm_c_self_v2": {
             "accepted": true,
             "score": 0.8,
             "reasons": [],
-            "wall_ms": 45.55
+            "wall_ms": 39.9
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 86.12
+            "wall_ms": 73.61
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3552,13 +3548,13 @@
               "distinct": 5,
               "shared_vars": 3,
               "oracle_vars": 3,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 2,
-              "neg_rejected": 2,
+              "pos_conformed": 2,
+              "pos_checked": 2,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 2,
-              "hid_valid": 2
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         }
@@ -3611,15 +3607,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.85,
+            "score": 0.8714,
             "reasons": [],
-            "wall_ms": 70.56
+            "wall_ms": 76.87
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 217.36
+            "wall_ms": 170.64
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3628,13 +3624,13 @@
               "distinct": 25,
               "shared_vars": 2,
               "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 19,
+              "pos_checked": 19,
+              "neg_checked": 2,
+              "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 2,
+              "hid_valid": 2
             }
           }
         },
@@ -3672,15 +3668,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.85,
+            "score": 0.8714,
             "reasons": [],
-            "wall_ms": 68.35
+            "wall_ms": 66.8
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 201.06
+            "wall_ms": 158.53
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3689,13 +3685,13 @@
               "distinct": 25,
               "shared_vars": 2,
               "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 19,
+              "pos_checked": 19,
+              "neg_checked": 2,
+              "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 2,
+              "hid_valid": 2
             }
           }
         },
@@ -3733,15 +3729,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.85,
+            "score": 0.8714,
             "reasons": [],
-            "wall_ms": 67.24
+            "wall_ms": 73.39
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 202.22
+            "wall_ms": 151.23
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3750,13 +3746,13 @@
               "distinct": 25,
               "shared_vars": 2,
               "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 19,
+              "pos_checked": 19,
+              "neg_checked": 2,
+              "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 2,
+              "hid_valid": 2
             }
           }
         },
@@ -3794,15 +3790,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 0.85,
+            "score": 0.8714,
             "reasons": [],
-            "wall_ms": 92.46
+            "wall_ms": 60.18
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 241.72
+            "wall_ms": 148.2
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3811,13 +3807,13 @@
               "distinct": 25,
               "shared_vars": 2,
               "oracle_vars": 2,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 19,
+              "pos_checked": 19,
+              "neg_checked": 2,
+              "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 2,
+              "hid_valid": 2
             }
           }
         }
@@ -3872,13 +3868,13 @@
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 35.01
+            "wall_ms": 33.87
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 85.51
+            "wall_ms": 78.49
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3887,13 +3883,13 @@
               "distinct": 9,
               "shared_vars": 3,
               "oracle_vars": 3,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 4,
+              "pos_checked": 4,
+              "neg_checked": 2,
+              "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -3933,13 +3929,13 @@
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 32.6
+            "wall_ms": 32.54
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 87.25
+            "wall_ms": 75.12
           },
           "hidden_oracle": {
             "accepted": true,
@@ -3948,13 +3944,13 @@
               "distinct": 9,
               "shared_vars": 3,
               "oracle_vars": 3,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 4,
+              "pos_checked": 4,
+              "neg_checked": 2,
+              "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -3994,13 +3990,13 @@
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 32.58
+            "wall_ms": 33.25
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 83.72
+            "wall_ms": 73.96
           },
           "hidden_oracle": {
             "accepted": true,
@@ -4009,13 +4005,13 @@
               "distinct": 9,
               "shared_vars": 3,
               "oracle_vars": 3,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 4,
+              "pos_checked": 4,
+              "neg_checked": 2,
+              "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -4055,13 +4051,13 @@
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 35.24
+            "wall_ms": 33.78
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 86.29
+            "wall_ms": 74.54
           },
           "hidden_oracle": {
             "accepted": true,
@@ -4070,13 +4066,13 @@
               "distinct": 9,
               "shared_vars": 3,
               "oracle_vars": 3,
-              "pos_conformed": 24,
-              "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "pos_conformed": 4,
+              "pos_checked": 4,
+              "neg_checked": 2,
+              "neg_rejected": 2,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         }
@@ -4131,13 +4127,13 @@
             "accepted": true,
             "score": 0.9,
             "reasons": [],
-            "wall_ms": 26.87
+            "wall_ms": 28.02
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 183.68
+            "wall_ms": 144.47
           },
           "hidden_oracle": {
             "accepted": true,
@@ -4148,11 +4144,11 @@
               "oracle_vars": 2,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -4192,13 +4188,13 @@
             "accepted": true,
             "score": 0.9,
             "reasons": [],
-            "wall_ms": 28.62
+            "wall_ms": 27.82
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 183.19
+            "wall_ms": 169.42
           },
           "hidden_oracle": {
             "accepted": true,
@@ -4209,11 +4205,11 @@
               "oracle_vars": 2,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -4251,15 +4247,15 @@
           },
           "arm_c_self_v2": {
             "accepted": true,
-            "score": 1.0,
+            "score": 0.9,
             "reasons": [],
-            "wall_ms": 28.22
+            "wall_ms": 29.55
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 180.72
+            "wall_ms": 142.6
           },
           "hidden_oracle": {
             "accepted": true,
@@ -4270,11 +4266,11 @@
               "oracle_vars": 2,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         },
@@ -4314,13 +4310,13 @@
             "accepted": true,
             "score": 0.9,
             "reasons": [],
-            "wall_ms": 26.62
+            "wall_ms": 25.38
           },
           "arm_c_ref_v2": {
             "accepted": true,
             "score": 1.0,
             "reasons": [],
-            "wall_ms": 193.72
+            "wall_ms": 163.25
           },
           "hidden_oracle": {
             "accepted": true,
@@ -4331,11 +4327,11 @@
               "oracle_vars": 2,
               "pos_conformed": 24,
               "pos_checked": 24,
-              "neg_checked": 0,
-              "neg_rejected": 0,
+              "neg_checked": 1,
+              "neg_rejected": 1,
               "neg_conformed": 0,
-              "hid_killed": 0,
-              "hid_valid": 0
+              "hid_killed": 1,
+              "hid_valid": 1
             }
           }
         }

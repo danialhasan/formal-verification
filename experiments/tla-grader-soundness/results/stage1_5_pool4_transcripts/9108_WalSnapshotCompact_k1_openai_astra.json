@@ -2,7 +2,18 @@
   "spec_id": 9108,
   "module": "WalSnapshotCompact",
   "protocol_family": "replicated_wal_leader",
-  "timestamp_utc": "2026-12-05T12:13:20.769493+00:00",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 8.54
+    }
+  ],
+  "timestamp_utc": "2026-12-05T19:38:00.310944+00:00",
   "provider": "openai",
   "slot": "openai_astra",
   "k_idx": 1,
@@ -21,7 +32,7 @@
     "turn.completed"
   ],
   "isolation_violations": [],
-  "wall_s": 8.69,
+  "wall_s": 8.54,
   "usage": {
     "input_tokens": 20558,
     "cached_input_tokens": 0,
@@ -30,7 +41,7 @@
     "reasoning_output_tokens": 0
   },
   "prompt_sha256": "b19618021b8c6f9fef53b0b97873ea0f1cb334e3a553db712a411a7099b13732",
-  "stdout_sha256": "d82c36e648691160cf52fc366e4db8c3beb5d855eceaf18ecb5427d15e06078e",
+  "stdout_sha256": "41ffd5d6f399c00546941e708076b2b8d3b635e1653d20abfa6f5aee91f4ba62",
   "raw_text_sha256": "d05f9ad63c425822c5354defe4610b2140df5aafc712f1ad462c01cf4d2d0c4c",
   "raw_text": "---- MODULE WalSnapshotCompact ----\nEXTENDS Naturals\n\nCONSTANT MaxIdx\nVARIABLES appended, committed, compacted\n\nvars == <<appended, committed, compacted>>\n\nInit ==\n    /\\ appended = 0\n    /\\ committed = 0\n    /\\ compacted = 0\n\nAppendEntry ==\n    /\\ appended < MaxIdx\n    /\\ appended' = appended + 1\n    /\\ UNCHANGED <<committed, compacted>>\n\nCommitEntry ==\n    /\\ committed < appended\n    /\\ committed' = committed + 1\n    /\\ UNCHANGED <<appended, compacted>>\n\nCompactPrefix ==\n    /\\ compacted < committed\n    /\\ compacted' = compacted + 1\n    /\\ UNCHANGED <<appended, committed>>\n\nDone ==\n    /\\ compacted = MaxIdx\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ AppendEntry\n    \\/ CommitEntry\n    \\/ CompactPrefix\n    \\/ Done\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ appended \\in 0..MaxIdx\n    /\\ committed \\in 0..MaxIdx\n    /\\ compacted \\in 0..MaxIdx\n\nLogOrderInvariant ==\n    /\\ compacted <= committed\n    /\\ committed <= appended\n\n====",
   "extracted_tla": "---- MODULE WalSnapshotCompact ----\nEXTENDS Naturals\n\nCONSTANT MaxIdx\nVARIABLES appended, committed, compacted\n\nvars == <<appended, committed, compacted>>\n\nInit ==\n    /\\ appended = 0\n    /\\ committed = 0\n    /\\ compacted = 0\n\nAppendEntry ==\n    /\\ appended < MaxIdx\n    /\\ appended' = appended + 1\n    /\\ UNCHANGED <<committed, compacted>>\n\nCommitEntry ==\n    /\\ committed < appended\n    /\\ committed' = committed + 1\n    /\\ UNCHANGED <<appended, compacted>>\n\nCompactPrefix ==\n    /\\ compacted < committed\n    /\\ compacted' = compacted + 1\n    /\\ UNCHANGED <<appended, committed>>\n\nDone ==\n    /\\ compacted = MaxIdx\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ AppendEntry\n    \\/ CommitEntry\n    \\/ CompactPrefix\n    \\/ Done\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ appended \\in 0..MaxIdx\n    /\\ committed \\in 0..MaxIdx\n    /\\ compacted \\in 0..MaxIdx\n\nLogOrderInvariant ==\n    /\\ compacted <= committed\n    /\\ committed <= appended\n\n====\n"

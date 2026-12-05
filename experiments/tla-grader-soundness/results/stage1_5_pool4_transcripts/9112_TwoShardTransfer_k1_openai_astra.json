@@ -2,7 +2,18 @@
   "spec_id": 9112,
   "module": "TwoShardTransfer",
   "protocol_family": "sharded_ordered_locks",
-  "timestamp_utc": "2026-12-05T12:13:36.388748+00:00",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 11.58
+    }
+  ],
+  "timestamp_utc": "2026-12-05T19:38:15.944498+00:00",
   "provider": "openai",
   "slot": "openai_astra",
   "k_idx": 1,
@@ -21,16 +32,16 @@
     "turn.completed"
   ],
   "isolation_violations": [],
-  "wall_s": 9.66,
+  "wall_s": 11.58,
   "usage": {
     "input_tokens": 20626,
-    "cached_input_tokens": 0,
+    "cached_input_tokens": 3968,
     "cache_write_input_tokens": 0,
     "output_tokens": 313,
     "reasoning_output_tokens": 0
   },
   "prompt_sha256": "82743e5979a427acd8a315a75483683687b6e0b020cceb1da2e4adb1691664aa",
-  "stdout_sha256": "91bdde18a95de7769e23e8cac2f98206a2104e9fcce113b10f182141af31e6d2",
+  "stdout_sha256": "37ad6c8f504740e3fa82050b24088ac904456645d043e755d1227bae30b6ec60",
   "raw_text_sha256": "ae90cedc3962f7ddeaef0f8a9d4f19dc41b395bba55aca69e410fe39910f8476",
   "raw_text": "---- MODULE TwoShardTransfer ----\nEXTENDS Naturals\n\nCONSTANT InitBal\nVARIABLES balA, balB, escrow\n\nvars == <<balA, balB, escrow>>\n\nInit ==\n    /\\ balA = InitBal\n    /\\ balB = InitBal\n    /\\ escrow = 0\n\nDebitA ==\n    /\\ balA > 0\n    /\\ escrow = 0\n    /\\ balA' = balA - 1\n    /\\ escrow' = 1\n    /\\ UNCHANGED balB\n\nCreditB ==\n    /\\ escrow > 0\n    /\\ balB' = balB + escrow\n    /\\ escrow' = 0\n    /\\ UNCHANGED balA\n\nRefundA ==\n    /\\ escrow > 0\n    /\\ balA' = balA + escrow\n    /\\ escrow' = 0\n    /\\ UNCHANGED balB\n\nTransferBtoA ==\n    /\\ balB > 0\n    /\\ escrow = 0\n    /\\ balB' = balB - 1\n    /\\ balA' = balA + 1\n    /\\ UNCHANGED escrow\n\nNext == DebitA \\/ CreditB \\/ RefundA \\/ TransferBtoA\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ balA \\in Nat\n    /\\ balB \\in Nat\n    /\\ escrow \\in {0, 1}\n\nTotalConserved == balA + balB + escrow = 2 * InitBal\n\n====",
   "extracted_tla": "---- MODULE TwoShardTransfer ----\nEXTENDS Naturals\n\nCONSTANT InitBal\nVARIABLES balA, balB, escrow\n\nvars == <<balA, balB, escrow>>\n\nInit ==\n    /\\ balA = InitBal\n    /\\ balB = InitBal\n    /\\ escrow = 0\n\nDebitA ==\n    /\\ balA > 0\n    /\\ escrow = 0\n    /\\ balA' = balA - 1\n    /\\ escrow' = 1\n    /\\ UNCHANGED balB\n\nCreditB ==\n    /\\ escrow > 0\n    /\\ balB' = balB + escrow\n    /\\ escrow' = 0\n    /\\ UNCHANGED balA\n\nRefundA ==\n    /\\ escrow > 0\n    /\\ balA' = balA + escrow\n    /\\ escrow' = 0\n    /\\ UNCHANGED balB\n\nTransferBtoA ==\n    /\\ balB > 0\n    /\\ escrow = 0\n    /\\ balB' = balB - 1\n    /\\ balA' = balA + 1\n    /\\ UNCHANGED escrow\n\nNext == DebitA \\/ CreditB \\/ RefundA \\/ TransferBtoA\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ balA \\in Nat\n    /\\ balB \\in Nat\n    /\\ escrow \\in {0, 1}\n\nTotalConserved == balA + balB + escrow = 2 * InitBal\n\n====\n"

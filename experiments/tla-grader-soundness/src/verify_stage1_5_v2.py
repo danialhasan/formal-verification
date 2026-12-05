@@ -33,7 +33,7 @@ EXP_DIR = Path(__file__).resolve().parents[1]
 if str(EXP_DIR) not in sys.path:
     sys.path.insert(0, str(EXP_DIR))
 
-from src.pool4_procedural import verify_zero_tlabench_overlap
+from src.pool4_procedural import pool4_specs_sha256, verify_zero_tlabench_overlap
 from src.verify_numbers import FORBIDDEN_SUBSTRINGS, SECRET_PATTERNS
 
 
@@ -71,24 +71,35 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
                 if rel not in manifest:
                     errors.append(f"Pool 4 transcript/prompt missing from manifest: {rel}")
 
-    # 2. Cold Audit v2 recomputation
+    # 2. Cold Audit v2 recomputation (including full anti-circularity, B1 dummy-var canary, crash controls, per-check Java TLC parity)
     cold2 = json.loads((res_dir / "stage1_5_cold_audit_v2.json").read_text(encoding="utf-8"))
     if cold2.get("overall_status") != "PASS":
         errors.append(f"Cold Audit v2 status is {cold2.get('overall_status')}")
-    if cold2["summary"].get("site_collisions"):
-        errors.append(f"Cold Audit v2 has site collisions: {cold2['summary']['site_collisions']}")
+    if cold2["summary"].get("site_collisions") or cold2["summary"].get("anticircularity_issues"):
+        errors.append(f"Cold Audit v2 has anti-circularity issues: {cold2['summary'].get('anticircularity_issues')}")
+    if cold2["summary"].get("zero_valid_mutant_accepts_c_self_v2", 1) != 0:
+        errors.append("Cold Audit v2 allowed a zero-valid-mutant Arm C-self v2 accept")
+    if len(cold2.get("crash_controls") or []) < 3 or not all(c.get("properly_discounted") for c in (cold2.get("crash_controls") or [])):
+        errors.append("Cold Audit v2 missing or failed 3 crash-discount controls")
+    b1c = cold2.get("b1_dummy_var_canary") or {}
+    if not (b1c.get("arm_c_ref_v2_rejected") and b1c.get("hidden_oracle_v2_rejected")):
+        errors.append(f"Cold Audit v2 B1 inert-dummy-variable canary failed: {b1c}")
     fb2 = cold2.get("paired_v2_battery_timing_rows") or []
     if len(fb2) != 5 or not all(r.get("all_checks_outcome_parity") is True for r in fb2):
         errors.append("Cold Audit v2 paired 5-spec Java TLC battery parity check failed")
     else:
+        for r in fb2:
+            checks = r.get("checks") or []
+            if len(checks) != r.get("n_checks") or any(c.get("fasttlc_status") == "timeout" or c.get("java_status") == "timeout" or not c.get("parity_match") for c in checks):
+                errors.append(f"Cold Audit v2 per-check Java TLC battery parity invalid on {r.get('module')}")
         med_fb2 = round(statistics.median([r["speedup"] for r in fb2]), 2)
         if med_fb2 != cold2["summary"]["median_paired_v2_battery_speedup_vs_java_tlc"] or med_fb2 < 20.0:
             errors.append(f"Cold Audit v2 paired battery speedup drift or <20x: {med_fb2}")
 
     # 3. Pool 1 v2 diagnostic recomputation
     p1 = json.loads((res_dir / "stage1_5_pool1_v2_diagnostic.json").read_text(encoding="utf-8"))
-    if p1["summary"].get("site_collisions"):
-        errors.append(f"Pool 1 v2 has site collisions: {p1['summary']['site_collisions']}")
+    if p1["summary"].get("site_collisions") or p1["summary"].get("anticircularity_issues"):
+        errors.append(f"Pool 1 v2 has anti-circularity issues: {p1['summary'].get('anticircularity_issues')}")
     neg1 = p1["negative_fault_rows"]
     m6_1 = [r for r in neg1 if r["fault_class"] == "M6"]
     if not m6_1 or any(r.get("unmasked_deadlock_rc") != 11 for r in m6_1):
@@ -101,7 +112,7 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
         if rg != summary["pool1_v2_diagnostic_summary"]["gold_frr"][arm]:
             errors.append(f"Pool 1 v2 gold_frr drift for {arm}: raw={rg}")
 
-    # 4. Pool 2 v2 decontaminated verification
+    # 4. Pool 2 v2 decontaminated + S1-G4 blind precision audit verification
     splits = json.loads((exp_dir / "splits" / "protocol_families.json").read_text(encoding="utf-8"))
     ho_mods = {str(s["module"]).lower() for s in splits["specs"] if s["split"] == "stage1_heldout_eval_only"}
     p2 = json.loads((res_dir / "stage1_5_pool2_v2_decontaminated.json").read_text(encoding="utf-8"))
@@ -110,6 +121,19 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
         errors.append(f"Pool 2 v2 decontamination leaked Held-Out modules: {leaked_p2}")
     if p2["summary"]["arm_c_self_v2_zero_valid_mutant_accepts"] != 0:
         errors.append(f"Pool 2 v2 still has fail-open zero-mutant accepts: {p2['summary']['arm_c_self_v2_zero_valid_mutant_accepts']}")
+    p2_ba_p = res_dir / "stage1_5_pool2_blind_audit_verdict.json"
+    if not p2_ba_p.exists():
+        errors.append("Missing S1-G4 Pool 2 v2 blind audit verdict: results/stage1_5_pool2_blind_audit_verdict.json")
+    else:
+        ba = json.loads(p2_ba_p.read_text(encoding="utf-8"))
+        items = ba.get("verdicts") or []
+        if len(items) < 20 or len(items) != ba.get("n_audited"):
+            errors.append(f"Pool 2 v2 S1-G4 blind audit count invalid: len={len(items)} vs n_audited={ba.get('n_audited')}")
+        else:
+            tp = sum(1 for x in items if x.get("genuine_escape") is True)
+            prec = round(tp / len(items), 4)
+            if prec != ba.get("precision"):
+                errors.append(f"Pool 2 v2 S1-G4 precision drift: raw={prec} vs stored={ba.get('precision')}")
 
     # 5. Pool 3c v2 diagnostic recomputation
     p3c = json.loads((res_dir / "stage1_5_pool3c_v2_diagnostic.json").read_text(encoding="utf-8"))
@@ -122,15 +146,18 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
         if rb != summary["pool3c_v2_diagnostic_summary"]["best_of_k_all_specs"][arm]:
             errors.append(f"Pool 3c v2 Best-of-6 drift for {arm}: raw={rb}")
 
-    # 6. Pool 4 unseen procedural matrix recomputation
-    ov = verify_zero_tlabench_overlap(splits)
+    # 6. Pool 4 unseen procedural matrix recomputation (including <0.50 comment-masked token Jaccard + hash freeze + 0 anti-circularity!)
+    bench_default = Path("/tmp/tier0_clones/tla-bench/zenodo_21310317/tla-plus-bench")
+    ov = verify_zero_tlabench_overlap(splits, bench_root=(bench_default if bench_default.is_dir() else None), max_token_jaccard=0.50)
     if ov:
         errors.extend(ov)
     p4m = json.loads((res_dir / "stage1_5_pool4_unseen_matrix.json").read_text(encoding="utf-8"))
+    if p4m["summary"].get("pool4_specs_sha256") != pool4_specs_sha256():
+        errors.append(f"Pool 4 specs SHA-256 drift: stored={p4m['summary'].get('pool4_specs_sha256')} vs current={pool4_specs_sha256()}")
     if p4m["summary"]["pool4_parity_exact"] != p4m["summary"]["pool4_gold_specs"] or p4m["summary"]["pool4_gold_specs"] != 16:
         errors.append(f"Pool 4 parity incomplete: {p4m['summary']['pool4_parity_exact']}/{p4m['summary']['pool4_gold_specs']}")
-    if p4m["summary"].get("site_collisions"):
-        errors.append(f"Pool 4 site collisions: {p4m['summary']['site_collisions']}")
+    if p4m["summary"].get("site_collisions") or p4m["summary"].get("anticircularity_issues"):
+        errors.append(f"Pool 4 anti-circularity issues: {p4m['summary'].get('anticircularity_issues')}")
     neg4 = p4m["negative_fault_rows"]
     m6_4 = [r for r in neg4 if r["fault_class"] == "M6"]
     if not m6_4 or any(r.get("unmasked_deadlock_rc") != 11 for r in m6_4):

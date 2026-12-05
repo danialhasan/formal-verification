@@ -2,7 +2,18 @@
   "spec_id": 9103,
   "module": "QuorumVote2of3",
   "protocol_family": "quorum_epoch_vote",
-  "timestamp_utc": "2026-12-05T12:12:49.736089+00:00",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 3.77
+    }
+  ],
+  "timestamp_utc": "2026-12-05T19:37:31.980869+00:00",
   "provider": "openai",
   "slot": "openai_sol",
   "k_idx": 0,
@@ -21,17 +32,17 @@
     "turn.completed"
   ],
   "isolation_violations": [],
-  "wall_s": 3.97,
+  "wall_s": 3.77,
   "usage": {
     "input_tokens": 24540,
     "cached_input_tokens": 0,
     "cache_write_input_tokens": 0,
-    "output_tokens": 296,
+    "output_tokens": 298,
     "reasoning_output_tokens": 0
   },
   "prompt_sha256": "51ce6d3e2e130ccf6622169fe4d9901bd45f60b299d875d617da56ce417d7fad",
-  "stdout_sha256": "1a9fdf7b3609640941accd12f3de1f1b7ca82aebcb73688cf6567882c53fa714",
-  "raw_text_sha256": "b488686ca0c66f282da1e36a83f8114d0435e10b21ca9202fc5a49f088beb10a",
-  "raw_text": "---- MODULE QuorumVote2of3 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Voters, Vals, Quorum\nVARIABLES voted, decided\n\nvars == <<voted, decided>>\n\nInit ==\n    /\\ voted = [v \\in Voters |-> \"none\"]\n    /\\ decided = {}\n\nHasQuorum(val) ==\n    Cardinality({v \\in Voters : voted[v] = val}) >= Quorum\n\nCastVote(v, val) ==\n    /\\ voted[v] = \"none\"\n    /\\ voted' = [voted EXCEPT ![v] = val]\n    /\\ UNCHANGED decided\n\nDecide(val) ==\n    /\\ val \\notin decided\n    /\\ HasQuorum(val)\n    /\\ decided' = decided \\cup {val}\n    /\\ UNCHANGED voted\n\nNext ==\n    \\/ \\E v \\in Voters, val \\in Vals : CastVote(v, val)\n    \\/ \\E val \\in Vals : Decide(val)\n    \\/ /\\ decided # {}\n       /\\ UNCHANGED vars\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ voted \\in [Voters -> (Vals \\cup {\"none\"})]\n    /\\ decided \\subseteq Vals\n\nQuorumAgreement == Cardinality(decided) <= 1\n\nDecidedHasQuorum == \\A val \\in decided : HasQuorum(val)\n\n====",
-  "extracted_tla": "---- MODULE QuorumVote2of3 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Voters, Vals, Quorum\nVARIABLES voted, decided\n\nvars == <<voted, decided>>\n\nInit ==\n    /\\ voted = [v \\in Voters |-> \"none\"]\n    /\\ decided = {}\n\nHasQuorum(val) ==\n    Cardinality({v \\in Voters : voted[v] = val}) >= Quorum\n\nCastVote(v, val) ==\n    /\\ voted[v] = \"none\"\n    /\\ voted' = [voted EXCEPT ![v] = val]\n    /\\ UNCHANGED decided\n\nDecide(val) ==\n    /\\ val \\notin decided\n    /\\ HasQuorum(val)\n    /\\ decided' = decided \\cup {val}\n    /\\ UNCHANGED voted\n\nNext ==\n    \\/ \\E v \\in Voters, val \\in Vals : CastVote(v, val)\n    \\/ \\E val \\in Vals : Decide(val)\n    \\/ /\\ decided # {}\n       /\\ UNCHANGED vars\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ voted \\in [Voters -> (Vals \\cup {\"none\"})]\n    /\\ decided \\subseteq Vals\n\nQuorumAgreement == Cardinality(decided) <= 1\n\nDecidedHasQuorum == \\A val \\in decided : HasQuorum(val)\n\n====\n"
+  "stdout_sha256": "0f49f0bac316f78f594f8a501fd405f318c45e82650c89d3e16b966d51996b82",
+  "raw_text_sha256": "b4d66f6676a90d774dbbbb7dd6562970562b8b1bcb1868d69f282df41d3baf88",
+  "raw_text": "---- MODULE QuorumVote2of3 ----\nEXTENDS FiniteSets\n\nCONSTANTS Voters, Vals, Quorum\nVARIABLES voted, decided\n\nvars == <<voted, decided>>\n\nASSUME \"none\" \\notin Vals\n\nInit ==\n    /\\ voted = [v \\in Voters |-> \"none\"]\n    /\\ decided = {}\n\nVotesFor(val) ==\n    {v \\in Voters : voted[v] = val}\n\nCastVote ==\n    \\E v \\in Voters, val \\in Vals :\n        /\\ voted[v] = \"none\"\n        /\\ voted' = [voted EXCEPT ![v] = val]\n        /\\ UNCHANGED decided\n\nDecide ==\n    \\E val \\in Vals \\ decided :\n        /\\ Cardinality(VotesFor(val)) >= Quorum\n        /\\ decided' = decided \\cup {val}\n        /\\ UNCHANGED voted\n\nNext ==\n    \\/ CastVote\n    \\/ Decide\n    \\/ /\\ decided # {}\n       /\\ UNCHANGED vars\n\nSpec ==\n    Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ voted \\in [Voters -> Vals \\cup {\"none\"}]\n    /\\ decided \\subseteq Vals\n\nQuorumAgreement ==\n    Cardinality(decided) <= 1\n\nDecidedHasQuorum ==\n    \\A val \\in decided : Cardinality(VotesFor(val)) >= Quorum\n\n====",
+  "extracted_tla": "---- MODULE QuorumVote2of3 ----\nEXTENDS FiniteSets\n\nCONSTANTS Voters, Vals, Quorum\nVARIABLES voted, decided\n\nvars == <<voted, decided>>\n\nASSUME \"none\" \\notin Vals\n\nInit ==\n    /\\ voted = [v \\in Voters |-> \"none\"]\n    /\\ decided = {}\n\nVotesFor(val) ==\n    {v \\in Voters : voted[v] = val}\n\nCastVote ==\n    \\E v \\in Voters, val \\in Vals :\n        /\\ voted[v] = \"none\"\n        /\\ voted' = [voted EXCEPT ![v] = val]\n        /\\ UNCHANGED decided\n\nDecide ==\n    \\E val \\in Vals \\ decided :\n        /\\ Cardinality(VotesFor(val)) >= Quorum\n        /\\ decided' = decided \\cup {val}\n        /\\ UNCHANGED voted\n\nNext ==\n    \\/ CastVote\n    \\/ Decide\n    \\/ /\\ decided # {}\n       /\\ UNCHANGED vars\n\nSpec ==\n    Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ voted \\in [Voters -> Vals \\cup {\"none\"}]\n    /\\ decided \\subseteq Vals\n\nQuorumAgreement ==\n    Cardinality(decided) <= 1\n\nDecidedHasQuorum ==\n    \\A val \\in decided : Cardinality(VotesFor(val)) >= Quorum\n\n====\n"
 }

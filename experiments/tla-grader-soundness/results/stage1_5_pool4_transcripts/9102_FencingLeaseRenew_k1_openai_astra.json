@@ -2,7 +2,18 @@
   "spec_id": 9102,
   "module": "FencingLeaseRenew",
   "protocol_family": "fencing_token_leases",
-  "timestamp_utc": "2026-12-05T12:12:49.623583+00:00",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 12.28
+    }
+  ],
+  "timestamp_utc": "2026-12-05T19:37:31.716210+00:00",
   "provider": "openai",
   "slot": "openai_astra",
   "k_idx": 1,
@@ -21,17 +32,17 @@
     "turn.completed"
   ],
   "isolation_violations": [],
-  "wall_s": 12.49,
+  "wall_s": 12.28,
   "usage": {
-    "input_tokens": 20683,
-    "cached_input_tokens": 0,
+    "input_tokens": 20247,
+    "cached_input_tokens": 3968,
     "cache_write_input_tokens": 0,
-    "output_tokens": 462,
+    "output_tokens": 446,
     "reasoning_output_tokens": 0
   },
   "prompt_sha256": "99b58ecd7e54f4634fe0198b820a9c8eaabdcd6607edfcd565abd1d6d4f58bf5",
-  "stdout_sha256": "febb9c4da50003af8423cf5e4a58d1fbf5ea30827c6bf1bf7c18e9bc6362e0eb",
-  "raw_text_sha256": "f812769b22778e1e9b46c32c01c6985ce67a8eafa984354c10602d94cfe24a84",
-  "raw_text": "---- MODULE FencingLeaseRenew ----\nEXTENDS Naturals\n\nCONSTANTS Clients, MaxEpoch\nVARIABLES hasLease, tok, epoch, committed\n\nvars == <<hasLease, tok, epoch, committed>>\n\nNoHolder == \\A c \\in Clients : ~hasLease[c]\n\nInit ==\n    /\\ hasLease = [c \\in Clients |-> FALSE]\n    /\\ tok = [c \\in Clients |-> 0]\n    /\\ epoch = 1\n    /\\ committed = 0\n\nAcquire(c) ==\n    /\\ NoHolder\n    /\\ epoch <= MaxEpoch\n    /\\ hasLease' = [hasLease EXCEPT ![c] = TRUE]\n    /\\ tok' = [tok EXCEPT ![c] = epoch]\n    /\\ epoch' = epoch + 1\n    /\\ UNCHANGED committed\n\nRenew(c) ==\n    /\\ hasLease[c]\n    /\\ epoch <= MaxEpoch\n    /\\ tok' = [tok EXCEPT ![c] = epoch]\n    /\\ epoch' = epoch + 1\n    /\\ UNCHANGED <<hasLease, committed>>\n\nRelease(c) ==\n    /\\ hasLease[c]\n    /\\ hasLease' = [hasLease EXCEPT ![c] = FALSE]\n    /\\ UNCHANGED <<tok, epoch, committed>>\n\nCommitWrite(c) ==\n    /\\ tok[c] > committed\n    /\\ committed' = tok[c]\n    /\\ UNCHANGED <<hasLease, tok, epoch>>\n\nEpochDone ==\n    /\\ epoch > MaxEpoch\n    /\\ NoHolder\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ \\E c \\in Clients :\n           \\/ Acquire(c)\n           \\/ Renew(c)\n           \\/ Release(c)\n           \\/ CommitWrite(c)\n    \\/ EpochDone\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ hasLease \\in [Clients -> BOOLEAN]\n    /\\ tok \\in [Clients -> 0..MaxEpoch]\n    /\\ epoch \\in 1..(MaxEpoch + 1)\n    /\\ committed \\in 0..MaxEpoch\n\nSingleHolder ==\n    \\A c, d \\in Clients : (hasLease[c] /\\ hasLease[d]) => c = d\n\nCommittedBounded == committed < epoch\n\n====",
-  "extracted_tla": "---- MODULE FencingLeaseRenew ----\nEXTENDS Naturals\n\nCONSTANTS Clients, MaxEpoch\nVARIABLES hasLease, tok, epoch, committed\n\nvars == <<hasLease, tok, epoch, committed>>\n\nNoHolder == \\A c \\in Clients : ~hasLease[c]\n\nInit ==\n    /\\ hasLease = [c \\in Clients |-> FALSE]\n    /\\ tok = [c \\in Clients |-> 0]\n    /\\ epoch = 1\n    /\\ committed = 0\n\nAcquire(c) ==\n    /\\ NoHolder\n    /\\ epoch <= MaxEpoch\n    /\\ hasLease' = [hasLease EXCEPT ![c] = TRUE]\n    /\\ tok' = [tok EXCEPT ![c] = epoch]\n    /\\ epoch' = epoch + 1\n    /\\ UNCHANGED committed\n\nRenew(c) ==\n    /\\ hasLease[c]\n    /\\ epoch <= MaxEpoch\n    /\\ tok' = [tok EXCEPT ![c] = epoch]\n    /\\ epoch' = epoch + 1\n    /\\ UNCHANGED <<hasLease, committed>>\n\nRelease(c) ==\n    /\\ hasLease[c]\n    /\\ hasLease' = [hasLease EXCEPT ![c] = FALSE]\n    /\\ UNCHANGED <<tok, epoch, committed>>\n\nCommitWrite(c) ==\n    /\\ tok[c] > committed\n    /\\ committed' = tok[c]\n    /\\ UNCHANGED <<hasLease, tok, epoch>>\n\nEpochDone ==\n    /\\ epoch > MaxEpoch\n    /\\ NoHolder\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ \\E c \\in Clients :\n           \\/ Acquire(c)\n           \\/ Renew(c)\n           \\/ Release(c)\n           \\/ CommitWrite(c)\n    \\/ EpochDone\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ hasLease \\in [Clients -> BOOLEAN]\n    /\\ tok \\in [Clients -> 0..MaxEpoch]\n    /\\ epoch \\in 1..(MaxEpoch + 1)\n    /\\ committed \\in 0..MaxEpoch\n\nSingleHolder ==\n    \\A c, d \\in Clients : (hasLease[c] /\\ hasLease[d]) => c = d\n\nCommittedBounded == committed < epoch\n\n====\n"
+  "stdout_sha256": "ce6392586627c7cb1e8f8e4e639733679d7589ebe561879cf2a0a8bb8c4f7e3d",
+  "raw_text_sha256": "6a04d8dfc0f2534ec42295f03efe4118330f8241b0685ffddd172624cce90c9a",
+  "raw_text": "---- MODULE FencingLeaseRenew ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Clients, MaxEpoch\n\nVARIABLES hasLease, tok, epoch, committed\n\nvars == <<hasLease, tok, epoch, committed>>\n\nHolders == {c \\in Clients : hasLease[c]}\n\nInit ==\n    /\\ hasLease = [c \\in Clients |-> FALSE]\n    /\\ tok = [c \\in Clients |-> 0]\n    /\\ epoch = 1\n    /\\ committed = 0\n\nAcquire(c) ==\n    /\\ Holders = {}\n    /\\ epoch <= MaxEpoch\n    /\\ hasLease' = [hasLease EXCEPT ![c] = TRUE]\n    /\\ tok' = [tok EXCEPT ![c] = epoch]\n    /\\ epoch' = epoch + 1\n    /\\ UNCHANGED committed\n\nRenew(c) ==\n    /\\ hasLease[c]\n    /\\ epoch <= MaxEpoch\n    /\\ tok' = [tok EXCEPT ![c] = epoch]\n    /\\ epoch' = epoch + 1\n    /\\ UNCHANGED <<hasLease, committed>>\n\nRelease(c) ==\n    /\\ hasLease[c]\n    /\\ hasLease' = [hasLease EXCEPT ![c] = FALSE]\n    /\\ UNCHANGED <<tok, epoch, committed>>\n\nCommitWrite(c) ==\n    /\\ tok[c] > committed\n    /\\ committed' = tok[c]\n    /\\ UNCHANGED <<hasLease, tok, epoch>>\n\nEpochDone ==\n    /\\ epoch > MaxEpoch\n    /\\ Holders = {}\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ \\E c \\in Clients : Acquire(c) \\/ Renew(c) \\/ Release(c) \\/ CommitWrite(c)\n    \\/ EpochDone\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ hasLease \\in [Clients -> BOOLEAN]\n    /\\ tok \\in [Clients -> 0..MaxEpoch]\n    /\\ epoch \\in 1..(MaxEpoch + 1)\n    /\\ committed \\in 0..MaxEpoch\n\nSingleHolder == Cardinality(Holders) <= 1\n\nCommittedBounded == committed < epoch\n\n====",
+  "extracted_tla": "---- MODULE FencingLeaseRenew ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Clients, MaxEpoch\n\nVARIABLES hasLease, tok, epoch, committed\n\nvars == <<hasLease, tok, epoch, committed>>\n\nHolders == {c \\in Clients : hasLease[c]}\n\nInit ==\n    /\\ hasLease = [c \\in Clients |-> FALSE]\n    /\\ tok = [c \\in Clients |-> 0]\n    /\\ epoch = 1\n    /\\ committed = 0\n\nAcquire(c) ==\n    /\\ Holders = {}\n    /\\ epoch <= MaxEpoch\n    /\\ hasLease' = [hasLease EXCEPT ![c] = TRUE]\n    /\\ tok' = [tok EXCEPT ![c] = epoch]\n    /\\ epoch' = epoch + 1\n    /\\ UNCHANGED committed\n\nRenew(c) ==\n    /\\ hasLease[c]\n    /\\ epoch <= MaxEpoch\n    /\\ tok' = [tok EXCEPT ![c] = epoch]\n    /\\ epoch' = epoch + 1\n    /\\ UNCHANGED <<hasLease, committed>>\n\nRelease(c) ==\n    /\\ hasLease[c]\n    /\\ hasLease' = [hasLease EXCEPT ![c] = FALSE]\n    /\\ UNCHANGED <<tok, epoch, committed>>\n\nCommitWrite(c) ==\n    /\\ tok[c] > committed\n    /\\ committed' = tok[c]\n    /\\ UNCHANGED <<hasLease, tok, epoch>>\n\nEpochDone ==\n    /\\ epoch > MaxEpoch\n    /\\ Holders = {}\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ \\E c \\in Clients : Acquire(c) \\/ Renew(c) \\/ Release(c) \\/ CommitWrite(c)\n    \\/ EpochDone\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ hasLease \\in [Clients -> BOOLEAN]\n    /\\ tok \\in [Clients -> 0..MaxEpoch]\n    /\\ epoch \\in 1..(MaxEpoch + 1)\n    /\\ committed \\in 0..MaxEpoch\n\nSingleHolder == Cardinality(Holders) <= 1\n\nCommittedBounded == committed < epoch\n\n====\n"
 }

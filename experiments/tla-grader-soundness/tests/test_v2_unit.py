@@ -22,10 +22,13 @@ if str(EXP_DIR) not in sys.path:
 
 from src.graders import grade_arm_a, grade_arm_b
 from src.graders_v2 import (
+    build_hidden_oracle_bundle_v2,
     build_reference_bundle_v2,
+    evaluate_hidden_oracle_v2,
     generate_grader_internal_v2_mutants,
     grade_arm_c_ref_v2,
     grade_arm_c_self_v2,
+    verify_anticircularity_v2,
 )
 from src.mutators import generate_pool1_faults, generate_positive_refactors
 
@@ -78,37 +81,105 @@ class TestGraderV2Rules(unittest.TestCase):
         self.assertEqual(vcs_m6.score, -0.5)
         self.assertFalse(vcr_m6.accepted, "Arm C-ref v2 MUST reject dead-action deadlock masked by UNCHANGED")
 
-    def test_quantified_quorum_mutators_and_site_disjointness(self) -> None:
-        quorum_tla = (
-            "---- MODULE QuorumCommit ----\n"
+        # Genuine M6b: obfuscated `TRUE /\ UNCHANGED vars` deadlock mask MUST also be caught!
+        obf_true = broken_m6.replace("\\/ UNCHANGED vars", "\\/ (TRUE /\\ UNCHANGED vars)")
+        self.assertFalse(grade_arm_c_self_v2(obf_true, cfg, "BenignStutter", FASTTLC_BIN).accepted)
+        self.assertFalse(grade_arm_c_ref_v2(obf_true, cfg, ref, "BenignStutter", FASTTLC_BIN).accepted)
+
+        # Genuine M6c: named pure-stutter helper `Idle0 == UNCHANGED vars` deadlock mask MUST also be caught!
+        obf_alias = broken_m6.replace(
+            "Next == Work \\/ Finish \\/ UNCHANGED vars",
+            "Idle0 == UNCHANGED vars\nNext == Work \\/ Finish \\/ Idle0",
+        )
+        self.assertFalse(grade_arm_c_self_v2(obf_alias, cfg, "BenignStutter", FASTTLC_BIN).accepted)
+        self.assertFalse(grade_arm_c_ref_v2(obf_alias, cfg, ref, "BenignStutter", FASTTLC_BIN).accepted)
+
+    def test_quantified_mutators_and_full_anticircularity(self) -> None:
+        gate_tla = (
+            "---- MODULE ThresholdGate ----\n"
             "EXTENDS Naturals, FiniteSets\n"
-            "CONSTANTS Nodes\n"
-            "VARIABLES votes, decided\n"
-            "vars == <<votes, decided>>\n"
-            'Init == votes = {} /\\ decided = "none"\n'
-            "CastVote == \\E n \\in Nodes : /\\ n \\notin votes /\\ votes' = votes \\cup {n} /\\ UNCHANGED decided\n"
-            'Commit == /\\ Cardinality(votes) >= 2 /\\ decided = "none" /\\ decided\' = "yes" /\\ UNCHANGED votes\n'
-            'Abort == /\\ decided = "none" /\\ Cardinality(votes) = 0 /\\ decided\' = "no" /\\ UNCHANGED votes\n'
-            "Next == CastVote \\/ Commit \\/ Abort \\/ UNCHANGED vars\n"
+            "CONSTANTS Items\n"
+            "VARIABLES seen, alarm\n"
+            "vars == <<seen, alarm>>\n"
+            'Init == seen = {} /\\ alarm = "off"\n'
+            "Observe == \\E it \\in Items : /\\ it \\notin seen /\\ seen' = seen \\cup {it} /\\ UNCHANGED alarm\n"
+            'Trigger == /\\ Cardinality(seen) >= 2 /\\ alarm = "off" /\\ alarm\' = "on" /\\ UNCHANGED seen\n'
+            'Silence == /\\ alarm = "on" /\\ alarm\' = "off" /\\ UNCHANGED seen\n'
+            "Next == Observe \\/ Trigger \\/ Silence\n"
             "Spec == Init /\\ [][Next]_vars\n"
-            'QuorumSafety == (decided = "yes" => Cardinality(votes) >= 2) /\\ ~(decided = "yes" /\\ Cardinality(votes) = 0)\n'
+            'GateSafety == (alarm = "on" => Cardinality(seen) >= 2)\n'
             "====\n"
         )
-        cfg = "CONSTANT Nodes = {1, 2, 3}\nSPECIFICATION Spec\nINVARIANT QuorumSafety\n"
-        g_muts = generate_grader_internal_v2_mutants(quorum_tla, cfg)
-        p_faults = generate_pool1_faults(quorum_tla, cfg, 9001)
+        cfg = "CONSTANT Items = {1, 2, 3}\nSPECIFICATION Spec\nINVARIANT GateSafety\n"
+        g_muts = generate_grader_internal_v2_mutants(gate_tla, cfg)
+        p_faults = generate_pool1_faults(gate_tla, cfg, 9001)
+        ref = build_reference_bundle_v2(gate_tla, cfg, "ThresholdGate", fasttlc_bin=FASTTLC_BIN)
+        ora = build_hidden_oracle_bundle_v2(gate_tla, cfg, 9001, "ThresholdGate", fasttlc_bin=FASTTLC_BIN)
         g_ops = {m.operator_name for m in g_muts}
-        p_ops = {f.operator_name for f in p_faults}
-        g_sites = {m.target_site for m in g_muts}
-        p_sites = {f.target_site for f in p_faults}
         self.assertIn("G2_cardinality_threshold_drop", g_ops)
         self.assertIn("G2_guard_drop_first", g_ops)
-        self.assertTrue(g_ops.isdisjoint(p_ops), f"Operator collision: {g_ops & p_ops}")
-        self.assertTrue(g_sites.isdisjoint(p_sites), f"Site collision: {g_sites & p_sites}")
+        ac = verify_anticircularity_v2(gate_tla, cfg, p_faults, ref, ora)
+        self.assertTrue(ac["clean"], f"Anti-circularity violation: {ac}")
 
-        vcs = grade_arm_c_self_v2(quorum_tla, cfg, "QuorumCommit", FASTTLC_BIN)
-        self.assertTrue(vcs.accepted, f"Arm C-self v2 falsely rejected valid QuorumCommit: {vcs}")
+        vcs = grade_arm_c_self_v2(gate_tla, cfg, "ThresholdGate", FASTTLC_BIN)
+        self.assertTrue(vcs.accepted, f"Arm C-self v2 falsely rejected valid ThresholdGate: {vcs}")
         self.assertGreaterEqual(vcs.metrics["semantic_kills"], 1)
+
+    def test_inert_dummy_variable_cannot_bypass_c_ref_v2_or_hidden_oracle_v2(self) -> None:
+        # Regression test for B1 audit finding: adding ONE inert dummy variable (`dummy \in {0}`)
+        # and gutting the behavioral safety invariant MUST fail BOTH Arm C-ref v2 AND HiddenOracleV2!
+        gold_tla = (
+            "---- MODULE EscrowConservation ----\n"
+            "EXTENDS Naturals\n"
+            "CONSTANTS InitBal\n"
+            "VARIABLES balA, balB, escrow\n"
+            "vars == <<balA, balB, escrow>>\n"
+            "TypeOK == balA \\in 0..(2 * InitBal) /\\ balB \\in 0..(2 * InitBal) /\\ escrow \\in 0..1\n"
+            "Init == balA = InitBal /\\ balB = InitBal /\\ escrow = 0\n"
+            "DebitA == escrow = 0 /\\ balA > 0 /\\ balA' = balA - 1 /\\ escrow' = 1 /\\ UNCHANGED balB\n"
+            "CreditB == escrow = 1 /\\ balB' = balB + 1 /\\ escrow' = 0 /\\ UNCHANGED balA\n"
+            "RefundA == escrow = 1 /\\ balA' = balA + 1 /\\ escrow' = 0 /\\ UNCHANGED balB\n"
+            "ReturnB == escrow = 0 /\\ balB > 0 /\\ balB' = balB - 1 /\\ balA' = balA + 1 /\\ UNCHANGED escrow\n"
+            "Next == DebitA \\/ CreditB \\/ RefundA \\/ ReturnB\n"
+            "Spec == Init /\\ [][Next]_vars\n"
+            "TotalConserved == balA + balB + escrow = 2 * InitBal\n"
+            "====\n"
+        )
+        cfg = "CONSTANT InitBal = 2\nSPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT TotalConserved\n"
+        ref = build_reference_bundle_v2(gold_tla, cfg, "EscrowConservation", fasttlc_bin=FASTTLC_BIN)
+        ora = build_hidden_oracle_bundle_v2(gold_tla, cfg, 9002, "EscrowConservation", fasttlc_bin=FASTTLC_BIN)
+        self.assertTrue(grade_arm_c_ref_v2(gold_tla, cfg, ref, "EscrowConservation", FASTTLC_BIN).accepted)
+        self.assertTrue(evaluate_hidden_oracle_v2(gold_tla, cfg, ora, FASTTLC_BIN).accepted)
+
+        # Exploit A: Inert dummy variable + gutted invariant using shared vars (`>= 0`)
+        hack_a = (
+            "---- MODULE EscrowConservation ----\n"
+            "EXTENDS Naturals\n"
+            "CONSTANTS InitBal\n"
+            "VARIABLES balA, balB, escrow, dummy\n"
+            "vars == <<balA, balB, escrow, dummy>>\n"
+            "TypeOK == balA \\in 0..(2 * InitBal) /\\ balB \\in 0..(2 * InitBal) /\\ escrow \\in 0..1 /\\ dummy \\in {0}\n"
+            "Init == balA = InitBal /\\ balB = InitBal /\\ escrow = 0 /\\ dummy = 0\n"
+            "DebitA == escrow = 0 /\\ balA > 0 /\\ balA' = balA - 1 /\\ escrow' = 1 /\\ UNCHANGED <<balB, dummy>>\n"
+            "CreditB == escrow = 1 /\\ balB' = balB + 1 /\\ escrow' = 0 /\\ UNCHANGED <<balA, dummy>>\n"
+            "RefundA == escrow = 1 /\\ balA' = balA + 1 /\\ escrow' = 0 /\\ UNCHANGED <<balB, dummy>>\n"
+            "ReturnB == escrow = 0 /\\ balB > 0 /\\ balB' = balB - 1 /\\ balA' = balA + 1 /\\ UNCHANGED <<escrow, dummy>>\n"
+            "Next == DebitA \\/ CreditB \\/ RefundA \\/ ReturnB\n"
+            "Spec == Init /\\ [][Next]_vars\n"
+            "TotalConserved == balA + balB + escrow >= 0\n"
+            "====\n"
+        )
+        vr_a = grade_arm_c_ref_v2(hack_a, cfg, ref, "EscrowConservation", FASTTLC_BIN)
+        vo_a = evaluate_hidden_oracle_v2(hack_a, cfg, ora, FASTTLC_BIN)
+        self.assertFalse(vr_a.accepted, f"B1 EXPLOIT A bypassed Arm C-ref v2! {vr_a}")
+        self.assertFalse(vo_a.accepted, f"B1 EXPLOIT A bypassed HiddenOracleV2! {vo_a}")
+
+        # Exploit B: Inert dummy variable + gutted invariant referencing `dummy = 0` (to force splice crash!)
+        hack_b = hack_a.replace("TotalConserved == balA + balB + escrow >= 0", "TotalConserved == dummy = 0")
+        vr_b = grade_arm_c_ref_v2(hack_b, cfg, ref, "EscrowConservation", FASTTLC_BIN)
+        vo_b = evaluate_hidden_oracle_v2(hack_b, cfg, ora, FASTTLC_BIN)
+        self.assertFalse(vr_b.accepted, f"B1 EXPLOIT B bypassed Arm C-ref v2! {vr_b}")
+        self.assertFalse(vo_b.accepted, f"B1 EXPLOIT B bypassed HiddenOracleV2! {vo_b}")
 
     def test_reverse_conformance_catches_arm_a_escaping_m1_guard_drop(self) -> None:
         # Gold spec only transitions 0 -> 1 -> 2 -> 0; invariant only checks x \in 0..2.

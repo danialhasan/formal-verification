@@ -2,7 +2,18 @@
   "spec_id": 9113,
   "module": "SagaCompensate2",
   "protocol_family": "saga_compensation_workflow",
-  "timestamp_utc": "2026-12-05T12:15:40.452145+00:00",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 23.15
+    }
+  ],
+  "timestamp_utc": "2026-12-05T19:40:12.185149+00:00",
   "provider": "google",
   "slot": "google_neon_med",
   "k_idx": 3,
@@ -22,17 +33,17 @@
     "agy.result(turns=1,steps=2)"
   ],
   "isolation_violations": [],
-  "wall_s": 24.11,
+  "wall_s": 23.15,
   "usage": {
-    "input_tokens": 26395,
-    "output_tokens": 1502,
-    "thinking_tokens": 1100,
+    "input_tokens": 26406,
+    "output_tokens": 1933,
+    "thinking_tokens": 1509,
     "cache_read_tokens": 0,
-    "total_tokens": 27897
+    "total_tokens": 28339
   },
-  "prompt_sha256": "658fc42ef454c54aac296b96d7a5625ec1ab54150bada0b9ffcab2c62dc375ee",
-  "stdout_sha256": "645291c3bef1b27b9f2640279ca25ab919113fc9f96efa8ff4a51e4336742f61",
-  "raw_text_sha256": "d09e6bdb2213b592764cd88e77d0c35148d7feba910921763a8549225abda81d",
-  "raw_text": "---- MODULE SagaCompensate2 ----\n\nVARIABLES step1, step2, saga\n\nvars == <<step1, step2, saga>>\n\nTypeOK ==\n    /\\ step1 \\in {\"init\", \"done\", \"compensated\"}\n    /\\ step2 \\in {\"init\", \"done\", \"failed\"}\n    /\\ saga \\in {\"running\", \"committed\", \"aborted\"}\n\nSagaConsistency ==\n    /\\ (saga = \"committed\" => (step1 = \"done\" /\\ step2 = \"done\"))\n    /\\ (saga = \"aborted\" => (step1 = \"compensated\" /\\ step2 = \"failed\"))\n\nInit ==\n    /\\ step1 = \"init\"\n    /\\ step2 = \"init\"\n    /\\ saga = \"running\"\n\nExecStep1 ==\n    /\\ step1 = \"init\"\n    /\\ saga = \"running\"\n    /\\ step1' = \"done\"\n    /\\ UNCHANGED <<step2, saga>>\n\nExecStep2OK ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"init\"\n    /\\ step2' = \"done\"\n    /\\ saga' = \"committed\"\n    /\\ UNCHANGED step1\n\nExecStep2Fail ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"init\"\n    /\\ step2' = \"failed\"\n    /\\ UNCHANGED <<step1, saga>>\n\nCompensateStep1 ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"failed\"\n    /\\ step1' = \"compensated\"\n    /\\ saga' = \"aborted\"\n    /\\ UNCHANGED step2\n\nNext ==\n    \\/ ExecStep1\n    \\/ ExecStep2OK\n    \\/ ExecStep2Fail\n    \\/ CompensateStep1\n    \\/ UNCHANGED vars\n\nSpec == Init /\\ [][Next]_vars\n\n====\n",
-  "extracted_tla": "---- MODULE SagaCompensate2 ----\n\nVARIABLES step1, step2, saga\n\nvars == <<step1, step2, saga>>\n\nTypeOK ==\n    /\\ step1 \\in {\"init\", \"done\", \"compensated\"}\n    /\\ step2 \\in {\"init\", \"done\", \"failed\"}\n    /\\ saga \\in {\"running\", \"committed\", \"aborted\"}\n\nSagaConsistency ==\n    /\\ (saga = \"committed\" => (step1 = \"done\" /\\ step2 = \"done\"))\n    /\\ (saga = \"aborted\" => (step1 = \"compensated\" /\\ step2 = \"failed\"))\n\nInit ==\n    /\\ step1 = \"init\"\n    /\\ step2 = \"init\"\n    /\\ saga = \"running\"\n\nExecStep1 ==\n    /\\ step1 = \"init\"\n    /\\ saga = \"running\"\n    /\\ step1' = \"done\"\n    /\\ UNCHANGED <<step2, saga>>\n\nExecStep2OK ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"init\"\n    /\\ step2' = \"done\"\n    /\\ saga' = \"committed\"\n    /\\ UNCHANGED step1\n\nExecStep2Fail ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"init\"\n    /\\ step2' = \"failed\"\n    /\\ UNCHANGED <<step1, saga>>\n\nCompensateStep1 ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"failed\"\n    /\\ step1' = \"compensated\"\n    /\\ saga' = \"aborted\"\n    /\\ UNCHANGED step2\n\nNext ==\n    \\/ ExecStep1\n    \\/ ExecStep2OK\n    \\/ ExecStep2Fail\n    \\/ CompensateStep1\n    \\/ UNCHANGED vars\n\nSpec == Init /\\ [][Next]_vars\n\n====\n"
+  "prompt_sha256": "ca6ad0c99afbc7295e5482c173ec4d9000b61325de9786a8292658308efc362b",
+  "stdout_sha256": "02ad101de19d1f45093353223dea1d2c9d2ea7a47af2851deab2409134022850",
+  "raw_text_sha256": "75cda768d04c36352bb1b2f589245a705245da3f02a702abfa106430e65c86af",
+  "raw_text": "---- MODULE SagaCompensate2 ----\n\nVARIABLES step1, step2, saga\n\nvars == <<step1, step2, saga>>\n\nTypeOK ==\n    /\\ step1 \\in {\"init\", \"done\", \"compensated\"}\n    /\\ step2 \\in {\"init\", \"done\", \"failed\"}\n    /\\ saga \\in {\"running\", \"committed\", \"aborted\"}\n\nSagaConsistency ==\n    /\\ (saga = \"committed\" => (step1 = \"done\" /\\ step2 = \"done\"))\n    /\\ (saga = \"aborted\" => (step1 = \"compensated\" /\\ step2 = \"failed\"))\n\nInit ==\n    /\\ step1 = \"init\"\n    /\\ step2 = \"init\"\n    /\\ saga = \"running\"\n\nExecStep1 ==\n    /\\ step1 = \"init\"\n    /\\ saga = \"running\"\n    /\\ step1' = \"done\"\n    /\\ UNCHANGED <<step2, saga>>\n\nExecStep2OK ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"init\"\n    /\\ step2' = \"done\"\n    /\\ saga' = \"committed\"\n    /\\ UNCHANGED step1\n\nExecStep2Fail ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"init\"\n    /\\ step2' = \"failed\"\n    /\\ UNCHANGED <<step1, saga>>\n\nCompensateStep1 ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"failed\"\n    /\\ step1' = \"compensated\"\n    /\\ saga' = \"aborted\"\n    /\\ UNCHANGED step2\n\nTerminated ==\n    /\\ saga \\in {\"committed\", \"aborted\"}\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ ExecStep1\n    \\/ ExecStep2OK\n    \\/ ExecStep2Fail\n    \\/ CompensateStep1\n    \\/ Terminated\n\nSpec == Init /\\ [][Next]_vars\n\n====\n",
+  "extracted_tla": "---- MODULE SagaCompensate2 ----\n\nVARIABLES step1, step2, saga\n\nvars == <<step1, step2, saga>>\n\nTypeOK ==\n    /\\ step1 \\in {\"init\", \"done\", \"compensated\"}\n    /\\ step2 \\in {\"init\", \"done\", \"failed\"}\n    /\\ saga \\in {\"running\", \"committed\", \"aborted\"}\n\nSagaConsistency ==\n    /\\ (saga = \"committed\" => (step1 = \"done\" /\\ step2 = \"done\"))\n    /\\ (saga = \"aborted\" => (step1 = \"compensated\" /\\ step2 = \"failed\"))\n\nInit ==\n    /\\ step1 = \"init\"\n    /\\ step2 = \"init\"\n    /\\ saga = \"running\"\n\nExecStep1 ==\n    /\\ step1 = \"init\"\n    /\\ saga = \"running\"\n    /\\ step1' = \"done\"\n    /\\ UNCHANGED <<step2, saga>>\n\nExecStep2OK ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"init\"\n    /\\ step2' = \"done\"\n    /\\ saga' = \"committed\"\n    /\\ UNCHANGED step1\n\nExecStep2Fail ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"init\"\n    /\\ step2' = \"failed\"\n    /\\ UNCHANGED <<step1, saga>>\n\nCompensateStep1 ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"failed\"\n    /\\ step1' = \"compensated\"\n    /\\ saga' = \"aborted\"\n    /\\ UNCHANGED step2\n\nTerminated ==\n    /\\ saga \\in {\"committed\", \"aborted\"}\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ ExecStep1\n    \\/ ExecStep2OK\n    \\/ ExecStep2Fail\n    \\/ CompensateStep1\n    \\/ Terminated\n\nSpec == Init /\\ [][Next]_vars\n\n====\n"
 }

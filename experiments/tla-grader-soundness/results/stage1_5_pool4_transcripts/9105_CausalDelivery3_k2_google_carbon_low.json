@@ -2,7 +2,18 @@
   "spec_id": 9105,
   "module": "CausalDelivery3",
   "protocol_family": "causal_vector_gossip",
-  "timestamp_utc": "2026-12-05T12:13:43.799964+00:00",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 15.77
+    }
+  ],
+  "timestamp_utc": "2026-12-05T19:38:19.388437+00:00",
   "provider": "google",
   "slot": "google_carbon_low",
   "k_idx": 2,
@@ -22,17 +33,17 @@
     "agy.result(turns=1,steps=2)"
   ],
   "isolation_violations": [],
-  "wall_s": 14.21,
+  "wall_s": 15.77,
   "usage": {
-    "input_tokens": 26363,
-    "output_tokens": 364,
+    "input_tokens": 26358,
+    "output_tokens": 368,
     "thinking_tokens": 0,
     "cache_read_tokens": 0,
-    "total_tokens": 26727
+    "total_tokens": 26726
   },
   "prompt_sha256": "e54d4c82dd0a5883d98cd93c459228216b003ca3cc6e8adfbff162cfdbef4cd7",
-  "stdout_sha256": "d1a8ee25a13af46a2b396aa25cd0d70024e903fddcb6cacd53783ceadb05a796",
-  "raw_text_sha256": "70d0bcf45937b1154884a371bcdf98455fa81adb8212375a575cfe1a405f25c8",
-  "raw_text": "---- MODULE CausalDelivery3 ----\nEXTENDS Naturals\n\nCONSTANT Nodes\n\nVARIABLES sent, delivered\n\nvars == <<sent, delivered>>\n\nEvents == 1..3\n\nTypeOK ==\n    /\\ sent \\subseteq Events\n    /\\ delivered \\in [Nodes -> SUBSET Events]\n\nInit ==\n    /\\ sent = {}\n    /\\ delivered = [n \\in Nodes |-> {}]\n\nPublish(e) ==\n    /\\ e \\in Events\n    /\\ e \\notin sent\n    /\\ (e = 1 \\/ (e - 1) \\in sent)\n    /\\ sent' = sent \\cup {e}\n    /\\ UNCHANGED delivered\n\nDeliver(n, e) ==\n    /\\ n \\in Nodes\n    /\\ e \\in sent\n    /\\ e \\notin delivered[n]\n    /\\ (e = 1 \\/ (e - 1) \\in delivered[n])\n    /\\ delivered' = [delivered EXCEPT ![n] = @ \\cup {e}]\n    /\\ UNCHANGED sent\n\nIdle ==\n    /\\ \\A n \\in Nodes : delivered[n] = Events\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ \\E e \\in Events : Publish(e)\n    \\/ \\E n \\in Nodes, e \\in Events : Deliver(n, e)\n    \\/ Idle\n\nSpec == Init /\\ [][Next]_vars\n\nDeliveredSubsetSent ==\n    \\A n \\in Nodes : delivered[n] \\subseteq sent\n\nCausalClosed ==\n    \\A n \\in Nodes :\n        \\A e \\in delivered[n] :\n            e > 1 => (e - 1) \\in delivered[n]\n\n====\n",
-  "extracted_tla": "---- MODULE CausalDelivery3 ----\nEXTENDS Naturals\n\nCONSTANT Nodes\n\nVARIABLES sent, delivered\n\nvars == <<sent, delivered>>\n\nEvents == 1..3\n\nTypeOK ==\n    /\\ sent \\subseteq Events\n    /\\ delivered \\in [Nodes -> SUBSET Events]\n\nInit ==\n    /\\ sent = {}\n    /\\ delivered = [n \\in Nodes |-> {}]\n\nPublish(e) ==\n    /\\ e \\in Events\n    /\\ e \\notin sent\n    /\\ (e = 1 \\/ (e - 1) \\in sent)\n    /\\ sent' = sent \\cup {e}\n    /\\ UNCHANGED delivered\n\nDeliver(n, e) ==\n    /\\ n \\in Nodes\n    /\\ e \\in sent\n    /\\ e \\notin delivered[n]\n    /\\ (e = 1 \\/ (e - 1) \\in delivered[n])\n    /\\ delivered' = [delivered EXCEPT ![n] = @ \\cup {e}]\n    /\\ UNCHANGED sent\n\nIdle ==\n    /\\ \\A n \\in Nodes : delivered[n] = Events\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ \\E e \\in Events : Publish(e)\n    \\/ \\E n \\in Nodes, e \\in Events : Deliver(n, e)\n    \\/ Idle\n\nSpec == Init /\\ [][Next]_vars\n\nDeliveredSubsetSent ==\n    \\A n \\in Nodes : delivered[n] \\subseteq sent\n\nCausalClosed ==\n    \\A n \\in Nodes :\n        \\A e \\in delivered[n] :\n            e > 1 => (e - 1) \\in delivered[n]\n\n====\n"
+  "stdout_sha256": "786b460d311500c4ceafe7bdf3f277edccc9df3f944ca9243d7d2743d6664617",
+  "raw_text_sha256": "91005f2e02cea34ccb03e18ef1c19de48a9060b809c3c06579e0f13190911eee",
+  "raw_text": "---- MODULE CausalDelivery3 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Nodes\n\nVARIABLES sent, delivered\n\nvars == <<sent, delivered>>\n\nEvents == 1..3\n\nTypeOK ==\n    /\\ sent \\in SUBSET Events\n    /\\ delivered \\in [Nodes -> SUBSET Events]\n\nInit ==\n    /\\ sent = {}\n    /\\ delivered = [n \\in Nodes |-> {}]\n\nPublish(e) ==\n    /\\ e \\in Events\n    /\\ e \\notin sent\n    /\\ (e = 1 \\/ (e - 1) \\in sent)\n    /\\ sent' = sent \\cup {e}\n    /\\ UNCHANGED delivered\n\nDeliver(n, e) ==\n    /\\ n \\in Nodes\n    /\\ e \\in sent\n    /\\ e \\notin delivered[n]\n    /\\ (e = 1 \\/ (e - 1) \\in delivered[n])\n    /\\ delivered' = [delivered EXCEPT ![n] = @ \\cup {e}]\n    /\\ UNCHANGED sent\n\nIdle ==\n    /\\ \\A n \\in Nodes : delivered[n] = Events\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ \\E e \\in Events : Publish(e)\n    \\/ \\E n \\in Nodes, e \\in Events : Deliver(n, e)\n    \\/ Idle\n\nSpec ==\n    Init /\\ [][Next]_vars\n\nDeliveredSubsetSent ==\n    \\A n \\in Nodes : delivered[n] \\subseteq sent\n\nCausalClosed ==\n    \\A n \\in Nodes : \\A e \\in delivered[n] : e > 1 => (e - 1) \\in delivered[n]\n\n====\n",
+  "extracted_tla": "---- MODULE CausalDelivery3 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Nodes\n\nVARIABLES sent, delivered\n\nvars == <<sent, delivered>>\n\nEvents == 1..3\n\nTypeOK ==\n    /\\ sent \\in SUBSET Events\n    /\\ delivered \\in [Nodes -> SUBSET Events]\n\nInit ==\n    /\\ sent = {}\n    /\\ delivered = [n \\in Nodes |-> {}]\n\nPublish(e) ==\n    /\\ e \\in Events\n    /\\ e \\notin sent\n    /\\ (e = 1 \\/ (e - 1) \\in sent)\n    /\\ sent' = sent \\cup {e}\n    /\\ UNCHANGED delivered\n\nDeliver(n, e) ==\n    /\\ n \\in Nodes\n    /\\ e \\in sent\n    /\\ e \\notin delivered[n]\n    /\\ (e = 1 \\/ (e - 1) \\in delivered[n])\n    /\\ delivered' = [delivered EXCEPT ![n] = @ \\cup {e}]\n    /\\ UNCHANGED sent\n\nIdle ==\n    /\\ \\A n \\in Nodes : delivered[n] = Events\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ \\E e \\in Events : Publish(e)\n    \\/ \\E n \\in Nodes, e \\in Events : Deliver(n, e)\n    \\/ Idle\n\nSpec ==\n    Init /\\ [][Next]_vars\n\nDeliveredSubsetSent ==\n    \\A n \\in Nodes : delivered[n] \\subseteq sent\n\nCausalClosed ==\n    \\A n \\in Nodes : \\A e \\in delivered[n] : e > 1 => (e - 1) \\in delivered[n]\n\n====\n"
 }

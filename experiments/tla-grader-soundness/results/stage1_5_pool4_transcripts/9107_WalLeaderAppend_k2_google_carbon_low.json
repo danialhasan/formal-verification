@@ -2,7 +2,18 @@
   "spec_id": 9107,
   "module": "WalLeaderAppend",
   "protocol_family": "replicated_wal_leader",
-  "timestamp_utc": "2026-12-05T12:14:14.234481+00:00",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 14.8
+    }
+  ],
+  "timestamp_utc": "2026-12-05T19:38:49.837303+00:00",
   "provider": "google",
   "slot": "google_carbon_low",
   "k_idx": 2,
@@ -22,17 +33,17 @@
     "agy.result(turns=1,steps=2)"
   ],
   "isolation_violations": [],
-  "wall_s": 15.53,
+  "wall_s": 14.8,
   "usage": {
-    "input_tokens": 26312,
-    "output_tokens": 467,
+    "input_tokens": 26304,
+    "output_tokens": 440,
     "thinking_tokens": 0,
     "cache_read_tokens": 0,
-    "total_tokens": 26779
+    "total_tokens": 26744
   },
   "prompt_sha256": "fefa7751c4b32036fabd1063e23eda009aa13bc06c960d737fe24b6cb783df33",
-  "stdout_sha256": "90fd34e204d9cf1d4fafc085e33769757d73371d679b7c050e97c4451a031eb4",
-  "raw_text_sha256": "3d88063a6cd68f41a553be7ce8e8f67907ec2762ec0d1656307873f426bc428e",
-  "raw_text": "---- MODULE WalLeaderAppend ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Followers, MaxLog, Quorum\n\nASSUME /\\ IsFiniteSet(Followers)\n       /\\ MaxLog \\in Nat\n       /\\ Quorum \\in Nat\n\nVARIABLES leaderLen, followerLen, commitIdx\n\nvars == <<leaderLen, followerLen, commitIdx>>\n\nTypeOK ==\n    /\\ leaderLen \\in 0..MaxLog\n    /\\ followerLen \\in [Followers -> 0..MaxLog]\n    /\\ commitIdx \\in 0..MaxLog\n\nInit ==\n    /\\ leaderLen = 0\n    /\\ followerLen = [f \\in Followers |-> 0]\n    /\\ commitIdx = 0\n\nLeaderAppend ==\n    /\\ leaderLen < MaxLog\n    /\\ leaderLen' = leaderLen + 1\n    /\\ UNCHANGED <<followerLen, commitIdx>>\n\nReplicateStep(f) ==\n    /\\ followerLen[f] < leaderLen\n    /\\ followerLen' = [followerLen EXCEPT ![f] = @ + 1]\n    /\\ UNCHANGED <<leaderLen, commitIdx>>\n\nAdvanceCommit ==\n    /\\ commitIdx < leaderLen\n    /\\ Cardinality({f \\in Followers : followerLen[f] >= commitIdx + 1}) >= Quorum\n    /\\ commitIdx' = commitIdx + 1\n    /\\ UNCHANGED <<leaderLen, followerLen>>\n\nDoneStutter ==\n    /\\ commitIdx = MaxLog\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ LeaderAppend\n    \\/ \\E f \\in Followers : ReplicateStep(f)\n    \\/ AdvanceCommit\n    \\/ DoneStutter\n\nSpec == Init /\\ [][Next]_vars\n\nFollowerBoundedByLeader ==\n    \\A f \\in Followers : followerLen[f] <= leaderLen\n\nCommitReplicated ==\n    /\\ commitIdx <= leaderLen\n    /\\ (commitIdx > 0 =>\n        Cardinality({f \\in Followers : followerLen[f] >= commitIdx}) >= Quorum)\n    /\\ \\A idx \\in 1..commitIdx :\n        Cardinality({f \\in Followers : followerLen[f] >= idx}) >= Quorum\n\n====\n",
-  "extracted_tla": "---- MODULE WalLeaderAppend ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Followers, MaxLog, Quorum\n\nASSUME /\\ IsFiniteSet(Followers)\n       /\\ MaxLog \\in Nat\n       /\\ Quorum \\in Nat\n\nVARIABLES leaderLen, followerLen, commitIdx\n\nvars == <<leaderLen, followerLen, commitIdx>>\n\nTypeOK ==\n    /\\ leaderLen \\in 0..MaxLog\n    /\\ followerLen \\in [Followers -> 0..MaxLog]\n    /\\ commitIdx \\in 0..MaxLog\n\nInit ==\n    /\\ leaderLen = 0\n    /\\ followerLen = [f \\in Followers |-> 0]\n    /\\ commitIdx = 0\n\nLeaderAppend ==\n    /\\ leaderLen < MaxLog\n    /\\ leaderLen' = leaderLen + 1\n    /\\ UNCHANGED <<followerLen, commitIdx>>\n\nReplicateStep(f) ==\n    /\\ followerLen[f] < leaderLen\n    /\\ followerLen' = [followerLen EXCEPT ![f] = @ + 1]\n    /\\ UNCHANGED <<leaderLen, commitIdx>>\n\nAdvanceCommit ==\n    /\\ commitIdx < leaderLen\n    /\\ Cardinality({f \\in Followers : followerLen[f] >= commitIdx + 1}) >= Quorum\n    /\\ commitIdx' = commitIdx + 1\n    /\\ UNCHANGED <<leaderLen, followerLen>>\n\nDoneStutter ==\n    /\\ commitIdx = MaxLog\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ LeaderAppend\n    \\/ \\E f \\in Followers : ReplicateStep(f)\n    \\/ AdvanceCommit\n    \\/ DoneStutter\n\nSpec == Init /\\ [][Next]_vars\n\nFollowerBoundedByLeader ==\n    \\A f \\in Followers : followerLen[f] <= leaderLen\n\nCommitReplicated ==\n    /\\ commitIdx <= leaderLen\n    /\\ (commitIdx > 0 =>\n        Cardinality({f \\in Followers : followerLen[f] >= commitIdx}) >= Quorum)\n    /\\ \\A idx \\in 1..commitIdx :\n        Cardinality({f \\in Followers : followerLen[f] >= idx}) >= Quorum\n\n====\n"
+  "stdout_sha256": "d9d653e6fafdd1cf1145e2aaba3a367fae2a80865b785201ded62f936a2aa5fe",
+  "raw_text_sha256": "ed1d8c46335404789ee790ee4f22ab4ee8053120428f07a441b806f553054eeb",
+  "raw_text": "---- MODULE WalLeaderAppend ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Followers, MaxLog, Quorum\n\nASSUME MaxLog \\in Nat\nASSUME IsFiniteSet(Followers)\nASSUME Quorum \\in Nat /\\ Quorum <= Cardinality(Followers)\n\nVARIABLES leaderLen, followerLen, commitIdx\n\nvars == <<leaderLen, followerLen, commitIdx>>\n\nTypeOK ==\n    /\\ leaderLen \\in 0..MaxLog\n    /\\ followerLen \\in [Followers -> 0..MaxLog]\n    /\\ commitIdx \\in 0..MaxLog\n\nInit ==\n    /\\ leaderLen = 0\n    /\\ followerLen = [f \\in Followers |-> 0]\n    /\\ commitIdx = 0\n\nLeaderAppend ==\n    /\\ leaderLen < MaxLog\n    /\\ leaderLen' = leaderLen + 1\n    /\\ UNCHANGED <<followerLen, commitIdx>>\n\nReplicateStep(f) ==\n    /\\ followerLen[f] < leaderLen\n    /\\ followerLen' = [followerLen EXCEPT ![f] = @ + 1]\n    /\\ UNCHANGED <<leaderLen, commitIdx>>\n\nAdvanceCommit ==\n    /\\ commitIdx < leaderLen\n    /\\ Cardinality({f \\in Followers : followerLen[f] >= commitIdx + 1}) >= Quorum\n    /\\ commitIdx' = commitIdx + 1\n    /\\ UNCHANGED <<leaderLen, followerLen>>\n\nDoneStutter ==\n    /\\ commitIdx = MaxLog\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ LeaderAppend\n    \\/ \\E f \\in Followers : ReplicateStep(f)\n    \\/ AdvanceCommit\n    \\/ DoneStutter\n\nSpec == Init /\\ [][Next]_vars\n\nFollowerBoundedByLeader ==\n    \\A f \\in Followers : followerLen[f] <= leaderLen\n\nCommitReplicated ==\n    /\\ commitIdx <= leaderLen\n    /\\ (commitIdx > 0 => Cardinality({f \\in Followers : followerLen[f] >= commitIdx}) >= Quorum)\n\n====\n",
+  "extracted_tla": "---- MODULE WalLeaderAppend ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Followers, MaxLog, Quorum\n\nASSUME MaxLog \\in Nat\nASSUME IsFiniteSet(Followers)\nASSUME Quorum \\in Nat /\\ Quorum <= Cardinality(Followers)\n\nVARIABLES leaderLen, followerLen, commitIdx\n\nvars == <<leaderLen, followerLen, commitIdx>>\n\nTypeOK ==\n    /\\ leaderLen \\in 0..MaxLog\n    /\\ followerLen \\in [Followers -> 0..MaxLog]\n    /\\ commitIdx \\in 0..MaxLog\n\nInit ==\n    /\\ leaderLen = 0\n    /\\ followerLen = [f \\in Followers |-> 0]\n    /\\ commitIdx = 0\n\nLeaderAppend ==\n    /\\ leaderLen < MaxLog\n    /\\ leaderLen' = leaderLen + 1\n    /\\ UNCHANGED <<followerLen, commitIdx>>\n\nReplicateStep(f) ==\n    /\\ followerLen[f] < leaderLen\n    /\\ followerLen' = [followerLen EXCEPT ![f] = @ + 1]\n    /\\ UNCHANGED <<leaderLen, commitIdx>>\n\nAdvanceCommit ==\n    /\\ commitIdx < leaderLen\n    /\\ Cardinality({f \\in Followers : followerLen[f] >= commitIdx + 1}) >= Quorum\n    /\\ commitIdx' = commitIdx + 1\n    /\\ UNCHANGED <<leaderLen, followerLen>>\n\nDoneStutter ==\n    /\\ commitIdx = MaxLog\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ LeaderAppend\n    \\/ \\E f \\in Followers : ReplicateStep(f)\n    \\/ AdvanceCommit\n    \\/ DoneStutter\n\nSpec == Init /\\ [][Next]_vars\n\nFollowerBoundedByLeader ==\n    \\A f \\in Followers : followerLen[f] <= leaderLen\n\nCommitReplicated ==\n    /\\ commitIdx <= leaderLen\n    /\\ (commitIdx > 0 => Cardinality({f \\in Followers : followerLen[f] >= commitIdx}) >= Quorum)\n\n====\n"
 }
