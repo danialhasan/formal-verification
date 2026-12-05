@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-05T10:36:24.169964+00:00",
+  "timestamp_utc": "2026-12-05T10:50:43.668369+00:00",
   "experiment": "RT-05: Formal Grader Soundness & Mutation-Kill TLA+ RLVR (Stage 1)",
   "overall_stage1_decision": "V1_FROZEN_GRADER_REQUIRES_CALIBRATION_V2_BEFORE_STAGE2_RL",
   "gate_pass_map": {
@@ -40,47 +40,57 @@
         785
       ],
       "median_speedup_vs_java_tlc": 160.88,
-      "median_full_battery_speedup_vs_java_tlc": 62.02,
+      "median_full_battery_speedup_vs_java_tlc": 67.9,
       "full_battery_paired_timing_rows": [
         {
           "spec_id": 930,
           "module": "HourClock",
           "n_checks_in_battery": 2,
-          "fasttlc_battery_ms": 9.35,
-          "java_tlc_battery_ms": 808.4,
-          "full_battery_speedup": 86.46
+          "n_checks_parity_matched": 2,
+          "all_checks_outcome_parity": true,
+          "fasttlc_battery_ms": 8.5,
+          "java_tlc_battery_ms": 762.8,
+          "full_battery_speedup": 89.74
         },
         {
           "spec_id": 1002,
           "module": "Barrier",
           "n_checks_in_battery": 5,
-          "fasttlc_battery_ms": 27.75,
-          "java_tlc_battery_ms": 1721.03,
-          "full_battery_speedup": 62.02
+          "n_checks_parity_matched": 5,
+          "all_checks_outcome_parity": true,
+          "fasttlc_battery_ms": 28.8,
+          "java_tlc_battery_ms": 1646.77,
+          "full_battery_speedup": 57.18
         },
         {
           "spec_id": 1581,
           "module": "DiningPhilosophers",
           "n_checks_in_battery": 9,
-          "fasttlc_battery_ms": 49.65,
-          "java_tlc_battery_ms": 3360.82,
-          "full_battery_speedup": 67.69
+          "n_checks_parity_matched": 9,
+          "all_checks_outcome_parity": true,
+          "fasttlc_battery_ms": 51.26,
+          "java_tlc_battery_ms": 3480.34,
+          "full_battery_speedup": 67.9
         },
         {
           "spec_id": 1000,
           "module": "SimpleAllocator",
           "n_checks_in_battery": 5,
-          "fasttlc_battery_ms": 79.04,
-          "java_tlc_battery_ms": 3580.62,
-          "full_battery_speedup": 45.3
+          "n_checks_parity_matched": 5,
+          "all_checks_outcome_parity": true,
+          "fasttlc_battery_ms": 79.69,
+          "java_tlc_battery_ms": 3590.79,
+          "full_battery_speedup": 45.06
         },
         {
           "spec_id": 1100,
           "module": "Lock",
           "n_checks_in_battery": 8,
-          "fasttlc_battery_ms": 38.95,
-          "java_tlc_battery_ms": 1606.37,
-          "full_battery_speedup": 41.24
+          "n_checks_parity_matched": 8,
+          "all_checks_outcome_parity": true,
+          "fasttlc_battery_ms": 41.01,
+          "java_tlc_battery_ms": 2846.53,
+          "full_battery_speedup": 69.41
         }
       ],
       "calibration_gold_frr_by_arm": {
@@ -434,7 +444,8 @@
       },
       "ceiling_ms": 250.0,
       "single_check_parity_median_speedup_vs_java_tlc": 160.88,
-      "full_battery_paired_median_speedup_vs_java_tlc": 62.02,
+      "paired_base_plus_self_mutant_battery_median_speedup_vs_java_tlc": 67.9,
+      "full_battery_comparator_scope": "Paired base + grader_internal self-mutant battery timing across 5 Calibration specs with 100% check-by-check outcome parity (Arm C-ref trace conformance has no Java TLC equivalent).",
       "min_speedup_required": 20.0
     }
   },
@@ -1710,9 +1721,9 @@
   },
   "receipt_sha256_manifest": {
     "results/cold_instrument_audit.json": {
-      "bytes": 127282,
-      "sha256_prefix": "adabf3ae652152cf",
-      "sha256": "adabf3ae652152cf89ee82bb00b9687f9c17d7e09b8fc6f445f6005e475d1029"
+      "bytes": 127733,
+      "sha256_prefix": "dd1fc98ee94223a5",
+      "sha256": "dd1fc98ee94223a5a01914df8e8c48e46f7c338b2cdfeabcef914beba9250990"
     },
     "results/colab_gate12_parity_receipt.json": {
       "bytes": 80909,

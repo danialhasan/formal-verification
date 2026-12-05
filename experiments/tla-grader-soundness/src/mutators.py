@@ -42,11 +42,13 @@ class Mutant:
 
 
 def _replace_operator_body(tla: str, op: OperatorDef, new_body: str) -> str:
-    """Replace an operator's body in tla while preserving everything before `==` and after end_idx."""
+    """Replace an operator's body in tla while preserving everything before `==`, PlusCal markers, and after end_idx."""
     prefix = tla[: op.header_end_idx]
     suffix = tla[op.end_idx :]
+    old_span = tla[op.header_end_idx : op.end_idx]
+    end_trans = "\n\\* END TRANSLATION\n" if "END TRANSLATION" in old_span else ""
     sep = "\n  " if "\n" in new_body else " "
-    return f"{prefix}{sep}{new_body.strip()}\n\n{suffix.lstrip()}"
+    return f"{prefix}{sep}{new_body.strip()}\n{end_trans}\n{suffix.lstrip()}"
 
 
 def _is_primed_action(name: str, op: OperatorDef, skip_names: set[str]) -> bool:
@@ -63,22 +65,21 @@ def _find_action_operators(tla: str, cfg: CfgSpec, ops: dict[str, OperatorDef]) 
         skip.add(cfg.specification)
     if init_n:
         skip.add(init_n)
-    # Restrict actions strictly to operators transitively referenced by Next (excluding action invariants!)
+    # Restrict actions strictly to operators transitively referenced by Next (excluding action invariants & string literals!)
     next_reachable: set[str] = set()
     if next_n and next_n in ops:
         frontier = {next_n}
-        for _ in range(4):
+        while frontier:
             nxt_frontier: set[str] = set()
             for fname in frontier:
                 fop = ops.get(fname)
                 if fop is None:
                     continue
-                for tok in re.findall(r"\b([A-Za-z_][A-Za-z0-9_]*)\b", mask_comments(fop.body)):
+                clean_body = re.sub(r'"[^"\\]*(?:\\.[^"\\]*)*"', '""', mask_comments(fop.body))
+                for tok in re.findall(r"\b([A-Za-z_][A-Za-z0-9_]*)\b", clean_body):
                     if tok in ops and tok != next_n and tok not in next_reachable and tok not in skip:
                         next_reachable.add(tok)
                         nxt_frontier.add(tok)
-            if not nxt_frontier:
-                break
             frontier = nxt_frontier
     if next_reachable:
         actions = [ops[name] for name in next_reachable if _is_primed_action(name, ops[name], skip)]
@@ -675,7 +676,7 @@ def generate_positive_refactors(tla_text: str, cfg_text: str, spec_id: int) -> l
         inv_op = ops.get(inv_name)
         if inv_op is None:
             continue
-        m = re.search(r"\\A\s+([a-z][A-Za-z0-9_]*)\s*\\in\s*([^:\n]+):([^\n]+)", inv_op.body)
+        m = re.search(r'\\A\s+([a-z][A-Za-z0-9_]*)\s*\\in\s*((?:[^:"\n]|"[^"\\]*(?:\\.[^"\\]*)*")+):([^\n]+)', inv_op.body)
         if m:
             var = m.group(1)
             fresh = f"__alpha_{var}"

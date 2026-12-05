@@ -144,6 +144,8 @@ def verify_all(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[str]:
     if len(fb_rows) < 5:
         errors.append(f"Cold Audit full_battery_paired_timing_rows incomplete: {len(fb_rows)} < 5")
     else:
+        if not all(r.get("all_checks_outcome_parity") is True for r in fb_rows):
+            errors.append("Cold Audit full_battery_paired_timing_rows must verify all_checks_outcome_parity == True on every row")
         recomp_fb = round(statistics.median([r["full_battery_speedup"] for r in fb_rows]), 2)
         if recomp_fb != cold["parity_summary"].get("median_full_battery_speedup_vs_java_tlc"):
             errors.append(f"Cold Audit full-battery median speedup drift: raw={recomp_fb} vs receipt={cold['parity_summary'].get('median_full_battery_speedup_vs_java_tlc')}")
@@ -321,7 +323,7 @@ def verify_all(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[str]:
     g6 = summary["kill_switches"]["S1_G6_verifier_speed"]
     if (
         g6.get("single_check_parity_median_speedup_vs_java_tlc", 0.0) < 20.0
-        or (g6.get("full_battery_paired_median_speedup_vs_java_tlc") or 0.0) < 20.0
+        or (g6.get("paired_base_plus_self_mutant_battery_median_speedup_vs_java_tlc") or 0.0) < 20.0
         or g6.get("pool3c_median_wall_ms_all_arms") is None
     ):
         errors.append("S1-G6 missing Pool 3c medians or >=20x single-check/full-battery speedup verification")
@@ -343,7 +345,7 @@ def verify_all(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[str]:
             f"{summary['pool2_blind_audit_summary']['deduplicated_n28']['astra_precision'] * 100:.2f}%",
             f"{summary['pool2_blind_audit_summary']['deduplicated_n28']['fable_precision'] * 100:.2f}%",
             f"{g6['single_check_parity_median_speedup_vs_java_tlc']:.2f}x",
-            f"{g6['full_battery_paired_median_speedup_vs_java_tlc']:.2f}x",
+            f"{g6['paired_base_plus_self_mutant_battery_median_speedup_vs_java_tlc']:.2f}x",
             "0.0078",
             "2559.61",
         ]

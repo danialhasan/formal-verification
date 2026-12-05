@@ -359,7 +359,8 @@ def run_cold_audit(
                     speedups.append(t_blk["wall_ms"] / f_blk["wall_ms"])
     median_speedup = round(statistics.median(speedups), 2) if speedups else 0.0
 
-    # Paired full-battery Arm C-self timing (fasttlc 0.6.0 vs frozen Java TLC) across 5 canonical Calibration specs (R4 S1-G6)
+    # Paired base + grader_internal self-mutant battery timing (fasttlc 0.6.0 vs frozen Java TLC) across 5 canonical Calibration specs (R4, #80)
+    # Note: Arm C-ref trace conformance (`fasttlc conform`) has no Java TLC equivalent, so this directly times the full Arm C-self battery.
     from src.mutators import generate_grader_internal_mutants
     battery_bench_specs = [
         (930, "HourClock", "930_HourClock.tla", "930_HourClock.cfg"),
@@ -370,27 +371,47 @@ def run_cold_audit(
     ]
     full_battery_rows: list[dict[str, Any]] = []
     for b_sid, b_mod, b_tla_f, b_cfg_f in battery_bench_specs:
+        b_meta = spec_by_id[b_sid]
         b_tla = (gold_dir / b_tla_f).read_text(encoding="utf-8", errors="replace")
         b_cfg = (gold_dir / b_cfg_f).read_text(encoding="utf-8", errors="replace")
+        b_sibs, _ = resolver.resolve_siblings(b_tla, b_mod, source_repo=b_meta["source_repo"], source_path=b_meta["source_path"])
+        # Stage bundled non-standard library modules (e.g. TLAPS.tla) for BOTH fasttlc and Java TLC parity
+        if bundled_lib_dir and Path(bundled_lib_dir).is_dir():
+            for ref_m in resolver._referenced_modules(b_tla, b_mod):
+                cand_lib = Path(bundled_lib_dir) / f"{ref_m}.tla"
+                if cand_lib.exists() and ref_m not in b_sibs:
+                    b_sibs[ref_m] = cand_lib
         b_muts = generate_grader_internal_mutants(b_tla, b_cfg)
+
         t_f0 = time.perf_counter()
-        run_fasttlc(b_tla, b_cfg, b_mod, fasttlc_bin=fasttlc_bin, timeout_s=10.0)
+        f_results = [run_fasttlc(b_tla, b_cfg, b_mod, fasttlc_bin=fasttlc_bin, timeout_s=10.0, siblings=b_sibs)]
         for bm in b_muts:
-            run_fasttlc(bm.tla_text, bm.cfg_text, b_mod, fasttlc_bin=fasttlc_bin, timeout_s=5.0)
+            f_results.append(run_fasttlc(bm.tla_text, bm.cfg_text, b_mod, fasttlc_bin=fasttlc_bin, timeout_s=5.0, siblings=b_sibs))
         f_ms = round((time.perf_counter() - t_f0) * 1000.0, 2)
 
         t_j0 = time.perf_counter()
-        jr_base = run_java_tlc(b_tla, b_cfg, b_mod, tlc_cmd=tlc_cmd, timeout_s=20.0)
-        if jr_base.exit_code == -98 or jr_base.timed_out:
+        j_results = [run_java_tlc(b_tla, b_cfg, b_mod, tlc_cmd=tlc_cmd, timeout_s=20.0, siblings=b_sibs)]
+        if j_results[0].exit_code == -98 or j_results[0].timed_out:
             continue
         for bm in b_muts:
-            run_java_tlc(bm.tla_text, bm.cfg_text, b_mod, tlc_cmd=tlc_cmd, timeout_s=15.0)
+            j_results.append(run_java_tlc(bm.tla_text, bm.cfg_text, b_mod, tlc_cmd=tlc_cmd, timeout_s=15.0, siblings=b_sibs))
         j_ms = round((time.perf_counter() - t_j0) * 1000.0, 2)
+
+        parity_matches = 0
+        for fr_i, jr_i in zip(f_results, j_results):
+            if fr_i.exit_code == jr_i.exit_code and fr_i.status == jr_i.status:
+                if fr_i.status != "ok" or fr_i.distinct == jr_i.distinct:
+                    parity_matches += 1
+        all_parity_ok = parity_matches == len(f_results)
+        assert all_parity_ok, f"Paired full-battery parity mismatch on {b_sid}_{b_mod}: {parity_matches}/{len(f_results)}"
+
         sp_x = round(j_ms / max(f_ms, 0.01), 2)
         full_battery_rows.append({
             "spec_id": b_sid,
             "module": b_mod,
-            "n_checks_in_battery": 1 + len(b_muts),
+            "n_checks_in_battery": len(f_results),
+            "n_checks_parity_matched": parity_matches,
+            "all_checks_outcome_parity": all_parity_ok,
             "fasttlc_battery_ms": f_ms,
             "java_tlc_battery_ms": j_ms,
             "full_battery_speedup": sp_x,
@@ -404,6 +425,7 @@ def run_cold_audit(
     # Overall Cold Audit verdict
     gates = {
         "gate1_exact_parity_zero_unexpected_mismatches": len(parity_mismatches) == 0 and parity_checked >= 100,
+        "gate1_paired_full_battery_outcome_parity": len(full_battery_rows) == 5 and all(r["all_checks_outcome_parity"] for r in full_battery_rows),
         "gate2_trivial_fixtures_reproduced": len(trivial_fixture_ids) > 0,
         "gate3_calibration_gold_frr_zero_c_self": cal_gold_frr_self == 0.0 and len(eval_cal_gold) >= 15,
         "gate3_calibration_gold_frr_zero_c_ref": cal_gold_frr_ref == 0.0 and len(eval_cal_gold) >= 15,

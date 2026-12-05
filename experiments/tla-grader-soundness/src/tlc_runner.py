@@ -309,10 +309,10 @@ def run_java_tlc(
             status = "ok"
         elif proc.returncode == 11 or "Deadlock reached" in combined:
             status = "deadlock"
-        elif proc.returncode == 12 or inv_m is not None or "Action property" in combined:
-            status = "invariant"
         elif proc.returncode == 13 or "Temporal properties were violated" in combined:
             status = "liveness"
+        elif proc.returncode == 12 or inv_m is not None or "Action property" in combined:
+            status = "invariant"
         elif proc.returncode == 10 or "Assumption" in combined and "is false" in combined:
             status = "assumption"
         elif proc.returncode == 150 or "Parsing or semantic analysis failed" in combined:

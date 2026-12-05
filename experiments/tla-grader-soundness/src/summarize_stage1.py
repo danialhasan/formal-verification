@@ -327,7 +327,8 @@ def build_stage1_summary(results_dir: Path = RESULTS_DIR) -> dict[str, Any]:
             "pool3c_median_wall_ms_all_arms": p3c["summary"]["median_wall_ms"] if p3c else None,
             "ceiling_ms": 250.0,
             "single_check_parity_median_speedup_vs_java_tlc": med_speedup,
-            "full_battery_paired_median_speedup_vs_java_tlc": med_full_battery_speedup,
+            "paired_base_plus_self_mutant_battery_median_speedup_vs_java_tlc": med_full_battery_speedup,
+            "full_battery_comparator_scope": "Paired base + grader_internal self-mutant battery timing across 5 Calibration specs with 100% check-by-check outcome parity (Arm C-ref trace conformance has no Java TLC equivalent).",
             "min_speedup_required": 20.0,
         },
     }
