@@ -1254,12 +1254,19 @@ def _build_namespaced_block(
     visited: set[str] = set()
     all_tokens: set[str] = set()
 
+    target_set = set(target_names)
+
     def _dfs(name: str) -> None:
         if name in visited or name in visiting or name not in op_lookup or name in skip_ops:
             return
-        visiting.add(name)
         _, op = op_lookup[name]
-        b_nostr = re.sub(r'"[^"\\]*(?:\\.[^"\\]*)*"', '""', mask_comments(op.body))
+        b_clean = mask_comments(op.body).strip()
+        # Preserve `.cfg`-overridden model-value symbols defined via unbounded `CHOOSE x : ...`
+        # (e.g., `Faded == CHOOSE c : c \notin Color`, overridden by `.cfg` CONSTANT bindings)
+        if name not in target_set and re.match(r"^CHOOSE\s+[A-Za-z_]\w*\s*:", b_clean):
+            return
+        visiting.add(name)
+        b_nostr = re.sub(r'"[^"\\]*(?:\\.[^"\\]*)*"', '""', b_clean)
         params = set(re.findall(r"[A-Za-z_]\w*", op.params or ""))
         for m_tok in re.finditer(r"(?<!\.)(?<!!)\b([A-Za-z_][A-Za-z0-9_]*)\b", b_nostr):
             tok = m_tok.group(1)
