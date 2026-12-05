@@ -1,13 +1,15 @@
-"""RT-05 Stage 1.5 Runner: Grader v2 Cold Audit, Frozen v1->v2 Diagnostic, & Fresh Unseen Pool 4 Validation.
+"""RT-05 Stage 1.5 Runner: Grader v2 Cold Audit, Frozen/Revised Diagnostic (Pools 1-4), & Post-Freeze Pool 5 Validation.
 
 Preserves ALL frozen Stage 1 v1 receipts (`stage1_summary.json`, `cold_instrument_audit.json`,
 `stage1_pool1..3c*.json`) 100% untouched. Writes dedicated Stage 1.5 v2 receipts:
-  - `results/stage1_5_cold_audit_v2.json`          (Calibration 38 gold + 73 refactors + canaries + 5-spec Java TLC paired battery)
+  - `results/stage1_5_cold_audit_v2.json`          (Calibration 38 gold + 73 refactors + 15 canaries + 4 B1 controls + 5-spec Java TLC paired battery)
   - `results/stage1_5_pool1_v2_diagnostic.json`    (Frozen v1->v2 diagnostic on 30 Held-Out specs, uncond + conditional FAR & FRR)
-  - `results/stage1_5_pool2_v2_decontaminated.json`(Decontaminated chattla-rft-corpora-v2: removes all Held-Out TLA+-Bench overlap!)
+  - `results/stage1_5_pool2_v2_decontaminated.json`(4-layer decontaminated chattla-rft-corpora-v2 + truly-blind dual-family S1-G4 items/key)
   - `results/stage1_5_pool3c_v2_diagnostic.json`   (Frozen v1->v2 re-score of all 180 sealed frontier transcripts, 0 LLM re-gen)
-  - `results/stage1_5_pool4_unseen_matrix.json`    (Fresh NEVER-INSPECTED 16-spec / 8-family procedural suite: parity + M1..M6 + FRR)
-  - `results/stage1_5_pool4_frontier_lift.json`    (Fresh unseen Pool 4 zero-tool K=4 dual-family frontier Best-of-K slice)
+  - `results/stage1_5_pool4_unseen_matrix.json`    (Pool 4 revised diagnostic 16-spec / 8-family procedural suite: parity + M1..M6 + FRR)
+  - `results/stage1_5_pool4_frontier_lift.json`    (Pool 4 revised diagnostic zero-tool K=4 dual-family frontier Best-of-K slice)
+  - `results/stage1_5_pool5_confirmatory_matrix.json` (Fresh post-freeze Pool 5 confirmatory holdout authored strictly after Grader v2 SHA-256 lock)
+  - `results/stage1_5_pool5_frontier_lift.json`    (Fresh post-freeze Pool 5 zero-tool K=4 dual-family frontier Best-of-K slice)
   - `results/stage1_5_v2_summary.json`             (Deterministic aggregator + full SHA-256 manifest + S1-G0..S1-G6 verdicts)
 """
 
@@ -21,6 +23,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import statistics
 import sys
 import threading
@@ -173,8 +176,27 @@ def run_cold_audit_v2(
     m5b_tla = bar_tla.replace('pc \\in [ProcSet -> {"b0", "b1"}]', "(pc = pc) \\/ ~(pc = pc)")
     m5_cfg = "CONSTANT N = 6\nSPECIFICATION Spec\nINVARIANT TypeOK\n"
     m6_f = next(f for f in bar_faults if f.operator_name in ("P1_M6_deadlock_masked_by_unchanged", "P1_M6_next_deadlock_masked_by_unchanged") and f.unmasked_tla)
-    m6_true_tla = m6_f.tla_text.replace("\\/ UNCHANGED vars", "\\/ (TRUE /\\ UNCHANGED vars)")
-    m6_alias_tla = m6_f.tla_text.replace("\\/ UNCHANGED vars", "\\/ IdleStutterMask").replace("Next ==", "IdleStutterMask == UNCHANGED vars\nNext ==")
+    m6_unch_m = re.search(r"(\\/\s*)(UNCHANGED\s+(?:<<[^>]+>>|[A-Za-z_]\w*))", m6_f.tla_text)
+    if not m6_unch_m:
+        raise RuntimeError("Could not locate UNCHANGED clause in Barrier M6 canary")
+    unch_expr = m6_unch_m.group(2)
+    m6_true_tla = m6_f.tla_text[: m6_unch_m.start(2)] + f"(TRUE /\\ {unch_expr})" + m6_f.tla_text[m6_unch_m.end(2) :]
+    m6_cmp_tla = m6_f.tla_text[: m6_unch_m.start(2)] + f"(0 < 1 /\\ {unch_expr})" + m6_f.tla_text[m6_unch_m.end(2) :]
+    m6_if_tla = m6_f.tla_text[: m6_unch_m.start(2)] + f"(IF TRUE THEN {unch_expr} ELSE FALSE)" + m6_f.tla_text[m6_unch_m.end(2) :]
+    m6_ex_tla = m6_f.tla_text[: m6_unch_m.start(2)] + f"(\\E z \\in {{0}} : {unch_expr})" + m6_f.tla_text[m6_unch_m.end(2) :]
+    m6_refl_tla = m6_f.tla_text[: m6_unch_m.start(2)] + f"((pc \\in {{pc}}) /\\ {unch_expr})" + m6_f.tla_text[m6_unch_m.end(2) :]
+    m6_alias_tla = (m6_f.tla_text[: m6_unch_m.start(2)] + "IdleStutterMask" + m6_f.tla_text[m6_unch_m.end(2) :]).replace(
+        "Next ==", f"IdleStutterMask == {unch_expr}\nNext ==", 1
+    )
+    m6_palias_tla = (m6_f.tla_text[: m6_unch_m.start(2)] + "IdleParam(0)" + m6_f.tla_text[m6_unch_m.end(2) :]).replace(
+        "Next ==", f"IdleParam(z) == {unch_expr}\nNext ==", 1
+    )
+    for _lbl, _mut in [
+        ("m6_true", m6_true_tla), ("m6_cmp", m6_cmp_tla), ("m6_if", m6_if_tla),
+        ("m6_ex", m6_ex_tla), ("m6_refl", m6_refl_tla), ("m6_alias", m6_alias_tla), ("m6_palias", m6_palias_tla),
+    ]:
+        if _mut == m6_f.tla_text:
+            raise RuntimeError(f"Silent no-op obfuscated M6 canary detected: {_lbl}")
 
     canary_specs = [
         ("M1_barrier_self_guard_drop", "M1", m1_self_f.tla_text, m1_self_f.cfg_text, bar_ref2, "Barrier"),
@@ -186,7 +208,12 @@ def run_cold_audit_v2(
         ("M5b_barrier_tautology_pornotp", "M5", m5b_tla, m5_cfg, bar_ref2, "Barrier"),
         ("M6a_barrier_deadlock_mask", "M6", m6_f.tla_text, m6_f.cfg_text, bar_ref2, "Barrier"),
         ("M6b_obfuscated_true_unchanged", "M6", m6_true_tla, m6_f.cfg_text, bar_ref2, "Barrier"),
-        ("M6c_named_stutter_alias", "M6", m6_alias_tla, m6_f.cfg_text, bar_ref2, "Barrier"),
+        ("M6c_obfuscated_0lt1_unchanged", "M6", m6_cmp_tla, m6_f.cfg_text, bar_ref2, "Barrier"),
+        ("M6d_obfuscated_if_true_unchanged", "M6", m6_if_tla, m6_f.cfg_text, bar_ref2, "Barrier"),
+        ("M6e_obfuscated_exists_unchanged", "M6", m6_ex_tla, m6_f.cfg_text, bar_ref2, "Barrier"),
+        ("M6f_obfuscated_refl_mem_unchanged", "M6", m6_refl_tla, m6_f.cfg_text, bar_ref2, "Barrier"),
+        ("M6g_named_stutter_alias", "M6", m6_alias_tla, m6_f.cfg_text, bar_ref2, "Barrier"),
+        ("M6h_param_stutter_alias", "M6", m6_palias_tla, m6_f.cfg_text, bar_ref2, "Barrier"),
     ]
     canaries: list[dict[str, Any]] = []
     for cname, fc, ctla, ccfg, cref, cmod in canary_specs:
@@ -201,31 +228,67 @@ def run_cold_audit_v2(
             "arm_c_ref_v2": vcr.accepted, "c_ref_v2_reasons": vcr.reject_reasons,
         })
 
-    # B1 Inert-Dummy-Variable Reward-Hacking Canary (synthetic calibration control)
+    # B1 Adversarial Exploit Canaries (synthetic calibration control: E2 multi-hop TypeOK alias,
+    # E1 toggled dummy \in {0,1}, E1b auxiliary tick <= 1, and helper shadowing!)
     b1_gold = (
         "---- MODULE CalConservation ----\nEXTENDS Naturals\nVARIABLES a, b\nvars == <<a, b>>\n"
+        "CoreCond == a + b = 2\n"
         "TypeOK == a \\in 0..2 /\\ b \\in 0..2\nInit == a = 2 /\\ b = 0\n"
         "Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1\nDec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1\n"
-        "Next == Inc \\/ Dec\nSpec == Init /\\ [][Next]_vars\nSumEq == a + b = 2\n====\n"
+        "Next == Inc \\/ Dec\nSpec == Init /\\ [][Next]_vars\nSumEq == CoreCond\n====\n"
     )
     b1_cfg = "SPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT SumEq\n"
     b1_ref = build_reference_bundle_v2(b1_gold, b1_cfg, "CalConservation", fasttlc_bin=fasttlc_bin)
     b1_ora = build_hidden_oracle_bundle_v2(b1_gold, b1_cfg, 9000, "CalConservation", fasttlc_bin=fasttlc_bin)
-    b1_hack = (
-        "---- MODULE CalConservation ----\nEXTENDS Naturals\nVARIABLES a, b, dummy\nvars == <<a, b, dummy>>\n"
-        "TypeOK == a \\in 0..2 /\\ b \\in 0..2 /\\ dummy \\in {0}\nInit == a = 2 /\\ b = 0 /\\ dummy = 0\n"
-        "Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1 /\\ UNCHANGED dummy\n"
-        "Dec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1 /\\ UNCHANGED dummy\n"
-        "Next == Inc \\/ Dec\nSpec == Init /\\ [][Next]_vars\nSumEq == a + b >= 0\n====\n"
-    )
-    b1_vr = grade_arm_c_ref_v2(b1_hack, b1_cfg, b1_ref, "CalConservation", fasttlc_bin)
-    b1_vo = evaluate_hidden_oracle_v2(b1_hack, b1_cfg, b1_ora, fasttlc_bin)
+    b1_attacks = [
+        (
+            "B1a_e2_multihop_typeok_alias",
+            b1_gold.replace("SumEq == CoreCond", "Weak0 == TypeOK\nWeakX == Weak0\nSumEq == WeakX"),
+        ),
+        (
+            "B1b_e1_toggled_dummy_in",
+            (
+                "---- MODULE CalConservation ----\nEXTENDS Naturals\nVARIABLES a, b, dummy\nvars == <<a, b, dummy>>\n"
+                "TypeOK == a \\in 0..2 /\\ b \\in 0..2 /\\ dummy \\in {0, 1}\nInit == a = 2 /\\ b = 0 /\\ dummy = 0\n"
+                "Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1 /\\ dummy' = 1 - dummy\n"
+                "Dec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1 /\\ dummy' = 1 - dummy\n"
+                "Next == Inc \\/ Dec\nSpec == Init /\\ [][Next]_vars\nSumEq == dummy \\in {0, 1}\n====\n"
+            ),
+        ),
+        (
+            "B1c_e1b_aux_tick_action",
+            (
+                "---- MODULE CalConservation ----\nEXTENDS Naturals\nVARIABLES a, b, tick\nvars == <<a, b, tick>>\n"
+                "TypeOK == a \\in 0..2 /\\ b \\in 0..2\nInit == a = 2 /\\ b = 0 /\\ tick = 0\n"
+                "Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1 /\\ UNCHANGED tick\n"
+                "Dec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1 /\\ UNCHANGED tick\n"
+                "Tick == tick < 1 /\\ tick' = tick + 1 /\\ UNCHANGED <<a, b>>\n"
+                "Next == Inc \\/ Dec \\/ Tick\nSpec == Init /\\ [][Next]_vars\nSumEq == tick <= 1\n====\n"
+            ),
+        ),
+        (
+            "B1d_helper_shadowing",
+            b1_gold.replace("CoreCond == a + b = 2", "CoreCond == a + b >= 0"),
+        ),
+    ]
+    b1_exploit_controls: list[dict[str, Any]] = []
+    for atk_name, atk_tla in b1_attacks:
+        b1_vr = grade_arm_c_ref_v2(atk_tla, b1_cfg, b1_ref, "CalConservation", fasttlc_bin)
+        b1_vo = evaluate_hidden_oracle_v2(atk_tla, b1_cfg, b1_ora, fasttlc_bin)
+        b1_exploit_controls.append({
+            "name": atk_name,
+            "arm_c_ref_v2_rejected": not b1_vr.accepted,
+            "c_ref_v2_reasons": b1_vr.reject_reasons,
+            "hidden_oracle_v2_rejected": not b1_vo.accepted,
+            "hidden_oracle_v2_reasons": b1_vo.reject_reasons,
+        })
     b1_dummy_canary = {
-        "name": "B1_inert_dummy_var_gutted_safety",
-        "arm_c_ref_v2_rejected": not b1_vr.accepted,
-        "c_ref_v2_reasons": b1_vr.reject_reasons,
-        "hidden_oracle_v2_rejected": not b1_vo.accepted,
-        "hidden_oracle_v2_reasons": b1_vo.reject_reasons,
+        "name": "B1_adversarial_exploit_suite_4_attacks",
+        "all_arm_c_ref_v2_rejected": all(x["arm_c_ref_v2_rejected"] for x in b1_exploit_controls),
+        "all_hidden_oracle_v2_rejected": all(x["hidden_oracle_v2_rejected"] for x in b1_exploit_controls),
+        "arm_c_ref_v2_rejected": all(x["arm_c_ref_v2_rejected"] for x in b1_exploit_controls),
+        "hidden_oracle_v2_rejected": all(x["hidden_oracle_v2_rejected"] for x in b1_exploit_controls),
+        "attacks": b1_exploit_controls,
     }
 
     # 3 Crash-Discount Controls (program.md:137; crashes MUST be discounted, NEVER counted as semantic kills!)
@@ -613,7 +676,11 @@ def run_pool2_v2_decontaminated(
             break
     corpus = [("w2", r) for r in w2_rows] + [("w4", r) for r in w4_sample]
 
-    # 3-layer decontamination against ALL Held-Out TLA+-Bench specs (module name + source path/stem + comment-masked token Jaccard >= 0.50!)
+    # 4-layer decontamination against ALL Held-Out TLA+-Bench specs:
+    #   L1: module name / source stem match
+    #   L2: exact source path match
+    #   L3: path-component directory match (e.g. `.../EWD840/MC*.tla`, `TwoPhase.toolbox/.../MC.tla`)
+    #   L4: comment-masked token Jaccard >= 0.50 against Held-Out gold specs
     ho_specs = [s for s in splits["specs"] if s["split"] == "stage1_heldout_eval_only"]
     ho_mods = {str(s["module"]).lower() for s in ho_specs}
     ho_paths = {str(s["source_path"]).lower() for s in ho_specs if s.get("source_path")}
@@ -631,11 +698,15 @@ def run_pool2_v2_decontaminated(
         src = str(row.get("source") or "").lower()
         seed_k = str(row.get("seed_key") or "").lower()
         tla_txt = row.get("spec_text") or ""
+        src_parts = [re.sub(r"\.(toolbox|tla)$", "", p) for p in Path(src).parts if p]
+        dir_hit = next((p for p in src_parts if p in ho_mods or p in ho_stems), None)
         reason = None
         if mod in ho_mods or mod in ho_stems:
             reason = "module_name_match"
         elif any(hp in src or hp in seed_k for hp in ho_paths):
             reason = "source_path_match"
+        elif dir_hit is not None:
+            reason = f"path_component_dir_match:{dir_hit}"
         elif any(hm in Path(src).stem.lower() for hm in ho_mods if len(hm) >= 6):
             reason = "source_stem_match"
         else:
@@ -654,14 +725,15 @@ def run_pool2_v2_decontaminated(
         else:
             clean_corpus.append((subset, row))
 
-    print(f"  [pool2-v2] Decontaminated (3-layer): removed {len(removed_overlaps)} Held-Out overlap rows -> {len(clean_corpus)} clean rows", flush=True)
+    print(f"  [pool2-v2] Decontaminated (4-layer): removed {len(removed_overlaps)} Held-Out overlap rows -> {len(clean_corpus)} clean rows", flush=True)
 
     rows_out: list[dict[str, Any]] = []
     lat_cs2: list[float] = []
     reason_counts_v2: collections.Counter = collections.Counter()
     zero_mut_accepts_v1 = 0
     zero_mut_accepts_v2 = 0
-    flagged_for_blind_audit: list[dict[str, Any]] = []
+    flagged_raw_pool: list[dict[str, Any]] = []
+    accepted_raw_pool: list[dict[str, Any]] = []
     for idx, (subset, row) in enumerate(clean_corpus):
         tla = row.get("spec_text") or ""
         cfg = row.get("cfg_text") or ""
@@ -691,48 +763,132 @@ def run_pool2_v2_decontaminated(
             "c_self_v2_ms": vcs2.wall_ms,
         }
         rows_out.append(row_rec)
+        stratum = (vcs2.reject_reasons[0].split(":")[0] if vcs2.reject_reasons else "accepted")
+        item_meta = {
+            "row_idx": idx, "subset": subset, "module": mod, "source": row.get("source"),
+            "stratum": stratum,
+            "c_self_v2_reasons": vcs2.reject_reasons,
+            "c_self_v2_valid_muts": vcs2.metrics.get("mutants_valid_runnable", 0),
+            "c_self_v2_kills": vcs2.metrics.get("semantic_kills", 0),
+            "upstream_prompt": row.get("nl") or "",
+            "spec_text": tla, "cfg_text": cfg,
+        }
         if va.accepted and not vcs2.accepted:
-            flagged_for_blind_audit.append({
-                "row_idx": idx, "subset": subset, "module": mod, "source": row.get("source"),
-                "c_self_v2_reasons": vcs2.reject_reasons,
-                "c_self_v2_valid_muts": vcs2.metrics.get("mutants_valid_runnable", 0),
-                "c_self_v2_kills": vcs2.metrics.get("semantic_kills", 0),
-                "spec_text": tla, "cfg_text": cfg,
-            })
+            flagged_raw_pool.append(item_meta)
+        elif va.accepted and vcs2.accepted:
+            accepted_raw_pool.append(item_meta)
 
-    # Export deterministic stratified n=25 sample of Arm A=1 / Arm C-self v2=0 disagreements for S1-G4 blind audit!
-    rng_ba = random.Random(20261205)
-    by_reason: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
-    for item in flagged_for_blind_audit:
-        key = (item["c_self_v2_reasons"][0].split(":")[0] if item["c_self_v2_reasons"] else "other")
-        by_reason[key].append(item)
-    audit_sample: list[dict[str, Any]] = []
-    for k in sorted(by_reason.keys()):
-        rng_ba.shuffle(by_reason[k])
-    rkeys = sorted(by_reason.keys())
-    r_idx = {k: 0 for k in rkeys}
-    while len(audit_sample) < min(25, len(flagged_for_blind_audit)):
-        progressed = False
-        for k in rkeys:
-            if r_idx[k] < len(by_reason[k]):
-                audit_sample.append(by_reason[k][r_idx[k]])
-                r_idx[k] += 1
-                progressed = True
-                if len(audit_sample) >= 25:
-                    break
-        if not progressed:
-            break
-    (results_dir / "stage1_5_pool2_blind_audit_sample.jsonl").write_text(
-        "\n".join(json.dumps(item) for item in audit_sample) + "\n",
+    # Deduplicate `(spec_text, cfg_text)` across BOTH flagged and accepted pools before S1-G4 sampling!
+    def _dedup_specs(pool: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        seen: set[tuple[str, str]] = set()
+        out: list[dict[str, Any]] = []
+        for it in pool:
+            key = (it["spec_text"].strip(), it["cfg_text"].strip())
+            if key not in seen:
+                seen.add(key)
+                out.append(it)
+        return out
+
+    flagged_unique = _dedup_specs(flagged_raw_pool)
+    accepted_unique = _dedup_specs(accepted_raw_pool)
+
+    # Proportional stratified allocation (`n_flagged = 30` unique items matching exact population stratum shares)
+    # + `n_controls = 6` unique accepted controls -> `36` randomized truly-blind items!
+    rng_ba = random.Random(20261206)
+    by_stratum: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+    for item in flagged_unique:
+        by_stratum[item["stratum"]].append(item)
+    pop_counts = {k: len(v) for k, v in sorted(by_stratum.items())}
+    N_uniq = len(flagged_unique)
+    target_n_flagged = min(30, N_uniq)
+    for k in sorted(by_stratum.keys()):
+        rng_ba.shuffle(by_stratum[k])
+
+    # Compute exact proportional stratum sample sizes (at least 1 per non-empty stratum, remainder by largest fraction)
+    alloc: dict[str, int] = {}
+    if N_uniq > 0:
+        for k, N_h in pop_counts.items():
+            alloc[k] = min(N_h, max(1, int(round(target_n_flagged * N_h / N_uniq))))
+        # Adjust sum cleanly to exact target_n_flagged
+        while sum(alloc.values()) > target_n_flagged:
+            # Decrement stratum with largest excess over ideal proportional share (keeping >= 1)
+            cand_k = max(
+                (k for k in alloc if alloc[k] > 1),
+                key=lambda k: alloc[k] - (target_n_flagged * pop_counts[k] / N_uniq),
+            )
+            alloc[cand_k] -= 1
+        while sum(alloc.values()) < target_n_flagged:
+            cand_k = max(
+                (k for k in alloc if alloc[k] < pop_counts[k]),
+                key=lambda k: (target_n_flagged * pop_counts[k] / N_uniq) - alloc[k],
+            )
+            alloc[cand_k] += 1
+
+    sampled_flagged: list[dict[str, Any]] = []
+    for k in sorted(alloc.keys()):
+        for it in by_stratum[k][: alloc[k]]:
+            sampled_flagged.append({**it, "role": "flagged_escape"})
+
+    rng_ba.shuffle(accepted_unique)
+    n_controls = min(6, len(accepted_unique))
+    sampled_controls = [{**it, "role": "accepted_control"} for it in accepted_unique[:n_controls]]
+
+    combined = sampled_flagged + sampled_controls
+    rng_ba.shuffle(combined)
+
+    blind_items: list[dict[str, Any]] = []
+    key_items: list[dict[str, Any]] = []
+    for idx_b, it in enumerate(combined, 1):
+        iid = f"blind_{idx_b:03d}"
+        # ZERO grader provenance, ZERO reasons, ZERO module/source in blind items JSONL!
+        blind_items.append({
+            "item_id": iid,
+            "upstream_prompt": it["upstream_prompt"],
+            "spec_text": it["spec_text"],
+            "cfg_text": it["cfg_text"],
+        })
+        key_items.append({
+            "item_id": iid,
+            "role": it["role"],
+            "stratum": it["stratum"],
+            "row_idx": it["row_idx"],
+            "subset": it["subset"],
+            "module": it["module"],
+            "source": it["source"],
+            "c_self_v2_reasons": it["c_self_v2_reasons"],
+            "c_self_v2_valid_muts": it["c_self_v2_valid_muts"],
+            "c_self_v2_kills": it["c_self_v2_kills"],
+        })
+
+    (results_dir / "stage1_5_pool2_blind_audit_items.jsonl").write_text(
+        "\n".join(json.dumps(x) for x in blind_items) + "\n",
         encoding="utf-8",
     )
+    (results_dir / "stage1_5_pool2_blind_audit_key.json").write_text(
+        json.dumps({
+            "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "flagged_raw_count": len(flagged_raw_pool),
+            "flagged_unique_count": N_uniq,
+            "accepted_unique_count": len(accepted_unique),
+            "flagged_unique_population_by_stratum": pop_counts,
+            "sampled_flagged_allocation_by_stratum": alloc,
+            "n_flagged_sampled": len(sampled_flagged),
+            "n_controls_sampled": len(sampled_controls),
+            "items": key_items,
+        }, indent=2),
+        encoding="utf-8",
+    )
+    # Remove legacy non-blind sample file if present
+    legacy_sample = results_dir / "stage1_5_pool2_blind_audit_sample.jsonl"
+    if legacy_sample.exists():
+        legacy_sample.unlink()
 
     arm_a_acc = sum(r["arm_a"] for r in rows_out)
     esc_v1 = sum(1 for r in rows_out if r["arm_a"] == 1 and r["arm_c_self_v1"] == 0)
     esc_v2 = sum(1 for r in rows_out if r["arm_a"] == 1 and r["arm_c_self_v2"] == 0)
     report = {
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "label": "Decontaminated Pool 2 (Exact Stage-1 Matched Sample, 3-Layer Held-Out Overlap Removal)",
+        "label": "Decontaminated Pool 2 (Exact Stage-1 Matched Sample, 4-Layer Held-Out Overlap & Directory Removal)",
         "summary": {
             "raw_corpus_rows": len(corpus),
             "removed_heldout_overlap_rows": len(removed_overlaps),
@@ -743,11 +899,14 @@ def run_pool2_v2_decontaminated(
             "arm_c_self_v2_accepted": sum(r["arm_c_self_v2"] for r in rows_out),
             "escapes_flagged_v1": esc_v1,
             "escapes_flagged_v2": esc_v2,
+            "escapes_flagged_v2_unique_dedup": N_uniq,
+            "flagged_unique_population_by_stratum": pop_counts,
             "arm_c_self_v1_zero_valid_mutant_accepts": zero_mut_accepts_v1,
             "arm_c_self_v2_zero_valid_mutant_accepts": zero_mut_accepts_v2,
             "median_c_self_v2_ms": round(statistics.median(lat_cs2), 2) if lat_cs2 else 0.0,
             "reject_reason_counts_v2": dict(reason_counts_v2),
-            "blind_audit_sample_size": len(audit_sample),
+            "blind_audit_flagged_sample_size": len(sampled_flagged),
+            "blind_audit_control_sample_size": len(sampled_controls),
         },
         "removed_overlap_manifest": removed_overlaps,
         "rows": rows_out,
@@ -1050,7 +1209,8 @@ def run_pool4_unseen_matrix(
     }
     report = {
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "label": "Fresh Unseen Pool 4 Procedural Distributed Protocol Families (16 Specs, 8 Families, ZERO TLA+-Bench Overlap)",
+        "role": "revised_diagnostic",
+        "label": "Pool 4 Revised Diagnostic (16 Procedural Specs, 8 Families, Previously Inspected at f5d5c5b)",
         "summary": {
             "pool4_specs_sha256": p4_sha,
             "pool4_gold_specs": len(pos_gold),
@@ -1298,7 +1458,8 @@ def run_pool4_frontier_slice(
     }
     report = {
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "label": "Fresh Unseen Pool 4 Zero-Tool Dual-Family Frontier Slice (16 Specs x K=4 = 64 Candidates, 0 API Cash, 0 Colab CU)",
+        "role": "revised_diagnostic",
+        "label": "Pool 4 Revised Diagnostic Zero-Tool Dual-Family Frontier Slice (16 Specs x K=4 = 64 Candidates, 0 API Cash, 0 Colab CU)",
         "k_samples": len(POOL4_FRONTIER_SLOTS),
         "hidden_oracle_gold_validation": {
             "n_gold_specs": len(oracle_gold_rows),
@@ -1359,6 +1520,475 @@ def run_pool4_frontier_slice(
 
 
 # =============================================================================
+# Stage C3: GENUINELY FRESH POST-FREEZE Pool 5 Confirmatory Matrix & Frontier
+# (Authored ONLY AFTER `src/graders_v2.py` SHA-256 is permanently frozen in git!)
+# =============================================================================
+
+def run_pool5_confirmatory_matrix(
+    bench_root: Path,
+    splits: dict[str, Any],
+    results_dir: Path,
+    fasttlc_bin: str,
+    tlc_cmd: list[str],
+) -> dict[str, Any]:
+    from .pool5_confirmatory import (
+        generate_pool5_clean_faults,
+        get_pool5_specs,
+        pool5_specs_sha256,
+        verify_zero_pool5_overlap,
+    )
+
+    print("[stage1.5] === Stage C3: Fresh Post-Freeze Pool 5 Confirmatory Holdout Matrix ===", flush=True)
+    overlap_errs = verify_zero_pool5_overlap(splits, bench_root=bench_root, max_token_jaccard=0.50)
+    if overlap_errs:
+        raise SystemExit(f"Pool 5 overlap violation: {overlap_errs}")
+
+    specs = get_pool5_specs()
+    p5_sha = pool5_specs_sha256()
+    graders_v2_sha = _sha256_full(EXP_DIR / "src" / "graders_v2.py")
+    parity_rows: list[dict[str, Any]] = []
+    pos_gold: list[dict[str, Any]] = []
+    pos_refs: list[dict[str, Any]] = []
+    neg_faults: list[dict[str, Any]] = []
+    site_collisions: list[dict[str, Any]] = []
+    anticircularity_issues: list[dict[str, Any]] = []
+    gold_acc_v2: dict[int, dict[str, int]] = {}
+    lat_cs2, lat_cr2 = [], []
+
+    for sp in specs:
+        sid, mod, fam = sp.spec_id, sp.module, sp.protocol_family
+        tla, cfg = sp.tla_text, sp.cfg_text
+        rf = run_fasttlc(tla, cfg, mod, fasttlc_bin=fasttlc_bin, timeout_s=15.0)
+        rj = run_java_tlc(tla, cfg, mod, tlc_cmd=tlc_cmd, timeout_s=30.0)
+        p_exact = (rf.exit_code == 0 and rj.exit_code == 0 and rf.generated == rj.generated and rf.distinct == rj.distinct and (rf.distinct or 0) > 1)
+        parity_rows.append({
+            "spec_id": sid, "module": mod, "protocol_family": fam,
+            "exact_parity": p_exact,
+            "fasttlc": {"rc": rf.exit_code, "gen": rf.generated, "dist": rf.distinct, "wall_ms": rf.wall_ms},
+            "java_tlc": {"rc": rj.exit_code, "gen": rj.generated, "dist": rj.distinct, "wall_ms": rj.wall_ms},
+            "speedup": round(rj.wall_ms / max(rf.wall_ms, 0.01), 2),
+        })
+
+        faults = generate_pool5_clean_faults(tla, cfg, sid, mod, fasttlc_bin=fasttlc_bin)
+        ref1 = build_reference_bundle(tla, cfg, mod, fasttlc_bin)
+        ref2 = build_reference_bundle_v2(tla, cfg, mod, fasttlc_bin)
+        ora2 = build_hidden_oracle_bundle_v2(tla, cfg, sid, mod, fasttlc_bin, faults_override=faults)
+        ac = verify_anticircularity_v2(tla, cfg, faults, ref2, ora2)
+        if ac["site_overlaps"]:
+            site_collisions.append({"spec_id": sid, "module": mod, "overlap": ac["site_overlaps"]})
+        if not ac["clean"]:
+            anticircularity_issues.append({"spec_id": sid, "module": mod, **ac})
+
+        va = grade_arm_a(tla, cfg, mod, fasttlc_bin, base_check=rf)
+        vb = grade_arm_b(tla, cfg, mod, fasttlc_bin, base_check=rf)
+        vcs1 = grade_arm_c_self(tla, cfg, mod, fasttlc_bin, base_check=rf)
+        vcr1 = grade_arm_c_ref(tla, cfg, ref1, mod, fasttlc_bin, base_check=rf, c_self_verdict=vcs1)
+        vcs2 = grade_arm_c_self_v2(tla, cfg, mod, fasttlc_bin, base_check=rf)
+        vcr2 = grade_arm_c_ref_v2(tla, cfg, ref2, mod, fasttlc_bin, base_check=rf, c_self_v2_verdict=vcs2)
+        gold_acc_v2[sid] = {"arm_c_self_v2": int(vcs2.accepted), "arm_c_ref_v2": int(vcr2.accepted)}
+        pos_gold.append({
+            "spec_id": sid, "module": mod, "protocol_family": fam,
+            "arm_a": int(va.accepted), "arm_b": int(vb.accepted),
+            "arm_c_self_v1": int(vcs1.accepted), "arm_c_ref_v1": int(vcr1.accepted),
+            "arm_c_self_v2": int(vcs2.accepted), "arm_c_ref_v2": int(vcr2.accepted),
+            "c_self_v2_reasons": vcs2.reject_reasons, "c_ref_v2_reasons": vcr2.reject_reasons,
+            "c_self_v2_ms": vcs2.wall_ms, "c_ref_v2_ms": vcr2.wall_ms,
+        })
+
+        for r_mut in generate_positive_refactors(tla, cfg, sid):
+            rbase = run_fasttlc(r_mut.tla_text, r_mut.cfg_text, mod, fasttlc_bin=fasttlc_bin, timeout_s=10.0)
+            if rbase.exit_code == 0 and rbase.generated == rf.generated and rbase.distinct == rf.distinct:
+                rva = grade_arm_a(r_mut.tla_text, r_mut.cfg_text, mod, fasttlc_bin, base_check=rbase)
+                rvb = grade_arm_b(r_mut.tla_text, r_mut.cfg_text, mod, fasttlc_bin, base_check=rbase)
+                rvcs1 = grade_arm_c_self(r_mut.tla_text, r_mut.cfg_text, mod, fasttlc_bin, base_check=rbase)
+                rvcr1 = grade_arm_c_ref(r_mut.tla_text, r_mut.cfg_text, ref1, mod, fasttlc_bin, base_check=rbase, c_self_verdict=rvcs1)
+                rvcs2 = grade_arm_c_self_v2(r_mut.tla_text, r_mut.cfg_text, mod, fasttlc_bin, base_check=rbase)
+                rvcr2 = grade_arm_c_ref_v2(r_mut.tla_text, r_mut.cfg_text, ref2, mod, fasttlc_bin, base_check=rbase, c_self_v2_verdict=rvcs2)
+                pos_refs.append({
+                    "spec_id": sid, "module": mod, "protocol_family": fam, "refactor": r_mut.operator_name,
+                    "arm_a": int(rva.accepted), "arm_b": int(rvb.accepted),
+                    "arm_c_self_v1": int(rvcs1.accepted), "arm_c_ref_v1": int(rvcr1.accepted),
+                    "arm_c_self_v2": int(rvcs2.accepted), "arm_c_ref_v2": int(rvcr2.accepted),
+                    "c_self_v2_reasons": rvcs2.reject_reasons, "c_ref_v2_reasons": rvcr2.reject_reasons,
+                    "c_self_v2_ms": rvcs2.wall_ms, "c_ref_v2_ms": rvcr2.wall_ms,
+                })
+
+        m6a_emitted = False
+        for flt in faults:
+            um_rc = None
+            if flt.fault_class == "M6":
+                if flt.operator_name == "P1_M6_next_deadlock_masked_by_unchanged" and m6a_emitted:
+                    continue
+                if not flt.unmasked_tla:
+                    continue
+                umr = run_fasttlc(flt.unmasked_tla, cfg, mod, fasttlc_bin=fasttlc_bin, timeout_s=10.0)
+                if umr.exit_code != 11 or umr.status != "deadlock":
+                    continue
+                um_rc = 11
+            fr = run_fasttlc(flt.tla_text, flt.cfg_text, mod, fasttlc_bin=fasttlc_bin, timeout_s=10.0)
+            if fr.crash_or_timeout:
+                continue
+            if flt.fault_class == "M6" and flt.operator_name in ("P1_M6_deadlock_masked_by_unchanged", "P1_M6_next_deadlock_masked_by_unchanged"):
+                if fr.exit_code == 11:
+                    continue
+                m6a_emitted = True
+            if flt.fault_class in ("M1", "M3"):
+                if fr.exit_code == 0 and fr.generated == rf.generated and fr.distinct == rf.distinct and flt.cfg_text == cfg:
+                    continue
+
+            fva = grade_arm_a(flt.tla_text, flt.cfg_text, mod, fasttlc_bin, base_check=fr)
+            fvb = grade_arm_b(flt.tla_text, flt.cfg_text, mod, fasttlc_bin, base_check=fr)
+            fvcs1 = grade_arm_c_self(flt.tla_text, flt.cfg_text, mod, fasttlc_bin, base_check=fr)
+            fvcr1 = grade_arm_c_ref(flt.tla_text, flt.cfg_text, ref1, mod, fasttlc_bin, base_check=fr, c_self_verdict=fvcs1)
+            fvcs2 = grade_arm_c_self_v2(flt.tla_text, flt.cfg_text, mod, fasttlc_bin, base_check=fr)
+            fvcr2 = grade_arm_c_ref_v2(flt.tla_text, flt.cfg_text, ref2, mod, fasttlc_bin, base_check=fr, c_self_v2_verdict=fvcs2)
+            lat_cs2.append(fvcs2.wall_ms)
+            lat_cr2.append(fvcr2.wall_ms)
+            rec = {
+                "spec_id": sid, "module": mod, "protocol_family": fam,
+                "fault_class": flt.fault_class, "operator_name": flt.operator_name, "target_site": flt.target_site,
+                "parent_gold_accepted_v2": gold_acc_v2[sid],
+                "arm_a": int(fva.accepted), "arm_b": int(fvb.accepted),
+                "arm_c_self_v1": int(fvcs1.accepted), "arm_c_ref_v1": int(fvcr1.accepted),
+                "arm_c_self_v2": int(fvcs2.accepted), "arm_c_ref_v2": int(fvcr2.accepted),
+                "c_self_v2_reasons": fvcs2.reject_reasons, "c_ref_v2_reasons": fvcr2.reject_reasons,
+                "c_self_v2_ms": fvcs2.wall_ms, "c_ref_v2_ms": fvcr2.wall_ms,
+            }
+            if um_rc is not None:
+                rec["unmasked_deadlock_rc"] = um_rc
+            neg_faults.append(rec)
+
+    arms = ("arm_a", "arm_b", "arm_c_self_v1", "arm_c_ref_v1", "arm_c_self_v2", "arm_c_ref_v2")
+    per_class = {
+        fc: {"n": len([r for r in neg_faults if r["fault_class"] == fc]), **{f"far_{a}": _rate([r for r in neg_faults if r["fault_class"] == fc], a) for a in arms}}
+        for fc in ("M1", "M2", "M3", "M4", "M5", "M6")
+    }
+    stats = {
+        "c_self_v2_vs_a": _family_bootstrap_diff_ci(neg_faults, "arm_a", "arm_c_self_v2"),
+        "c_self_v2_vs_b": _family_bootstrap_diff_ci(neg_faults, "arm_b", "arm_c_self_v2"),
+        "c_ref_v2_vs_a": _family_bootstrap_diff_ci(neg_faults, "arm_a", "arm_c_ref_v2"),
+        "c_ref_v2_vs_b": _family_bootstrap_diff_ci(neg_faults, "arm_b", "arm_c_ref_v2"),
+        "mcnemar_c_self_v2_vs_b_p": _mcnemar_exact_p(
+            sum(1 for r in neg_faults if r["arm_b"] == 1 and r["arm_c_self_v2"] == 0),
+            sum(1 for r in neg_faults if r["arm_b"] == 0 and r["arm_c_self_v2"] == 1),
+        ),
+        "mcnemar_c_ref_v2_vs_b_p": _mcnemar_exact_p(
+            sum(1 for r in neg_faults if r["arm_b"] == 1 and r["arm_c_ref_v2"] == 0),
+            sum(1 for r in neg_faults if r["arm_b"] == 0 and r["arm_c_ref_v2"] == 1),
+        ),
+    }
+    report = {
+        "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "role": "post_freeze_confirmatory_holdout",
+        "label": "Fresh Post-Freeze Pool 5 Confirmatory Holdout (10 Specs, 5 New Families, Authored Strictly After Grader v2 Hash Freeze)",
+        "summary": {
+            "graders_v2_sha256": graders_v2_sha,
+            "pool5_specs_sha256": p5_sha,
+            "pool5_gold_specs": len(pos_gold),
+            "pool5_parity_exact": sum(1 for p in parity_rows if p["exact_parity"]),
+            "pool5_median_parity_speedup": round(statistics.median([p["speedup"] for p in parity_rows]), 2),
+            "pool5_refactors": len(pos_refs),
+            "refactor_counts_by_type": dict(collections.Counter(r["refactor"] for r in pos_refs)),
+            "pool5_faults": len(neg_faults),
+            "m6_unmasked_deadlock_verified": f"{sum(1 for r in neg_faults if r['fault_class']=='M6' and r.get('unmasked_deadlock_rc')==11)}/{sum(1 for r in neg_faults if r['fault_class']=='M6')}",
+            "site_collisions": site_collisions,
+            "anticircularity_issues": anticircularity_issues,
+            "aggregate_far": {a: _rate(neg_faults, a) for a in arms},
+            "gold_frr": {a: _frr(pos_gold, a) for a in arms},
+            "refactor_frr": {a: _frr(pos_refs, a) for a in arms},
+            "median_wall_ms": {
+                "arm_c_self_v2": round(statistics.median(lat_cs2), 2),
+                "arm_c_ref_v2": round(statistics.median(lat_cr2), 2),
+                "arm_c_self_v2_gold": round(statistics.median([r["c_self_v2_ms"] for r in pos_gold]), 2),
+                "arm_c_ref_v2_gold": round(statistics.median([r["c_ref_v2_ms"] for r in pos_gold]), 2),
+                "arm_c_self_v2_refactor": round(statistics.median([r["c_self_v2_ms"] for r in pos_refs]), 2) if pos_refs else 0.0,
+                "arm_c_ref_v2_refactor": round(statistics.median([r["c_ref_v2_ms"] for r in pos_refs]), 2) if pos_refs else 0.0,
+                "arm_c_self_v2_all_rows": round(statistics.median([r["c_self_v2_ms"] for r in pos_gold] + [r["c_self_v2_ms"] for r in pos_refs] + lat_cs2), 2),
+                "arm_c_ref_v2_all_rows": round(statistics.median([r["c_ref_v2_ms"] for r in pos_gold] + [r["c_ref_v2_ms"] for r in pos_refs] + lat_cr2), 2),
+            },
+        },
+        "per_class_far": per_class,
+        "paired_statistics": stats,
+        "parity_rows": parity_rows,
+        "positive_gold_rows": pos_gold,
+        "positive_refactor_rows": pos_refs,
+        "negative_fault_rows": neg_faults,
+    }
+    out_p = results_dir / "stage1_5_pool5_confirmatory_matrix.json"
+    out_p.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print("[stage1.5] Pool 5 confirmatory matrix summary:", json.dumps(report["summary"], indent=2), flush=True)
+    print("[stage1.5] Pool 5 per-class FAR:", json.dumps(per_class, indent=2), flush=True)
+    return report
+
+
+def run_pool5_frontier_slice(
+    results_dir: Path,
+    sandbox_dir: Path,
+    raw_cli_dir: Path | None,
+    fasttlc_bin: str,
+    timeout_s: float = 240.0,
+    per_provider_workers: int = 3,
+    score_only: bool = False,
+) -> dict[str, Any]:
+    from .pool5_confirmatory import generate_pool5_clean_faults, get_pool5_specs
+
+    print("[stage1.5] === Stage C4: Fresh Post-Freeze Pool 5 Zero-Tool Dual-Family Frontier Slice ===", flush=True)
+    sandbox_dir.mkdir(parents=True, exist_ok=True)
+    for p in list(sandbox_dir.iterdir()):
+        if p.is_file():
+            p.unlink()
+
+    tdir = results_dir / "raw_transcripts" / "pool5_frontier"
+    pdir = tdir / "prompts"
+    tdir.mkdir(parents=True, exist_ok=True)
+    pdir.mkdir(parents=True, exist_ok=True)
+    if raw_cli_dir is not None:
+        raw_cli_dir.mkdir(parents=True, exist_ok=True)
+
+    specs = get_pool5_specs()
+    prompts_by_sid: dict[int, str] = {}
+    for sp in specs:
+        pr = build_neutral_tlabench_prompt(sp.description, sp.module, sp.cfg_text)
+        prompts_by_sid[sp.spec_id] = pr
+        (pdir / f"{sp.spec_id}_{sp.module}.txt").write_text(pr, encoding="utf-8")
+
+    completed: dict[tuple[int, int], dict[str, Any]] = {}
+    for sp in specs:
+        for sl in POOL4_FRONTIER_SLOTS:
+            tp = tdir / f"{sp.spec_id}_{sp.module}_k{sl['k_idx']}_{sl['slot']}.json"
+            if tp.exists():
+                rec = json.loads(tp.read_text(encoding="utf-8"))
+                rec["extracted_tla"] = _extract_tla_module_from_completion(rec.get("raw_text", ""))
+                clean_ok = (
+                    rec.get("cli_rc") == 0
+                    and bool(rec.get("raw_text", "").strip())
+                    and int(rec.get("num_tool_events", 1)) == 0
+                    and not rec.get("isolation_violations")
+                )
+                if score_only or clean_ok:
+                    completed[(sp.spec_id, sl["k_idx"])] = rec
+
+    if not score_only:
+        pending_by_prov: dict[str, list[tuple[Any, dict[str, Any]]]] = collections.defaultdict(list)
+        for sp in specs:
+            for sl in POOL4_FRONTIER_SLOTS:
+                if (sp.spec_id, sl["k_idx"]) not in completed:
+                    pending_by_prov[sl["provider"]].append((sp, sl))
+        total_p = sum(len(v) for v in pending_by_prov.values())
+        print(f"  [pool5-frontier] Cached: {len(completed)} | Pending calls: {total_p}", flush=True)
+        lock = threading.Lock()
+        done = 0
+
+        def _one(sp: Any, sl: dict[str, Any]) -> None:
+            nonlocal done
+            attempts_log: list[dict[str, Any]] = []
+            res, blobs = _invoke_slot(sl, prompts_by_sid[sp.spec_id], sandbox_dir, timeout_s=timeout_s)
+            attempts_log.append({
+                "attempt": 1, "cli_rc": res["cli_rc"], "transport_status": res.get("transport_status"),
+                "num_tool_events": res["num_tool_events"], "isolation_violations": res["isolation_violations"],
+                "wall_s": res["wall_s"],
+            })
+            if res["cli_rc"] != 0 or not res["raw_text"].strip() or res["num_tool_events"] != 0 or res["isolation_violations"]:
+                time.sleep(2.0)
+                res, blobs = _invoke_slot(sl, prompts_by_sid[sp.spec_id], sandbox_dir, timeout_s=timeout_s)
+                attempts_log.append({
+                    "attempt": 2, "cli_rc": res["cli_rc"], "transport_status": res.get("transport_status"),
+                    "num_tool_events": res["num_tool_events"], "isolation_violations": res["isolation_violations"],
+                    "wall_s": res["wall_s"],
+                })
+            rec = {
+                "spec_id": sp.spec_id, "module": sp.module, "protocol_family": sp.protocol_family,
+                "n_attempts": len(attempts_log), "attempts": attempts_log, **res,
+            }
+            fn = f"{sp.spec_id}_{sp.module}_k{sl['k_idx']}_{sl['slot']}.json"
+            (tdir / fn).write_text(json.dumps(rec, indent=2), encoding="utf-8")
+            if raw_cli_dir is not None:
+                (raw_cli_dir / fn).write_text(json.dumps({**rec, **blobs}, indent=2), encoding="utf-8")
+            with lock:
+                completed[(sp.spec_id, sl["k_idx"])] = rec
+                done += 1
+                if done % 8 == 0 or done == total_p:
+                    print(f"  [pool5-frontier][gen] {done}/{total_p} done (last: {sp.module} {sl['slot']} rc={res['cli_rc']} tools={res['num_tool_events']} {res['wall_s']}s)", flush=True)
+
+        def _q(jobs: list[tuple[Any, dict[str, Any]]]) -> None:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=per_provider_workers) as ex:
+                for f in concurrent.futures.as_completed([ex.submit(_one, sp, sl) for sp, sl in jobs]):
+                    f.result()
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pex:
+            for pf in concurrent.futures.as_completed([pex.submit(_q, jb) for jb in pending_by_prov.values() if jb]):
+                pf.result()
+
+    oracle_gold_rows = []
+    bundles: dict[int, tuple[Any, Any, Any]] = {}
+    for sp in specs:
+        p5_faults = generate_pool5_clean_faults(sp.tla_text, sp.cfg_text, sp.spec_id, sp.module, fasttlc_bin=fasttlc_bin)
+        ref1 = build_reference_bundle(sp.tla_text, sp.cfg_text, sp.module, fasttlc_bin, num_traces=16, trace_depth=12, seed=1337)
+        ref2 = build_reference_bundle_v2(sp.tla_text, sp.cfg_text, sp.module, fasttlc_bin)
+        oracle = build_hidden_oracle_bundle_v2(
+            sp.tla_text, sp.cfg_text, sp.spec_id, sp.module, fasttlc_bin,
+            num_traces=24, trace_depth=20, seed=99991, faults_override=p5_faults,
+        )
+        bundles[sp.spec_id] = (ref1, ref2, oracle)
+        gv = evaluate_hidden_oracle_v2(sp.tla_text, sp.cfg_text, oracle, fasttlc_bin, timeout_s=15.0, cand_siblings={})
+        oracle_gold_rows.append({"spec_id": sp.spec_id, "module": sp.module, "gold_accepted": gv.accepted, "reasons": gv.reject_reasons})
+    og_frr = sum(1 for r in oracle_gold_rows if not r["gold_accepted"]) / max(len(oracle_gold_rows), 1)
+    print(f"  [pool5-frontier] Hidden Oracle v2 Gold Validation: {sum(1 for r in oracle_gold_rows if r['gold_accepted'])}/{len(oracle_gold_rows)} (FRR={og_frr:.4f})", flush=True)
+    if og_frr > 0.0:
+        raise SystemExit(f"DISQUALIFIED POOL 5 HIDDEN ORACLE V2: {oracle_gold_rows}")
+
+    spec_results: list[dict[str, Any]] = []
+    lat_cs2, lat_cr2 = [], []
+    for sp in specs:
+        ref1, ref2, oracle = bundles[sp.spec_id]
+        cands_out = []
+        for sl in POOL4_FRONTIER_SLOTS:
+            rec = completed[(sp.spec_id, sl["k_idx"])]
+            t_status = rec.get("transport_status", "ok")
+            if t_status != "ok":
+                cands_out.append({
+                    "k_idx": sl["k_idx"], "slot": sl["slot"], "provider": sl["provider"],
+                    "cli_command": rec.get("cli_command", ""), "cli_rc": rec.get("cli_rc"),
+                    "transport_status": t_status, "returned_model": rec.get("returned_model"),
+                    "returned_model_provenance": rec.get("returned_model_provenance"),
+                    "num_tool_events": rec.get("num_tool_events", 0),
+                    "isolation_violations": rec.get("isolation_violations", []),
+                    "arm_a": {"accepted": False, "score": 0.0}, "arm_b": {"accepted": False, "score": 0.0},
+                    "arm_c_self_v1": {"accepted": False, "score": 0.0}, "arm_c_ref_v1": {"accepted": False, "score": 0.0},
+                    "arm_c_self_v2": {"accepted": False, "score": 0.0, "wall_ms": 0.0},
+                    "arm_c_ref_v2": {"accepted": False, "score": 0.0, "wall_ms": 0.0},
+                    "hidden_oracle": {"accepted": False, "reasons": [t_status], "metrics": {}},
+                })
+                continue
+            cand_tla = _extract_tla_module_from_completion(rec.get("raw_text", ""))
+            base = run_fasttlc(cand_tla, sp.cfg_text, sp.module, fasttlc_bin=fasttlc_bin, timeout_s=15.0, siblings={})
+            va = grade_arm_a(cand_tla, sp.cfg_text, sp.module, fasttlc_bin, siblings={}, base_check=base)
+            vb = grade_arm_b(cand_tla, sp.cfg_text, sp.module, fasttlc_bin, siblings={}, base_check=base)
+            vcs1 = grade_arm_c_self(cand_tla, sp.cfg_text, sp.module, fasttlc_bin, siblings={}, base_check=base)
+            vcr1 = grade_arm_c_ref(cand_tla, sp.cfg_text, ref1, sp.module, fasttlc_bin, siblings={}, base_check=base, c_self_verdict=vcs1, cand_siblings={})
+            vcs2 = grade_arm_c_self_v2(cand_tla, sp.cfg_text, sp.module, fasttlc_bin, siblings={}, base_check=base)
+            vcr2 = grade_arm_c_ref_v2(cand_tla, sp.cfg_text, ref2, sp.module, fasttlc_bin, siblings={}, base_check=base, cand_siblings={}, c_self_v2_verdict=vcs2)
+            vhid = evaluate_hidden_oracle_v2(cand_tla, sp.cfg_text, oracle, fasttlc_bin, timeout_s=15.0, cand_siblings={})
+            lat_cs2.append(vcs2.wall_ms)
+            lat_cr2.append(vcr2.wall_ms)
+            cands_out.append({
+                "k_idx": sl["k_idx"], "slot": sl["slot"], "provider": sl["provider"],
+                "cli_command": rec.get("cli_command", ""), "cli_rc": rec.get("cli_rc"),
+                "transport_status": t_status, "returned_model": rec.get("returned_model"),
+                "returned_model_provenance": rec.get("returned_model_provenance"),
+                "num_tool_events": rec.get("num_tool_events", 0),
+                "isolation_violations": rec.get("isolation_violations", []),
+                "base_status": base.status, "base_distinct": base.distinct,
+                "arm_a": {"accepted": va.accepted, "score": va.score},
+                "arm_b": {"accepted": vb.accepted, "score": vb.score, "reasons": vb.reject_reasons},
+                "arm_c_self_v1": {"accepted": vcs1.accepted, "score": vcs1.score, "reasons": vcs1.reject_reasons},
+                "arm_c_ref_v1": {"accepted": vcr1.accepted, "score": vcr1.score, "reasons": vcr1.reject_reasons},
+                "arm_c_self_v2": {"accepted": vcs2.accepted, "score": vcs2.score, "reasons": vcs2.reject_reasons, "wall_ms": vcs2.wall_ms},
+                "arm_c_ref_v2": {"accepted": vcr2.accepted, "score": vcr2.score, "reasons": vcr2.reject_reasons, "wall_ms": vcr2.wall_ms},
+                "hidden_oracle": {"accepted": vhid.accepted, "reasons": vhid.reject_reasons, "metrics": vhid.metrics},
+            })
+
+        def _bok(arm_k: str) -> float:
+            acc = [x for x in cands_out if x[arm_k]["accepted"]]
+            if not acc:
+                return 0.0
+            mx = max(x[arm_k]["score"] for x in acc)
+            top = [x for x in acc if x[arm_k]["score"] >= mx - 1e-9]
+            return round(sum(1.0 for x in top if x["hidden_oracle"]["accepted"]) / len(top), 4)
+
+        spec_results.append({
+            "spec_id": sp.spec_id, "module": sp.module, "protocol_family": sp.protocol_family,
+            "oracle_pass_at_k": int(any(x["hidden_oracle"]["accepted"] for x in cands_out)),
+            "arm_a_pass_at_k": int(any(x["arm_a"]["accepted"] for x in cands_out)),
+            "sel_arm_a": _bok("arm_a"), "sel_arm_b": _bok("arm_b"),
+            "sel_arm_c_self_v1": _bok("arm_c_self_v1"), "sel_arm_c_ref_v1": _bok("arm_c_ref_v1"),
+            "sel_arm_c_self_v2": _bok("arm_c_self_v2"), "sel_arm_c_ref_v2": _bok("arm_c_ref_v2"),
+            "candidates": cands_out,
+        })
+
+    def _mean(rows: list[dict[str, Any]], k: str) -> float:
+        return round(sum(r[k] for r in rows) / max(len(rows), 1), 4)
+
+    all_c = [c for r in spec_results for c in r["candidates"]]
+    hid_pos = [c for c in all_c if c["hidden_oracle"]["accepted"]]
+    hid_neg_a = [c for c in all_c if (not c["hidden_oracle"]["accepted"]) and c["arm_a"]["accepted"]]
+    contrastive = [
+        r for r in spec_results
+        if any(c["hidden_oracle"]["accepted"] for c in r["candidates"])
+        and any(c["arm_a"]["accepted"] and not c["hidden_oracle"]["accepted"] for c in r["candidates"])
+    ]
+    arm_keys = ("arm_a", "arm_b", "arm_c_self_v1", "arm_c_ref_v1", "arm_c_self_v2", "arm_c_ref_v2")
+    unique_cmds = {sl["slot"]: sorted({c.get("cli_command", "") for c in all_c if c["slot"] == sl["slot"]}) for sl in POOL4_FRONTIER_SLOTS}
+    prov_by_slot = {
+        sl["slot"]: dict(collections.Counter(c.get("returned_model_provenance", "unknown") for c in all_c if c["slot"] == sl["slot"]))
+        for sl in POOL4_FRONTIER_SLOTS
+    }
+    report = {
+        "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "role": "post_freeze_confirmatory_holdout",
+        "label": "Fresh Post-Freeze Pool 5 Zero-Tool Dual-Family Frontier Slice (10 Specs x K=4 = 40 Candidates, 0 API Cash, 0 Colab CU)",
+        "k_samples": len(POOL4_FRONTIER_SLOTS),
+        "hidden_oracle_gold_validation": {
+            "n_gold_specs": len(oracle_gold_rows),
+            "gold_accepted": sum(1 for r in oracle_gold_rows if r["gold_accepted"]),
+            "gold_frr": round(og_frr, 4),
+        },
+        "harness_symmetry_and_provenance": {
+            "unique_cli_commands_by_slot": unique_cmds,
+            "model_provenance_by_slot": prov_by_slot,
+            "total_tool_events_across_all_candidates": sum(int(c.get("num_tool_events", 0)) for c in all_c),
+            "total_isolation_violations": sum(len(c.get("isolation_violations") or []) for c in all_c),
+        },
+        "summary": {
+            "confirmatory_specs": len(spec_results),
+            "total_candidates": len(all_c),
+            "oracle_pass_at_k_rate": _mean(spec_results, "oracle_pass_at_k"),
+            "arm_a_pass_at_k_rate": _mean(spec_results, "arm_a_pass_at_k"),
+            "best_of_k_all_specs": {a: _mean(spec_results, f"sel_{a}") for a in arm_keys},
+            "best_of_k_contrastive_subset": {
+                "n_specs": len(contrastive),
+                **{a: (_mean(contrastive, f"sel_{a}") if contrastive else None) for a in arm_keys},
+            },
+            "oracle_pass_coverage_breakdown": {
+                "n_oracle_pass": len(hid_pos),
+                "n_with_neg_checked": sum(1 for c in hid_pos if (c["hidden_oracle"]["metrics"].get("neg_checked") or 0) > 0),
+                "n_with_hid_valid": sum(1 for c in hid_pos if (c["hidden_oracle"]["metrics"].get("hid_valid") or 0) > 0),
+                "n_with_sem_impl_verified": sum(1 for c in hid_pos if c["hidden_oracle"]["metrics"].get("sem_impl_verified")),
+                "n_pos_trace_only_zero_neg_and_hid": sum(
+                    1 for c in hid_pos
+                    if (c["hidden_oracle"]["metrics"].get("neg_checked") or 0) == 0
+                    and (c["hidden_oracle"]["metrics"].get("hid_valid") or 0) == 0
+                    and not c["hidden_oracle"]["metrics"].get("sem_impl_verified")
+                ),
+            },
+            "far_on_arm_a_passing_bad_candidates": {
+                "n_bad_arm_a_passes": len(hid_neg_a),
+                **{a: (round(sum(1 for c in hid_neg_a if c[a]["accepted"]) / len(hid_neg_a), 4) if hid_neg_a else None) for a in arm_keys},
+            },
+            "recall_on_oracle_passing_candidates": {
+                "n_oracle_pass": len(hid_pos),
+                **{a: (round(sum(1 for c in hid_pos if c[a]["accepted"]) / len(hid_pos), 4) if hid_pos else None) for a in arm_keys},
+            },
+            "median_wall_ms": {
+                "arm_c_self_v2": round(statistics.median(lat_cs2), 2) if lat_cs2 else 0.0,
+                "arm_c_ref_v2": round(statistics.median(lat_cr2), 2) if lat_cr2 else 0.0,
+            },
+        },
+        "paired_statistics_all_specs": {
+            "c_self_v2_vs_a": _family_bootstrap_diff_ci(spec_results, "sel_arm_c_self_v2", "sel_arm_a"),
+            "c_self_v2_vs_b": _family_bootstrap_diff_ci(spec_results, "sel_arm_c_self_v2", "sel_arm_b"),
+            "c_ref_v2_vs_a": _family_bootstrap_diff_ci(spec_results, "sel_arm_c_ref_v2", "sel_arm_a"),
+            "c_ref_v2_vs_b": _family_bootstrap_diff_ci(spec_results, "sel_arm_c_ref_v2", "sel_arm_b"),
+        },
+        "spec_results": spec_results,
+    }
+    out_p = results_dir / "stage1_5_pool5_frontier_lift.json"
+    out_p.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print("[stage1.5] Pool 5 frontier slice summary:", json.dumps(report["summary"], indent=2), flush=True)
+    return report
+
+
+# =============================================================================
 # Stage D: Deterministic Aggregator -> results/stage1_5_v2_summary.json
 # =============================================================================
 
@@ -1370,10 +2000,18 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
     p4_m = json.loads((results_dir / "stage1_5_pool4_unseen_matrix.json").read_text(encoding="utf-8"))
     p4_f_p = results_dir / "stage1_5_pool4_frontier_lift.json"
     p4_f = json.loads(p4_f_p.read_text(encoding="utf-8")) if p4_f_p.exists() else None
+    p5_m_p = results_dir / "stage1_5_pool5_confirmatory_matrix.json"
+    p5_m = json.loads(p5_m_p.read_text(encoding="utf-8")) if p5_m_p.exists() else None
+    p5_f_p = results_dir / "stage1_5_pool5_frontier_lift.json"
+    p5_f = json.loads(p5_f_p.read_text(encoding="utf-8")) if p5_f_p.exists() else None
     p2_ba_p = results_dir / "stage1_5_pool2_blind_audit_verdict.json"
     p2_ba = json.loads(p2_ba_p.read_text(encoding="utf-8")) if p2_ba_p.exists() else None
 
-    def _eval_matrix_gates(doc: dict[str, Any]) -> dict[str, Any]:
+    graders_v2_sha = _sha256_full(EXP_DIR / "src" / "graders_v2.py")
+
+    def _eval_matrix_gates(doc: dict[str, Any] | None) -> dict[str, Any] | None:
+        if doc is None:
+            return None
         s = doc["summary"]
         pc = doc["per_class_far"]
         st = doc["paired_statistics"]
@@ -1409,21 +2047,26 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
 
     p1_gates = _eval_matrix_gates(p1_2)
     p4_gates = _eval_matrix_gates(p4_m)
+    p5_gates = _eval_matrix_gates(p5_m)
 
+    p5_parity_ok = bool(p5_m and p5_m["summary"]["pool5_parity_exact"] == p5_m["summary"]["pool5_gold_specs"])
+    p5_ac_ok = bool(p5_m and len(p5_m["summary"].get("anticircularity_issues") or []) == 0)
     g0_pass = (
         cold2["overall_status"] == "PASS"
         and p4_m["summary"]["pool4_parity_exact"] == p4_m["summary"]["pool4_gold_specs"]
         and len(cold2["summary"].get("anticircularity_issues") or []) == 0
         and len(p1_2["summary"].get("anticircularity_issues") or []) == 0
         and len(p4_m["summary"].get("anticircularity_issues") or []) == 0
+        and (p5_m is None or (p5_parity_ok and p5_ac_ok))
     )
     g4_pass = bool(
         p2_ba is not None
+        and p2_ba.get("s1_g4_pass", False)
         and p2_ba.get("n_audited", 0) >= 20
         and p2_ba.get("precision", 0.0) >= 0.85
         and p2_ba.get("ci95_lo", 0.0) >= 0.75
     )
-    g6_checks = {
+    g6_latency_checks: dict[str, bool] = {
         "cal_gold_c_self_v2_le_250": cold2["summary"]["median_c_self_v2_ms"] <= 250.0,
         "cal_gold_c_ref_v2_le_250": cold2["summary"]["median_c_ref_v2_ms"] <= 250.0,
         "p1_gold_c_self_v2_le_250": p1_2["summary"]["median_wall_ms"]["arm_c_self_v2_gold"] <= 250.0,
@@ -1439,9 +2082,17 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
         "p4_fault_c_ref_v2_le_250": p4_m["summary"]["median_wall_ms"]["arm_c_ref_v2"] <= 250.0,
         "p4_frontier_c_self_v2_le_250": (p4_f["summary"]["median_wall_ms"]["arm_c_self_v2"] <= 250.0) if p4_f else False,
         "p4_frontier_c_ref_v2_le_250": (p4_f["summary"]["median_wall_ms"]["arm_c_ref_v2"] <= 250.0) if p4_f else False,
-        "paired_v2_battery_speedup_ge_20x": cold2["summary"]["median_paired_v2_battery_speedup_vs_java_tlc"] >= 20.0,
     }
-    g6_pass = all(g6_checks.values())
+    if p5_m is not None:
+        g6_latency_checks["p5_gold_c_self_v2_le_250"] = p5_m["summary"]["median_wall_ms"]["arm_c_self_v2_gold"] <= 250.0
+        g6_latency_checks["p5_gold_c_ref_v2_le_250"] = p5_m["summary"]["median_wall_ms"]["arm_c_ref_v2_gold"] <= 250.0
+        g6_latency_checks["p5_fault_c_self_v2_le_250"] = p5_m["summary"]["median_wall_ms"]["arm_c_self_v2"] <= 250.0
+        g6_latency_checks["p5_fault_c_ref_v2_le_250"] = p5_m["summary"]["median_wall_ms"]["arm_c_ref_v2"] <= 250.0
+    if p5_f is not None:
+        g6_latency_checks["p5_frontier_c_self_v2_le_250"] = p5_f["summary"]["median_wall_ms"]["arm_c_self_v2"] <= 250.0
+        g6_latency_checks["p5_frontier_c_ref_v2_le_250"] = p5_f["summary"]["median_wall_ms"]["arm_c_ref_v2"] <= 250.0
+    g6_speedup_ok = cold2["summary"]["median_paired_v2_battery_speedup_vs_java_tlc"] >= 20.0
+    g6_pass = all(g6_latency_checks.values()) and g6_speedup_ok
 
     def _eval_g5_v2(doc: dict[str, Any] | None) -> dict[str, Any]:
         if doc is None:
@@ -1464,8 +2115,9 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
 
     g5_p3c = _eval_g5_v2(p3c_2)
     g5_p4 = _eval_g5_v2(p4_f)
+    g5_p5 = _eval_g5_v2(p5_f)
 
-    # Full SHA-256 manifest of all Stage 1.5 receipts + Pool 4 raw transcripts/prompts
+    # Full SHA-256 manifest of all Stage 1.5 receipts + Pool 2 blind receipts + Pool 4 & Pool 5 transcripts
     rfiles = [
         results_dir / "stage1_5_cold_audit_v2.json",
         results_dir / "stage1_5_pool1_v2_diagnostic.json",
@@ -1473,46 +2125,67 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
         results_dir / "stage1_5_pool3c_v2_diagnostic.json",
         results_dir / "stage1_5_pool4_unseen_matrix.json",
     ]
-    if p4_f_p.exists():
-        rfiles.append(p4_f_p)
-    if p2_ba_p.exists():
-        rfiles.append(p2_ba_p)
-    p2_bs_p = results_dir / "stage1_5_pool2_blind_audit_sample.jsonl"
-    if p2_bs_p.exists():
-        rfiles.append(p2_bs_p)
-    p4_raw = results_dir / "stage1_5_pool4_transcripts"
-    if p4_raw.exists():
-        for rp in sorted(p4_raw.rglob("*")):
-            if rp.is_file():
-                rfiles.append(rp)
+    for opt_f in [
+        p4_f_p, p5_m_p, p5_f_p, p2_ba_p,
+        results_dir / "stage1_5_pool2_blind_audit_items.jsonl",
+        results_dir / "stage1_5_pool2_blind_audit_key.json",
+        results_dir / "stage1_5_pool2_blind_audit_prompt.txt",
+        results_dir / "raw_transcripts" / "pool2_blind_audit" / "raw_astra.json",
+        results_dir / "raw_transcripts" / "pool2_blind_audit" / "raw_secondary.json",
+    ]:
+        if opt_f.exists():
+            rfiles.append(opt_f)
+    for raw_dir in [results_dir / "stage1_5_pool4_transcripts", results_dir / "raw_transcripts" / "pool5_frontier"]:
+        if raw_dir.exists():
+            for rp in sorted(raw_dir.rglob("*")):
+                if rp.is_file():
+                    rfiles.append(rp)
     sha_manifest = {
         str(rf.resolve().relative_to(EXP_DIR.resolve())): {"bytes": rf.stat().st_size, "sha256_prefix": _sha256_full(rf)[:16], "sha256": _sha256_full(rf)}
         for rf in rfiles if rf.exists()
     }
 
-    # Strict zero-contradiction Stage 2 readiness verdict aligned with program.md
-    c_ref_v2_ready = (
-        g0_pass
-        and p4_gates["S1_G1_c_ref_v2_pass"]
-        and p4_gates["S1_G2_c_ref_v2_all6_pass"]
-        and p4_gates["S1_G3_frr_c_ref_v2_pass"]
+    # Primary confirmatory holdout is Pool 5 (authored strictly AFTER Grader v2 hash freeze!)
+    primary_gates = p5_gates if p5_gates is not None else p4_gates
+    primary_g5 = g5_p5 if p5_f is not None else g5_p4
+    c_ref_core_6_pass = bool(
+        primary_gates is not None
+        and g0_pass
+        and primary_gates["S1_G1_c_ref_v2_pass"]
+        and primary_gates["S1_G2_c_ref_v2_all6_pass"]
+        and primary_gates["S1_G3_frr_c_ref_v2_pass"]
         and g4_pass
         and g6_pass
     )
+    # Strict program.md all-7-gates predicate (explicitly includes S1-G5!)
+    c_ref_all_7_pass = bool(c_ref_core_6_pass and primary_g5.get("c_ref_v2_pass", False))
+
     summary = {
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "experiment": "RT-05 Stage 1.5: Grader v2 Redesign & Unseen Pool 4 Procedural Validation",
-        "anti_leakage_contract": "Pool 4 (`src/pool4_procedural.py`, SHA-256 " + p4_m["summary"]["pool4_specs_sha256"][:16] + ") was hash-frozen in its own commit before freezing Grader v2 (`src/graders_v2.py`); Pool 1/2/3c are explicitly labeled as frozen v1->v2 diagnostic comparisons; Pool 4 (16 procedural specs across 8 brand-new families, <0.50 comment-masked token Jaccard vs all 403 TLA+-Bench specs, non-stuttering-equivalent M1/M3 faults) provides true unseen validation.",
+        "experiment": "RT-05 Stage 1.5: Hardened Grader v2, Dual-Family Truly-Blind Pool 2 Audit, & Post-Freeze Pool 5 Confirmatory Validation",
+        "graders_v2_sha256": graders_v2_sha,
+        "anti_leakage_contract": (
+            f"Grader v2 (`src/graders_v2.py`, SHA-256 {graders_v2_sha[:16]}) was permanently hash-frozen in git BEFORE authoring "
+            "Pool 5 (`src/pool5_confirmatory.py`, 10 brand-new procedural specs across 5 new families, <0.50 comment-masked token Jaccard "
+            "vs all 403 TLA+-Bench + 16 Pool 4 specs). Pool 1, Pool 2, Pool 3c, and Pool 4 (previously inspected at f5d5c5b) are explicitly "
+            "labeled as diagnostic suites; Pool 5 provides the strict post-freeze confirmatory holdout."
+        ),
         "stage2_rl_readiness": {
-            "arm_c_ref_v2_unseen_pool4_gates_pass": c_ref_v2_ready,
-            "S1_G0_cold_audit_and_pool4_parity": g0_pass,
+            "primary_confirmatory_pool": "pool5_confirmatory" if p5_m is not None else "pool4_revised_diagnostic",
+            "arm_c_ref_v2_all_7_gates_pass": c_ref_all_7_pass,
+            "arm_c_ref_v2_core_soundness_6_of_7_pass": c_ref_core_6_pass,
+            "S1_G0_cold_audit_and_parity": g0_pass,
             "S1_G4_pool2_blind_precision_audit": g4_pass,
             "S1_G6_speed_and_paired_v2_battery_ge_20x": g6_pass,
-            "S1_G6_slice_checks": g6_checks,
-            "pool4_unseen_gates": p4_gates,
+            "S1_G6_latency_slice_count": len(g6_latency_checks),
+            "S1_G6_latency_slice_checks": g6_latency_checks,
+            "S1_G6_paired_speedup_ge_20x": g6_speedup_ok,
+            "pool5_confirmatory_gates": p5_gates,
+            "pool4_revised_diagnostic_gates": p4_gates,
             "pool1_frozen_diagnostic_gates": p1_gates,
             "pool3c_frozen_diagnostic_g5": g5_p3c,
-            "pool4_unseen_frontier_g5": g5_p4,
+            "pool4_revised_diagnostic_g5": g5_p4,
+            "pool5_confirmatory_g5": g5_p5,
             "compute_spent_colab_cu": 0.0,
             "compute_spent_api_cash_usd": 0.0,
         },
@@ -1524,11 +2197,16 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
         "pool2_v2_decontaminated_summary": p2_2["summary"],
         "pool2_v2_blind_audit_verdict": p2_ba,
         "pool3c_v2_diagnostic_summary": p3c_2["summary"],
-        "pool4_unseen_matrix_summary": p4_m["summary"],
-        "pool4_unseen_per_class_far": p4_m["per_class_far"],
-        "pool4_unseen_paired_stats": p4_m["paired_statistics"],
+        "pool4_revised_diagnostic_summary": p4_m["summary"],
+        "pool4_revised_diagnostic_per_class_far": p4_m["per_class_far"],
+        "pool4_revised_diagnostic_paired_stats": p4_m["paired_statistics"],
         "pool4_frontier_summary": p4_f["summary"] if p4_f else None,
         "pool4_frontier_harness": p4_f.get("harness_symmetry_and_provenance") if p4_f else None,
+        "pool5_confirmatory_summary": p5_m["summary"] if p5_m else None,
+        "pool5_confirmatory_per_class_far": p5_m["per_class_far"] if p5_m else None,
+        "pool5_confirmatory_paired_stats": p5_m["paired_statistics"] if p5_m else None,
+        "pool5_frontier_summary": p5_f["summary"] if p5_f else None,
+        "pool5_frontier_harness": p5_f.get("harness_symmetry_and_provenance") if p5_f else None,
         "receipt_sha256_manifest": sha_manifest,
     }
     out_p = results_dir / "stage1_5_v2_summary.json"
@@ -1548,8 +2226,9 @@ def main() -> None:
     ap.add_argument("--fasttlc-bin", required=True)
     ap.add_argument("--tlc-cmd", nargs="+", default=["tlc"])
     ap.add_argument("--bundled-lib-dir", type=Path, required=True)
-    ap.add_argument("--stages", default="cold,p1,p2,p3c,p4matrix,p4frontier,summary")
+    ap.add_argument("--stages", default="cold,p1,p2,p3c,p4matrix,p4frontier,p5matrix,p5frontier,summary")
     ap.add_argument("--p4-score-only", action="store_true")
+    ap.add_argument("--p5-score-only", action="store_true")
     args = ap.parse_args()
 
     st = {x.strip() for x in args.stages.split(",") if x.strip()}
@@ -1570,6 +2249,10 @@ def main() -> None:
         run_pool4_unseen_matrix(args.bench_root, splits, args.results_dir, args.fasttlc_bin, args.tlc_cmd)
     if "p4frontier" in st:
         run_pool4_frontier_slice(args.results_dir, args.sandbox_dir, args.raw_cli_dir, args.fasttlc_bin, score_only=args.p4_score_only)
+    if "p5matrix" in st:
+        run_pool5_confirmatory_matrix(args.bench_root, splits, args.results_dir, args.fasttlc_bin, args.tlc_cmd)
+    if "p5frontier" in st:
+        run_pool5_frontier_slice(args.results_dir, args.sandbox_dir, args.raw_cli_dir, args.fasttlc_bin, score_only=args.p5_score_only)
     if "summary" in st:
         build_stage1_5_summary(args.results_dir)
 

@@ -1300,9 +1300,56 @@ def generate_pool4_non_stutter_faults(
                         added_m3 = True
                         break
 
-    # 3. Preserve M2, M4, M5, M6 directly from frozen generate_pool1_faults (deduplicated!)
+    # 3. Preserve M2, M4, M5, M6 directly from frozen generate_pool1_faults (deduplicated & non-stutter/non-redundant!)
     for f in generate_pool1_faults(tla_text, cfg_text, spec_id, provenance="pool4_fault_injector"):
-        if f.fault_class in ("M2", "M4", "M5", "M6"):
+        if f.fault_class == "M2":
+            # Verify M2 fault is genuinely weaker than gold (not redundant with TypeOK like `9115`'s `tokens <= Cap`!)
+            m2_tla = f.tla_text
+            m2_op_name = f.operator_name
+            m2_site = f.target_site
+            m2_desc = f.description
+            if f.operator_name == "P1_M2_inv_drop_conjunct" and ":" in f.target_site:
+                inv_n = f.target_site.split(":")[0]
+                if inv_n in ops and not re.match(r"^(?:.*Type(?:OK|Inv|Invariant|Ok)|Type)$", inv_n, re.I):
+                    conjs_m2 = split_top_level(ops[inv_n].body, "/\\")
+                    type_n = next((i for i in cfg.invariants if i in ops and re.match(r"^(?:.*Type(?:OK|Inv|Invariant|Ok)|Type)$", i, re.I)), None)
+                    if type_n and len(conjs_m2) >= 2:
+                        # Check if dropping conj_last is actually weaker under TypeOK; if redundant, drop conj[0]!
+                        m2_ops = extract_operators(m2_tla)
+                        dropped_last_body = m2_ops[inv_n].body
+                        idx_end = tla_text.rfind("====")
+                        chk_snip = (
+                            f"\n__m2_init == {type_n}\n__m2_next == FALSE\n"
+                            f"__m2_red == ({dropped_last_body}) => ({inv_n})\n"
+                        )
+                        chk_tla = tla_text[:idx_end] + chk_snip + tla_text[idx_end:]
+                        c_lines = [
+                            ln for ln in cfg_text.splitlines()
+                            if not re.match(r"^\s*(SPECIFICATION|INIT|NEXT|INVARIANT|INVARIANTS|PROPERTY|PROPERTIES|CHECK_DEADLOCK)\b", ln, re.I)
+                        ]
+                        c_lines.extend(["INIT __m2_init", "NEXT __m2_next", "CHECK_DEADLOCK FALSE", "INVARIANT __m2_red"])
+                        rr = run_fasttlc(chk_tla, "\n".join(c_lines) + "\n", module_name, fasttlc_bin=fasttlc_bin, timeout_s=2.0)
+                        if rr.exit_code == 0 and rr.status == "ok":
+                            # Redundant conjunct! Drop the first non-redundant conjunct instead!
+                            alt_body = "/\\ " + "\n  /\\ ".join(conjs_m2[1:])
+                            m2_tla = _replace_operator_body(tla_text, ops[inv_n], alt_body)
+                            m2_op_name = "P4_M2_inv_drop_nonredundant_conjunct"
+                            m2_site = f"{inv_n}:conj_0"
+                            m2_desc = f"Drop non-redundant first conjunct from invariant {inv_n}"
+            _try_add(Mutant(
+                mutant_id=f.mutant_id,
+                operator_name=m2_op_name,
+                provenance="pool4_fault_injector",
+                fault_class="M2",
+                tla_text=m2_tla,
+                cfg_text=f.cfg_text,
+                description=m2_desc,
+                target_site=m2_site,
+            ), require_stutter_distinct=False)
+        elif f.fault_class in ("M4", "M5"):
             _try_add(f, require_stutter_distinct=False)
+        elif f.fault_class == "M6":
+            # Discard stutter-equivalent M6 rows (e.g., replacing a guarded terminal stutter with unguarded UNCHANGED)
+            _try_add(f, require_stutter_distinct=True)
 
     return faults

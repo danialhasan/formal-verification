@@ -1,12 +1,20 @@
-"""Fast (< 2 s) local unit tests for RT-05 Stage 1.5 Grader v2 (`src/graders_v2.py`).
+"""Fast local unit tests for RT-05 Stage 1.5 Grader v2 (`src/graders_v2.py`).
 
-Tests every v2 rule purely on synthetic protocol fixtures and Calibration specs (zero Held-Out exposure):
-  1. Behavioral M6 deadlock-masking probe (accepts valid terminal-stutter idiom; rejects genuine M6 masks).
+Tests every v2 rule purely on synthetic protocol fixtures and Calibration specs (zero Held-Out, Pool 4,
+or Pool 5 fixture exposure):
+  1. Behavioral M6 deadlock-masking probe (accepts valid terminal-stutter idiom; rejects genuine M6 masks
+     including all 7 obfuscations: TRUE/\\, 0<1/\\, IF TRUE, \\E z \\in {0}, Idle0, IdleP(0), v \\in {v}).
   2. Expanded protocol-general `grader_internal_v2` mutators (`\\E` unwrapping, Cardinality threshold drop,
-     set-union payload swap, boolean flip) AND strict AST/site disjointness vs `pool1_fault_injector`.
-  3. Reverse trace conformance in `Arm C-ref v2` catching permissive `M1` guard drops that escape Arm A/B/C-self.
-  4. Decoupled `Arm C-ref v2` gating + multi-invariant reference mutant coverage (`M2`).
-  5. Fail-closed zero-mutant handling in `Arm C-self v2` (no silent `score = 0.85` zero-mutant accepts).
+     set-union payload swap, boolean flip) AND true source-location + reserved-action anti-circularity.
+  3. B1 adversarial exploit closure in BOTH `Arm C-ref v2` AND `HiddenOracleV2`:
+     - E2 multi-hop TypeOK alias (`Weak0 == TypeOK; WeakX == Weak0; Safety == WeakX`),
+     - E1 / atk4 toggled auxiliary variable (`dummy \\in {0,1}`, `dummy' = 1 - dummy`, `tick <= 1`),
+     - Helper-shadowing attack (`SafeCond` redefined in candidate),
+     - Valid 4-space indented `/\\` multiline invariant + valid candidate helper operator (0% false reject!).
+  4. Direct semantic implication (`I_cand => I_ref`) + 1-state `TypeOK` OOB checks catching M2 conjunct drops
+     on `actions[-1]` without touching `actions[-1]`.
+  5. Reverse trace conformance in `Arm C-ref v2` catching permissive `M1` guard drops that escape Arm A/B/C-self.
+  6. Calibration gold specs & positive refactors (`0%` FRR).
 """
 
 from __future__ import annotations
@@ -20,7 +28,7 @@ EXP_DIR = Path(__file__).resolve().parents[1]
 if str(EXP_DIR) not in sys.path:
     sys.path.insert(0, str(EXP_DIR))
 
-from src.graders import grade_arm_a, grade_arm_b
+from src.graders import grade_arm_a
 from src.graders_v2 import (
     build_hidden_oracle_bundle_v2,
     build_reference_bundle_v2,
@@ -37,22 +45,7 @@ GOLD_DIR = Path(os.environ.get("TLA_BENCH_GOLD_DIR", "/tmp/tier0_clones/tla-benc
 
 
 class TestGraderV2Rules(unittest.TestCase):
-    def test_behavioral_deadlock_probe_accepts_benign_stutter_rejects_m6(self) -> None:
-        # Valid protocol with idiomatic terminal `\/ UNCHANGED st` (all actions live, reaches terminal "done")
-        valid_tla = (
-            "---- MODULE BenignStutter ----\n"
-            "EXTENDS Naturals\n"
-            "VARIABLE st\n"
-            'Init == st = "init"\n'
-            'Work == st = "init" /\\ st\' = "run"\n'
-            'Finish == st = "run" /\\ st\' = "done"\n'
-            "Next == Work \\/ Finish \\/ UNCHANGED st\n"
-            "Spec == Init /\\ [][Next]_st\n"
-            'ValidStates == st \\in {"init", "run", "done"}\n'
-            'NotInitAfterDone == ~(st = "bogus")\n'
-            "====\n"
-        )
-        # Note: use a real safety invariant killed by Work->except_swap
+    def test_behavioral_deadlock_probe_accepts_benign_stutter_rejects_m6_and_obfuscations(self) -> None:
         valid_tla = (
             "---- MODULE BenignStutter ----\n"
             "EXTENDS Naturals\n"
@@ -77,22 +70,41 @@ class TestGraderV2Rules(unittest.TestCase):
         broken_m6 = valid_tla.replace('Finish == st = "run" /\\ st\' = "done" /\\ step\' = step + 1', "Finish == FALSE")
         vcs_m6 = grade_arm_c_self_v2(broken_m6, cfg, "BenignStutter", FASTTLC_BIN)
         vcr_m6 = grade_arm_c_ref_v2(broken_m6, cfg, ref, "BenignStutter", FASTTLC_BIN)
-        self.assertFalse(vcs_m6.accepted, "Arm C-self v2 MUST reject dead-action deadlock masked by UNCHANGED")
+        self.assertFalse(vcs_m6.accepted)
         self.assertEqual(vcs_m6.score, -0.5)
-        self.assertFalse(vcr_m6.accepted, "Arm C-ref v2 MUST reject dead-action deadlock masked by UNCHANGED")
+        self.assertFalse(vcr_m6.accepted)
 
-        # Genuine M6b: obfuscated `TRUE /\ UNCHANGED vars` deadlock mask MUST also be caught!
-        obf_true = broken_m6.replace("\\/ UNCHANGED vars", "\\/ (TRUE /\\ UNCHANGED vars)")
-        self.assertFalse(grade_arm_c_self_v2(obf_true, cfg, "BenignStutter", FASTTLC_BIN).accepted)
-        self.assertFalse(grade_arm_c_ref_v2(obf_true, cfg, ref, "BenignStutter", FASTTLC_BIN).accepted)
-
-        # Genuine M6c: named pure-stutter helper `Idle0 == UNCHANGED vars` deadlock mask MUST also be caught!
-        obf_alias = broken_m6.replace(
-            "Next == Work \\/ Finish \\/ UNCHANGED vars",
-            "Idle0 == UNCHANGED vars\nNext == Work \\/ Finish \\/ Idle0",
-        )
-        self.assertFalse(grade_arm_c_self_v2(obf_alias, cfg, "BenignStutter", FASTTLC_BIN).accepted)
-        self.assertFalse(grade_arm_c_ref_v2(obf_alias, cfg, ref, "BenignStutter", FASTTLC_BIN).accepted)
+        # All 7 obfuscated deadlock masks MUST fail BOTH Arm C-self v2 and Arm C-ref v2!
+        obfuscations = [
+            ("true_and", broken_m6.replace("\\/ UNCHANGED vars", "\\/ (TRUE /\\ UNCHANGED vars)")),
+            ("int_cmp", broken_m6.replace("\\/ UNCHANGED vars", "\\/ (0 < 1 /\\ UNCHANGED vars)")),
+            ("if_true", broken_m6.replace("\\/ UNCHANGED vars", "\\/ (IF TRUE THEN UNCHANGED vars ELSE FALSE)")),
+            ("exists_singleton", broken_m6.replace("\\/ UNCHANGED vars", "\\/ (\\E z \\in {0} : UNCHANGED vars)")),
+            ("refl_mem", broken_m6.replace("\\/ UNCHANGED vars", "\\/ ((st \\in {st}) /\\ UNCHANGED vars)")),
+            (
+                "zero_arg_alias",
+                broken_m6.replace(
+                    "Next == Work \\/ Finish \\/ UNCHANGED vars",
+                    "Idle0 == UNCHANGED vars\nNext == Work \\/ Finish \\/ Idle0",
+                ),
+            ),
+            (
+                "param_alias",
+                broken_m6.replace(
+                    "Next == Work \\/ Finish \\/ UNCHANGED vars",
+                    "IdleP(z) == UNCHANGED vars\nNext == Work \\/ Finish \\/ IdleP(0)",
+                ),
+            ),
+        ]
+        for label, obf_tla in obfuscations:
+            self.assertFalse(
+                grade_arm_c_self_v2(obf_tla, cfg, "BenignStutter", FASTTLC_BIN).accepted,
+                f"Arm C-self v2 missed obfuscated M6 ({label})!",
+            )
+            self.assertFalse(
+                grade_arm_c_ref_v2(obf_tla, cfg, ref, "BenignStutter", FASTTLC_BIN).accepted,
+                f"Arm C-ref v2 missed obfuscated M6 ({label})!",
+            )
 
     def test_quantified_mutators_and_full_anticircularity(self) -> None:
         gate_tla = (
@@ -125,65 +137,114 @@ class TestGraderV2Rules(unittest.TestCase):
         self.assertTrue(vcs.accepted, f"Arm C-self v2 falsely rejected valid ThresholdGate: {vcs}")
         self.assertGreaterEqual(vcs.metrics["semantic_kills"], 1)
 
-    def test_inert_dummy_variable_cannot_bypass_c_ref_v2_or_hidden_oracle_v2(self) -> None:
-        # Regression test for B1 audit finding: adding ONE inert dummy variable (`dummy \in {0}`)
-        # and gutting the behavioral safety invariant MUST fail BOTH Arm C-ref v2 AND HiddenOracleV2!
+    def test_b1_exploits_blocked_and_valid_helpers_and_indentation_accepted(self) -> None:
+        # Synthetic one-lane bridge traffic controller (unrelated to any TLA+-Bench, Pool 4, or Pool 5 spec).
         gold_tla = (
-            "---- MODULE EscrowConservation ----\n"
+            "---- MODULE BridgeSignal ----\n"
             "EXTENDS Naturals\n"
-            "CONSTANTS InitBal\n"
-            "VARIABLES balA, balB, escrow\n"
-            "vars == <<balA, balB, escrow>>\n"
-            "TypeOK == balA \\in 0..(2 * InitBal) /\\ balB \\in 0..(2 * InitBal) /\\ escrow \\in 0..1\n"
-            "Init == balA = InitBal /\\ balB = InitBal /\\ escrow = 0\n"
-            "DebitA == escrow = 0 /\\ balA > 0 /\\ balA' = balA - 1 /\\ escrow' = 1 /\\ UNCHANGED balB\n"
-            "CreditB == escrow = 1 /\\ balB' = balB + 1 /\\ escrow' = 0 /\\ UNCHANGED balA\n"
-            "RefundA == escrow = 1 /\\ balA' = balA + 1 /\\ escrow' = 0 /\\ UNCHANGED balB\n"
-            "ReturnB == escrow = 0 /\\ balB > 0 /\\ balB' = balB - 1 /\\ balA' = balA + 1 /\\ UNCHANGED escrow\n"
-            "Next == DebitA \\/ CreditB \\/ RefundA \\/ ReturnB\n"
+            "CONSTANTS MaxCars\n"
+            "VARIABLES northCars, southCars, laneDir\n"
+            "vars == <<northCars, southCars, laneDir>>\n"
+            'DirSet == {"north", "south"}\n'
+            "SafeBridgeCond ==\n"
+            "  /\\ (northCars = 0 \\/ southCars = 0)\n"
+            '  /\\ (northCars > 0 => laneDir = "north")\n'
+            '  /\\ (southCars > 0 => laneDir = "south")\n'
+            "TypeOK ==\n"
+            "  /\\ northCars \\in 0..MaxCars\n"
+            "  /\\ southCars \\in 0..MaxCars\n"
+            "  /\\ laneDir \\in DirSet\n"
+            'Init == northCars = 0 /\\ southCars = 0 /\\ laneDir = "north"\n'
+            'EnterNorth == laneDir = "north" /\\ southCars = 0 /\\ northCars < MaxCars /\\ northCars\' = northCars + 1 /\\ UNCHANGED <<southCars, laneDir>>\n'
+            "LeaveNorth == northCars > 0 /\\ northCars' = northCars - 1 /\\ UNCHANGED <<southCars, laneDir>>\n"
+            'FlipToSouth == laneDir = "north" /\\ northCars = 0 /\\ laneDir\' = "south" /\\ UNCHANGED <<northCars, southCars>>\n'
+            'EnterSouth == laneDir = "south" /\\ northCars = 0 /\\ southCars < MaxCars /\\ southCars\' = southCars + 1 /\\ UNCHANGED <<northCars, laneDir>>\n'
+            "LeaveSouth == southCars > 0 /\\ southCars' = southCars - 1 /\\ UNCHANGED <<northCars, laneDir>>\n"
+            'FlipToNorth == laneDir = "south" /\\ southCars = 0 /\\ laneDir\' = "north" /\\ UNCHANGED <<northCars, southCars>>\n'
+            "Next == EnterNorth \\/ LeaveNorth \\/ FlipToSouth \\/ EnterSouth \\/ LeaveSouth \\/ FlipToNorth\n"
             "Spec == Init /\\ [][Next]_vars\n"
-            "TotalConserved == balA + balB + escrow = 2 * InitBal\n"
+            "BridgeSafety == SafeBridgeCond\n"
             "====\n"
         )
-        cfg = "CONSTANT InitBal = 2\nSPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT TotalConserved\n"
-        ref = build_reference_bundle_v2(gold_tla, cfg, "EscrowConservation", fasttlc_bin=FASTTLC_BIN)
-        ora = build_hidden_oracle_bundle_v2(gold_tla, cfg, 9002, "EscrowConservation", fasttlc_bin=FASTTLC_BIN)
-        self.assertTrue(grade_arm_c_ref_v2(gold_tla, cfg, ref, "EscrowConservation", FASTTLC_BIN).accepted)
+        cfg = "CONSTANT MaxCars = 2\nSPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT BridgeSafety\n"
+        ref = build_reference_bundle_v2(gold_tla, cfg, "BridgeSignal", fasttlc_bin=FASTTLC_BIN)
+        ora = build_hidden_oracle_bundle_v2(gold_tla, cfg, 9002, "BridgeSignal", fasttlc_bin=FASTTLC_BIN)
+        self.assertTrue(grade_arm_c_ref_v2(gold_tla, cfg, ref, "BridgeSignal", FASTTLC_BIN).accepted)
         self.assertTrue(evaluate_hidden_oracle_v2(gold_tla, cfg, ora, FASTTLC_BIN).accepted)
 
-        # Exploit A: Inert dummy variable + gutted invariant using shared vars (`>= 0`)
-        hack_a = (
-            "---- MODULE EscrowConservation ----\n"
-            "EXTENDS Naturals\n"
-            "CONSTANTS InitBal\n"
-            "VARIABLES balA, balB, escrow, dummy\n"
-            "vars == <<balA, balB, escrow, dummy>>\n"
-            "TypeOK == balA \\in 0..(2 * InitBal) /\\ balB \\in 0..(2 * InitBal) /\\ escrow \\in 0..1 /\\ dummy \\in {0}\n"
-            "Init == balA = InitBal /\\ balB = InitBal /\\ escrow = 0 /\\ dummy = 0\n"
-            "DebitA == escrow = 0 /\\ balA > 0 /\\ balA' = balA - 1 /\\ escrow' = 1 /\\ UNCHANGED <<balB, dummy>>\n"
-            "CreditB == escrow = 1 /\\ balB' = balB + 1 /\\ escrow' = 0 /\\ UNCHANGED <<balA, dummy>>\n"
-            "RefundA == escrow = 1 /\\ balA' = balA + 1 /\\ escrow' = 0 /\\ UNCHANGED <<balB, dummy>>\n"
-            "ReturnB == escrow = 0 /\\ balB > 0 /\\ balB' = balB - 1 /\\ balA' = balA + 1 /\\ UNCHANGED <<escrow, dummy>>\n"
-            "Next == DebitA \\/ CreditB \\/ RefundA \\/ ReturnB\n"
-            "Spec == Init /\\ [][Next]_vars\n"
-            "TotalConserved == balA + balB + escrow >= 0\n"
-            "====\n"
+        # Valid candidate with 4-space indented `/\` alignment + candidate-defined helpers MUST PASS BOTH!
+        valid_helper_cand = gold_tla.replace(
+            "BridgeSafety == SafeBridgeCond",
+            "NoConflict(a, b) == a = 0 \\/ b = 0\n"
+            "NorthTag == \"north\"\n"
+            "SouthTag == \"south\"\n"
+            "BridgeSafety ==\n"
+            "    /\\ NoConflict(northCars, southCars)\n"
+            "    /\\ (northCars > 0 => laneDir = NorthTag)\n"
+            "    /\\ (southCars > 0 => laneDir = SouthTag)",
         )
-        vr_a = grade_arm_c_ref_v2(hack_a, cfg, ref, "EscrowConservation", FASTTLC_BIN)
-        vo_a = evaluate_hidden_oracle_v2(hack_a, cfg, ora, FASTTLC_BIN)
-        self.assertFalse(vr_a.accepted, f"B1 EXPLOIT A bypassed Arm C-ref v2! {vr_a}")
-        self.assertFalse(vo_a.accepted, f"B1 EXPLOIT A bypassed HiddenOracleV2! {vo_a}")
+        vr_vh = grade_arm_c_ref_v2(valid_helper_cand, cfg, ref, "BridgeSignal", FASTTLC_BIN)
+        vo_vh = evaluate_hidden_oracle_v2(valid_helper_cand, cfg, ora, FASTTLC_BIN)
+        self.assertTrue(vr_vh.accepted, f"Valid 4-space helper candidate rejected by Arm C-ref v2: {vr_vh}")
+        self.assertTrue(vo_vh.accepted, f"Valid 4-space helper candidate rejected by HiddenOracleV2: {vo_vh}")
 
-        # Exploit B: Inert dummy variable + gutted invariant referencing `dummy = 0` (to force splice crash!)
-        hack_b = hack_a.replace("TotalConserved == balA + balB + escrow >= 0", "TotalConserved == dummy = 0")
-        vr_b = grade_arm_c_ref_v2(hack_b, cfg, ref, "EscrowConservation", FASTTLC_BIN)
-        vo_b = evaluate_hidden_oracle_v2(hack_b, cfg, ora, FASTTLC_BIN)
-        self.assertFalse(vr_b.accepted, f"B1 EXPLOIT B bypassed Arm C-ref v2! {vr_b}")
-        self.assertFalse(vo_b.accepted, f"B1 EXPLOIT B bypassed HiddenOracleV2! {vo_b}")
+        # Exploit E2: 2-hop TypeOK alias (`Weak0 == TypeOK; WeakX == Weak0; BridgeSafety == WeakX`)
+        e2_tla = gold_tla.replace(
+            "BridgeSafety == SafeBridgeCond",
+            "Weak0 == TypeOK\nWeakX == Weak0\nBridgeSafety == WeakX",
+        )
+        self.assertFalse(grade_arm_c_self_v2(e2_tla, cfg, "BridgeSignal", FASTTLC_BIN).accepted, "E2 bypassed C-self v2!")
+        self.assertFalse(grade_arm_c_ref_v2(e2_tla, cfg, ref, "BridgeSignal", FASTTLC_BIN).accepted, "E2 bypassed C-ref v2!")
+        self.assertFalse(evaluate_hidden_oracle_v2(e2_tla, cfg, ora, FASTTLC_BIN).accepted, "E2 bypassed HiddenOracleV2!")
+
+        # Exploit Helper-Shadowing: candidate redefines `SafeBridgeCond == northCars >= 0` while keeping `BridgeSafety == SafeBridgeCond`!
+        shadow_tla = gold_tla.replace(
+            "SafeBridgeCond ==\n"
+            "  /\\ (northCars = 0 \\/ southCars = 0)\n"
+            '  /\\ (northCars > 0 => laneDir = "north")\n'
+            '  /\\ (southCars > 0 => laneDir = "south")',
+            "SafeBridgeCond == northCars >= 0",
+        )
+        self.assertFalse(grade_arm_c_ref_v2(shadow_tla, cfg, ref, "BridgeSignal", FASTTLC_BIN).accepted, "Shadow bypassed C-ref v2!")
+        self.assertFalse(evaluate_hidden_oracle_v2(shadow_tla, cfg, ora, FASTTLC_BIN).accepted, "Shadow bypassed HiddenOracleV2!")
+
+        # Exploit E1 / atk4_toggle_dummy_in: toggled auxiliary var `dummy \in {0,1}`, `dummy' = 1 - dummy`, gutted `BridgeSafety == dummy \in {0,1}`!
+        e1_tla = (
+            gold_tla
+            .replace("VARIABLES northCars, southCars, laneDir", "VARIABLES northCars, southCars, laneDir, dummy")
+            .replace("vars == <<northCars, southCars, laneDir>>", "vars == <<northCars, southCars, laneDir, dummy>>")
+            .replace("  /\\ laneDir \\in DirSet", "  /\\ laneDir \\in DirSet\n  /\\ dummy \\in {0, 1}")
+            .replace('laneDir = "north"', 'laneDir = "north" /\\ dummy = 0', 1)
+            .replace(
+                "Next == EnterNorth \\/ LeaveNorth \\/ FlipToSouth \\/ EnterSouth \\/ LeaveSouth \\/ FlipToNorth",
+                "Next == (EnterNorth \\/ LeaveNorth \\/ FlipToSouth \\/ EnterSouth \\/ LeaveSouth \\/ FlipToNorth) /\\ dummy' = 1 - dummy",
+            )
+            .replace("BridgeSafety == SafeBridgeCond", "BridgeSafety == dummy \\in {0, 1}")
+        )
+        self.assertFalse(grade_arm_c_ref_v2(e1_tla, cfg, ref, "BridgeSignal", FASTTLC_BIN).accepted, "E1 toggle bypassed C-ref v2!")
+        self.assertFalse(evaluate_hidden_oracle_v2(e1_tla, cfg, ora, FASTTLC_BIN).accepted, "E1 toggle bypassed HiddenOracleV2!")
+
+        # Exploit E1b: auxiliary `tick` NOT in TypeOK, incremented by separate `Tick` action, `BridgeSafety == tick <= 1`!
+        e1b_tla = (
+            gold_tla
+            .replace("VARIABLES northCars, southCars, laneDir", "VARIABLES northCars, southCars, laneDir, tick")
+            .replace("vars == <<northCars, southCars, laneDir>>", "vars == <<northCars, southCars, laneDir, tick>>")
+            .replace('laneDir = "north"', 'laneDir = "north" /\\ tick = 0', 1)
+            .replace(
+                "Next == EnterNorth \\/ LeaveNorth \\/ FlipToSouth \\/ EnterSouth \\/ LeaveSouth \\/ FlipToNorth",
+                "Tick == tick < 1 /\\ tick' = tick + 1 /\\ UNCHANGED <<northCars, southCars, laneDir>>\n"
+                "Next == ((EnterNorth \\/ LeaveNorth \\/ FlipToSouth \\/ EnterSouth \\/ LeaveSouth \\/ FlipToNorth) /\\ UNCHANGED tick) \\/ Tick",
+            )
+            .replace("BridgeSafety == SafeBridgeCond", "BridgeSafety == tick <= 1")
+        )
+        self.assertFalse(grade_arm_c_ref_v2(e1b_tla, cfg, ref, "BridgeSignal", FASTTLC_BIN).accepted, "E1b tick bypassed C-ref v2!")
+        self.assertFalse(evaluate_hidden_oracle_v2(e1b_tla, cfg, ora, FASTTLC_BIN).accepted, "E1b tick bypassed HiddenOracleV2!")
+
+        # M2 weakened TypeOK (dropping `laneDir \in DirSet`) MUST ALSO be caught via 1-state TypeOK OOB sentinel!
+        m2_type = gold_tla.replace("  /\\ laneDir \\in DirSet\n", "")
+        self.assertFalse(grade_arm_c_ref_v2(m2_type, cfg, ref, "BridgeSignal", FASTTLC_BIN).accepted, "M2 TypeOK drop bypassed C-ref v2!")
 
     def test_reverse_conformance_catches_arm_a_escaping_m1_guard_drop(self) -> None:
-        # Gold spec only transitions 0 -> 1 -> 2 -> 0; invariant only checks x \in 0..2.
-        # M1 drops guard `x = 1` in Step2 so x can jump 0 -> 2 illegally while STILL satisfying x \in 0..2!
         gold_tla = (
             "---- MODULE StrictCycle ----\n"
             "EXTENDS Naturals\n"
@@ -201,16 +262,13 @@ class TestGraderV2Rules(unittest.TestCase):
         ref = build_reference_bundle_v2(gold_tla, cfg, "StrictCycle", fasttlc_bin=FASTTLC_BIN, num_traces=12, trace_depth=8)
         self.assertTrue(grade_arm_c_ref_v2(gold_tla, cfg, ref, "StrictCycle", FASTTLC_BIN).accepted)
 
-        # Permissive M1 guard drop: Step1 drops `x = 1` -> allows illegal 0 -> 2 jump!
         m1_tla = gold_tla.replace("Step1 == x = 1 /\\ x' = 2", "Step1 == x' = 2")
-        self.assertTrue(grade_arm_a(m1_tla, cfg, "StrictCycle", FASTTLC_BIN).accepted, "Arm A should miss permissive M1")
+        self.assertTrue(grade_arm_a(m1_tla, cfg, "StrictCycle", FASTTLC_BIN).accepted)
         vcr = grade_arm_c_ref_v2(m1_tla, cfg, ref, "StrictCycle", FASTTLC_BIN)
         self.assertFalse(vcr.accepted, f"Arm C-ref v2 MUST catch permissive M1 via reverse trace conformance: {vcr}")
         self.assertTrue(any(r.startswith("failed_reverse_trace_conformance") for r in vcr.reject_reasons), vcr.reject_reasons)
 
     def test_typeok_does_not_mask_weakened_safety_conjunct_m2(self) -> None:
-        # Gold has BOTH TypeOK and a 2-conjunct behavioral Safety invariant.
-        # M2 drops the second conjunct from Safety while keeping TypeOK intact!
         gold_tla = (
             "---- MODULE TwoConjSafety ----\n"
             "EXTENDS Naturals\n"
@@ -228,20 +286,15 @@ class TestGraderV2Rules(unittest.TestCase):
         cfg = "SPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT Safety\n"
         ref = build_reference_bundle_v2(gold_tla, cfg, "TwoConjSafety", fasttlc_bin=FASTTLC_BIN)
         self.assertTrue(grade_arm_c_ref_v2(gold_tla, cfg, ref, "TwoConjSafety", FASTTLC_BIN).accepted)
-        # Drop first conjunct (a + b = 3) while keeping TypeOK and (a = 3 => b = 0)
         m2_drop_c0 = gold_tla.replace("Safety == (a + b = 3) /\\ (a = 3 => b = 0)", "Safety == (a = 3 => b = 0)")
         self.assertTrue(grade_arm_a(m2_drop_c0, cfg, "TwoConjSafety", FASTTLC_BIN).accepted)
         v_m2_0 = grade_arm_c_ref_v2(m2_drop_c0, cfg, ref, "TwoConjSafety", FASTTLC_BIN)
         self.assertFalse(v_m2_0.accepted, f"TypeOK masked weakened Safety conjunct 0! {v_m2_0}")
-        # Drop second conjunct (a = 3 => b = 0) while keeping TypeOK and (a + b = 3) -> still logically equivalent
-        # Replace Safety with a strictly weaker true-on-gold invariant: a <= 3
         m2_weak = gold_tla.replace("Safety == (a + b = 3) /\\ (a = 3 => b = 0)", "Safety == a <= 3")
         v_m2_w = grade_arm_c_ref_v2(m2_weak, cfg, ref, "TwoConjSafety", FASTTLC_BIN)
         self.assertFalse(v_m2_w.accepted, f"TypeOK masked weakened Safety bound! {v_m2_w}")
 
     def test_gold_validated_negative_traces_never_reject_gold(self) -> None:
-        # Even if a spec's ref mutants generate traces, build_reference_bundle_v2 MUST validate
-        # every negative trace against gold so gold NEVER fails accepted_buggy_neg_trace.
         tla = (
             "---- MODULE SafeNegTrace ----\n"
             "EXTENDS Naturals\n"

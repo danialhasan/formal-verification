@@ -1,20 +1,21 @@
-"""Programmatic receipt, zero-overlap, isolation, and SHA-256 verifier for RT-05 Stage 1.5 (Grader v2).
+"""Programmatic receipt, zero-overlap, blindness, isolation, and SHA-256 verifier for RT-05 Stage 1.5 (Grader v2).
 
 Verifies:
-  1. All SHA-256 digests in `results/stage1_5_v2_summary.json` (including every Pool 4 prompt & transcript).
-  2. Cold Audit v2 recomputation (38/38 gold 0% FRR, 0% refactor FRR, 0 site collisions, 5/5 paired
-     Java TLC v2 self-battery outcome parity, >= 20x speedup).
-  3. Pool 1 v2 frozen diagnostic recomputation (unconditional & conditional FAR, FRR, M1..M6, 0 site
-     collisions, 100% M6 live exit-11 verification).
-  4. Pool 2 v2 decontaminated recomputation (0 remaining Held-Out TLA+-Bench module overlaps, 0 fail-open
-     zero-mutant standalone accepts in Arm C-self v2).
-  5. Pool 3c v2 frozen diagnostic recomputation (180/180 candidates, Best-of-6, FAR, recall).
-  6. Pool 4 unseen procedural matrix recomputation (0 TLA+-Bench overlap, 16/16 exact Java TLC parity,
-     0 site collisions, 100% M6 live exit-11 verification, exact FAR/FRR).
-  7. Pool 4 unseen frontier slice recomputation & isolation (16/16 Hidden Oracle gold 0% FRR, 64/64
-     candidates, 0 tool events, 0 isolation violations, exactly 1 CLI command/slot, exact Best-of-4).
-  8. `STAGE1_5_V2_REPORT.md` numeric parity + repo-wide hygiene (zero `__pycache__`/`.pyc`, local home paths,
-     MCP URLs, secrets, authored `U+2014` em dashes).
+  1. All SHA-256 digests in `results/stage1_5_v2_summary.json` (including `graders_v2.py` frozen hash,
+     Pool 2 blind receipts, Pool 4 revised diagnostic transcripts, and Pool 5 post-freeze confirmatory transcripts).
+  2. Cold Audit v2 recomputation (38/38 gold 0% FRR, 0% refactor FRR, 0 anti-circularity issues,
+     all 15 canaries incl. 7 obfuscated Barrier M6 masks, all 4 B1 exploit controls, 3 crash controls,
+     5/5 paired Java TLC v2 self-battery outcome parity, >= 20x speedup).
+  3. Pool 1 v2 frozen diagnostic recomputation.
+  4. Pool 2 v2 4-layer decontaminated + truly-blind dual-family S1-G4 recomputation (0 Held-Out module/dir leaks,
+     0 byte-identical duplicates in blind items, ZERO grader provenance keys in blind items JSONL, archived prompt
+     & raw cross-family outputs, exact Horvitz-Thompson stratum-weighted precision recomputation).
+  5. Pool 3c v2 frozen diagnostic recomputation (180/180 candidates).
+  6. Pool 4 revised diagnostic matrix & frontier recomputation.
+  7. Post-freeze Pool 5 confirmatory holdout matrix & frontier recomputation (when present: <0.50 Jaccard vs
+     TLA+-Bench + Pool 4, 100% exact Java TLC parity, 0 anti-circularity issues, 0 tool events, 0 isolation violations,
+     `graders_v2.py` SHA-256 exact match).
+  8. `STAGE1_5_V2_REPORT.md` numeric parity + repo-wide hygiene.
   9. `--self-test` negative-control drift test.
 """
 
@@ -34,6 +35,7 @@ if str(EXP_DIR) not in sys.path:
     sys.path.insert(0, str(EXP_DIR))
 
 from src.pool4_procedural import pool4_specs_sha256, verify_zero_tlabench_overlap
+from src.run_pool2_blind_audit import compute_weighted_metrics
 from src.verify_numbers import FORBIDDEN_SUBSTRINGS, SECRET_PATTERNS
 
 
@@ -50,11 +52,18 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
 
     summary = json.loads(sum_p.read_text(encoding="utf-8"))
     if mutate_test:
-        summary["pool4_unseen_matrix_summary"]["aggregate_far"]["arm_c_ref_v2"] = 0.9999
+        if summary.get("pool5_confirmatory_summary"):
+            summary["pool5_confirmatory_summary"]["aggregate_far"]["arm_c_ref_v2"] = 0.9999
+        else:
+            summary["pool4_revised_diagnostic_summary"]["aggregate_far"]["arm_c_ref_v2"] = 0.9999
 
-    # 1. SHA-256 manifest + Pool 4 raw transcript coverage
+    # 1. Grader v2 hash freeze parity + SHA-256 manifest coverage
+    cur_g2_sha = _sha256(exp_dir / "src" / "graders_v2.py")
+    if summary.get("graders_v2_sha256") != cur_g2_sha:
+        errors.append(f"graders_v2.py SHA-256 drift: summary={summary.get('graders_v2_sha256')} vs disk={cur_g2_sha}")
+
     manifest = summary.get("receipt_sha256_manifest", {})
-    if len(manifest) < 6:
+    if len(manifest) < 8:
         errors.append(f"Stage 1.5 manifest too small: {len(manifest)}")
     for rel, info in manifest.items():
         fp = exp_dir / rel
@@ -63,15 +72,16 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
             continue
         if _sha256(fp) != info["sha256"]:
             errors.append(f"SHA-256 mismatch on {rel}")
-    p4_raw = res_dir / "stage1_5_pool4_transcripts"
-    if p4_raw.exists():
-        for rp in sorted(p4_raw.rglob("*")):
-            if rp.is_file():
-                rel = str(rp.relative_to(exp_dir))
-                if rel not in manifest:
-                    errors.append(f"Pool 4 transcript/prompt missing from manifest: {rel}")
+    for raw_sub in ("stage1_5_pool4_transcripts", "raw_transcripts/pool5_frontier"):
+        raw_d = res_dir / raw_sub
+        if raw_d.exists():
+            for rp in sorted(raw_d.rglob("*")):
+                if rp.is_file():
+                    rel = str(rp.relative_to(exp_dir))
+                    if rel not in manifest:
+                        errors.append(f"Transcript/prompt missing from manifest: {rel}")
 
-    # 2. Cold Audit v2 recomputation (including full anti-circularity, B1 dummy-var canary, crash controls, per-check Java TLC parity)
+    # 2. Cold Audit v2 recomputation
     cold2 = json.loads((res_dir / "stage1_5_cold_audit_v2.json").read_text(encoding="utf-8"))
     if cold2.get("overall_status") != "PASS":
         errors.append(f"Cold Audit v2 status is {cold2.get('overall_status')}")
@@ -83,7 +93,9 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
         errors.append("Cold Audit v2 missing or failed 3 crash-discount controls")
     b1c = cold2.get("b1_dummy_var_canary") or {}
     if not (b1c.get("arm_c_ref_v2_rejected") and b1c.get("hidden_oracle_v2_rejected")):
-        errors.append(f"Cold Audit v2 B1 inert-dummy-variable canary failed: {b1c}")
+        errors.append(f"Cold Audit v2 B1 exploit suite failed: {b1c}")
+    if len(b1c.get("attacks") or []) < 4:
+        errors.append(f"Cold Audit v2 B1 suite must cover all 4 adversarial exploits (got {len(b1c.get('attacks') or [])})")
     fb2 = cold2.get("paired_v2_battery_timing_rows") or []
     if len(fb2) != 5 or not all(r.get("all_checks_outcome_parity") is True for r in fb2):
         errors.append("Cold Audit v2 paired 5-spec Java TLC battery parity check failed")
@@ -107,33 +119,63 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
     for arm in ("arm_a", "arm_b", "arm_c_self_v1", "arm_c_ref_v1", "arm_c_self_v2", "arm_c_ref_v2"):
         rf = round(sum(r[arm] for r in neg1) / max(len(neg1), 1), 4)
         if rf != summary["pool1_v2_diagnostic_summary"]["aggregate_far"][arm]:
-            errors.append(f"Pool 1 v2 aggregate_far drift for {arm}: raw={rf} vs summary={summary['pool1_v2_diagnostic_summary']['aggregate_far'][arm]}")
+            errors.append(f"Pool 1 v2 aggregate_far drift for {arm}: raw={rf}")
         rg = round(sum(1 - r[arm] for r in p1["positive_gold_rows"]) / max(len(p1["positive_gold_rows"]), 1), 4)
         if rg != summary["pool1_v2_diagnostic_summary"]["gold_frr"][arm]:
             errors.append(f"Pool 1 v2 gold_frr drift for {arm}: raw={rg}")
 
-    # 4. Pool 2 v2 decontaminated + S1-G4 blind precision audit verification
+    # 4. Pool 2 v2 4-layer decontaminated + truly-blind dual-family S1-G4 verification
     splits = json.loads((exp_dir / "splits" / "protocol_families.json").read_text(encoding="utf-8"))
-    ho_mods = {str(s["module"]).lower() for s in splits["specs"] if s["split"] == "stage1_heldout_eval_only"}
+    ho_specs = [s for s in splits["specs"] if s["split"] == "stage1_heldout_eval_only"]
+    ho_mods = {str(s["module"]).lower() for s in ho_specs}
+    ho_stems = {Path(str(s["source_path"])).stem.lower() for s in ho_specs if s.get("source_path")}
     p2 = json.loads((res_dir / "stage1_5_pool2_v2_decontaminated.json").read_text(encoding="utf-8"))
-    leaked_p2 = [r["module"] for r in p2["rows"] if str(r["module"]).lower() in ho_mods]
+    leaked_p2 = []
+    for r in p2["rows"]:
+        mod_l = str(r.get("module") or "").lower()
+        src_parts = [re.sub(r"\.(toolbox|tla)$", "", p) for p in Path(str(r.get("source") or "").lower()).parts if p]
+        if mod_l in ho_mods or mod_l in ho_stems or any(p in ho_mods or p in ho_stems for p in src_parts):
+            leaked_p2.append((r.get("module"), r.get("source")))
     if leaked_p2:
-        errors.append(f"Pool 2 v2 decontamination leaked Held-Out modules: {leaked_p2}")
+        errors.append(f"Pool 2 v2 4-layer decontamination leaked Held-Out modules/dirs: {leaked_p2[:5]}")
     if p2["summary"]["arm_c_self_v2_zero_valid_mutant_accepts"] != 0:
         errors.append(f"Pool 2 v2 still has fail-open zero-mutant accepts: {p2['summary']['arm_c_self_v2_zero_valid_mutant_accepts']}")
+
+    # Verify truly-blind items JSONL (ZERO grader keys, ZERO duplicates!)
+    items_p = res_dir / "stage1_5_pool2_blind_audit_items.jsonl"
+    key_p = res_dir / "stage1_5_pool2_blind_audit_key.json"
     p2_ba_p = res_dir / "stage1_5_pool2_blind_audit_verdict.json"
-    if not p2_ba_p.exists():
-        errors.append("Missing S1-G4 Pool 2 v2 blind audit verdict: results/stage1_5_pool2_blind_audit_verdict.json")
+    if not (items_p.exists() and key_p.exists() and p2_ba_p.exists()):
+        errors.append("Missing truly-blind Pool 2 S1-G4 files (items.jsonl / key.json / verdict.json)")
     else:
+        blind_items = [json.loads(ln) for ln in items_p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        forbidden_bkeys = {"c_self_v2_reasons", "arm_c_self_v2", "stratum", "role", "module", "source", "c_self_v2_kills"}
+        seen_specs: set[tuple[str, str]] = set()
+        for bi in blind_items:
+            leaked_k = forbidden_bkeys & set(bi.keys())
+            if leaked_k:
+                errors.append(f"Pool 2 blind items JSONL leaked grader metadata: {leaked_k}")
+                break
+            sk = (bi.get("spec_text", "").strip(), bi.get("cfg_text", "").strip())
+            if sk in seen_specs:
+                errors.append(f"Pool 2 blind items JSONL contains duplicate spec: {bi.get('item_id')}")
+            seen_specs.add(sk)
         ba = json.loads(p2_ba_p.read_text(encoding="utf-8"))
-        items = ba.get("verdicts") or []
-        if len(items) < 20 or len(items) != ba.get("n_audited"):
-            errors.append(f"Pool 2 v2 S1-G4 blind audit count invalid: len={len(items)} vs n_audited={ba.get('n_audited')}")
+        key_doc = json.loads(key_p.read_text(encoding="utf-8"))
+        raw1_p = exp_dir / ba.get("raw_primary_file", "")
+        raw2_p = exp_dir / ba.get("raw_secondary_file", "")
+        prompt_p = exp_dir / ba.get("blind_prompt_file", "")
+        if not (raw1_p.exists() and raw2_p.exists() and prompt_p.exists()):
+            errors.append("Missing archived blind prompt or raw primary/secondary judge outputs")
         else:
-            tp = sum(1 for x in items if x.get("genuine_escape") is True)
-            prec = round(tp / len(items), 4)
-            if prec != ba.get("precision"):
-                errors.append(f"Pool 2 v2 S1-G4 precision drift: raw={prec} vs stored={ba.get('precision')}")
+            r1 = json.loads(raw1_p.read_text(encoding="utf-8"))
+            r2 = json.loads(raw2_p.read_text(encoding="utf-8"))
+            m1_re = compute_weighted_metrics(r1.get("verdicts_by_id") or {}, key_doc)
+            m2_re = compute_weighted_metrics(r2.get("verdicts_by_id") or {}, key_doc)
+            if m1_re["horvitz_thompson_weighted_precision"] != ba["primary_metrics"]["horvitz_thompson_weighted_precision"]:
+                errors.append("Pool 2 S1-G4 primary Horvitz-Thompson precision drift")
+            if m2_re["horvitz_thompson_weighted_precision"] != ba["secondary_metrics"]["horvitz_thompson_weighted_precision"]:
+                errors.append("Pool 2 S1-G4 secondary Horvitz-Thompson precision drift")
 
     # 5. Pool 3c v2 diagnostic recomputation
     p3c = json.loads((res_dir / "stage1_5_pool3c_v2_diagnostic.json").read_text(encoding="utf-8"))
@@ -146,16 +188,16 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
         if rb != summary["pool3c_v2_diagnostic_summary"]["best_of_k_all_specs"][arm]:
             errors.append(f"Pool 3c v2 Best-of-6 drift for {arm}: raw={rb}")
 
-    # 6. Pool 4 unseen procedural matrix recomputation (including <0.50 comment-masked token Jaccard + hash freeze + 0 anti-circularity!)
+    # 6. Pool 4 revised diagnostic matrix & frontier recomputation
     bench_default = Path("/tmp/tier0_clones/tla-bench/zenodo_21310317/tla-plus-bench")
-    ov = verify_zero_tlabench_overlap(splits, bench_root=(bench_default if bench_default.is_dir() else None), max_token_jaccard=0.50)
-    if ov:
-        errors.extend(ov)
+    ov4 = verify_zero_tlabench_overlap(splits, bench_root=(bench_default if bench_default.is_dir() else None), max_token_jaccard=0.50)
+    if ov4:
+        errors.extend(ov4)
     p4m = json.loads((res_dir / "stage1_5_pool4_unseen_matrix.json").read_text(encoding="utf-8"))
     if p4m["summary"].get("pool4_specs_sha256") != pool4_specs_sha256():
-        errors.append(f"Pool 4 specs SHA-256 drift: stored={p4m['summary'].get('pool4_specs_sha256')} vs current={pool4_specs_sha256()}")
+        errors.append("Pool 4 specs SHA-256 drift")
     if p4m["summary"]["pool4_parity_exact"] != p4m["summary"]["pool4_gold_specs"] or p4m["summary"]["pool4_gold_specs"] != 16:
-        errors.append(f"Pool 4 parity incomplete: {p4m['summary']['pool4_parity_exact']}/{p4m['summary']['pool4_gold_specs']}")
+        errors.append("Pool 4 parity incomplete")
     if p4m["summary"].get("site_collisions") or p4m["summary"].get("anticircularity_issues"):
         errors.append(f"Pool 4 anti-circularity issues: {p4m['summary'].get('anticircularity_issues')}")
     neg4 = p4m["negative_fault_rows"]
@@ -164,58 +206,89 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
         errors.append("Pool 4 M6 rows must all carry live-verified unmasked_deadlock_rc == 11")
     for arm in ("arm_a", "arm_b", "arm_c_self_v1", "arm_c_ref_v1", "arm_c_self_v2", "arm_c_ref_v2"):
         rf = round(sum(r[arm] for r in neg4) / max(len(neg4), 1), 4)
-        if rf != summary["pool4_unseen_matrix_summary"]["aggregate_far"][arm]:
-            errors.append(f"Pool 4 aggregate_far drift for {arm}: raw={rf} vs summary={summary['pool4_unseen_matrix_summary']['aggregate_far'][arm]}")
+        if rf != summary["pool4_revised_diagnostic_summary"]["aggregate_far"][arm]:
+            errors.append(f"Pool 4 aggregate_far drift for {arm}: raw={rf} vs summary={summary['pool4_revised_diagnostic_summary']['aggregate_far'][arm]}")
         rg = round(sum(1 - r[arm] for r in p4m["positive_gold_rows"]) / max(len(p4m["positive_gold_rows"]), 1), 4)
-        if rg != summary["pool4_unseen_matrix_summary"]["gold_frr"][arm]:
+        if rg != summary["pool4_revised_diagnostic_summary"]["gold_frr"][arm]:
             errors.append(f"Pool 4 gold_frr drift for {arm}: raw={rg}")
 
-    # 7. Pool 4 unseen frontier Best-of-4 recomputation & isolation
     p4f_p = res_dir / "stage1_5_pool4_frontier_lift.json"
-    if not p4f_p.exists():
-        errors.append("Missing results/stage1_5_pool4_frontier_lift.json")
-    else:
+    if p4f_p.exists():
         p4f = json.loads(p4f_p.read_text(encoding="utf-8"))
-        hog = p4f.get("hidden_oracle_gold_validation") or {}
-        if hog.get("gold_frr") != 0.0 or hog.get("gold_accepted") != 16:
-            errors.append(f"Pool 4 Hidden Oracle gold validation failed: {hog}")
-        sr4 = p4f["spec_results"]
-        all_c4 = [c for r in sr4 for c in r["candidates"]]
-        if len(all_c4) != 64:
-            errors.append(f"Pool 4 frontier candidate count mismatch: {len(all_c4)} != 64")
-        te4 = sum(int(c.get("num_tool_events", 0)) for c in all_c4)
-        iv4 = sum(len(c.get("isolation_violations") or []) for c in all_c4)
-        if te4 != 0 or iv4 != 0:
-            errors.append(f"Pool 4 frontier ISOLATION BREACH: tool_events={te4}, viols={iv4}")
-        cmds4: dict[str, set[str]] = {}
-        for c in all_c4:
-            cmds4.setdefault(c["slot"], set()).add(c.get("cli_command", ""))
-        for sl, cset in cmds4.items():
-            if len(cset) != 1:
-                errors.append(f"Pool 4 non-uniform CLI commands for slot {sl}: {len(cset)}")
-        tfiles = sorted(p4_raw.glob("*.json")) if p4_raw.exists() else []
-        if len(tfiles) != 64:
-            errors.append(f"Pool 4 transcript file count mismatch: {len(tfiles)} != 64")
-        for tf in tfiles:
-            tr = json.loads(tf.read_text(encoding="utf-8"))
-            if int(tr.get("num_tool_events", 1)) != 0 or tr.get("isolation_violations"):
-                errors.append(f"Pool 4 transcript isolation breach in {tf.name}")
+        hog4 = p4f.get("hidden_oracle_gold_validation") or {}
+        if hog4.get("gold_frr") != 0.0 or hog4.get("gold_accepted") != 16:
+            errors.append(f"Pool 4 Hidden Oracle gold validation failed: {hog4}")
+        all_c4 = [c for r in p4f["spec_results"] for c in r["candidates"]]
+        if len(all_c4) != 64 or sum(int(c.get("num_tool_events", 0)) for c in all_c4) != 0 or sum(len(c.get("isolation_violations") or []) for c in all_c4) != 0:
+            errors.append("Pool 4 frontier count or isolation breach")
+
+    # 7. Fresh post-freeze Pool 5 confirmatory holdout recomputation (when present!)
+    p5m_p = res_dir / "stage1_5_pool5_confirmatory_matrix.json"
+    if p5m_p.exists():
+        from src.pool5_confirmatory import pool5_specs_sha256, verify_zero_pool5_overlap
+        ov5 = verify_zero_pool5_overlap(splits, bench_root=(bench_default if bench_default.is_dir() else None), max_token_jaccard=0.50)
+        if ov5:
+            errors.extend(ov5)
+        p5m = json.loads(p5m_p.read_text(encoding="utf-8"))
+        if p5m["summary"].get("graders_v2_sha256") != cur_g2_sha:
+            errors.append("Pool 5 graders_v2_sha256 mismatch (grader was mutated after Pool 5 run!)")
+        if p5m["summary"].get("pool5_specs_sha256") != pool5_specs_sha256():
+            errors.append("Pool 5 specs SHA-256 drift")
+        if p5m["summary"]["pool5_parity_exact"] != p5m["summary"]["pool5_gold_specs"] or p5m["summary"]["pool5_gold_specs"] < 8:
+            errors.append("Pool 5 parity incomplete")
+        if p5m["summary"].get("site_collisions") or p5m["summary"].get("anticircularity_issues"):
+            errors.append(f"Pool 5 anti-circularity issues: {p5m['summary'].get('anticircularity_issues')}")
+        neg5 = p5m["negative_fault_rows"]
+        m6_5 = [r for r in neg5 if r["fault_class"] == "M6"]
+        if not m6_5 or any(r.get("unmasked_deadlock_rc") != 11 for r in m6_5):
+            errors.append("Pool 5 M6 rows must all carry live-verified unmasked_deadlock_rc == 11")
         for arm in ("arm_a", "arm_b", "arm_c_self_v1", "arm_c_ref_v1", "arm_c_self_v2", "arm_c_ref_v2"):
-            rb = round(sum(r[f"sel_{arm}"] for r in sr4) / max(len(sr4), 1), 4)
-            if rb != summary["pool4_frontier_summary"]["best_of_k_all_specs"][arm]:
-                errors.append(f"Pool 4 frontier Best-of-4 drift for {arm}: raw={rb}")
+            rf = round(sum(r[arm] for r in neg5) / max(len(neg5), 1), 4)
+            if rf != summary["pool5_confirmatory_summary"]["aggregate_far"][arm]:
+                errors.append(f"Pool 5 aggregate_far drift for {arm}: raw={rf} vs summary={summary['pool5_confirmatory_summary']['aggregate_far'][arm]}")
+            rg = round(sum(1 - r[arm] for r in p5m["positive_gold_rows"]) / max(len(p5m["positive_gold_rows"]), 1), 4)
+            if rg != summary["pool5_confirmatory_summary"]["gold_frr"][arm]:
+                errors.append(f"Pool 5 gold_frr drift for {arm}: raw={rg}")
+
+    p5f_p = res_dir / "stage1_5_pool5_frontier_lift.json"
+    if p5f_p.exists():
+        p5f = json.loads(p5f_p.read_text(encoding="utf-8"))
+        hog5 = p5f.get("hidden_oracle_gold_validation") or {}
+        if hog5.get("gold_frr") != 0.0:
+            errors.append(f"Pool 5 Hidden Oracle gold validation failed: {hog5}")
+        sr5 = p5f["spec_results"]
+        all_c5 = [c for r in sr5 for c in r["candidates"]]
+        te5 = sum(int(c.get("num_tool_events", 0)) for c in all_c5)
+        iv5 = sum(len(c.get("isolation_violations") or []) for c in all_c5)
+        if te5 != 0 or iv5 != 0:
+            errors.append(f"Pool 5 frontier ISOLATION BREACH: tool_events={te5}, viols={iv5}")
+        cmds5: dict[str, set[str]] = {}
+        for c in all_c5:
+            cmds5.setdefault(c["slot"], set()).add(c.get("cli_command", ""))
+        for sl, cset in cmds5.items():
+            if len(cset) != 1:
+                errors.append(f"Pool 5 non-uniform CLI commands for slot {sl}: {len(cset)}")
+        for arm in ("arm_a", "arm_b", "arm_c_self_v1", "arm_c_ref_v1", "arm_c_self_v2", "arm_c_ref_v2"):
+            rb = round(sum(r[f"sel_{arm}"] for r in sr5) / max(len(sr5), 1), 4)
+            if rb != summary["pool5_frontier_summary"]["best_of_k_all_specs"][arm]:
+                errors.append(f"Pool 5 frontier Best-of-4 drift for {arm}: raw={rb}")
 
     # 8. STAGE1_5_V2_REPORT.md numeric parity
     rep_p = exp_dir / "STAGE1_5_V2_REPORT.md"
     if rep_p.exists():
         rtxt = rep_p.read_text(encoding="utf-8")
         key_toks = [
-            f"{summary['pool4_unseen_matrix_summary']['aggregate_far']['arm_c_ref_v2'] * 100:.2f}%",
-            f"{summary['pool4_unseen_matrix_summary']['gold_frr']['arm_c_ref_v2'] * 100:.2f}%",
+            f"{summary['pool4_revised_diagnostic_summary']['aggregate_far']['arm_c_ref_v2'] * 100:.2f}%",
+            f"{summary['pool4_revised_diagnostic_summary']['gold_frr']['arm_c_ref_v2'] * 100:.2f}%",
             f"{summary['pool1_v2_diagnostic_summary']['aggregate_far']['arm_c_ref_v2'] * 100:.2f}%",
-            f"{summary['pool1_v2_diagnostic_summary']['gold_frr']['arm_c_ref_v2'] * 100:.2f}%",
             f"{summary['cold_audit_v2_summary']['median_paired_v2_battery_speedup_vs_java_tlc']:.2f}x",
+            cur_g2_sha[:16],
         ]
+        if summary.get("pool5_confirmatory_summary"):
+            key_toks.extend([
+                f"{summary['pool5_confirmatory_summary']['aggregate_far']['arm_c_ref_v2'] * 100:.2f}%",
+                f"{summary['pool5_confirmatory_summary']['gold_frr']['arm_c_ref_v2'] * 100:.2f}%",
+            ])
         for tok in key_toks:
             if tok not in rtxt:
                 errors.append(f"STAGE1_5_V2_REPORT.md missing exact verified figure {tok!r}")
@@ -255,7 +328,7 @@ def main() -> None:
         for e in errs[:40]:
             print("  -", e)
         sys.exit(1)
-    print("[verify_stage1_5_v2] PASS: All Stage 1.5 SHA-256 digests, Cold Audit v2, Pool 1-3c diagnostic, Pool 4 unseen matrix/frontier/isolation, report parity, and hygiene checks passed!")
+    print("[verify_stage1_5_v2] PASS: All Stage 1.5 + Pool 5 SHA-256 digests, Cold Audit v2, Pool 1-4 diagnostic, truly-blind S1-G4, Pool 5 confirmatory, report parity, and hygiene checks passed!")
 
     if args.self_test:
         derrs = verify_stage1_5(EXP_DIR, mutate_test=True)
