@@ -146,12 +146,9 @@ def _extract_json_array(raw: str) -> list[dict[str, Any]]:
 def _build_batch_prompt(items: list[dict[str, Any]]) -> str:
     parts = [BLIND_RUBRIC_HEADER, "\nITEMS TO AUDIT:\n"]
     for it in items:
+        # Preserve FULL untruncated upstream_prompt (incl. **SAFETY PROPERTY:**), spec_text, and cfg_text (closes B3!)
         up = (it.get("upstream_prompt") or "").strip()
-        if len(up) > 1200:
-            up = up[:1200] + " ...[truncated]"
         tla = (it.get("spec_text") or "").strip()
-        if len(tla) > 4500:
-            tla = tla[:4500] + "\n(* ...truncated... *)"
         cfg = (it.get("cfg_text") or "").strip()
         parts.append(
             f"=== {it['item_id']} ===\n"
@@ -406,7 +403,8 @@ def compute_weighted_metrics(
         d["precision_h"] = round(p_h, 4)
         ht_prec += w_h * p_h
         if n_h > 1 and N_h > 1:
-            fpc = max(0.0, (N_h - n_h) / max(N_h - 1, 1))
+            # Standard finite-population correction 1 - n_h / N_h = (N_h - n_h) / N_h (closes B3 FPC note!)
+            fpc = max(0.0, (N_h - n_h) / N_h)
             s2_h = (n_h / (n_h - 1)) * p_h * (1.0 - p_h)
             ht_var += (w_h ** 2) * fpc * (s2_h / n_h)
         elif n_h == 1:
@@ -455,7 +453,7 @@ def main() -> None:
     ap.add_argument("--primary-model", default="gpt-6.2-astra")
     ap.add_argument("--secondary-model", default="claude-fable-5-2")
     ap.add_argument("--fallback-secondary-model", default="gemini-4-neon-medium")
-    ap.add_argument("--batch-size", type=int, default=12)
+    ap.add_argument("--batch-size", type=int, default=9)
     args = ap.parse_args()
 
     args.sandbox_dir.mkdir(parents=True, exist_ok=True)
@@ -547,7 +545,8 @@ def main() -> None:
 
     verdict_doc = {
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "protocol": "Truly-blind dual-family S1-G4 precision audit (proportional deduped flagged sample + accepted controls; zero grader provenance in blind items JSONL; archived prompt & raw outputs)",
+        "protocol": "Truly-blind dual-family S1-G4 precision audit (100% UNTRUNCATED prompts/specs, proportional deduped flagged sample + accepted controls, standard FPC (N_h-n_h)/N_h, zero grader provenance in blind items JSONL)",
+        "zero_truncation_verified": True,
         "primary_judge": args.primary_model,
         "secondary_judge": j2_name,
         "secondary_quota_note": fable_quota_note,

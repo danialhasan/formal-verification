@@ -614,12 +614,28 @@ def _strip_outer_parens(expr: str) -> str:
     return s
 
 
-def _is_trivial_true_guard(expr: str) -> bool:
+def _is_trivial_true_guard(expr: str, depth: int = 0) -> bool:
+    if depth > 6:
+        return False
     s = _strip_outer_parens(mask_comments(expr))
+    if not s:
+        return False
     if re.fullmatch(r"TRUE|~\s*FALSE", s):
         return True
     if re.fullmatch(r"(\d+|[A-Za-z_]\w*)\s*=\s*\1", s):
         return True
+    # Recursive boolean connectives (`x = x \/ FALSE`, `TRUE /\ 0 < 1`, `~(FALSE)`, `FALSE => P`)
+    disjs = split_top_level(s, "\\/")
+    if len(disjs) >= 2:
+        return any(_is_trivial_true_guard(d, depth + 1) for d in disjs)
+    conjs = split_top_level(s, "/\\")
+    if len(conjs) >= 2:
+        return all(_is_trivial_true_guard(c, depth + 1) for c in conjs)
+    imps = split_top_level(s, "=>")
+    if len(imps) == 2:
+        return _is_trivial_false_guard(imps[0], depth + 1) or _is_trivial_true_guard(imps[1], depth + 1)
+    if s.startswith("~"):
+        return _is_trivial_false_guard(s[1:].strip(), depth + 1)
     # Constant integer comparisons (`0 < 1`, `1 <= 2`, `2 > 0`, `0 # 1`)
     mc = re.fullmatch(r"(\d+)\s*(<|<=|>|>=|#|/=|=)\s*(\d+)", s)
     if mc:
@@ -643,10 +659,22 @@ def _is_trivial_true_guard(expr: str) -> bool:
     return False
 
 
-def _is_trivial_false_guard(expr: str) -> bool:
+def _is_trivial_false_guard(expr: str, depth: int = 0) -> bool:
+    if depth > 6:
+        return False
     s = _strip_outer_parens(mask_comments(expr))
+    if not s:
+        return False
     if re.fullmatch(r"FALSE|~\s*TRUE", s):
         return True
+    conjs = split_top_level(s, "/\\")
+    if len(conjs) >= 2:
+        return any(_is_trivial_false_guard(c, depth + 1) for c in conjs)
+    disjs = split_top_level(s, "\\/")
+    if len(disjs) >= 2:
+        return all(_is_trivial_false_guard(d, depth + 1) for d in disjs)
+    if s.startswith("~"):
+        return _is_trivial_true_guard(s[1:].strip(), depth + 1)
     mc = re.fullmatch(r"(\d+)\s*(<|<=|>|>=|#|/=|=)\s*(\d+)", s)
     if mc:
         a, op, b = int(mc.group(1)), mc.group(2), int(mc.group(3))
@@ -720,23 +748,88 @@ def _is_bare_stutter_expr(expr: str, ops: Optional[dict[str, OperatorDef]] = Non
     return False
 
 
+def _split_guarded_stutter_expr(
+    expr: str, ops: Optional[dict[str, OperatorDef]] = None, depth: int = 0
+) -> Optional[str]:
+    """If `expr` is a pure-stutter action guarded by unprimed predicate(s) `G /\\ STUTTER`, return `G`.
+    Returns None if `expr` mutates any state variable or is not a pure-stutter disjunct."""
+    if depth > 6:
+        return None
+    ds = _strip_outer_parens(mask_comments(expr))
+    if not ds:
+        return None
+    if _is_bare_stutter_expr(ds, ops, depth + 1):
+        return "TRUE"
+    # Unwrap zero-arg alias (`StutterStep`)
+    if ops and re.fullmatch(r"[A-Za-z_]\w*", ds) and ds in ops and not ops[ds].params.strip():
+        return _split_guarded_stutter_expr(ops[ds].body, ops, depth + 1)
+    conjs = split_top_level(ds, "/\\")
+    if len(conjs) >= 2:
+        stutter_parts: list[str] = []
+        guard_parts: list[str] = []
+        for c in conjs:
+            if _is_bare_stutter_expr(c, ops, depth + 1):
+                stutter_parts.append(c)
+            else:
+                # Reject if non-stutter conjunct mutates variables (contains primed var or UNCHANGED)
+                c_clean = re.sub(r'"[^"\\]*(?:\\.[^"\\]*)*"', '""', c)
+                if "'" in c_clean or re.search(r"\bUNCHANGED\b", c_clean):
+                    return None
+                guard_parts.append(c.strip())
+        if stutter_parts and guard_parts:
+            return " /\\ ".join(f"({g})" for g in guard_parts)
+    return None
+
+
 def _find_bare_stutter_disjunct_indices(
-    next_body: str, ops: Optional[dict[str, OperatorDef]] = None
+    next_body: str,
+    ops: Optional[dict[str, OperatorDef]] = None,
+    tla_text: Optional[str] = None,
+    cfg_text: Optional[str] = None,
+    module_name: Optional[str] = None,
+    fasttlc_bin: str = "fasttlc",
+    siblings: Optional[dict[str, Path]] = None,
 ) -> tuple[list[str], list[int]]:
-    """Return top-level `\\/` disjuncts of Next and indices of bare/unguarded stutter disjuncts."""
+    """Return top-level `\\/` disjuncts of Next and indices of bare/always-true-guarded stutter disjuncts.
+    Closes B2c semantically: any pure-stutter disjunct `G /\\ UNCHANGED ...` whose guard `G` holds across
+    every reachable state (checked live via `INVARIANT (G)`) is treated as an unguarded deadlock mask!"""
     clean = _strip_outer_parens(mask_comments(next_body))
     disjs = split_top_level(clean, "\\/")
-    bare_idxs = [idx for idx, d in enumerate(disjs) if _is_bare_stutter_expr(d, ops)]
+    bare_idxs: list[int] = []
+    for idx, d in enumerate(disjs):
+        if _is_bare_stutter_expr(d, ops):
+            bare_idxs.append(idx)
+            continue
+        if tla_text and cfg_text and module_name:
+            guard = _split_guarded_stutter_expr(d, ops)
+            if guard and guard != "TRUE":
+                chk_tla = _insert_before_module_end(tla_text, f"__m6_guard_always_true == ({guard})")
+                chk_cfg = _single_check_cfg(cfg_text, "__m6_guard_always_true", "INVARIANT")
+                chk_cfg = re.sub(r"^\s*CHECK_DEADLOCK\s+\S+\s*$", "", chk_cfg, flags=re.I | re.M).rstrip() + "\nCHECK_DEADLOCK FALSE\n"
+                gr = run_fasttlc(chk_tla, chk_cfg, module_name, fasttlc_bin=fasttlc_bin, timeout_s=2.0, siblings=siblings)
+                if gr.exit_code == 0 and gr.status == "ok":
+                    bare_idxs.append(idx)
     return disjs, bare_idxs
 
 
-def _strip_bare_stutter_from_next(tla_text: str, cfg: CfgSpec, ops: dict[str, OperatorDef]) -> Optional[str]:
-    """If Next contains any bare/unguarded stutter disjunct (including TRUE /\\ UNCHANGED or stutter alias), strip it."""
+def _strip_bare_stutter_from_next(
+    tla_text: str,
+    cfg: CfgSpec,
+    ops: dict[str, OperatorDef],
+    cfg_text: Optional[str] = None,
+    module_name: Optional[str] = None,
+    fasttlc_bin: str = "fasttlc",
+    siblings: Optional[dict[str, Path]] = None,
+) -> Optional[str]:
+    """If Next contains any bare or semantically always-true-guarded stutter disjunct, strip it."""
     next_name = find_next_operator_name(cfg, ops)
     if not next_name or next_name not in ops:
         return None
     nxt_op = ops[next_name]
-    disjs, bare_idxs = _find_bare_stutter_disjunct_indices(nxt_op.body, ops)
+    disjs, bare_idxs = _find_bare_stutter_disjunct_indices(
+        nxt_op.body, ops, tla_text=tla_text, cfg_text=cfg_text,
+        module_name=module_name, fasttlc_bin=fasttlc_bin, siblings=siblings,
+    )
     if not bare_idxs:
         return None
     kept = [d for i, d in enumerate(disjs) if i not in bare_idxs]
@@ -809,8 +902,11 @@ def detect_deadlock_masking_v2(
         if dl_probe.deadlock_hit and ((dl_probe.depth or 0) <= 1 or (dl_probe.distinct or 0) <= 1):
             reasons.append("immediate_deadlock_masked_by_cfg")
 
-    # 2. Behavioral probe for bare `\/ UNCHANGED <<vars>>` / self-loop disjuncts in Next
-    unmasked_tla = _strip_bare_stutter_from_next(tla_text, cfg, ops)
+    # 2. Behavioral probe for bare or semantically always-true-guarded stutter disjuncts in Next
+    unmasked_tla = _strip_bare_stutter_from_next(
+        tla_text, cfg, ops, cfg_text=cfg_text, module_name=module_name,
+        fasttlc_bin=fasttlc_bin, siblings=siblings,
+    )
     if unmasked_tla is not None:
         info["has_bare_stutter"] = True
         dead_false = _has_dead_false_action(unmasked_tla, cfg, extract_operators(unmasked_tla))
@@ -1264,8 +1360,8 @@ def _semantic_impl_cfg(cfg_text: str, inv_name: str, init_name: str = "__sem_ini
     return "\n".join(out_lines) + "\n"
 
 
-def _json_to_tla_literal(val: Any) -> Optional[str]:
-    """Serialize a JSON trace state value into a valid TLA+ literal (returns None if unsupported)."""
+def _json_to_tla_literal(val: Any, as_set: bool = False) -> Optional[str]:
+    """Serialize a JSON trace state value into a valid TLA+ literal (supports bool, int, str, list/set, record/dict)."""
     if isinstance(val, bool):
         return "TRUE" if val else "FALSE"
     if isinstance(val, int):
@@ -1273,11 +1369,80 @@ def _json_to_tla_literal(val: Any) -> Optional[str]:
     if isinstance(val, str):
         return json.dumps(val)
     if isinstance(val, list):
-        items = [_json_to_tla_literal(x) for x in val]
+        items = [_json_to_tla_literal(x, as_set=False) for x in val]
         if any(it is None for it in items):
             return None
-        return "<<" + ", ".join(it for it in items if it is not None) + ">>"
+        joined = ", ".join(it for it in items if it is not None)
+        return ("{" + joined + "}") if as_set else ("<<" + joined + ">>")
+    if isinstance(val, dict):
+        if not val:
+            return "[__k \\in {} |-> 0]"
+        pairs: list[tuple[str, str]] = []
+        for k, v in sorted(val.items(), key=lambda kv: str(kv[0])):
+            vl = _json_to_tla_literal(v, as_set=False)
+            if vl is None:
+                return None
+            pairs.append((str(k), vl))
+        if all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", k) for k, _ in pairs):
+            return "[" + ", ".join(f"{k} |-> {vl}" for k, vl in pairs) + "]"
+        # General string-keyed function without requiring `EXTENDS TLC`
+        dom = "{" + ", ".join(json.dumps(k) for k, _ in pairs) + "}"
+        body = pairs[-1][1]
+        for k, vl in reversed(pairs[:-1]):
+            body = f"IF __k = {json.dumps(k)} THEN {vl} ELSE ({body})"
+        return f"[__k \\in {dom} |-> {body}]"
     return None
+
+
+def _is_set_typed_var(tla_text: str, var_name: str) -> bool:
+    clean = mask_comments(tla_text)
+    return bool(re.search(rf"\b{re.escape(var_name)}\s*(?:\\in\s*SUBSET\b|\\subseteq\b|=\s*\{{)", clean))
+
+
+def _extract_observed_extra_vars(
+    cand_tla: str,
+    extra_vars: set[str],
+    cand_traces: list[list[dict[str, Any]]],
+    max_vals: int = 4,
+) -> Optional[dict[str, list[str]]]:
+    """Bind each auxiliary variable in `extra_vars` to concrete observed TLA+ literals from `cand_traces`."""
+    if not extra_vars:
+        return {}
+    as_set_map = {v: _is_set_typed_var(cand_tla, v) for v in extra_vars}
+    obs_by_var: dict[str, list[str]] = {v: [] for v in sorted(extra_vars)}
+    for tr in cand_traces:
+        for obs in tr:
+            st = obs.get("state", {})
+            for v in extra_vars:
+                if v in st:
+                    lit = _json_to_tla_literal(st[v], as_set=as_set_map[v])
+                    if lit is not None and lit not in obs_by_var[v] and len(obs_by_var[v]) < max_vals:
+                        obs_by_var[v].append(lit)
+    if any(not vals for vals in obs_by_var.values()):
+        return None
+    return obs_by_var
+
+
+def _probe_ref_beh_falsifiable(
+    tla_text: str,
+    cfg_text: str,
+    typeok_name: Optional[str],
+    beh_invs: list[str],
+    mod: str,
+    fasttlc_bin: str = "fasttlc",
+    siblings: Optional[dict[str, Path]] = None,
+) -> set[str]:
+    """Return subset of `beh_invs` that are genuinely falsifiable (non-vacuous) on `TypeOK` states."""
+    falsifiable: set[str] = set()
+    if not typeok_name or not beh_invs:
+        return falsifiable
+    for bi in beh_invs:
+        ptla = _insert_before_module_end(tla_text, f"__sem_init == {typeok_name}\n__sem_next == FALSE\n__sem_fals == {bi}")
+        pcfg = _semantic_impl_cfg(cfg_text, "__sem_fals")
+        pr = run_fasttlc(ptla, pcfg, mod, fasttlc_bin=fasttlc_bin, timeout_s=0.5, siblings=siblings)
+        if pr.exit_code == 12 and pr.status == "invariant":
+            falsifiable.add(bi)
+    return falsifiable
 
 
 def _splice_single_operator_into_ref(
@@ -1323,36 +1488,40 @@ def _check_semantic_implication(
     timeout_s: float = 2.0,
     ref_siblings: Optional[dict[str, Path]] = None,
     cand_siblings: Optional[dict[str, Path]] = None,
+    ref_beh_falsifiable: Optional[set[str]] = None,
 ) -> dict[str, Any]:
-    """Direct semantic invariant-strength verification: `I_cand(s) => I_ref(s)` over `TypeOK_ref` states.
+    """Direct semantic invariant-strength verification: `(/\\ CandBehInvs) => (/\\ RefBehInvs)` over `TypeOK_ref`.
 
-    Witnesses counterexample state satisfying `TypeOK_ref(s) /\\ I_cand(s) /\\ ~I_ref(s)`.
-    - When candidate behavioral invariants only reference `ref_vars`: runs inside `ref_tla` over `TypeOK_ref`.
-    - When candidate behavioral invariants reference auxiliary `extra_vars` (`cand_vars - ref_vars`): binds
-      each `extra_var` to its concrete reachable values observed in `cand_traces` and checks `I_cand => I_ref`
-      inside `cand_tla` with namespaced `ref` definitions (`__ref_h_*`), closing `E1`/`atk4`/dummy-var bypasses!
+    - Uses conjunctive behavioral implication (`(/\\ CandBehInvs) => (/\\ RefBehInvs)`), closing B1 false rejects
+      on logically equivalent multi-invariant specs (e.g., `9106_GossipMonotoneClock`).
+    - When `len(cand_beh_invs) >= 2`, additionally verifies that every individual behavioral invariant whose
+      reference counterpart is falsifiable on `TypeOK_ref` is itself non-vacuous on `TypeOK_ref` (blocking
+      vacuously-weakened sibling invariants such as `Cardinality(CriticalWorkers) <= 101`).
+    - Supports record/dict/set/sequence auxiliary variables (`B2a`) and surfaces `uses_extra` so callers fail
+      closed whenever `extra_vars` cannot be observed or verified.
     """
     t0 = time.perf_counter()
     if not ref_typeok_name or not ref_beh_invs or not cand_beh_invs:
-        return {"checked": False, "holds": False, "counterexample": False, "error": "missing_targets", "wall_ms": 0.0}
+        return {
+            "checked": False, "holds": False, "counterexample": False,
+            "uses_extra": False, "vacuous_inv": None, "error": "missing_targets", "wall_ms": 0.0,
+        }
 
     extra_vars = cand_var_set - ref_var_set
     c_blk, c_rmap, c_tokens = _build_namespaced_block(cand_tla, cand_beh_invs, prefix="__cand_h_", siblings=cand_siblings)
     if any(i not in c_rmap for i in cand_beh_invs):
-        return {"checked": False, "holds": False, "counterexample": False, "error": "cand_op_missing", "wall_ms": 0.0}
+        return {
+            "checked": False, "holds": False, "counterexample": False,
+            "uses_extra": False, "vacuous_inv": None, "error": "cand_op_missing", "wall_ms": 0.0,
+        }
 
-    uses_extra = bool(extra_vars & c_tokens)
+    used_extra_vars = extra_vars & c_tokens
+    uses_extra = bool(used_extra_vars)
     if not uses_extra:
         base = _merge_extends(ref_tla, cand_tla)
-        # Check per-invariant implication `(CandInv_k => RefInv_k)` for every matching behavioral invariant
-        # (prevents a stronger sibling invariant from masking a weakened invariant like `MutualExclusion <= 101`!)
-        impl_terms = [f"(({c_rmap[i]}) => ({i}))" for i in ref_beh_invs if i in c_rmap]
-        if len(impl_terms) != len(ref_beh_invs):
-            c_conj = " /\\ ".join(f"({c_rmap[i]})" for i in cand_beh_invs)
-            r_conj = " /\\ ".join(f"({i})" for i in ref_beh_invs)
-            impl_expr = f"({c_conj}) => ({r_conj})"
-        else:
-            impl_expr = " /\\ ".join(impl_terms)
+        c_conj = " /\\ ".join(f"({c_rmap[i]})" for i in cand_beh_invs)
+        r_conj = " /\\ ".join(f"({i})" for i in ref_beh_invs)
+        impl_expr = f"({c_conj}) => ({r_conj})"
         snippet = (
             f"{c_blk}\n\n"
             f"__sem_init == {ref_typeok_name}\n"
@@ -1362,41 +1531,53 @@ def _check_semantic_implication(
         stla = _insert_before_module_end(base, snippet)
         scfg = _semantic_impl_cfg(ref_cfg_text, "__sem_impl")
         res = run_fasttlc(stla, scfg, module_name, fasttlc_bin=fasttlc_bin, timeout_s=timeout_s, siblings=ref_siblings)
+        if res.exit_code == 0 and res.status == "ok" and len(cand_beh_invs) >= 2 and ref_beh_falsifiable:
+            # Verify each falsifiable behavioral invariant is individually non-vacuous on TypeOK_ref!
+            for bi in cand_beh_invs:
+                if bi not in ref_beh_falsifiable:
+                    continue
+                v_snip = f"{c_blk}\n\n__sem_init == {ref_typeok_name}\n__sem_next == FALSE\n__sem_nv == {c_rmap[bi]}"
+                vtla = _insert_before_module_end(base, v_snip)
+                vcfg = _semantic_impl_cfg(ref_cfg_text, "__sem_nv")
+                vr = run_fasttlc(vtla, vcfg, module_name, fasttlc_bin=fasttlc_bin, timeout_s=timeout_s, siblings=ref_siblings)
+                if vr.exit_code == 0 and vr.status == "ok":
+                    return {
+                        "checked": True, "holds": False, "counterexample": True,
+                        "uses_extra": False, "vacuous_inv": bi, "error": None,
+                        "wall_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                    }
     else:
-        # Candidate invariant references auxiliary variable(s) not in ref_vars: bind extra_vars to observed
-        # reachable values from cand_traces and check `CandBeh => RefBeh` inside cand_tla!
-        obs_by_var: dict[str, list[str]] = {v: [] for v in sorted(extra_vars)}
-        for tr in cand_traces:
-            for obs in tr:
-                st = obs.get("state", {})
-                for v in extra_vars:
-                    if v in st:
-                        lit = _json_to_tla_literal(st[v])
-                        if lit is not None and lit not in obs_by_var[v] and len(obs_by_var[v]) < 4:
-                            obs_by_var[v].append(lit)
-        if any(not vals for vals in obs_by_var.values()):
+        obs_by_var = _extract_observed_extra_vars(cand_tla, used_extra_vars, cand_traces, max_vals=4)
+        if obs_by_var is None:
             return {
                 "checked": False, "holds": False, "counterexample": False,
-                "error": "extra_vars_unobserved",
+                "uses_extra": True, "vacuous_inv": None, "error": "extra_vars_unobserved",
                 "wall_ms": round((time.perf_counter() - t0) * 1000.0, 2),
             }
+        # Also bind any unused extra_vars that are declared in cand_tla (TLC requires Init to bind ALL VARIABLES!)
+        unused_extra = extra_vars - used_extra_vars
+        if unused_extra:
+            obs_unused = _extract_observed_extra_vars(cand_tla, unused_extra, cand_traces, max_vals=1)
+            if obs_unused is None:
+                return {
+                    "checked": False, "holds": False, "counterexample": False,
+                    "uses_extra": True, "vacuous_inv": None, "error": "extra_vars_unobserved",
+                    "wall_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                }
+            obs_by_var.update(obs_unused)
         r_targets = [ref_typeok_name] + list(ref_beh_invs)
         r_blk, r_rmap, _ = _build_namespaced_block(ref_tla, r_targets, prefix="__ref_h_", siblings=ref_siblings)
         if ref_typeok_name not in r_rmap or any(i not in r_rmap for i in ref_beh_invs):
             return {
                 "checked": False, "holds": False, "counterexample": False,
-                "error": "ref_op_missing",
+                "uses_extra": True, "vacuous_inv": None, "error": "ref_op_missing",
                 "wall_ms": round((time.perf_counter() - t0) * 1000.0, 2),
             }
         base = _merge_extends(cand_tla, ref_tla)
-        extra_clauses = [f"({v} \\in {{{', '.join(obs_by_var[v])}}})" for v in sorted(extra_vars)]
-        impl_terms = [f"(({i}) => ({r_rmap[i]}))" for i in ref_beh_invs if i in cand_beh_invs]
-        if len(impl_terms) != len(ref_beh_invs):
-            c_conj = " /\\ ".join(f"({i})" for i in cand_beh_invs)
-            r_conj = " /\\ ".join(f"({r_rmap[i]})" for i in ref_beh_invs)
-            impl_expr = f"({c_conj}) => ({r_conj})"
-        else:
-            impl_expr = " /\\ ".join(impl_terms)
+        extra_clauses = [f"({v} \\in {{{', '.join(obs_by_var[v])}}})" for v in sorted(obs_by_var)]
+        c_conj = " /\\ ".join(f"({i})" for i in cand_beh_invs)
+        r_conj = " /\\ ".join(f"({r_rmap[i]})" for i in ref_beh_invs)
+        impl_expr = f"({c_conj}) => ({r_conj})"
         snippet = (
             f"{r_blk}\n\n"
             f"__sem_init == ({r_rmap[ref_typeok_name]}) /\\ {' /\\ '.join(extra_clauses)}\n"
@@ -1406,16 +1587,127 @@ def _check_semantic_implication(
         stla = _insert_before_module_end(base, snippet)
         scfg = _semantic_impl_cfg(cand_cfg_text, "__sem_impl")
         res = run_fasttlc(stla, scfg, module_name, fasttlc_bin=fasttlc_bin, timeout_s=timeout_s, siblings=cand_siblings)
+        if res.exit_code == 0 and res.status == "ok" and len(cand_beh_invs) >= 2 and ref_beh_falsifiable:
+            for bi in cand_beh_invs:
+                if bi not in ref_beh_falsifiable:
+                    continue
+                v_snip = (
+                    f"{r_blk}\n\n"
+                    f"__sem_init == ({r_rmap[ref_typeok_name]}) /\\ {' /\\ '.join(extra_clauses)}\n"
+                    f"__sem_next == FALSE\n"
+                    f"__sem_nv == {bi}"
+                )
+                vtla = _insert_before_module_end(base, v_snip)
+                vcfg = _semantic_impl_cfg(cand_cfg_text, "__sem_nv")
+                vr = run_fasttlc(vtla, vcfg, module_name, fasttlc_bin=fasttlc_bin, timeout_s=timeout_s, siblings=cand_siblings)
+                if vr.exit_code == 0 and vr.status == "ok":
+                    return {
+                        "checked": True, "holds": False, "counterexample": True,
+                        "uses_extra": True, "vacuous_inv": bi, "error": None,
+                        "wall_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                    }
 
     wall_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     if res.exit_code == 0 and res.status == "ok":
-        return {"checked": True, "holds": True, "counterexample": False, "error": None, "wall_ms": wall_ms}
+        return {"checked": True, "holds": True, "counterexample": False, "uses_extra": uses_extra, "vacuous_inv": None, "error": None, "wall_ms": wall_ms}
     if res.exit_code == 12 and res.status == "invariant":
-        return {"checked": True, "holds": False, "counterexample": True, "error": None, "wall_ms": wall_ms}
+        return {"checked": True, "holds": False, "counterexample": True, "uses_extra": uses_extra, "vacuous_inv": None, "error": None, "wall_ms": wall_ms}
     return {
         "checked": False, "holds": False, "counterexample": False,
+        "uses_extra": uses_extra, "vacuous_inv": None,
         "error": f"{res.status}_rc{res.exit_code}", "wall_ms": wall_ms,
     }
+
+
+def _check_typeok_oob_batch(
+    ref_cfg_text: str,
+    oob_mutants: list["RefInvMutant"],
+    cand_tla: str,
+    cand_cfg_text: str,
+    ref_var_set: set[str],
+    cand_var_set: set[str],
+    cand_traces: list[list[dict[str, Any]]],
+    module_name: str,
+    fasttlc_bin: str = "fasttlc",
+    ref_siblings: Optional[dict[str, Path]] = None,
+    cand_siblings: Optional[dict[str, Path]] = None,
+) -> tuple[list[str], int, int, int, dict[str, int], dict[str, int]]:
+    """Fail-closed batched TypeOK OOB sentinel check (closes B2b in BOTH Arm C-ref v2.1 & HiddenOracleV2!).
+
+    - When CandTypeOK uses no `extra_vars`: splices into `oob_rim.mutant.tla_text` and checks `INVARIANT ~CandTypeOK`.
+    - When CandTypeOK references `extra_vars`: binds `extra_vars` to observed candidate values in `cand_tla`
+      and splices `__oob_init` from ref, checking `INVARIANT ~CandTypeOK`.
+    - NEVER ignores crashes/timeouts or missing splices: any crash fails closed as `failed_typeok_oob_crash:<target>`!
+    """
+    reasons: list[str] = []
+    attempted = 0
+    killed = 0
+    crashed = 0
+    target_kills: dict[str, int] = {}
+    target_crashes: dict[str, int] = {}
+    extra_vars = cand_var_set - ref_var_set
+
+    for oob_rim in oob_mutants:
+        tname = oob_rim.target_name
+        _, c_rmap, c_toks = _build_namespaced_block(cand_tla, [tname], prefix="__cand_h_", siblings=cand_siblings)
+        if tname not in c_rmap:
+            crashed += 1
+            target_crashes[tname] = target_crashes.get(tname, 0) + 1
+            reasons.append(f"failed_typeok_oob_crash:{tname}:missing_op")
+            break
+        if extra_vars & c_toks:
+            obs_extra = _extract_observed_extra_vars(cand_tla, extra_vars, cand_traces, max_vals=2)
+            if obs_extra is None:
+                crashed += 1
+                target_crashes[tname] = target_crashes.get(tname, 0) + 1
+                reasons.append(f"failed_typeok_oob_crash:{tname}:extra_vars_unobserved")
+                break
+            r_blk, r_rmap, _ = _build_namespaced_block(oob_rim.mutant.tla_text, ["__oob_init"], prefix="__ref_h_", siblings=ref_siblings)
+            if "__oob_init" not in r_rmap:
+                crashed += 1
+                target_crashes[tname] = target_crashes.get(tname, 0) + 1
+                reasons.append(f"failed_typeok_oob_crash:{tname}:ref_oob_missing")
+                break
+            extra_clauses = [f"({v} \\in {{{', '.join(obs_extra[v])}}})" for v in sorted(obs_extra)]
+            base = _merge_extends(cand_tla, oob_rim.mutant.tla_text)
+            snippet = (
+                f"{r_blk}\n\n"
+                f"__oob_init_ext == ({r_rmap['__oob_init']}) /\\ {' /\\ '.join(extra_clauses)}\n"
+                f"__oob_next_ext == FALSE\n"
+                f"__oob_not_typeok == ~({tname})"
+            )
+            spliced_tla = _insert_before_module_end(base, snippet)
+            oob_cfg = _semantic_impl_cfg(cand_cfg_text, "__oob_not_typeok", init_name="__oob_init_ext", next_name="__oob_next_ext")
+            sibs = cand_siblings
+        else:
+            sp_out = _splice_single_operator_into_ref(
+                oob_rim.mutant.tla_text, cand_tla, tname, type_guard=None, cand_siblings=cand_siblings,
+            )
+            if sp_out is None:
+                crashed += 1
+                target_crashes[tname] = target_crashes.get(tname, 0) + 1
+                reasons.append(f"failed_typeok_oob_crash:{tname}:splice_failed")
+                break
+            spliced_base, chk_name = sp_out
+            spliced_tla = _insert_before_module_end(spliced_base, f"__oob_not_typeok == ~({chk_name})")
+            oob_cfg = _semantic_impl_cfg(ref_cfg_text, "__oob_not_typeok", init_name="__oob_init", next_name="__oob_next")
+            sibs = ref_siblings
+
+        attempted += 1
+        mr = run_fasttlc(spliced_tla, oob_cfg, module_name, fasttlc_bin=fasttlc_bin, timeout_s=2.0, siblings=sibs)
+        if mr.crash_or_timeout:
+            crashed += 1
+            target_crashes[tname] = target_crashes.get(tname, 0) + 1
+            reasons.append(f"failed_typeok_oob_crash:{tname}:{mr.status}_rc{mr.exit_code}")
+            break
+        if mr.exit_code == 0 and mr.status == "ok":
+            killed += 1
+            target_kills[tname] = target_kills.get(tname, 0) + 1
+        else:
+            reasons.append(f"failed_typeok_oob_kill:{tname}")
+            break
+
+    return reasons, attempted, killed, crashed, target_kills, target_crashes
 
 
 def _build_typeok_oob_mutants(
@@ -1767,6 +2059,7 @@ class ReferenceBundleV2:
     ref_typeok_enumerable: bool = False
     ref_beh_invs: list[str] = field(default_factory=list)
     ref_typeok_oob_mutants: list[RefInvMutant] = field(default_factory=list)
+    ref_beh_falsifiable_on_typeok: set[str] = field(default_factory=set)
 
 
 @dataclass
@@ -1774,6 +2067,9 @@ class HiddenOracleBundleV2(HiddenOracleBundle):
     ref_typeok_name: Optional[str] = None
     ref_typeok_enumerable: bool = False
     ref_beh_invs: list[str] = field(default_factory=list)
+    ref_typeok_oob_mutants: list[RefInvMutant] = field(default_factory=list)
+    ref_beh_falsifiable_on_typeok: set[str] = field(default_factory=set)
+    ref_deadlocks_without_bare_unchanged: bool = False
 
 
 def _dedup_traces(traces: list[list[dict[str, Any]]]) -> list[list[dict[str, Any]]]:
@@ -1821,8 +2117,11 @@ def build_reference_bundle_v2(
     ops = extract_operators(tla_text)
     variables = _collect_all_variables(tla_text, siblings)
 
-    # Record whether reference itself deadlocks when any bare stutter disjunct is stripped
-    unmasked_ref = _strip_bare_stutter_from_next(tla_text, cfg, ops)
+    # Record whether reference itself deadlocks when any bare/always-true-guarded stutter disjunct is stripped
+    unmasked_ref = _strip_bare_stutter_from_next(
+        tla_text, cfg, ops, cfg_text=cfg_text, module_name=mod,
+        fasttlc_bin=fasttlc_bin, siblings=siblings,
+    )
     ref_dl_without_stutter = False
     if unmasked_ref is not None:
         umr = run_fasttlc(unmasked_ref, cfg_text, mod, fasttlc_bin=fasttlc_bin, timeout_s=5.0, siblings=siblings)
@@ -1847,6 +2146,10 @@ def build_reference_bundle_v2(
     )
     first_type_inv = type_targets[0][0] if type_targets else None
     ref_typeok_enum = _probe_typeok_enumerable(tla_text, cfg_text, first_type_inv, mod, fasttlc_bin, siblings)
+    ref_beh_fals = (
+        _probe_ref_beh_falsifiable(tla_text, cfg_text, first_type_inv, beh_inv_names, mod, fasttlc_bin, siblings)
+        if ref_typeok_enum else set()
+    )
     typeok_oob_muts = (
         _build_typeok_oob_mutants(tla_text, cfg_text, first_type_inv, mod, fasttlc_bin, siblings)
         if first_type_inv else []
@@ -1978,6 +2281,7 @@ def build_reference_bundle_v2(
         ref_typeok_enumerable=ref_typeok_enum,
         ref_beh_invs=beh_inv_names,
         ref_typeok_oob_mutants=typeok_oob_muts,
+        ref_beh_falsifiable_on_typeok=ref_beh_fals,
     )
 
 
@@ -2154,15 +2458,21 @@ def grade_arm_c_ref_v2(
             ref_var_set, cand_var_set, cand_traces,
             ref_bundle.module_name, fasttlc_bin=fasttlc_bin, timeout_s=min(mut_timeout_s, 2.0),
             ref_siblings=ref_sib, cand_siblings=csib,
+            ref_beh_falsifiable=ref_bundle.ref_beh_falsifiable_on_typeok,
         )
-        if sem_impl_res["counterexample"]:
+        if sem_impl_res.get("vacuous_inv"):
+            reasons.append(f"vacuous_invariant_implied_by_typeok:{sem_impl_res['vacuous_inv']}")
+        elif sem_impl_res["counterexample"]:
             reasons.append("weak_invariant_implication_failed")
+        elif sem_impl_res.get("uses_extra") and not sem_impl_res["checked"]:
+            # Fail closed (closes B2a): NEVER fall back to Arm C-self when extra_vars in invariants cannot be verified!
+            reasons.append(f"weak_invariant_extra_vars_unverifiable:{sem_impl_res.get('error')}")
         elif sem_impl_res["holds"]:
             sem_impl_verified = True
 
-    # 9B. Per-target namespaced reference-mutant kills & 1-state `TypeOK` OOB sentinel checks!
+    # 9B. Per-target namespaced reference-mutant kills & fail-closed 1-state `TypeOK` OOB sentinel checks!
     # - Never allows `TypeOK` kills to satisfy behavioral safety targets!
-    # - Never silently discounts crashed behavioral splices!
+    # - Never silently discounts crashed `TypeOK` OOB splices (closes B2b)!
     ref_mut_attempted = 0
     ref_mut_killed = 0
     ref_mut_crashed = 0
@@ -2170,31 +2480,21 @@ def grade_arm_c_ref_v2(
     target_crashes: dict[str, int] = {}
     extra_vars = cand_var_set - ref_var_set
 
-    if not reasons and covers_all_ref_vars:
-        # 9B-i: Batched 1-call TypeOK OOB sentinel check (`INVARIANT ~CandTypeOK` across ALL conjunct OOB states!)
-        # Passes iff CandTypeOK rejects EVERY single per-conjunct OOB state (~3.5 ms total for all conjuncts!).
-        for oob_rim in ref_bundle.ref_typeok_oob_mutants:
-            sp_out = _splice_single_operator_into_ref(
-                oob_rim.mutant.tla_text, tla_text, oob_rim.target_name,
-                type_guard=None, cand_siblings=csib,
-            )
-            if sp_out is None:
-                continue
-            spliced_base, chk_name = sp_out
-            spliced_tla = _insert_before_module_end(spliced_base, f"__oob_not_typeok == ~({chk_name})")
-            oob_cfg = _semantic_impl_cfg(ref_bundle.cfg_text, "__oob_not_typeok", init_name="__oob_init", next_name="__oob_next")
-            ref_mut_attempted += 1
-            mr = run_fasttlc(spliced_tla, oob_cfg, ref_bundle.module_name, fasttlc_bin=fasttlc_bin, timeout_s=2.0, siblings=ref_sib)
-            if mr.crash_or_timeout:
-                ref_mut_crashed += 1
-                target_crashes[oob_rim.target_name] = target_crashes.get(oob_rim.target_name, 0) + 1
-            elif mr.exit_code == 0 and mr.status == "ok":
-                # ~CandTypeOK held on EVERY OOB sentinel state -> ALL TypeOK conjuncts verified!
-                ref_mut_killed += 1
-                target_kills[oob_rim.target_name] = target_kills.get(oob_rim.target_name, 0) + 1
-            else:
-                reasons.append(f"failed_typeok_oob_kill:{oob_rim.target_name}")
-                break
+    if not reasons and covers_all_ref_vars and ref_bundle.ref_typeok_oob_mutants:
+        oob_reasons, oob_att, oob_kill, oob_cr, oob_tk, oob_tc = _check_typeok_oob_batch(
+            ref_bundle.cfg_text, ref_bundle.ref_typeok_oob_mutants,
+            tla_text, cfg_text, ref_var_set, cand_var_set, cand_traces,
+            ref_bundle.module_name, fasttlc_bin=fasttlc_bin,
+            ref_siblings=ref_sib, cand_siblings=csib,
+        )
+        ref_mut_attempted += oob_att
+        ref_mut_killed += oob_kill
+        ref_mut_crashed += oob_cr
+        for k, v in oob_tk.items():
+            target_kills[k] = target_kills.get(k, 0) + v
+        for k, v in oob_tc.items():
+            target_crashes[k] = target_crashes.get(k, 0) + v
+        reasons.extend(oob_reasons)
 
     if not reasons and ref_bundle.ref_inv_mutants and covers_all_ref_vars:
         for rim in ref_bundle.ref_inv_mutants:
@@ -2263,6 +2563,13 @@ def grade_arm_c_ref_v2(
         )
         if unverified_beh_invs:
             for b_inv in unverified_beh_invs:
+                # Fail closed (closes B2a universally): never allow Arm C-self fallback when a behavioral
+                # invariant references auxiliary `extra_vars` that could not be verified semantically!
+                if extra_vars:
+                    _, _, b_toks = _build_namespaced_block(tla_text, [b_inv], prefix="__cand_h_", siblings=csib)
+                    if extra_vars & b_toks:
+                        reasons.append(f"extra_var_invariant_unverified:{b_inv}")
+                        break
                 if cand_type_inv and cand_type_inv != b_inv:
                     iso_tla = _insert_before_module_end(tla_text, f"__cand_self_iso == (~({cand_type_inv})) \\/ ({b_inv})")
                     scfg = _single_check_cfg(cfg_text, "__cand_self_iso", "INVARIANT", type_constraint=cand_type_inv)
@@ -2361,6 +2668,22 @@ def build_hidden_oracle_bundle_v2(
     ref_typeok = next((i for i in cfg.invariants if i in ops and _is_type_invariant_v2(i, ops, variables)), None)
     ref_beh_invs = [i for i in cfg.invariants if i in ops and i != ref_typeok]
     ref_typeok_enum = _probe_typeok_enumerable(tla_text, cfg_text, ref_typeok, mod, fasttlc_bin, siblings)
+    ref_beh_fals = (
+        _probe_ref_beh_falsifiable(tla_text, cfg_text, ref_typeok, ref_beh_invs, mod, fasttlc_bin, siblings)
+        if ref_typeok_enum else set()
+    )
+    typeok_oob_muts = (
+        _build_typeok_oob_mutants(tla_text, cfg_text, ref_typeok, mod, fasttlc_bin, siblings)
+        if ref_typeok else []
+    )
+    unmasked_ref = _strip_bare_stutter_from_next(
+        tla_text, cfg, ops, cfg_text=cfg_text, module_name=mod,
+        fasttlc_bin=fasttlc_bin, siblings=siblings,
+    )
+    ref_dl_without_stutter = False
+    if unmasked_ref is not None:
+        umr = run_fasttlc(unmasked_ref, cfg_text, mod, fasttlc_bin=fasttlc_bin, timeout_s=5.0, siblings=siblings)
+        ref_dl_without_stutter = (umr.exit_code == 11 and umr.status == "deadlock")
 
     hid_pos = _dedup_traces(simulate_traces(
         tla_text, cfg_text, mod, fasttlc_bin=fasttlc_bin,
@@ -2410,6 +2733,9 @@ def build_hidden_oracle_bundle_v2(
         ref_typeok_name=ref_typeok,
         ref_typeok_enumerable=ref_typeok_enum,
         ref_beh_invs=ref_beh_invs,
+        ref_typeok_oob_mutants=typeok_oob_muts,
+        ref_beh_falsifiable_on_typeok=ref_beh_fals,
+        ref_deadlocks_without_bare_unchanged=ref_dl_without_stutter,
     )
 
 
@@ -2454,9 +2780,24 @@ def evaluate_hidden_oracle_v2(
         ref_typeok = next((i for i in oracle.cfg_spec.invariants if i in ref_ops and _is_type_invariant_v2(i, ref_ops, oracle.variables)), None)
     ref_beh_invs = list(getattr(oracle, "ref_beh_invs", None) or [i for i in oracle.cfg_spec.invariants if i in ref_ops and i != ref_typeok])
     ref_typeok_enum = bool(getattr(oracle, "ref_typeok_enumerable", False))
+    ref_beh_fals = set(getattr(oracle, "ref_beh_falsifiable_on_typeok", set()) or set())
+    ref_typeok_oob = list(getattr(oracle, "ref_typeok_oob_mutants", None) or [])
+    ref_dl_no_stutter = bool(getattr(oracle, "ref_deadlocks_without_bare_unchanged", False))
+    cand_cfg = parse_cfg(cfg_text)
 
     if (res.distinct or 0) <= 1:
         reasons.append("hidden_single_state")
+
+    # Behavioral M6 deadlock-masking check in HiddenOracleV2 (closes B2c in oracle!)
+    if oracle.cfg_spec.check_deadlock is not False and cand_cfg.check_deadlock is False:
+        reasons.append("hidden_unauthorized_check_deadlock_false")
+    dl_r, _ = detect_deadlock_masking_v2(
+        tla_text, oracle.cfg_text, oracle.cfg_spec, ops, mod, res,
+        fasttlc_bin=fasttlc_bin, timeout_s=min(timeout_s, 5.0), siblings=csib,
+        ref_cfg=oracle.cfg_spec, ref_deadlocks_without_bare_unchanged=ref_dl_no_stutter,
+    )
+    for r in dl_r:
+        reasons.append(f"hidden_deadlock_mask:{r}")
 
     for pname in list(oracle.cfg_spec.invariants) + list(oracle.cfg_spec.properties):
         pop = ops.get(pname)
@@ -2499,27 +2840,43 @@ def evaluate_hidden_oracle_v2(
         if neg_conf["conformed"] > 0:
             reasons.append(f"hidden_neg_trace_accepted:{neg_conf['conformed']}/{neg_conf['checked']}")
 
-    # Independent Signal 3A: Direct semantic implication (`I_cand => I_ref` over `TypeOK_ref`)
+    cand_traces_for_extra: list[list[dict[str, Any]]] = []
+    if not reasons and extra_vars and covers_all_ref_vars:
+        cand_traces_for_extra = _dedup_traces(simulate_traces(
+            tla_text, oracle.cfg_text, mod, fasttlc_bin=fasttlc_bin,
+            num_traces=12, depth=14, seed=77771, siblings=csib,
+        ))[:8]
+
+    # Independent Signal 3A: Direct conjunctive semantic implication (`(/\ CandBeh) => (/\ RefBeh)` over `TypeOK_ref`)
     sem_impl_verified = False
     if not reasons and covers_all_ref_vars and ref_typeok_enum and ref_typeok and ref_beh_invs:
         cand_beh_match = [i for i in ref_beh_invs if i in ops]
-        cand_traces_for_extra: list[list[dict[str, Any]]] = []
-        if extra_vars:
-            cand_traces_for_extra = _dedup_traces(simulate_traces(
-                tla_text, oracle.cfg_text, mod, fasttlc_bin=fasttlc_bin,
-                num_traces=12, depth=14, seed=77771, siblings=csib,
-            ))[:8]
         sem_res = _check_semantic_implication(
             oracle.tla_text, oracle.cfg_text, ref_typeok, ref_beh_invs,
             tla_text, oracle.cfg_text, cand_beh_match,
             ref_var_set, cand_var_set, cand_traces_for_extra,
             mod, fasttlc_bin=fasttlc_bin, timeout_s=2.5,
             ref_siblings=ref_sib, cand_siblings=csib,
+            ref_beh_falsifiable=ref_beh_fals,
         )
-        if sem_res["counterexample"]:
+        if sem_res.get("vacuous_inv"):
+            reasons.append(f"hidden_vacuous_invariant_implied_by_typeok:{sem_res['vacuous_inv']}")
+        elif sem_res["counterexample"]:
             reasons.append("hidden_weak_invariant_implication_failed")
+        elif sem_res.get("uses_extra") and not sem_res["checked"]:
+            reasons.append(f"hidden_extra_vars_unverifiable:{sem_res.get('error')}")
         elif sem_res["holds"]:
             sem_impl_verified = True
+
+    # Independent Signal 3A-ii: Fail-closed batched TypeOK OOB sentinel check (closes B2b in HiddenOracleV2!)
+    if not reasons and covers_all_ref_vars and ref_typeok_oob:
+        oob_reasons, _, _, _, _, _ = _check_typeok_oob_batch(
+            oracle.cfg_text, ref_typeok_oob,
+            tla_text, oracle.cfg_text, ref_var_set, cand_var_set, cand_traces_for_extra,
+            mod, fasttlc_bin=fasttlc_bin, ref_siblings=ref_sib, cand_siblings=csib,
+        )
+        for r in oob_reasons:
+            reasons.append(f"hidden_{r}")
 
     # Independent Signal 3B: Per-behavioral-target namespaced unmasked hidden bad-mutant kills!
     hid_killed = 0
@@ -2579,6 +2936,11 @@ def evaluate_hidden_oracle_v2(
                 None,
             )
             for b_inv in unverified_hid:
+                if extra_vars:
+                    _, _, b_toks = _build_namespaced_block(tla_text, [b_inv], prefix="__cand_h_", siblings=csib)
+                    if extra_vars & b_toks:
+                        reasons.append(f"hidden_extra_var_invariant_unverified:{b_inv}")
+                        break
                 if cand_type_inv and cand_type_inv != b_inv:
                     iso_tla = _insert_before_module_end(tla_text, f"__ora_self_iso == (~({cand_type_inv})) \\/ ({b_inv})")
                     scfg = _single_check_cfg(oracle.cfg_text, "__ora_self_iso", "INVARIANT", type_constraint=cand_type_inv)

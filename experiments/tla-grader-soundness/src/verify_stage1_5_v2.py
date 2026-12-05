@@ -94,8 +94,8 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
     b1c = cold2.get("b1_dummy_var_canary") or {}
     if not (b1c.get("arm_c_ref_v2_rejected") and b1c.get("hidden_oracle_v2_rejected")):
         errors.append(f"Cold Audit v2 B1 exploit suite failed: {b1c}")
-    if len(b1c.get("attacks") or []) < 4:
-        errors.append(f"Cold Audit v2 B1 suite must cover all 4 adversarial exploits (got {len(b1c.get('attacks') or [])})")
+    if len(b1c.get("attacks") or []) < 9:
+        errors.append(f"Cold Audit v2 B1/B2 suite must cover all 9 adversarial exploits (got {len(b1c.get('attacks') or [])})")
     fb2 = cold2.get("paired_v2_battery_timing_rows") or []
     if len(fb2) != 5 or not all(r.get("all_checks_outcome_parity") is True for r in fb2):
         errors.append("Cold Audit v2 paired 5-spec Java TLC battery parity check failed")
@@ -174,6 +174,8 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
                 errors.append(f"Pool 2 blind items JSONL contains duplicate spec: {bi.get('item_id')}")
             seen_specs.add(sk)
         ba = json.loads(p2_ba_p.read_text(encoding="utf-8"))
+        if ba.get("zero_truncation_verified") is not True:
+            errors.append("Pool 2 S1-G4 blind audit verdict missing zero_truncation_verified=true (B3)")
         key_doc = json.loads(key_p.read_text(encoding="utf-8"))
         raw1_p = exp_dir / ba.get("raw_primary_file", "")
         raw2_p = exp_dir / ba.get("raw_secondary_file", "")

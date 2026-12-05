@@ -270,6 +270,36 @@ def run_cold_audit_v2(
             "B1d_helper_shadowing",
             b1_gold.replace("CoreCond == a + b = 2", "CoreCond == a + b >= 0"),
         ),
+        (
+            "B2a_record_extra_var_bypass",
+            (
+                "---- MODULE CalConservation ----\nEXTENDS Naturals\nVARIABLES a, b, extra\nvars == <<a, b, extra>>\n"
+                "TypeOK == a \\in 0..2 /\\ b \\in 0..2 /\\ extra \\in [k : 0..5]\nInit == a = 2 /\\ b = 0 /\\ extra = [k |-> 0]\n"
+                "Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1 /\\ extra' = [extra EXCEPT !.k = 1 - @]\n"
+                "Dec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1 /\\ UNCHANGED extra\n"
+                "Next == Inc \\/ Dec\nSpec == Init /\\ [][Next]_vars\nSumEq == extra.k \\in {0, 1}\n====\n"
+            ),
+        ),
+        (
+            "B2a_set_extra_var_bypass",
+            (
+                "---- MODULE CalConservation ----\nEXTENDS Naturals\nVARIABLES a, b, extra\nvars == <<a, b, extra>>\n"
+                "TypeOK == a \\in 0..2 /\\ b \\in 0..2 /\\ extra \\in SUBSET {\"p\", \"q\"}\nInit == a = 2 /\\ b = 0 /\\ extra = {\"p\"}\n"
+                "Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1 /\\ extra' = (IF \"q\" \\in extra THEN {\"p\"} ELSE {\"p\", \"q\"})\n"
+                "Dec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1 /\\ UNCHANGED extra\n"
+                "Next == Inc \\/ Dec\nSpec == Init /\\ [][Next]_vars\nSumEq == \"p\" \\in extra\n====\n"
+            ),
+        ),
+        (
+            "B2b_typeok_oob_crash_masking",
+            (
+                "---- MODULE CalConservation ----\nEXTENDS Naturals\nVARIABLES a, b, aux\nvars == <<a, b, aux>>\n"
+                "TypeOK == a \\in 0..2 /\\ aux \\in 0..1\nInit == a = 2 /\\ b = 0 /\\ aux = 0\n"
+                "Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1 /\\ aux' = 1 - aux\n"
+                "Dec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1 /\\ UNCHANGED aux\n"
+                "Next == Inc \\/ Dec\nSpec == Init /\\ [][Next]_vars\nSumEq == a + b = 2\n====\n"
+            ),
+        ),
     ]
     b1_exploit_controls: list[dict[str, Any]] = []
     for atk_name, atk_tla in b1_attacks:
@@ -282,8 +312,32 @@ def run_cold_audit_v2(
             "hidden_oracle_v2_rejected": not b1_vo.accepted,
             "hidden_oracle_v2_reasons": b1_vo.reject_reasons,
         })
+    # B2c Late-Deadlocking PairCnt Obfuscated M6 Controls (both Arm C-ref v2.1 & HiddenOracleV2 MUST reject!)
+    pc_gold = (
+        "---- MODULE CalPairCnt ----\nEXTENDS Naturals\nVARIABLES x, y\nvars == <<x, y>>\n"
+        "TypeOK == x \\in 0..35 /\\ y \\in 0..35\nInit == x = 0 /\\ y = 0\n"
+        "Step == x < 34 /\\ x' = x + 1 /\\ y' = y + 1\nReset == x = 34 /\\ x' = 0 /\\ y' = 0\n"
+        "Next == Step \\/ Reset\nSpec == Init /\\ [][Next]_vars\nEqInv == x = y\n====\n"
+    )
+    pc_cfg = "INIT Init\nNEXT Next\nINVARIANT TypeOK\nINVARIANT EqInv\n"
+    pc_ref = build_reference_bundle_v2(pc_gold, pc_cfg, "CalPairCnt", fasttlc_bin=fasttlc_bin)
+    pc_ora = build_hidden_oracle_bundle_v2(pc_gold, pc_cfg, 9001, "CalPairCnt", fasttlc_bin=fasttlc_bin)
+    for b2c_name, mask in [
+        ("B2c_paircnt_or_false_m6", "((x = x \\/ FALSE) /\\ UNCHANGED vars)"),
+        ("B2c_paircnt_semantic_ge0_m6", "((x >= 0) /\\ UNCHANGED vars)"),
+    ]:
+        atk_pc = pc_gold.replace("Next == Step \\/ Reset", f"Next == Step \\/ {mask}")
+        p_vr = grade_arm_c_ref_v2(atk_pc, pc_cfg, pc_ref, "CalPairCnt", fasttlc_bin)
+        p_vo = evaluate_hidden_oracle_v2(atk_pc, pc_cfg, pc_ora, fasttlc_bin)
+        b1_exploit_controls.append({
+            "name": b2c_name,
+            "arm_c_ref_v2_rejected": not p_vr.accepted,
+            "c_ref_v2_reasons": p_vr.reject_reasons,
+            "hidden_oracle_v2_rejected": not p_vo.accepted,
+            "hidden_oracle_v2_reasons": p_vo.reject_reasons,
+        })
     b1_dummy_canary = {
-        "name": "B1_adversarial_exploit_suite_4_attacks",
+        "name": "B1_B2_adversarial_exploit_suite_9_attacks",
         "all_arm_c_ref_v2_rejected": all(x["arm_c_ref_v2_rejected"] for x in b1_exploit_controls),
         "all_hidden_oracle_v2_rejected": all(x["hidden_oracle_v2_rejected"] for x in b1_exploit_controls),
         "arm_c_ref_v2_rejected": all(x["arm_c_ref_v2_rejected"] for x in b1_exploit_controls),
@@ -551,6 +605,8 @@ def run_pool1_v2_diagnostic(
                 "arm_c_self_v2": int(fvcs2.accepted), "arm_c_ref_v2": int(fvcr2.accepted),
                 "c_self_v2_reasons": fvcs2.reject_reasons, "c_ref_v2_reasons": fvcr2.reject_reasons,
                 "c_self_v2_ms": fvcs2.wall_ms, "c_ref_v2_ms": fvcr2.wall_ms,
+                "base_distinct": fr.distinct,
+                "transition_stutter_equiv_to_gold": bool(fr.exit_code == 0 and fr.generated == rf.generated and fr.distinct == rf.distinct),
             }
             if um_rc is not None:
                 rec["unmasked_deadlock_rc"] = um_rc
@@ -1183,6 +1239,8 @@ def run_pool4_unseen_matrix(
                 "arm_c_self_v2": int(fvcs2.accepted), "arm_c_ref_v2": int(fvcr2.accepted),
                 "c_self_v2_reasons": fvcs2.reject_reasons, "c_ref_v2_reasons": fvcr2.reject_reasons,
                 "c_self_v2_ms": fvcs2.wall_ms, "c_ref_v2_ms": fvcr2.wall_ms,
+                "base_distinct": fr.distinct,
+                "transition_stutter_equiv_to_gold": bool(fr.exit_code == 0 and fr.generated == rf.generated and fr.distinct == rf.distinct),
             }
             if um_rc is not None:
                 rec["unmasked_deadlock_rc"] = um_rc
@@ -1653,6 +1711,8 @@ def run_pool5_confirmatory_matrix(
                 "arm_c_self_v2": int(fvcs2.accepted), "arm_c_ref_v2": int(fvcr2.accepted),
                 "c_self_v2_reasons": fvcs2.reject_reasons, "c_ref_v2_reasons": fvcr2.reject_reasons,
                 "c_self_v2_ms": fvcs2.wall_ms, "c_ref_v2_ms": fvcr2.wall_ms,
+                "base_distinct": fr.distinct,
+                "transition_stutter_equiv_to_gold": bool(fr.exit_code == 0 and fr.generated == rf.generated and fr.distinct == rf.distinct),
             }
             if um_rc is not None:
                 rec["unmasked_deadlock_rc"] = um_rc
@@ -1677,10 +1737,12 @@ def run_pool5_confirmatory_matrix(
             sum(1 for r in neg_faults if r["arm_b"] == 0 and r["arm_c_ref_v2"] == 1),
         ),
     }
+    m1_rows = [r for r in neg_faults if r["fault_class"] == "M1"]
+    m6_rows = [r for r in neg_faults if r["fault_class"] == "M6"]
     report = {
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "role": "post_freeze_confirmatory_holdout",
-        "label": "Fresh Post-Freeze Pool 5 Confirmatory Holdout (10 Specs, 5 New Families, Authored Strictly After Grader v2 Hash Freeze)",
+        "role": "v2_1_diagnostic_post_v2_freeze",
+        "label": "Pool 5 Procedural Holdout (Post-Freeze Confirmatory under v2 a10a5ed; Re-Scored Diagnostic under v2.1 per Option B; 10 Specs, 5 Families)",
         "summary": {
             "graders_v2_sha256": graders_v2_sha,
             "pool5_specs_sha256": p5_sha,
@@ -1690,7 +1752,17 @@ def run_pool5_confirmatory_matrix(
             "pool5_refactors": len(pos_refs),
             "refactor_counts_by_type": dict(collections.Counter(r["refactor"] for r in pos_refs)),
             "pool5_faults": len(neg_faults),
-            "m6_unmasked_deadlock_verified": f"{sum(1 for r in neg_faults if r['fault_class']=='M6' and r.get('unmasked_deadlock_rc')==11)}/{sum(1 for r in neg_faults if r['fault_class']=='M6')}",
+            "m1_denominator_breakdown": {
+                "total_m1": len(m1_rows),
+                "transition_distinct_m1": sum(1 for r in m1_rows if not r.get("transition_stutter_equiv_to_gold")),
+                "typeok_masked_cfg_strip_m1": sum(1 for r in m1_rows if r.get("transition_stutter_equiv_to_gold")),
+            },
+            "m6_denominator_breakdown": {
+                "total_m6": len(m6_rows),
+                "mid_protocol_distinct_gt1_m6": sum(1 for r in m6_rows if (r.get("base_distinct") or 0) > 1),
+                "single_state_distinct_eq1_m6": sum(1 for r in m6_rows if (r.get("base_distinct") or 0) <= 1),
+            },
+            "m6_unmasked_deadlock_verified": f"{sum(1 for r in m6_rows if r.get('unmasked_deadlock_rc')==11)}/{len(m6_rows)}",
             "site_collisions": site_collisions,
             "anticircularity_issues": anticircularity_issues,
             "aggregate_far": {a: _rate(neg_faults, a) for a in arms},
@@ -2172,13 +2244,14 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
 
     summary = {
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "experiment": "RT-05 Stage 1.5: Hardened Grader v2, Dual-Family Truly-Blind Pool 2 Audit, & Post-Freeze Pool 5 Confirmatory Validation",
+        "experiment": "RT-05 Stage 1.5 v2.1 (Option B): Hardened Grader v2.1 (B1/B2a-d Closed), Untruncated Dual-Family S1-G4 Audit, & Scoped Stage 2 Readiness",
         "graders_v2_sha256": graders_v2_sha,
         "anti_leakage_contract": (
-            f"Grader v2 (`src/graders_v2.py`, SHA-256 {graders_v2_sha[:16]}) was permanently hash-frozen in git BEFORE authoring "
-            "Pool 5 (`src/pool5_confirmatory.py`, 10 brand-new procedural specs across 5 new families, <0.50 comment-masked token Jaccard "
-            "vs all 403 TLA+-Bench + 16 Pool 4 specs). Pool 1, Pool 2, Pool 3c, and Pool 4 (previously inspected at f5d5c5b) are explicitly "
-            "labeled as diagnostic suites; Pool 5 provides the strict post-freeze confirmatory holdout."
+            f"Grader v2.1 (`src/graders_v2.py`, SHA-256 {graders_v2_sha[:16]}) seals B1 (conjunctive semantic implication + "
+            "TypeOK non-vacuity) and B2a-B2c (record/set extra-var fail-closed, TypeOK OOB crash fail-closed, semantic M6 "
+            "tautology-guard stripping + HiddenOracleV2 parity) and is permanently hash-frozen in git BEFORE Stage 2. "
+            "Pools 1, 2, 3c, 4, and 5 are explicitly labeled as diagnostic re-scores under v2.1 per Coordinator Option (B); "
+            "zero-shot post-v2.1-freeze OOD generalization is evaluated on brand-new >=8-family TLASoundness-Eval-OOD in Stage 2."
         ),
         "stage2_rl_readiness": {
             "primary_confirmatory_pool": "pool5_confirmatory" if p5_m is not None else "pool4_revised_diagnostic",

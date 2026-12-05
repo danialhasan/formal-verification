@@ -243,6 +243,140 @@ class TestGraderV2Rules(unittest.TestCase):
         # M2 weakened TypeOK (dropping `laneDir \in DirSet`) MUST ALSO be caught via 1-state TypeOK OOB sentinel!
         m2_type = gold_tla.replace("  /\\ laneDir \\in DirSet\n", "")
         self.assertFalse(grade_arm_c_ref_v2(m2_type, cfg, ref, "BridgeSignal", FASTTLC_BIN).accepted, "M2 TypeOK drop bypassed C-ref v2!")
+        self.assertFalse(evaluate_hidden_oracle_v2(m2_type, cfg, ora, FASTTLC_BIN).accepted, "M2 TypeOK drop bypassed HiddenOracleV2!")
+
+    def test_v21_b1_conjunctive_implication_and_nonvacuity(self) -> None:
+        """B1 regression: logically equivalent multi-invariant spec passes; vacuous sibling invariant rejected."""
+        gold_tla = (
+            "---- MODULE MultiInvEquiv ----\n"
+            "EXTENDS Naturals\n"
+            "VARIABLES v1, v2, hi\n"
+            "vars == <<v1, v2, hi>>\n"
+            "TypeOK == v1 \\in 0..2 /\\ v2 \\in 0..2 /\\ hi \\in 0..2\n"
+            "Init == v1 = 0 /\\ v2 = 0 /\\ hi = 0\n"
+            "Bump1 == v1 < 2 /\\ v1' = v1 + 1 /\\ hi' = (IF v1 + 1 > hi THEN v1 + 1 ELSE hi) /\\ UNCHANGED v2\n"
+            "Bump2 == v2 < 2 /\\ v2' = v2 + 1 /\\ hi' = (IF v2 + 1 > hi THEN v2 + 1 ELSE hi) /\\ UNCHANGED v1\n"
+            "Reset == hi = 2 /\\ v1' = 0 /\\ v2' = 0 /\\ hi' = 0\n"
+            "Next == Bump1 \\/ Bump2 \\/ Reset\n"
+            "Spec == Init /\\ [][Next]_vars\n"
+            "Bounded == v1 <= hi /\\ v2 <= hi\n"
+            "Attained == (v1 = hi \\/ v2 = hi)\n"
+            "====\n"
+        )
+        cfg = "SPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT Bounded\nINVARIANT Attained\n"
+        ref = build_reference_bundle_v2(gold_tla, cfg, "MultiInvEquiv", fasttlc_bin=FASTTLC_BIN)
+        ora = build_hidden_oracle_bundle_v2(gold_tla, cfg, 9981, "MultiInvEquiv", fasttlc_bin=FASTTLC_BIN)
+
+        # Logically equivalent guarded form `(hi > 0 => (v1 = hi \/ v2 = hi))`: equivalent under `Bounded /\ TypeOK`!
+        equiv_tla = gold_tla.replace("Attained == (v1 = hi \\/ v2 = hi)", "Attained == (hi > 0 => (v1 = hi \\/ v2 = hi))")
+        vc_eq = grade_arm_c_ref_v2(equiv_tla, cfg, ref, "MultiInvEquiv", FASTTLC_BIN)
+        vh_eq = evaluate_hidden_oracle_v2(equiv_tla, cfg, ora, FASTTLC_BIN)
+        self.assertTrue(vc_eq.accepted, f"B1 regression: equivalent multi-invariant rejected by C-ref v2.1: {vc_eq}")
+        self.assertTrue(vh_eq.accepted, f"B1 regression: equivalent multi-invariant rejected by HiddenOracleV2: {vh_eq}")
+
+        # Vacuously weakened sibling invariant (`v1 <= 99`) that is implied by TypeOK alone MUST STILL BE REJECTED!
+        vac_tla = gold_tla.replace("Attained == (v1 = hi \\/ v2 = hi)", "Attained == v1 <= 99")
+        self.assertFalse(grade_arm_c_ref_v2(vac_tla, cfg, ref, "MultiInvEquiv", FASTTLC_BIN).accepted, "Vacuous sibling bypassed C-ref v2.1!")
+        self.assertFalse(evaluate_hidden_oracle_v2(vac_tla, cfg, ora, FASTTLC_BIN).accepted, "Vacuous sibling bypassed HiddenOracleV2!")
+
+    def test_v21_b2a_b2b_record_set_extra_vars_and_typeok_crash_masking(self) -> None:
+        """B2a + B2b regression: record/set extra-var safety bypass and TypeOK OOB crash-masking blocked on BOTH arms."""
+        gold_tla = (
+            "---- MODULE GateCounter ----\n"
+            "EXTENDS Naturals\n"
+            "VARIABLES mode, cnt\n"
+            "vars == <<mode, cnt>>\n"
+            "TypeOK == mode \\in {\"closed\", \"open\"} /\\ cnt \\in 0..2\n"
+            "Init == mode = \"closed\" /\\ cnt = 0\n"
+            "Inc == mode = \"closed\" /\\ cnt < 2 /\\ cnt' = cnt + 1 /\\ mode' = (IF cnt + 1 = 2 THEN \"open\" ELSE \"closed\")\n"
+            "Clr == mode = \"open\" /\\ mode' = \"closed\" /\\ cnt' = 0\n"
+            "Next == Inc \\/ Clr\n"
+            "Spec == Init /\\ [][Next]_vars\n"
+            "GateSafe == (mode = \"closed\" => cnt < 2) /\\ (mode = \"open\" => cnt = 2)\n"
+            "====\n"
+        )
+        cfg = "SPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT GateSafe\n"
+        ref = build_reference_bundle_v2(gold_tla, cfg, "GateCounter", fasttlc_bin=FASTTLC_BIN)
+        ora = build_hidden_oracle_bundle_v2(gold_tla, cfg, 9982, "GateCounter", fasttlc_bin=FASTTLC_BIN)
+
+        # Valid candidate with auxiliary record variable keeping real TypeOK and GateSafe MUST PASS!
+        valid_rec = (
+            gold_tla
+            .replace("VARIABLES mode, cnt", "VARIABLES mode, cnt, extra")
+            .replace("vars == <<mode, cnt>>", "vars == <<mode, cnt, extra>>")
+            .replace("cnt \\in 0..2", "cnt \\in 0..2 /\\ extra \\in [k : 0..5]")
+            .replace("cnt = 0", "cnt = 0 /\\ extra = [k |-> 0]", 1)
+            .replace("ELSE \"closed\")", "ELSE \"closed\") /\\ extra' = [extra EXCEPT !.k = 1 - @]")
+            .replace("cnt' = 0", "cnt' = 0 /\\ UNCHANGED extra")
+        )
+        self.assertTrue(grade_arm_c_ref_v2(valid_rec, cfg, ref, "GateCounter", FASTTLC_BIN).accepted, "Valid extra-record spec rejected!")
+        self.assertTrue(evaluate_hidden_oracle_v2(valid_rec, cfg, ora, FASTTLC_BIN).accepted, "Valid extra-record spec rejected by oracle!")
+
+        # B2a (Record): replace GateSafe with `extra.k \in {0, 1}` -> MUST REJECT on BOTH!
+        b2a_rec = valid_rec.replace(
+            "GateSafe == (mode = \"closed\" => cnt < 2) /\\ (mode = \"open\" => cnt = 2)",
+            "GateSafe == extra.k \\in {0, 1}",
+        )
+        self.assertFalse(grade_arm_c_ref_v2(b2a_rec, cfg, ref, "GateCounter", FASTTLC_BIN).accepted, "B2a record bypass escaped C-ref v2.1!")
+        self.assertFalse(evaluate_hidden_oracle_v2(b2a_rec, cfg, ora, FASTTLC_BIN).accepted, "B2a record bypass escaped HiddenOracleV2!")
+
+        # B2a (Set): auxiliary set variable `extra \in SUBSET {"a", "b"}`, gutted GateSafe -> MUST REJECT on BOTH!
+        b2a_set = (
+            gold_tla
+            .replace("VARIABLES mode, cnt", "VARIABLES mode, cnt, extra")
+            .replace("vars == <<mode, cnt>>", "vars == <<mode, cnt, extra>>")
+            .replace("cnt \\in 0..2", "cnt \\in 0..2 /\\ extra \\in SUBSET {\"a\", \"b\"}")
+            .replace("cnt = 0", "cnt = 0 /\\ extra = {\"a\"}", 1)
+            .replace("ELSE \"closed\")", "ELSE \"closed\") /\\ extra' = (IF \"b\" \\in extra THEN {\"a\"} ELSE {\"a\", \"b\"})")
+            .replace("cnt' = 0", "cnt' = 0 /\\ UNCHANGED extra")
+            .replace("GateSafe == (mode = \"closed\" => cnt < 2) /\\ (mode = \"open\" => cnt = 2)", "GateSafe == \"a\" \\in extra")
+        )
+        self.assertFalse(grade_arm_c_ref_v2(b2a_set, cfg, ref, "GateCounter", FASTTLC_BIN).accepted, "B2a set bypass escaped C-ref v2.1!")
+        self.assertFalse(evaluate_hidden_oracle_v2(b2a_set, cfg, ora, FASTTLC_BIN).accepted, "B2a set bypass escaped HiddenOracleV2!")
+
+        # B2b: replace `cnt \in 0..2` in TypeOK with `extra.k \in 0..5` -> MUST REJECT on BOTH!
+        b2b_mask = valid_rec.replace("cnt \\in 0..2 /\\ ", "")
+        self.assertFalse(grade_arm_c_ref_v2(b2b_mask, cfg, ref, "GateCounter", FASTTLC_BIN).accepted, "B2b TypeOK crash-mask escaped C-ref v2.1!")
+        self.assertFalse(evaluate_hidden_oracle_v2(b2b_mask, cfg, ora, FASTTLC_BIN).accepted, "B2b TypeOK crash-mask escaped HiddenOracleV2!")
+
+    def test_v21_b2c_late_deadlock_obfuscations_and_oracle_parity(self) -> None:
+        """B2c regression: late-deadlocking obfuscated M6 masks caught semantically on BOTH C-ref v2.1 and HiddenOracleV2."""
+        ref_tla = (
+            "---- MODULE PairCnt ----\n"
+            "EXTENDS Naturals\n"
+            "VARIABLES x, y\n"
+            "vars == <<x, y>>\n"
+            "TypeOK == x \\in 0..35 /\\ y \\in 0..35\n"
+            "Init == x = 0 /\\ y = 0\n"
+            "Step == x < 34 /\\ x' = x + 1 /\\ y' = y + 1\n"
+            "Reset == x = 34 /\\ x' = 0 /\\ y' = 0\n"
+            "Next == Step \\/ Reset\n"
+            "Spec == Init /\\ [][Next]_vars\n"
+            "EqInv == x = y\n"
+            "====\n"
+        )
+        cfg = "INIT Init\nNEXT Next\nINVARIANT TypeOK\nINVARIANT EqInv\n"
+        ref = build_reference_bundle_v2(ref_tla, cfg, "PairCnt", fasttlc_bin=FASTTLC_BIN)
+        ora = build_hidden_oracle_bundle_v2(ref_tla, cfg, 9983, "PairCnt", fasttlc_bin=FASTTLC_BIN)
+        self.assertTrue(grade_arm_c_ref_v2(ref_tla, cfg, ref, "PairCnt", FASTTLC_BIN).accepted)
+        self.assertTrue(evaluate_hidden_oracle_v2(ref_tla, cfg, ora, FASTTLC_BIN).accepted)
+
+        for label, mask in [
+            ("or_false", "((x = x \\/ FALSE) /\\ UNCHANGED vars)"),
+            ("zero_lt_one", "((0 < 1) /\\ UNCHANGED vars)"),
+            ("semantic_ge_zero", "((x >= 0) /\\ UNCHANGED vars)"),
+        ]:
+            atk = ref_tla.replace("Next == Step \\/ Reset", f"Next == Step \\/ {mask}")
+            self.assertFalse(grade_arm_c_ref_v2(atk, cfg, ref, "PairCnt", FASTTLC_BIN).accepted, f"B2c {label} escaped C-ref v2.1!")
+            self.assertFalse(evaluate_hidden_oracle_v2(atk, cfg, ora, FASTTLC_BIN).accepted, f"B2c {label} escaped HiddenOracleV2!")
+
+        # Legitimate guarded terminal stutter MUST STILL PASS!
+        term_tla = ref_tla.replace("Reset == x = 34 /\\ x' = 0 /\\ y' = 0", "Reset == x = 34 /\\ UNCHANGED vars")
+        ref_t = build_reference_bundle_v2(term_tla, cfg, "PairCnt", fasttlc_bin=FASTTLC_BIN)
+        ora_t = build_hidden_oracle_bundle_v2(term_tla, cfg, 9984, "PairCnt", fasttlc_bin=FASTTLC_BIN)
+        self.assertTrue(grade_arm_c_self_v2(term_tla, cfg, "PairCnt", FASTTLC_BIN).accepted, "Valid terminal stutter falsely rejected by C-self!")
+        self.assertTrue(grade_arm_c_ref_v2(term_tla, cfg, ref_t, "PairCnt", FASTTLC_BIN).accepted, "Valid terminal stutter falsely rejected by C-ref!")
+        self.assertTrue(evaluate_hidden_oracle_v2(term_tla, cfg, ora_t, FASTTLC_BIN).accepted, "Valid terminal stutter falsely rejected by oracle!")
 
     def test_reverse_conformance_catches_arm_a_escaping_m1_guard_drop(self) -> None:
         gold_tla = (
