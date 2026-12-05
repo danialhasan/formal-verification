@@ -1,0 +1,38 @@
+{
+  "spec_id": 9110,
+  "module": "BackpressureQueue",
+  "protocol_family": "credit_flow_control",
+  "timestamp_utc": "2026-12-05T12:14:59.376827+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 3,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 24.23,
+  "usage": {
+    "input_tokens": 26268,
+    "output_tokens": 1887,
+    "thinking_tokens": 1645,
+    "cache_read_tokens": 0,
+    "total_tokens": 28155
+  },
+  "prompt_sha256": "40188d978a2d149e0bb71d35227a462000f0fdb671336fb2252210c86c5106b5",
+  "stdout_sha256": "8335854018fdfb0133a41841409fc5ffd5170aea06273444beee82829b01a126",
+  "raw_text_sha256": "d6362de435ce33eea66852d9d9f28f7b7e32d689c787376e7f431576ae622766",
+  "raw_text": "---- MODULE BackpressureQueue ----\nEXTENDS Naturals\n\nCONSTANT Cap\n\nASSUME Cap \\in Nat /\\ Cap > 0\n\nVARIABLES qLen, paused\n\nvars == <<qLen, paused>>\n\nTypeOK ==\n    /\\ qLen \\in 0..Cap\n    /\\ paused \\in BOOLEAN\n\nBackpressureSafe ==\n    (qLen = Cap) => paused\n\nInit ==\n    /\\ qLen = 0\n    /\\ paused = FALSE\n\nEnqueue ==\n    /\\ ~paused\n    /\\ qLen < Cap\n    /\\ qLen' = qLen + 1\n    /\\ paused' = (qLen + 1 = Cap)\n\nDequeue ==\n    /\\ qLen > 0\n    /\\ qLen' = qLen - 1\n    /\\ paused' = IF qLen - 1 = 0 THEN FALSE ELSE paused\n\nResumeCheck ==\n    /\\ paused\n    /\\ qLen < Cap\n    /\\ paused' = FALSE\n    /\\ UNCHANGED qLen\n\nNext ==\n    \\/ Enqueue\n    \\/ Dequeue\n    \\/ ResumeCheck\n\nSpec ==\n    Init /\\ [][Next]_vars\n\n====\n",
+  "extracted_tla": "---- MODULE BackpressureQueue ----\nEXTENDS Naturals\n\nCONSTANT Cap\n\nASSUME Cap \\in Nat /\\ Cap > 0\n\nVARIABLES qLen, paused\n\nvars == <<qLen, paused>>\n\nTypeOK ==\n    /\\ qLen \\in 0..Cap\n    /\\ paused \\in BOOLEAN\n\nBackpressureSafe ==\n    (qLen = Cap) => paused\n\nInit ==\n    /\\ qLen = 0\n    /\\ paused = FALSE\n\nEnqueue ==\n    /\\ ~paused\n    /\\ qLen < Cap\n    /\\ qLen' = qLen + 1\n    /\\ paused' = (qLen + 1 = Cap)\n\nDequeue ==\n    /\\ qLen > 0\n    /\\ qLen' = qLen - 1\n    /\\ paused' = IF qLen - 1 = 0 THEN FALSE ELSE paused\n\nResumeCheck ==\n    /\\ paused\n    /\\ qLen < Cap\n    /\\ paused' = FALSE\n    /\\ UNCHANGED qLen\n\nNext ==\n    \\/ Enqueue\n    \\/ Dequeue\n    \\/ ResumeCheck\n\nSpec ==\n    Init /\\ [][Next]_vars\n\n====\n"
+}

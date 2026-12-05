@@ -1,0 +1,38 @@
+{
+  "spec_id": 9111,
+  "module": "OrderedShardLock",
+  "protocol_family": "sharded_ordered_locks",
+  "timestamp_utc": "2026-12-05T12:15:12.186475+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 3,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 28.26,
+  "usage": {
+    "input_tokens": 26319,
+    "output_tokens": 2500,
+    "thinking_tokens": 1935,
+    "cache_read_tokens": 0,
+    "total_tokens": 28819
+  },
+  "prompt_sha256": "91c4630013fb888ff655c76581bcd2647490ca87a6d13624f07d5154d522dfa3",
+  "stdout_sha256": "aebd039bfbeae57db02f2244c063618d554355828beb34e668dacf3f4daa6436",
+  "raw_text_sha256": "7a16d1660047e5ed8062c54ead4fda291f9fe00cb74c380d8dbec6c4bab6d784",
+  "raw_text": "---- MODULE OrderedShardLock ----\n\nCONSTANTS Workers\n\nVARIABLES lock1, lock2, phase\n\nvars == <<lock1, lock2, phase>>\n\nInit ==\n    /\\ lock1 = \"free\"\n    /\\ lock2 = \"free\"\n    /\\ phase = [w \\in Workers |-> \"idle\"]\n\nGrab1(w) ==\n    /\\ phase[w] = \"idle\"\n    /\\ lock1 = \"free\"\n    /\\ lock1' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold1\"]\n    /\\ UNCHANGED lock2\n\nGrab2(w) ==\n    /\\ phase[w] = \"hold1\"\n    /\\ lock1 = w\n    /\\ lock2 = \"free\"\n    /\\ lock2' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold12\"]\n    /\\ UNCHANGED lock1\n\nReleaseAll(w) ==\n    /\\ phase[w] = \"hold12\"\n    /\\ lock1 = w\n    /\\ lock2 = w\n    /\\ lock1' = \"free\"\n    /\\ lock2' = \"free\"\n    /\\ phase' = [phase EXCEPT ![w] = \"idle\"]\n\nNext ==\n    \\E w \\in Workers :\n        \\/ Grab1(w)\n        \\/ Grab2(w)\n        \\/ ReleaseAll(w)\n\nSpec ==\n    Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ lock1 \\in Workers \\cup {\"free\"}\n    /\\ lock2 \\in Workers \\cup {\"free\"}\n    /\\ phase \\in [Workers -> {\"idle\", \"hold1\", \"hold12\"}]\n\nMutualExclusion ==\n    \\A w1, w2 \\in Workers :\n        (phase[w1] = \"hold12\" /\\ phase[w2] = \"hold12\") => w1 = w2\n\nLockOwnershipConsistent ==\n    /\\ \\A w \\in Workers :\n        /\\ (phase[w] = \"idle\")   => (lock1 # w /\\ lock2 # w)\n        /\\ (phase[w] = \"hold1\")  => (lock1 = w /\\ lock2 # w)\n        /\\ (phase[w] = \"hold12\") => (lock1 = w /\\ lock2 = w)\n    /\\ (lock1 # \"free\") => (phase[lock1] \\in {\"hold1\", \"hold12\"})\n    /\\ (lock2 # \"free\") => (phase[lock2] = \"hold12\" /\\ lock1 = lock2)\n\n====\n",
+  "extracted_tla": "---- MODULE OrderedShardLock ----\n\nCONSTANTS Workers\n\nVARIABLES lock1, lock2, phase\n\nvars == <<lock1, lock2, phase>>\n\nInit ==\n    /\\ lock1 = \"free\"\n    /\\ lock2 = \"free\"\n    /\\ phase = [w \\in Workers |-> \"idle\"]\n\nGrab1(w) ==\n    /\\ phase[w] = \"idle\"\n    /\\ lock1 = \"free\"\n    /\\ lock1' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold1\"]\n    /\\ UNCHANGED lock2\n\nGrab2(w) ==\n    /\\ phase[w] = \"hold1\"\n    /\\ lock1 = w\n    /\\ lock2 = \"free\"\n    /\\ lock2' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold12\"]\n    /\\ UNCHANGED lock1\n\nReleaseAll(w) ==\n    /\\ phase[w] = \"hold12\"\n    /\\ lock1 = w\n    /\\ lock2 = w\n    /\\ lock1' = \"free\"\n    /\\ lock2' = \"free\"\n    /\\ phase' = [phase EXCEPT ![w] = \"idle\"]\n\nNext ==\n    \\E w \\in Workers :\n        \\/ Grab1(w)\n        \\/ Grab2(w)\n        \\/ ReleaseAll(w)\n\nSpec ==\n    Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ lock1 \\in Workers \\cup {\"free\"}\n    /\\ lock2 \\in Workers \\cup {\"free\"}\n    /\\ phase \\in [Workers -> {\"idle\", \"hold1\", \"hold12\"}]\n\nMutualExclusion ==\n    \\A w1, w2 \\in Workers :\n        (phase[w1] = \"hold12\" /\\ phase[w2] = \"hold12\") => w1 = w2\n\nLockOwnershipConsistent ==\n    /\\ \\A w \\in Workers :\n        /\\ (phase[w] = \"idle\")   => (lock1 # w /\\ lock2 # w)\n        /\\ (phase[w] = \"hold1\")  => (lock1 = w /\\ lock2 # w)\n        /\\ (phase[w] = \"hold12\") => (lock1 = w /\\ lock2 = w)\n    /\\ (lock1 # \"free\") => (phase[lock1] \\in {\"hold1\", \"hold12\"})\n    /\\ (lock2 # \"free\") => (phase[lock2] = \"hold12\" /\\ lock1 = lock2)\n\n====\n"
+}

@@ -1,0 +1,18 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: RateLimitBucket
+TLC configuration file (RateLimitBucket.cfg):
+```
+CONSTANTS Cap = 2
+          MaxRefills = 2
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT RateBudgetInvariant
+```
+
+System description:
+Model a token-bucket rate limiter with capacity `Cap` and total refill budget `MaxRefills`. Variables: `tokens` (starts at `Cap`), `refills` (starts at 0), `served` (starts at 0). Actions: `ServeReq` decrements `tokens` (`tokens > 0`) and increments `served`; `RefillOne` increments `tokens` (`tokens < Cap /\ refills < MaxRefills`) and increments `refills`; `IdleDone` stutters when `tokens = 0 /\ refills = MaxRefills`. Verify `TypeOK` and `RateBudgetInvariant` (`served + tokens = Cap + refills` and `tokens <= Cap`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

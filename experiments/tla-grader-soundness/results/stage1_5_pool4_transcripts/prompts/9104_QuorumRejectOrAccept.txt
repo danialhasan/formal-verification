@@ -1,0 +1,18 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: QuorumRejectOrAccept
+TLC configuration file (QuorumRejectOrAccept.cfg):
+```
+CONSTANTS Nodes = {"n1", "n2", "n3"}
+          Quorum = 2
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT OutcomeSoundness
+```
+
+System description:
+Model a two-outcome quorum approval gate over `Nodes` with threshold `Quorum`. Each node starts in `state[n] = "pending"` and transitions once to either `"approve"` (`VoteApprove`) or `"reject"` (`VoteReject`). Variable `outcome` starts at `"open"`. `FinalizeApprove` sets `outcome' = "approved"` when `outcome = "open"` and at least `Quorum` nodes approved; `FinalizeReject` sets `outcome' = "rejected"` when `outcome = "open"` and at least `Quorum` nodes rejected; `StutterDone` allows stuttering when `outcome # "open"`. Verify `TypeOK` and `OutcomeSoundness` (`outcome = "approved"` implies >= `Quorum` approvals and `outcome = "rejected"` implies >= `Quorum` rejections).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

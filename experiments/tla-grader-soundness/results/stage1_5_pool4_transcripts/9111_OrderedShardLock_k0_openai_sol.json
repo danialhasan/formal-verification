@@ -1,0 +1,37 @@
+{
+  "spec_id": 9111,
+  "module": "OrderedShardLock",
+  "protocol_family": "sharded_ordered_locks",
+  "timestamp_utc": "2026-12-05T12:13:29.463681+00:00",
+  "provider": "openai",
+  "slot": "openai_sol",
+  "k_idx": 0,
+  "requested_model": "gpt-6.2-sol",
+  "returned_model": "gpt-6.2-sol",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 4.21,
+  "usage": {
+    "input_tokens": 24533,
+    "cached_input_tokens": 21120,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 416,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "91c4630013fb888ff655c76581bcd2647490ca87a6d13624f07d5154d522dfa3",
+  "stdout_sha256": "b7b117dcb5f05656f9725f7227ee59140971fd663579ae290aef80d2c552467a",
+  "raw_text_sha256": "2a67d4a67fab3186b26f476d067231182334c6d6bd75eb747daf38cd65b399ad",
+  "raw_text": "---- MODULE OrderedShardLock ----\nEXTENDS FiniteSets\n\nCONSTANT Workers\nASSUME \"free\" \\notin Workers\n\nVARIABLES lock1, lock2, phase\n\nvars == <<lock1, lock2, phase>>\n\nTypeOK ==\n    /\\ lock1 \\in Workers \\cup {\"free\"}\n    /\\ lock2 \\in Workers \\cup {\"free\"}\n    /\\ phase \\in [Workers -> {\"idle\", \"hold1\", \"hold12\"}]\n\nInit ==\n    /\\ lock1 = \"free\"\n    /\\ lock2 = \"free\"\n    /\\ phase = [w \\in Workers |-> \"idle\"]\n\nGrab1(w) ==\n    /\\ phase[w] = \"idle\"\n    /\\ lock1 = \"free\"\n    /\\ lock1' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold1\"]\n    /\\ UNCHANGED lock2\n\nGrab2(w) ==\n    /\\ phase[w] = \"hold1\"\n    /\\ lock2 = \"free\"\n    /\\ lock2' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold12\"]\n    /\\ UNCHANGED lock1\n\nReleaseAll(w) ==\n    /\\ phase[w] = \"hold12\"\n    /\\ lock1' = \"free\"\n    /\\ lock2' = \"free\"\n    /\\ phase' = [phase EXCEPT ![w] = \"idle\"]\n\nNext ==\n    \\E w \\in Workers :\n        \\/ Grab1(w)\n        \\/ Grab2(w)\n        \\/ ReleaseAll(w)\n\nSpec == Init /\\ [][Next]_vars\n\nMutualExclusion ==\n    Cardinality({w \\in Workers : phase[w] = \"hold12\"}) <= 1\n\nLockOwnershipConsistent ==\n    /\\ \\A w \\in Workers :\n        /\\ (lock1 = w) <=> (phase[w] \\in {\"hold1\", \"hold12\"})\n        /\\ (lock2 = w) <=> (phase[w] = \"hold12\")\n\n====",
+  "extracted_tla": "---- MODULE OrderedShardLock ----\nEXTENDS FiniteSets\n\nCONSTANT Workers\nASSUME \"free\" \\notin Workers\n\nVARIABLES lock1, lock2, phase\n\nvars == <<lock1, lock2, phase>>\n\nTypeOK ==\n    /\\ lock1 \\in Workers \\cup {\"free\"}\n    /\\ lock2 \\in Workers \\cup {\"free\"}\n    /\\ phase \\in [Workers -> {\"idle\", \"hold1\", \"hold12\"}]\n\nInit ==\n    /\\ lock1 = \"free\"\n    /\\ lock2 = \"free\"\n    /\\ phase = [w \\in Workers |-> \"idle\"]\n\nGrab1(w) ==\n    /\\ phase[w] = \"idle\"\n    /\\ lock1 = \"free\"\n    /\\ lock1' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold1\"]\n    /\\ UNCHANGED lock2\n\nGrab2(w) ==\n    /\\ phase[w] = \"hold1\"\n    /\\ lock2 = \"free\"\n    /\\ lock2' = w\n    /\\ phase' = [phase EXCEPT ![w] = \"hold12\"]\n    /\\ UNCHANGED lock1\n\nReleaseAll(w) ==\n    /\\ phase[w] = \"hold12\"\n    /\\ lock1' = \"free\"\n    /\\ lock2' = \"free\"\n    /\\ phase' = [phase EXCEPT ![w] = \"idle\"]\n\nNext ==\n    \\E w \\in Workers :\n        \\/ Grab1(w)\n        \\/ Grab2(w)\n        \\/ ReleaseAll(w)\n\nSpec == Init /\\ [][Next]_vars\n\nMutualExclusion ==\n    Cardinality({w \\in Workers : phase[w] = \"hold12\"}) <= 1\n\nLockOwnershipConsistent ==\n    /\\ \\A w \\in Workers :\n        /\\ (lock1 = w) <=> (phase[w] \\in {\"hold1\", \"hold12\"})\n        /\\ (lock2 = w) <=> (phase[w] = \"hold12\")\n\n====\n"
+}

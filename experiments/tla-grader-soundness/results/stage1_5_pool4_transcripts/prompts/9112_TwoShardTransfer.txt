@@ -1,0 +1,17 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: TwoShardTransfer
+TLC configuration file (TwoShardTransfer.cfg):
+```
+CONSTANT InitBal = 2
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT TotalConserved
+```
+
+System description:
+Model an atomic balance transfer across two shards with integer balances `balA` and `balB` (initially `InitBal` each) and an escrow transit register `escrow` (initially 0). Actions: `DebitA` moves 1 unit from `balA` (`balA > 0 /\ escrow = 0`) into `escrow`; `CreditB` moves `escrow` (`escrow > 0`) into `balB` and resets `escrow' = 0`; `RefundA` moves `escrow` (`escrow > 0`) back into `balA` and resets `escrow' = 0`; `TransferBtoA` directly moves 1 unit from `balB` (`balB > 0 /\ escrow = 0`) to `balA`. Verify `TypeOK` and `TotalConserved` (`balA + balB + escrow = 2 * InitBal`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

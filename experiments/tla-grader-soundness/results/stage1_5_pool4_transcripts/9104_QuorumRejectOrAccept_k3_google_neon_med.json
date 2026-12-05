@@ -1,0 +1,38 @@
+{
+  "spec_id": 9104,
+  "module": "QuorumRejectOrAccept",
+  "protocol_family": "quorum_epoch_vote",
+  "timestamp_utc": "2026-12-05T12:13:33.100191+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 3,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 29.65,
+  "usage": {
+    "input_tokens": 26298,
+    "output_tokens": 2681,
+    "thinking_tokens": 2250,
+    "cache_read_tokens": 0,
+    "total_tokens": 28979
+  },
+  "prompt_sha256": "4627bcbddeaf6f856e744e1e1e174ee03f371b10c59c88e1c90a462d91ba7fb9",
+  "stdout_sha256": "6babbf1e7dfa6415c865b4026e27399c4fc8094a3b39527bf6bb296805132674",
+  "raw_text_sha256": "75b6141941da96db61154344fe5c57be7217b5ef95b16172e662057732559fd4",
+  "raw_text": "---- MODULE QuorumRejectOrAccept ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Nodes, Quorum\n\nASSUME IsFiniteSet(Nodes) /\\ Quorum \\in Nat /\\ Quorum >= 1 /\\ Quorum <= Cardinality(Nodes)\n\nVARIABLES state, outcome\n\nvars == <<state, outcome>>\n\nApproveCount == Cardinality({n \\in Nodes : state[n] = \"approve\"})\nRejectCount  == Cardinality({n \\in Nodes : state[n] = \"reject\"})\n\nTypeOK ==\n  /\\ state \\in [Nodes -> {\"pending\", \"approve\", \"reject\"}]\n  /\\ outcome \\in {\"open\", \"approved\", \"rejected\"}\n\nOutcomeSoundness ==\n  /\\ (outcome = \"approved\" => ApproveCount >= Quorum)\n  /\\ (outcome = \"rejected\" => RejectCount >= Quorum)\n\nInit ==\n  /\\ state = [n \\in Nodes |-> \"pending\"]\n  /\\ outcome = \"open\"\n\nVoteApprove(n) ==\n  /\\ state[n] = \"pending\"\n  /\\ state' = [state EXCEPT ![n] = \"approve\"]\n  /\\ UNCHANGED outcome\n\nVoteReject(n) ==\n  /\\ state[n] = \"pending\"\n  /\\ state' = [state EXCEPT ![n] = \"reject\"]\n  /\\ UNCHANGED outcome\n\nFinalizeApprove ==\n  /\\ outcome = \"open\"\n  /\\ ApproveCount >= Quorum\n  /\\ outcome' = \"approved\"\n  /\\ UNCHANGED state\n\nFinalizeReject ==\n  /\\ outcome = \"open\"\n  /\\ RejectCount >= Quorum\n  /\\ outcome' = \"rejected\"\n  /\\ UNCHANGED state\n\nStutterDone ==\n  /\\ outcome # \"open\"\n  /\\ UNCHANGED vars\n\nNext ==\n  \\/ \\E n \\in Nodes : VoteApprove(n)\n  \\/ \\E n \\in Nodes : VoteReject(n)\n  \\/ FinalizeApprove\n  \\/ FinalizeReject\n  \\/ StutterDone\n\nSpec == Init /\\ [][Next]_vars\n\n====\n",
+  "extracted_tla": "---- MODULE QuorumRejectOrAccept ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Nodes, Quorum\n\nASSUME IsFiniteSet(Nodes) /\\ Quorum \\in Nat /\\ Quorum >= 1 /\\ Quorum <= Cardinality(Nodes)\n\nVARIABLES state, outcome\n\nvars == <<state, outcome>>\n\nApproveCount == Cardinality({n \\in Nodes : state[n] = \"approve\"})\nRejectCount  == Cardinality({n \\in Nodes : state[n] = \"reject\"})\n\nTypeOK ==\n  /\\ state \\in [Nodes -> {\"pending\", \"approve\", \"reject\"}]\n  /\\ outcome \\in {\"open\", \"approved\", \"rejected\"}\n\nOutcomeSoundness ==\n  /\\ (outcome = \"approved\" => ApproveCount >= Quorum)\n  /\\ (outcome = \"rejected\" => RejectCount >= Quorum)\n\nInit ==\n  /\\ state = [n \\in Nodes |-> \"pending\"]\n  /\\ outcome = \"open\"\n\nVoteApprove(n) ==\n  /\\ state[n] = \"pending\"\n  /\\ state' = [state EXCEPT ![n] = \"approve\"]\n  /\\ UNCHANGED outcome\n\nVoteReject(n) ==\n  /\\ state[n] = \"pending\"\n  /\\ state' = [state EXCEPT ![n] = \"reject\"]\n  /\\ UNCHANGED outcome\n\nFinalizeApprove ==\n  /\\ outcome = \"open\"\n  /\\ ApproveCount >= Quorum\n  /\\ outcome' = \"approved\"\n  /\\ UNCHANGED state\n\nFinalizeReject ==\n  /\\ outcome = \"open\"\n  /\\ RejectCount >= Quorum\n  /\\ outcome' = \"rejected\"\n  /\\ UNCHANGED state\n\nStutterDone ==\n  /\\ outcome # \"open\"\n  /\\ UNCHANGED vars\n\nNext ==\n  \\/ \\E n \\in Nodes : VoteApprove(n)\n  \\/ \\E n \\in Nodes : VoteReject(n)\n  \\/ FinalizeApprove\n  \\/ FinalizeReject\n  \\/ StutterDone\n\nSpec == Init /\\ [][Next]_vars\n\n====\n"
+}

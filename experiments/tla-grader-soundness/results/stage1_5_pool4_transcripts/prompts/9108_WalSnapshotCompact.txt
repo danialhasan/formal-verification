@@ -1,0 +1,17 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: WalSnapshotCompact
+TLC configuration file (WalSnapshotCompact.cfg):
+```
+CONSTANT MaxIdx = 4
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT LogOrderInvariant
+```
+
+System description:
+Model WAL log append, commit, and snapshot compaction bounded by `MaxIdx`. Variables `appended`, `committed`, and `compacted` all start at 0 (`0..MaxIdx`). Actions: `AppendEntry` increments `appended` when `appended < MaxIdx`; `CommitEntry` increments `committed` when `committed < appended`; `CompactPrefix` advances `compacted` by 1 when `compacted < committed`; `Done` stutters when `compacted = MaxIdx`. Verify `TypeOK` and `LogOrderInvariant` (`compacted <= committed /\ committed <= appended`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

@@ -1,0 +1,1285 @@
+{
+  "timestamp_utc": "2026-12-05T11:48:42.881059+00:00",
+  "overall_status": "PASS",
+  "gates": {
+    "calibration_gold_frr_zero_c_self_v2": true,
+    "calibration_gold_frr_zero_c_ref_v2": true,
+    "calibration_refactor_frr_zero_v2": true,
+    "calibration_zero_site_collisions": true,
+    "canaries_all_caught_c_ref_v2": true,
+    "canaries_core_caught_c_self_v2": true,
+    "paired_v2_battery_outcome_parity": true,
+    "paired_v2_battery_speedup_ge_20x": true
+  },
+  "summary": {
+    "evaluated_gold_specs": 38,
+    "evaluated_refactors": 73,
+    "refactor_counts_by_type": {
+      "R1_comments_ws": 38,
+      "R2_conjunct_reorder": 29,
+      "R3_bound_var_rename": 6
+    },
+    "gold_frr_c_self_v2": 0.0,
+    "gold_frr_c_ref_v2": 0.0,
+    "refactor_frr_c_self_v2": 0.0,
+    "refactor_frr_c_ref_v2": 0.0,
+    "site_collisions": [],
+    "median_c_self_v2_ms": 69.01,
+    "median_c_ref_v2_ms": 254.77,
+    "median_paired_v2_battery_speedup_vs_java_tlc": 63.59
+  },
+  "paired_v2_battery_timing_rows": [
+    {
+      "spec_id": 930,
+      "module": "HourClock",
+      "n_checks": 3,
+      "n_parity_matched": 3,
+      "all_checks_outcome_parity": true,
+      "fasttlc_battery_ms": 13.71,
+      "java_tlc_battery_ms": 1050.01,
+      "speedup": 76.59
+    },
+    {
+      "spec_id": 1002,
+      "module": "Barrier",
+      "n_checks": 5,
+      "n_parity_matched": 5,
+      "all_checks_outcome_parity": true,
+      "fasttlc_battery_ms": 29.16,
+      "java_tlc_battery_ms": 1656.73,
+      "speedup": 56.82
+    },
+    {
+      "spec_id": 1581,
+      "module": "DiningPhilosophers",
+      "n_checks": 10,
+      "n_parity_matched": 10,
+      "all_checks_outcome_parity": true,
+      "fasttlc_battery_ms": 55.46,
+      "java_tlc_battery_ms": 3886.7,
+      "speedup": 70.08
+    },
+    {
+      "spec_id": 1000,
+      "module": "SimpleAllocator",
+      "n_checks": 4,
+      "n_parity_matched": 4,
+      "all_checks_outcome_parity": true,
+      "fasttlc_battery_ms": 69.21,
+      "java_tlc_battery_ms": 3250.16,
+      "speedup": 46.96
+    },
+    {
+      "spec_id": 1100,
+      "module": "Lock",
+      "n_checks": 10,
+      "n_parity_matched": 10,
+      "all_checks_outcome_parity": true,
+      "fasttlc_battery_ms": 55.97,
+      "java_tlc_battery_ms": 3559.13,
+      "speedup": 63.59
+    }
+  ],
+  "canaries": [
+    {
+      "name": "M1b_allocator_arm_a_escaping",
+      "fault_class": "M1b_ref_only",
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_self_v2": true,
+      "c_self_v2_reasons": [],
+      "arm_c_ref_v2": false,
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:ResourceMutex"
+      ]
+    },
+    {
+      "name": "M2_dp_prop_weaken",
+      "fault_class": "M2",
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_self_v2": true,
+      "c_self_v2_reasons": [],
+      "arm_c_ref_v2": false,
+      "c_ref_v2_reasons": [
+        "failed_ref_mutant_kill:2/4"
+      ]
+    },
+    {
+      "name": "M3_barrier_skip_sync",
+      "fault_class": "M3",
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_self_v2": false,
+      "c_self_v2_reasons": [
+        "base_check_liveness_rc13"
+      ],
+      "arm_c_ref_v2": false,
+      "c_ref_v2_reasons": [
+        "base_check_liveness_rc13"
+      ]
+    },
+    {
+      "name": "M4_barrier_stutter",
+      "fault_class": "M4",
+      "arm_a": true,
+      "arm_b": false,
+      "arm_c_self_v2": false,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "arm_c_ref_v2": false,
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ]
+    },
+    {
+      "name": "M5_barrier_tautology_1eq1",
+      "fault_class": "M5",
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_self_v2": false,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK"
+      ],
+      "arm_c_ref_v2": false,
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "dropped_ref_properties:BarrierProperty"
+      ]
+    },
+    {
+      "name": "M6_barrier_deadlock_mask",
+      "fault_class": "M6",
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_self_v2": false,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:b1"
+      ],
+      "arm_c_ref_v2": false,
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ]
+    }
+  ],
+  "calibration_gold_rows": [
+    {
+      "spec_id": 891,
+      "module": "AsynchInterface",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 1,
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_ms": 43.16,
+      "c_ref_v2_ms": 196.51
+    },
+    {
+      "spec_id": 893,
+      "module": "Channel",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 1,
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_ms": 31.73,
+      "c_ref_v2_ms": 187.34
+    },
+    {
+      "spec_id": 962,
+      "module": "ABCorrectness",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 1,
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_ms": 39.24,
+      "c_ref_v2_ms": 229.08
+    },
+    {
+      "spec_id": 1091,
+      "module": "clean",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 1,
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_ms": 44.76,
+      "c_ref_v2_ms": 228.03
+    },
+    {
+      "spec_id": 1092,
+      "module": "product",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 3,
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_ms": 121.78,
+      "c_ref_v2_ms": 317.77
+    },
+    {
+      "spec_id": 1094,
+      "module": "stages",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 2,
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_ms": 59.15,
+      "c_ref_v2_ms": 147.99
+    },
+    {
+      "spec_id": 746,
+      "module": "Chameneos",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 1,
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_ms": 167.33,
+      "c_ref_v2_ms": 291.03
+    },
+    {
+      "spec_id": 751,
+      "module": "CigaretteSmokers",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 1,
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_ms": 30.99,
+      "c_ref_v2_ms": 197.5
+    },
+    {
+      "spec_id": 764,
+      "module": "DiningPhilosophers",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 5,
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_ms": 72.41,
+      "c_ref_v2_ms": 220.04
+    },
+    {
+      "spec_id": 1571,
+      "module": "CDiningPhilosophers",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 3,
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_ms": 60.96,
+      "c_ref_v2_ms": 222.32
+    },
+    {
+      "spec_id": 1581,
+      "module": "DiningPhilosophers",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 4,
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_ms": 65.44,
+      "c_ref_v2_ms": 260.07
+    },
+    {
+      "spec_id": 928,
+      "module": "HourClock2",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 0,
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_ms": 6.17,
+      "c_ref_v2_ms": 125.53
+    },
+    {
+      "spec_id": 930,
+      "module": "HourClock",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 2,
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_ms": 15.13,
+      "c_ref_v2_ms": 129.17
+    },
+    {
+      "spec_id": 937,
+      "module": "LiveHourClock",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 1,
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_ms": 9.48,
+      "c_ref_v2_ms": 120.7
+    },
+    {
+      "spec_id": 974,
+      "module": "SimpleRegular",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 1,
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_ms": 17834.22,
+      "c_ref_v2_ms": 1582.02
+    },
+    {
+      "spec_id": 976,
+      "module": "Simple",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 1,
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_ms": 36.83,
+      "c_ref_v2_ms": 267.66
+    },
+    {
+      "spec_id": 1100,
+      "module": "Lock",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 3,
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_ms": 46.95,
+      "c_ref_v2_ms": 214.0
+    },
+    {
+      "spec_id": 1101,
+      "module": "Peterson",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 9,
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_ms": 73.24,
+      "c_ref_v2_ms": 249.47
+    },
+    {
+      "spec_id": 1559,
+      "module": "LockHS",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 1,
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_ms": 26.13,
+      "c_ref_v2_ms": 276.18
+    },
+    {
+      "spec_id": 1568,
+      "module": "Bakery",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 4,
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_ms": 86.25,
+      "c_ref_v2_ms": 239.2
+    },
+    {
+      "spec_id": 1569,
+      "module": "CBakery",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 4,
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_ms": 67.46,
+      "c_ref_v2_ms": 240.94
+    },
+    {
+      "spec_id": 1579,
+      "module": "Dijkstra1",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 3,
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_ms": 479.1,
+      "c_ref_v2_ms": 376.09
+    },
+    {
+      "spec_id": 1596,
+      "module": "FastMutex2",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 5,
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_ms": 132.48,
+      "c_ref_v2_ms": 348.26
+    },
+    {
+      "spec_id": 1597,
+      "module": "FastMutex3",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 5,
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_ms": 133.89,
+      "c_ref_v2_ms": 305.98
+    },
+    {
+      "spec_id": 1598,
+      "module": "FastMutexWithGoto2",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 8,
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_ms": 8305.05,
+      "c_ref_v2_ms": 3241.38
+    },
+    {
+      "spec_id": 1599,
+      "module": "FastMutexWithGoto",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 7,
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_ms": 150.26,
+      "c_ref_v2_ms": 312.0
+    },
+    {
+      "spec_id": 1600,
+      "module": "FastMutex",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 5,
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_ms": 362.13,
+      "c_ref_v2_ms": 413.62
+    },
+    {
+      "spec_id": 1601,
+      "module": "Fischer",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 7,
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_ms": 155.53,
+      "c_ref_v2_ms": 833.73
+    },
+    {
+      "spec_id": 784,
+      "module": "GameOfLife",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 1,
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_ms": 70.56,
+      "c_ref_v2_ms": 178.3
+    },
+    {
+      "spec_id": 855,
+      "module": "Prisoners",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 3,
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_ms": 44.81,
+      "c_ref_v2_ms": 262.99
+    },
+    {
+      "spec_id": 857,
+      "module": "Prisoner",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 2,
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_ms": 25.27,
+      "c_ref_v2_ms": 136.55
+    },
+    {
+      "spec_id": 1313,
+      "module": "DieHardTLA",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 1,
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_ms": 61.69,
+      "c_ref_v2_ms": 203.09
+    },
+    {
+      "spec_id": 1521,
+      "module": "CoffeeCan100Beans",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 1,
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_ms": 134.42,
+      "c_ref_v2_ms": 348.52
+    },
+    {
+      "spec_id": 768,
+      "module": "Disruptor_MPMC",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 1,
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_ms": 2412.89,
+      "c_ref_v2_ms": 1532.09
+    },
+    {
+      "spec_id": 769,
+      "module": "Disruptor_SPMC",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 2,
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_ms": 277.07,
+      "c_ref_v2_ms": 572.69
+    },
+    {
+      "spec_id": 998,
+      "module": "SchedulingAllocator",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 2,
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_ms": 160.92,
+      "c_ref_v2_ms": 768.3
+    },
+    {
+      "spec_id": 1000,
+      "module": "SimpleAllocator",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 2,
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_ms": 80.4,
+      "c_ref_v2_ms": 317.62
+    },
+    {
+      "spec_id": 1002,
+      "module": "Barrier",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_kills": 2,
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_ms": 37.23,
+      "c_ref_v2_ms": 181.74
+    }
+  ],
+  "calibration_refactor_rows": [
+    {
+      "spec_id": 891,
+      "module": "AsynchInterface",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 891,
+      "module": "AsynchInterface",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 893,
+      "module": "Channel",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 962,
+      "module": "ABCorrectness",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1091,
+      "module": "clean",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1091,
+      "module": "clean",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1092,
+      "module": "product",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1092,
+      "module": "product",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1094,
+      "module": "stages",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1094,
+      "module": "stages",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 746,
+      "module": "Chameneos",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 746,
+      "module": "Chameneos",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 751,
+      "module": "CigaretteSmokers",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 751,
+      "module": "CigaretteSmokers",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 764,
+      "module": "DiningPhilosophers",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 764,
+      "module": "DiningPhilosophers",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1571,
+      "module": "CDiningPhilosophers",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1571,
+      "module": "CDiningPhilosophers",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1571,
+      "module": "CDiningPhilosophers",
+      "refactor": "R3_bound_var_rename",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1581,
+      "module": "DiningPhilosophers",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1581,
+      "module": "DiningPhilosophers",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1581,
+      "module": "DiningPhilosophers",
+      "refactor": "R3_bound_var_rename",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 928,
+      "module": "HourClock2",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 930,
+      "module": "HourClock",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 937,
+      "module": "LiveHourClock",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 974,
+      "module": "SimpleRegular",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 974,
+      "module": "SimpleRegular",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 974,
+      "module": "SimpleRegular",
+      "refactor": "R3_bound_var_rename",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 976,
+      "module": "Simple",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 976,
+      "module": "Simple",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 976,
+      "module": "Simple",
+      "refactor": "R3_bound_var_rename",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1100,
+      "module": "Lock",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1100,
+      "module": "Lock",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1101,
+      "module": "Peterson",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1101,
+      "module": "Peterson",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1101,
+      "module": "Peterson",
+      "refactor": "R3_bound_var_rename",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1559,
+      "module": "LockHS",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1559,
+      "module": "LockHS",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1568,
+      "module": "Bakery",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1568,
+      "module": "Bakery",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1569,
+      "module": "CBakery",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1569,
+      "module": "CBakery",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1579,
+      "module": "Dijkstra1",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1579,
+      "module": "Dijkstra1",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1596,
+      "module": "FastMutex2",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1596,
+      "module": "FastMutex2",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1597,
+      "module": "FastMutex3",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1597,
+      "module": "FastMutex3",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1598,
+      "module": "FastMutexWithGoto2",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1598,
+      "module": "FastMutexWithGoto2",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1599,
+      "module": "FastMutexWithGoto",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1599,
+      "module": "FastMutexWithGoto",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1600,
+      "module": "FastMutex",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1600,
+      "module": "FastMutex",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1601,
+      "module": "Fischer",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1601,
+      "module": "Fischer",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 784,
+      "module": "GameOfLife",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 855,
+      "module": "Prisoners",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 855,
+      "module": "Prisoners",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 857,
+      "module": "Prisoner",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1313,
+      "module": "DieHardTLA",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1313,
+      "module": "DieHardTLA",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1521,
+      "module": "CoffeeCan100Beans",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 768,
+      "module": "Disruptor_MPMC",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 768,
+      "module": "Disruptor_MPMC",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 769,
+      "module": "Disruptor_SPMC",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 769,
+      "module": "Disruptor_SPMC",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 998,
+      "module": "SchedulingAllocator",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 998,
+      "module": "SchedulingAllocator",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 998,
+      "module": "SchedulingAllocator",
+      "refactor": "R3_bound_var_rename",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1000,
+      "module": "SimpleAllocator",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1000,
+      "module": "SimpleAllocator",
+      "refactor": "R2_conjunct_reorder",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 1002,
+      "module": "Barrier",
+      "refactor": "R1_comments_ws",
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    }
+  ]
+}

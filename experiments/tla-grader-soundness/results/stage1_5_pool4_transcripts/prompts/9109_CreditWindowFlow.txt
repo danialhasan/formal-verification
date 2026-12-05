@@ -1,0 +1,18 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: CreditWindowFlow
+TLC configuration file (CreditWindowFlow.cfg):
+```
+CONSTANT MaxWin = 3
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT CreditConservation
+INVARIANT WindowBound
+```
+
+System description:
+Model credit-based network flow control with window `MaxWin`. Variables: `credits` (starts at `MaxWin`), `inFlight` (starts at 0), `buffered` (starts at 0), `pendingAck` (starts at 0). Actions: `SendFrame` consumes 1 credit (`credits > 0`) and increments `inFlight`; `RecvFrame` moves 1 from `inFlight` to `buffered`; `ConsumeFrame` moves 1 from `buffered` to `pendingAck`; `ReturnCredit` moves 1 from `pendingAck` back to `credits`. Verify `TypeOK`, `CreditConservation` (`credits + inFlight + buffered + pendingAck = MaxWin`), and `WindowBound` (`inFlight + buffered <= MaxWin`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

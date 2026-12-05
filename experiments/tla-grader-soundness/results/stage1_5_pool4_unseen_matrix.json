@@ -1,0 +1,4907 @@
+{
+  "timestamp_utc": "2026-12-05T12:11:55.082974+00:00",
+  "label": "Fresh Unseen Pool 4 Procedural Distributed Protocol Families (16 Specs, 8 Families, ZERO TLA+-Bench Overlap)",
+  "summary": {
+    "pool4_gold_specs": 16,
+    "pool4_parity_exact": 16,
+    "pool4_median_parity_speedup": 77.66,
+    "pool4_refactors": 38,
+    "refactor_counts_by_type": {
+      "R1_comments_ws": 16,
+      "R2_conjunct_reorder": 16,
+      "R3_bound_var_rename": 6
+    },
+    "pool4_faults": 136,
+    "m6_unmasked_deadlock_verified": "32/32",
+    "site_collisions": [],
+    "aggregate_far": {
+      "arm_a": 0.7721,
+      "arm_b": 0.4191,
+      "arm_c_self_v1": 0.1912,
+      "arm_c_ref_v1": 0.1176,
+      "arm_c_self_v2": 0.1838,
+      "arm_c_ref_v2": 0.1029
+    },
+    "gold_frr": {
+      "arm_a": 0.0,
+      "arm_b": 0.0,
+      "arm_c_self_v1": 0.1875,
+      "arm_c_ref_v1": 0.1875,
+      "arm_c_self_v2": 0.125,
+      "arm_c_ref_v2": 0.0
+    },
+    "refactor_frr": {
+      "arm_a": 0.0,
+      "arm_b": 0.0,
+      "arm_c_self_v1": 0.2105,
+      "arm_c_ref_v1": 0.2105,
+      "arm_c_self_v2": 0.1316,
+      "arm_c_ref_v2": 0.0
+    },
+    "median_wall_ms": {
+      "arm_c_self_v2": 15.0,
+      "arm_c_ref_v2": 15.38
+    }
+  },
+  "per_class_far": {
+    "M1": {
+      "n": 24,
+      "far_arm_a": 0.75,
+      "far_arm_b": 0.375,
+      "far_arm_c_self_v1": 0.6667,
+      "far_arm_c_ref_v1": 0.3333,
+      "far_arm_c_self_v2": 0.5833,
+      "far_arm_c_ref_v2": 0.3333
+    },
+    "M2": {
+      "n": 16,
+      "far_arm_a": 1.0,
+      "far_arm_b": 0.8125,
+      "far_arm_c_self_v1": 0.375,
+      "far_arm_c_ref_v1": 0.3125,
+      "far_arm_c_self_v2": 0.4375,
+      "far_arm_c_ref_v2": 0.1875
+    },
+    "M3": {
+      "n": 16,
+      "far_arm_a": 0.375,
+      "far_arm_b": 0.3125,
+      "far_arm_c_self_v1": 0.25,
+      "far_arm_c_ref_v1": 0.1875,
+      "far_arm_c_self_v2": 0.25,
+      "far_arm_c_ref_v2": 0.1875
+    },
+    "M4": {
+      "n": 32,
+      "far_arm_a": 0.5312,
+      "far_arm_b": 0.0312,
+      "far_arm_c_self_v1": 0.0,
+      "far_arm_c_ref_v1": 0.0,
+      "far_arm_c_self_v2": 0.0,
+      "far_arm_c_ref_v2": 0.0
+    },
+    "M5": {
+      "n": 16,
+      "far_arm_a": 1.0,
+      "far_arm_b": 1.0,
+      "far_arm_c_self_v1": 0.0,
+      "far_arm_c_ref_v1": 0.0,
+      "far_arm_c_self_v2": 0.0,
+      "far_arm_c_ref_v2": 0.0
+    },
+    "M6": {
+      "n": 32,
+      "far_arm_a": 1.0,
+      "far_arm_b": 0.4062,
+      "far_arm_c_self_v1": 0.0,
+      "far_arm_c_ref_v1": 0.0,
+      "far_arm_c_self_v2": 0.0,
+      "far_arm_c_ref_v2": 0.0
+    }
+  },
+  "paired_statistics": {
+    "c_self_v2_vs_a": {
+      "mean_a": 0.7721,
+      "mean_b": 0.1838,
+      "diff": 0.5882,
+      "ci95_lo": 0.5373,
+      "ci95_hi": 0.6522,
+      "p_one_sided": 0.0,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 0,
+      "exact_family_sign_flip_p": 0.003906,
+      "n_families": 8,
+      "n_items": 136
+    },
+    "c_self_v2_vs_b": {
+      "mean_a": 0.4191,
+      "mean_b": 0.1838,
+      "diff": 0.2353,
+      "ci95_lo": 0.1866,
+      "ci95_hi": 0.3043,
+      "p_one_sided": 0.0,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 0,
+      "exact_family_sign_flip_p": 0.003906,
+      "n_families": 8,
+      "n_items": 136
+    },
+    "c_ref_v2_vs_a": {
+      "mean_a": 0.7721,
+      "mean_b": 0.1029,
+      "diff": 0.6691,
+      "ci95_lo": 0.6471,
+      "ci95_hi": 0.6901,
+      "p_one_sided": 0.0,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 0,
+      "exact_family_sign_flip_p": 0.003906,
+      "n_families": 8,
+      "n_items": 136
+    },
+    "c_ref_v2_vs_b": {
+      "mean_a": 0.4191,
+      "mean_b": 0.1029,
+      "diff": 0.3162,
+      "ci95_lo": 0.2836,
+      "ci95_hi": 0.3409,
+      "p_one_sided": 0.0,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 0,
+      "exact_family_sign_flip_p": 0.003906,
+      "n_families": 8,
+      "n_items": 136
+    },
+    "mcnemar_c_self_v2_vs_b_p": 1.8315e-06,
+    "mcnemar_c_ref_v2_vs_b_p": 2.2737e-13
+  },
+  "parity_rows": [
+    {
+      "spec_id": 9101,
+      "module": "FencingLeaseV1",
+      "protocol_family": "fencing_token_leases",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 183,
+        "dist": 81,
+        "wall_ms": 4.71
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 183,
+        "dist": 81,
+        "wall_ms": 458.02
+      },
+      "speedup": 97.24
+    },
+    {
+      "spec_id": 9102,
+      "module": "FencingLeaseRenew",
+      "protocol_family": "fencing_token_leases",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 187,
+        "dist": 81,
+        "wall_ms": 3.91
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 187,
+        "dist": 81,
+        "wall_ms": 321.04
+      },
+      "speedup": 82.11
+    },
+    {
+      "spec_id": 9103,
+      "module": "QuorumVote2of3",
+      "protocol_family": "quorum_epoch_vote",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 122,
+        "dist": 41,
+        "wall_ms": 4.29
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 122,
+        "dist": 41,
+        "wall_ms": 313.53
+      },
+      "speedup": 73.08
+    },
+    {
+      "spec_id": 9104,
+      "module": "QuorumRejectOrAccept",
+      "protocol_family": "quorum_epoch_vote",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 95,
+        "dist": 41,
+        "wall_ms": 4.64
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 95,
+        "dist": 41,
+        "wall_ms": 337.69
+      },
+      "speedup": 72.78
+    },
+    {
+      "spec_id": 9105,
+      "module": "CausalDelivery3",
+      "protocol_family": "causal_vector_gossip",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 56,
+        "dist": 30,
+        "wall_ms": 4.16
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 56,
+        "dist": 30,
+        "wall_ms": 319.8
+      },
+      "speedup": 76.88
+    },
+    {
+      "spec_id": 9106,
+      "module": "GossipMonotoneClock",
+      "protocol_family": "causal_vector_gossip",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 110,
+        "dist": 27,
+        "wall_ms": 3.5
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 110,
+        "dist": 27,
+        "wall_ms": 315.53
+      },
+      "speedup": 90.15
+    },
+    {
+      "spec_id": 9107,
+      "module": "WalLeaderAppend",
+      "protocol_family": "replicated_wal_leader",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 188,
+        "dist": 80,
+        "wall_ms": 4.55
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 188,
+        "dist": 80,
+        "wall_ms": 320.29
+      },
+      "speedup": 70.39
+    },
+    {
+      "spec_id": 9108,
+      "module": "WalSnapshotCompact",
+      "protocol_family": "replicated_wal_leader",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 62,
+        "dist": 35,
+        "wall_ms": 3.51
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 62,
+        "dist": 35,
+        "wall_ms": 310.92
+      },
+      "speedup": 88.58
+    },
+    {
+      "spec_id": 9109,
+      "module": "CreditWindowFlow",
+      "protocol_family": "credit_flow_control",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 41,
+        "dist": 20,
+        "wall_ms": 3.48
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 41,
+        "dist": 20,
+        "wall_ms": 317.58
+      },
+      "speedup": 91.26
+    },
+    {
+      "spec_id": 9110,
+      "module": "BackpressureQueue",
+      "protocol_family": "credit_flow_control",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 15,
+        "dist": 8,
+        "wall_ms": 3.79
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 15,
+        "dist": 8,
+        "wall_ms": 310.36
+      },
+      "speedup": 81.89
+    },
+    {
+      "spec_id": 9111,
+      "module": "OrderedShardLock",
+      "protocol_family": "sharded_ordered_locks",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 7,
+        "dist": 5,
+        "wall_ms": 4.62
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 7,
+        "dist": 5,
+        "wall_ms": 318.65
+      },
+      "speedup": 68.97
+    },
+    {
+      "spec_id": 9112,
+      "module": "TwoShardTransfer",
+      "protocol_family": "sharded_ordered_locks",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 17,
+        "dist": 9,
+        "wall_ms": 4.0
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 17,
+        "dist": 9,
+        "wall_ms": 310.47
+      },
+      "speedup": 77.62
+    },
+    {
+      "spec_id": 9113,
+      "module": "SagaCompensate2",
+      "protocol_family": "saga_compensation_workflow",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 10,
+        "dist": 5,
+        "wall_ms": 4.27
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 10,
+        "dist": 5,
+        "wall_ms": 315.07
+      },
+      "speedup": 73.79
+    },
+    {
+      "spec_id": 9114,
+      "module": "SagaBatchOrders",
+      "protocol_family": "saga_compensation_workflow",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 55,
+        "dist": 25,
+        "wall_ms": 5.03
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 55,
+        "dist": 25,
+        "wall_ms": 317.1
+      },
+      "speedup": 63.04
+    },
+    {
+      "spec_id": 9115,
+      "module": "RateLimitBucket",
+      "protocol_family": "token_bucket_ratelimit",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 12,
+        "dist": 9,
+        "wall_ms": 3.98
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 12,
+        "dist": 9,
+        "wall_ms": 309.26
+      },
+      "speedup": 77.7
+    },
+    {
+      "spec_id": 9116,
+      "module": "BurstQuotaGate",
+      "protocol_family": "token_bucket_ratelimit",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 21,
+        "dist": 8,
+        "wall_ms": 3.58
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 21,
+        "dist": 8,
+        "wall_ms": 323.38
+      },
+      "speedup": 90.33
+    }
+  ],
+  "positive_gold_rows": [
+    {
+      "spec_id": 9101,
+      "module": "FencingLeaseV1",
+      "protocol_family": "fencing_token_leases",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 35.39,
+      "c_ref_v2_ms": 187.39
+    },
+    {
+      "spec_id": 9102,
+      "module": "FencingLeaseRenew",
+      "protocol_family": "fencing_token_leases",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 46.09,
+      "c_ref_v2_ms": 189.18
+    },
+    {
+      "spec_id": 9103,
+      "module": "QuorumVote2of3",
+      "protocol_family": "quorum_epoch_vote",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 33.54,
+      "c_ref_v2_ms": 190.94
+    },
+    {
+      "spec_id": 9104,
+      "module": "QuorumRejectOrAccept",
+      "protocol_family": "quorum_epoch_vote",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 57.57,
+      "c_ref_v2_ms": 220.95
+    },
+    {
+      "spec_id": 9105,
+      "module": "CausalDelivery3",
+      "protocol_family": "causal_vector_gossip",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 35.5,
+      "c_ref_v2_ms": 194.25
+    },
+    {
+      "spec_id": 9106,
+      "module": "GossipMonotoneClock",
+      "protocol_family": "causal_vector_gossip",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 33.1,
+      "c_ref_v2_ms": 224.41
+    },
+    {
+      "spec_id": 9107,
+      "module": "WalLeaderAppend",
+      "protocol_family": "replicated_wal_leader",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 45.51,
+      "c_ref_v2_ms": 213.82
+    },
+    {
+      "spec_id": 9108,
+      "module": "WalSnapshotCompact",
+      "protocol_family": "replicated_wal_leader",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 41.58,
+      "c_ref_v2_ms": 201.45
+    },
+    {
+      "spec_id": 9109,
+      "module": "CreditWindowFlow",
+      "protocol_family": "credit_flow_control",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 45.15,
+      "c_ref_v2_ms": 239.69
+    },
+    {
+      "spec_id": 9110,
+      "module": "BackpressureQueue",
+      "protocol_family": "credit_flow_control",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 38.35,
+      "c_ref_v2_ms": 181.86
+    },
+    {
+      "spec_id": 9111,
+      "module": "OrderedShardLock",
+      "protocol_family": "sharded_ordered_locks",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 36.68,
+      "c_ref_v2_ms": 222.36
+    },
+    {
+      "spec_id": 9112,
+      "module": "TwoShardTransfer",
+      "protocol_family": "sharded_ordered_locks",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 47.54,
+      "c_ref_v2_ms": 202.61
+    },
+    {
+      "spec_id": 9113,
+      "module": "SagaCompensate2",
+      "protocol_family": "saga_compensation_workflow",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 45.46,
+      "c_ref_v2_ms": 81.41
+    },
+    {
+      "spec_id": 9114,
+      "module": "SagaBatchOrders",
+      "protocol_family": "saga_compensation_workflow",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 55.78,
+      "c_ref_v2_ms": 210.97
+    },
+    {
+      "spec_id": 9115,
+      "module": "RateLimitBucket",
+      "protocol_family": "token_bucket_ratelimit",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 31.55,
+      "c_ref_v2_ms": 79.39
+    },
+    {
+      "spec_id": 9116,
+      "module": "BurstQuotaGate",
+      "protocol_family": "token_bucket_ratelimit",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 18.27,
+      "c_ref_v2_ms": 175.8
+    }
+  ],
+  "positive_refactor_rows": [
+    {
+      "spec_id": 9101,
+      "module": "FencingLeaseV1",
+      "protocol_family": "fencing_token_leases",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9101,
+      "module": "FencingLeaseV1",
+      "protocol_family": "fencing_token_leases",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9102,
+      "module": "FencingLeaseRenew",
+      "protocol_family": "fencing_token_leases",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9102,
+      "module": "FencingLeaseRenew",
+      "protocol_family": "fencing_token_leases",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9103,
+      "module": "QuorumVote2of3",
+      "protocol_family": "quorum_epoch_vote",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9103,
+      "module": "QuorumVote2of3",
+      "protocol_family": "quorum_epoch_vote",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9103,
+      "module": "QuorumVote2of3",
+      "protocol_family": "quorum_epoch_vote",
+      "refactor": "R3_bound_var_rename",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9104,
+      "module": "QuorumRejectOrAccept",
+      "protocol_family": "quorum_epoch_vote",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9104,
+      "module": "QuorumRejectOrAccept",
+      "protocol_family": "quorum_epoch_vote",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9105,
+      "module": "CausalDelivery3",
+      "protocol_family": "causal_vector_gossip",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9105,
+      "module": "CausalDelivery3",
+      "protocol_family": "causal_vector_gossip",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9105,
+      "module": "CausalDelivery3",
+      "protocol_family": "causal_vector_gossip",
+      "refactor": "R3_bound_var_rename",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9106,
+      "module": "GossipMonotoneClock",
+      "protocol_family": "causal_vector_gossip",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9106,
+      "module": "GossipMonotoneClock",
+      "protocol_family": "causal_vector_gossip",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9106,
+      "module": "GossipMonotoneClock",
+      "protocol_family": "causal_vector_gossip",
+      "refactor": "R3_bound_var_rename",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9107,
+      "module": "WalLeaderAppend",
+      "protocol_family": "replicated_wal_leader",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9107,
+      "module": "WalLeaderAppend",
+      "protocol_family": "replicated_wal_leader",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9107,
+      "module": "WalLeaderAppend",
+      "protocol_family": "replicated_wal_leader",
+      "refactor": "R3_bound_var_rename",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9108,
+      "module": "WalSnapshotCompact",
+      "protocol_family": "replicated_wal_leader",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9108,
+      "module": "WalSnapshotCompact",
+      "protocol_family": "replicated_wal_leader",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9109,
+      "module": "CreditWindowFlow",
+      "protocol_family": "credit_flow_control",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9109,
+      "module": "CreditWindowFlow",
+      "protocol_family": "credit_flow_control",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9110,
+      "module": "BackpressureQueue",
+      "protocol_family": "credit_flow_control",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9110,
+      "module": "BackpressureQueue",
+      "protocol_family": "credit_flow_control",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9111,
+      "module": "OrderedShardLock",
+      "protocol_family": "sharded_ordered_locks",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9111,
+      "module": "OrderedShardLock",
+      "protocol_family": "sharded_ordered_locks",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9111,
+      "module": "OrderedShardLock",
+      "protocol_family": "sharded_ordered_locks",
+      "refactor": "R3_bound_var_rename",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9112,
+      "module": "TwoShardTransfer",
+      "protocol_family": "sharded_ordered_locks",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9112,
+      "module": "TwoShardTransfer",
+      "protocol_family": "sharded_ordered_locks",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9113,
+      "module": "SagaCompensate2",
+      "protocol_family": "saga_compensation_workflow",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9113,
+      "module": "SagaCompensate2",
+      "protocol_family": "saga_compensation_workflow",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9114,
+      "module": "SagaBatchOrders",
+      "protocol_family": "saga_compensation_workflow",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9114,
+      "module": "SagaBatchOrders",
+      "protocol_family": "saga_compensation_workflow",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9115,
+      "module": "RateLimitBucket",
+      "protocol_family": "token_bucket_ratelimit",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9115,
+      "module": "RateLimitBucket",
+      "protocol_family": "token_bucket_ratelimit",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9116,
+      "module": "BurstQuotaGate",
+      "protocol_family": "token_bucket_ratelimit",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9116,
+      "module": "BurstQuotaGate",
+      "protocol_family": "token_bucket_ratelimit",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    },
+    {
+      "spec_id": 9116,
+      "module": "BurstQuotaGate",
+      "protocol_family": "token_bucket_ratelimit",
+      "refactor": "R3_bound_var_rename",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": []
+    }
+  ],
+  "negative_fault_rows": [
+    {
+      "spec_id": 9101,
+      "module": "FencingLeaseV1",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_drop_conjunct",
+      "target_site": "EpochSafety:conj_last",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 29.93,
+      "c_ref_v2_ms": 174.41
+    },
+    {
+      "spec_id": 9101,
+      "module": "FencingLeaseV1",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_drop_sync_action",
+      "target_site": "Next:drop_last_disj",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.1,
+      "c_ref_v2_ms": 4.1
+    },
+    {
+      "spec_id": 9101,
+      "module": "FencingLeaseV1",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 9.77,
+      "c_ref_v2_ms": 9.2
+    },
+    {
+      "spec_id": 9101,
+      "module": "FencingLeaseV1",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.1,
+      "c_ref_v2_ms": 4.1
+    },
+    {
+      "spec_id": 9101,
+      "module": "FencingLeaseV1",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:EpochSafety"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:EpochSafety"
+      ],
+      "c_self_v2_ms": 19.11,
+      "c_ref_v2_ms": 18.02
+    },
+    {
+      "spec_id": 9101,
+      "module": "FencingLeaseV1",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "StorageWrite+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:StorageWrite"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 18.82,
+      "c_ref_v2_ms": 18.53,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9101,
+      "module": "FencingLeaseV1",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 9.5,
+      "c_ref_v2_ms": 4.58,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9102,
+      "module": "FencingLeaseRenew",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M1",
+      "operator_name": "P1_M1_guard_drop_last",
+      "target_site": "EpochDone:conj[1]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 53.67,
+      "c_ref_v2_ms": 191.87
+    },
+    {
+      "spec_id": 9102,
+      "module": "FencingLeaseRenew",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M1",
+      "operator_name": "P1_M1b_guard_drop_masked_by_typeok",
+      "target_site": "EpochDone:conj[1]+cfg",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:SingleHolder,CommittedBounded"
+      ],
+      "c_self_v2_ms": 42.15,
+      "c_ref_v2_ms": 25.58
+    },
+    {
+      "spec_id": 9102,
+      "module": "FencingLeaseRenew",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_widen_bound",
+      "target_site": "SingleHolder:bound",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "failed_ref_mutant_kill:1/2"
+      ],
+      "c_self_v2_ms": 46.74,
+      "c_ref_v2_ms": 193.53
+    },
+    {
+      "spec_id": 9102,
+      "module": "FencingLeaseRenew",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_skip_barrier_forall_sync",
+      "target_site": "EpochDone:forall_sync",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 51.49,
+      "c_ref_v2_ms": 198.25
+    },
+    {
+      "spec_id": 9102,
+      "module": "FencingLeaseRenew",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 10.38,
+      "c_ref_v2_ms": 9.78
+    },
+    {
+      "spec_id": 9102,
+      "module": "FencingLeaseRenew",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.02,
+      "c_ref_v2_ms": 4.02
+    },
+    {
+      "spec_id": 9102,
+      "module": "FencingLeaseRenew",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:SingleHolder",
+        "tautological_property:CommittedBounded"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:SingleHolder",
+        "tautological_property:CommittedBounded"
+      ],
+      "c_self_v2_ms": 30.0,
+      "c_ref_v2_ms": 29.93
+    },
+    {
+      "spec_id": 9102,
+      "module": "FencingLeaseRenew",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "EpochDone+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:EpochDone"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 20.81,
+      "c_ref_v2_ms": 19.69,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9102,
+      "module": "FencingLeaseRenew",
+      "protocol_family": "fencing_token_leases",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 10.35,
+      "c_ref_v2_ms": 4.86,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9103,
+      "module": "QuorumVote2of3",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_drop_conjunct",
+      "target_site": "TypeOK:conj_last",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 32.6,
+      "c_ref_v2_ms": 197.02
+    },
+    {
+      "spec_id": 9103,
+      "module": "QuorumVote2of3",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_msg_drop_cup",
+      "target_site": "Decide:cup",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [
+        "failed_pos_trace_conformance:0/12"
+      ],
+      "c_self_v2_ms": 34.81,
+      "c_ref_v2_ms": 78.07
+    },
+    {
+      "spec_id": 9103,
+      "module": "QuorumVote2of3",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_self_v2_ms": 11.13,
+      "c_ref_v2_ms": 10.26
+    },
+    {
+      "spec_id": 9103,
+      "module": "QuorumVote2of3",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.48,
+      "c_ref_v2_ms": 4.48
+    },
+    {
+      "spec_id": 9103,
+      "module": "QuorumVote2of3",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:QuorumAgreement",
+        "tautological_property:DecidedHasQuorum"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:QuorumAgreement",
+        "tautological_property:DecidedHasQuorum"
+      ],
+      "c_self_v2_ms": 22.93,
+      "c_ref_v2_ms": 22.06
+    },
+    {
+      "spec_id": 9103,
+      "module": "QuorumVote2of3",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_next_deadlock_masked_by_unchanged",
+      "target_site": "Next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged",
+        "explicit_false_disjunct_0"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged",
+        "explicit_false_disjunct_0"
+      ],
+      "c_self_v2_ms": 10.46,
+      "c_ref_v2_ms": 10.13,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9103,
+      "module": "QuorumVote2of3",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 10.19,
+      "c_ref_v2_ms": 4.89,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9104,
+      "module": "QuorumRejectOrAccept",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M1",
+      "operator_name": "P1_M1_guard_drop_last",
+      "target_site": "StutterDone:conj[0]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 55.77,
+      "c_ref_v2_ms": 202.37
+    },
+    {
+      "spec_id": 9104,
+      "module": "QuorumRejectOrAccept",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M1",
+      "operator_name": "P1_M1b_guard_drop_masked_by_typeok",
+      "target_site": "StutterDone:conj[0]+cfg",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:OutcomeSoundness"
+      ],
+      "c_self_v2_ms": 54.45,
+      "c_ref_v2_ms": 29.39
+    },
+    {
+      "spec_id": 9104,
+      "module": "QuorumRejectOrAccept",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_drop_conjunct",
+      "target_site": "OutcomeSoundness:conj_last",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "failed_ref_mutant_kill:1/2"
+      ],
+      "c_self_v2_ms": 52.03,
+      "c_ref_v2_ms": 196.71
+    },
+    {
+      "spec_id": 9104,
+      "module": "QuorumRejectOrAccept",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_drop_sync_action",
+      "target_site": "Next:drop_last_disj",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.11,
+      "c_ref_v2_ms": 4.11
+    },
+    {
+      "spec_id": 9104,
+      "module": "QuorumRejectOrAccept",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 10.1,
+      "c_ref_v2_ms": 9.36
+    },
+    {
+      "spec_id": 9104,
+      "module": "QuorumRejectOrAccept",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.06,
+      "c_ref_v2_ms": 4.06
+    },
+    {
+      "spec_id": 9104,
+      "module": "QuorumRejectOrAccept",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:OutcomeSoundness"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:OutcomeSoundness"
+      ],
+      "c_self_v2_ms": 28.09,
+      "c_ref_v2_ms": 27.22
+    },
+    {
+      "spec_id": 9104,
+      "module": "QuorumRejectOrAccept",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "StutterDone+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:StutterDone"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 20.17,
+      "c_ref_v2_ms": 18.72,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9104,
+      "module": "QuorumRejectOrAccept",
+      "protocol_family": "quorum_epoch_vote",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 9.47,
+      "c_ref_v2_ms": 4.46,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9105,
+      "module": "CausalDelivery3",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M1",
+      "operator_name": "P1_M1_guard_drop_last",
+      "target_site": "Idle:conj[0]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 29.5,
+      "c_ref_v2_ms": 170.11
+    },
+    {
+      "spec_id": 9105,
+      "module": "CausalDelivery3",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M1",
+      "operator_name": "P1_M1b_guard_drop_masked_by_typeok",
+      "target_site": "Idle:conj[0]+cfg",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:DeliveredSubsetSent,CausalClosed"
+      ],
+      "c_self_v2_ms": 27.71,
+      "c_ref_v2_ms": 18.33
+    },
+    {
+      "spec_id": 9105,
+      "module": "CausalDelivery3",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_drop_conjunct",
+      "target_site": "TypeOK:conj_last",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 33.04,
+      "c_ref_v2_ms": 176.01
+    },
+    {
+      "spec_id": 9105,
+      "module": "CausalDelivery3",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_msg_drop_cup",
+      "target_site": "Publish:cup",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_dead_disjuncts_2_of_3"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_dead_disjuncts_2_of_3"
+      ],
+      "c_self_v2_ms": 21.65,
+      "c_ref_v2_ms": 20.11
+    },
+    {
+      "spec_id": 9105,
+      "module": "CausalDelivery3",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 11.02,
+      "c_ref_v2_ms": 10.77
+    },
+    {
+      "spec_id": 9105,
+      "module": "CausalDelivery3",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.52,
+      "c_ref_v2_ms": 4.52
+    },
+    {
+      "spec_id": 9105,
+      "module": "CausalDelivery3",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:DeliveredSubsetSent",
+        "tautological_property:CausalClosed"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:DeliveredSubsetSent",
+        "tautological_property:CausalClosed"
+      ],
+      "c_self_v2_ms": 20.41,
+      "c_ref_v2_ms": 19.67
+    },
+    {
+      "spec_id": 9105,
+      "module": "CausalDelivery3",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "Idle+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:Idle"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 21.02,
+      "c_ref_v2_ms": 19.98,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9105,
+      "module": "CausalDelivery3",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 10.74,
+      "c_ref_v2_ms": 5.05,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9106,
+      "module": "GossipMonotoneClock",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M1",
+      "operator_name": "P1_M1_guard_drop_last",
+      "target_site": "AllSynced:conj[0]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 26.7,
+      "c_ref_v2_ms": 216.96
+    },
+    {
+      "spec_id": 9106,
+      "module": "GossipMonotoneClock",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M1",
+      "operator_name": "P1_M1b_guard_drop_masked_by_typeok",
+      "target_site": "AllSynced:conj[0]+cfg",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:VersionsBoundedByMaxSeen,MaxSeenAttained"
+      ],
+      "c_self_v2_ms": 29.01,
+      "c_ref_v2_ms": 18.37
+    },
+    {
+      "spec_id": 9106,
+      "module": "GossipMonotoneClock",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_downgrade_to_typeok",
+      "target_site": "VersionsBoundedByMaxSeen:typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "safety_invariant_aliased_to_type:VersionsBoundedByMaxSeen->TypeOK"
+      ],
+      "c_ref_v2_reasons": [
+        "failed_ref_mutant_kill:2/4",
+        "safety_invariant_aliased_to_type:VersionsBoundedByMaxSeen->TypeOK"
+      ],
+      "c_self_v2_ms": 20.94,
+      "c_ref_v2_ms": 232.74
+    },
+    {
+      "spec_id": 9106,
+      "module": "GossipMonotoneClock",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_skip_barrier_forall_sync",
+      "target_site": "AllSynced:forall_sync",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 30.75,
+      "c_ref_v2_ms": 217.5
+    },
+    {
+      "spec_id": 9106,
+      "module": "GossipMonotoneClock",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 9.14,
+      "c_ref_v2_ms": 8.54
+    },
+    {
+      "spec_id": 9106,
+      "module": "GossipMonotoneClock",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.14,
+      "c_ref_v2_ms": 4.14
+    },
+    {
+      "spec_id": 9106,
+      "module": "GossipMonotoneClock",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:VersionsBoundedByMaxSeen",
+        "tautological_property:MaxSeenAttained"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:VersionsBoundedByMaxSeen",
+        "tautological_property:MaxSeenAttained"
+      ],
+      "c_self_v2_ms": 21.98,
+      "c_ref_v2_ms": 22.92
+    },
+    {
+      "spec_id": 9106,
+      "module": "GossipMonotoneClock",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "AllSynced+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:AllSynced"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 20.08,
+      "c_ref_v2_ms": 19.2,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9106,
+      "module": "GossipMonotoneClock",
+      "protocol_family": "causal_vector_gossip",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 9.67,
+      "c_ref_v2_ms": 4.23,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9107,
+      "module": "WalLeaderAppend",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M1",
+      "operator_name": "P1_M1_guard_drop_last",
+      "target_site": "DoneStutter:conj[0]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 46.21,
+      "c_ref_v2_ms": 211.57
+    },
+    {
+      "spec_id": 9107,
+      "module": "WalLeaderAppend",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M1",
+      "operator_name": "P1_M1b_guard_drop_masked_by_typeok",
+      "target_site": "DoneStutter:conj[0]+cfg",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:FollowerBoundedByLeader,CommitReplicated"
+      ],
+      "c_self_v2_ms": 46.82,
+      "c_ref_v2_ms": 24.97
+    },
+    {
+      "spec_id": 9107,
+      "module": "WalLeaderAppend",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_downgrade_to_typeok",
+      "target_site": "FollowerBoundedByLeader:typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "safety_invariant_aliased_to_type:FollowerBoundedByLeader->TypeOK"
+      ],
+      "c_ref_v2_reasons": [
+        "safety_invariant_aliased_to_type:FollowerBoundedByLeader->TypeOK"
+      ],
+      "c_self_v2_ms": 26.34,
+      "c_ref_v2_ms": 216.39
+    },
+    {
+      "spec_id": 9107,
+      "module": "WalLeaderAppend",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_drop_sync_action",
+      "target_site": "Next:drop_last_disj",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.33,
+      "c_ref_v2_ms": 4.33
+    },
+    {
+      "spec_id": 9107,
+      "module": "WalLeaderAppend",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 11.63,
+      "c_ref_v2_ms": 10.85
+    },
+    {
+      "spec_id": 9107,
+      "module": "WalLeaderAppend",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.78,
+      "c_ref_v2_ms": 4.78
+    },
+    {
+      "spec_id": 9107,
+      "module": "WalLeaderAppend",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:FollowerBoundedByLeader",
+        "tautological_property:CommitReplicated"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:FollowerBoundedByLeader",
+        "tautological_property:CommitReplicated"
+      ],
+      "c_self_v2_ms": 25.49,
+      "c_ref_v2_ms": 24.6
+    },
+    {
+      "spec_id": 9107,
+      "module": "WalLeaderAppend",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "DoneStutter+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:DoneStutter"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 21.3,
+      "c_ref_v2_ms": 20.4,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9107,
+      "module": "WalLeaderAppend",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 10.28,
+      "c_ref_v2_ms": 4.75,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9108,
+      "module": "WalSnapshotCompact",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M1",
+      "operator_name": "P1_M1_guard_drop_last",
+      "target_site": "Done:conj[0]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 40.26,
+      "c_ref_v2_ms": 206.79
+    },
+    {
+      "spec_id": 9108,
+      "module": "WalSnapshotCompact",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M1",
+      "operator_name": "P1_M1b_guard_drop_masked_by_typeok",
+      "target_site": "Done:conj[0]+cfg",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:LogOrderInvariant"
+      ],
+      "c_self_v2_ms": 40.65,
+      "c_ref_v2_ms": 21.02
+    },
+    {
+      "spec_id": 9108,
+      "module": "WalSnapshotCompact",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_drop_conjunct",
+      "target_site": "LogOrderInvariant:conj_last",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "failed_ref_mutant_kill:1/2"
+      ],
+      "c_self_v2_ms": 42.67,
+      "c_ref_v2_ms": 210.56
+    },
+    {
+      "spec_id": 9108,
+      "module": "WalSnapshotCompact",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_drop_sync_action",
+      "target_site": "Next:drop_last_disj",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.04,
+      "c_ref_v2_ms": 4.04
+    },
+    {
+      "spec_id": 9108,
+      "module": "WalSnapshotCompact",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 9.47,
+      "c_ref_v2_ms": 9.04
+    },
+    {
+      "spec_id": 9108,
+      "module": "WalSnapshotCompact",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.38,
+      "c_ref_v2_ms": 4.38
+    },
+    {
+      "spec_id": 9108,
+      "module": "WalSnapshotCompact",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:LogOrderInvariant"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:LogOrderInvariant"
+      ],
+      "c_self_v2_ms": 22.13,
+      "c_ref_v2_ms": 21.46
+    },
+    {
+      "spec_id": 9108,
+      "module": "WalSnapshotCompact",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "Done+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:Done"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 17.56,
+      "c_ref_v2_ms": 17.44,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9108,
+      "module": "WalSnapshotCompact",
+      "protocol_family": "replicated_wal_leader",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 9.02,
+      "c_ref_v2_ms": 3.91,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9109,
+      "module": "CreditWindowFlow",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M1",
+      "operator_name": "P1_M1_guard_drop_last",
+      "target_site": "ReturnCredit:conj[0]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 4.62,
+      "c_ref_v2_ms": 4.62
+    },
+    {
+      "spec_id": 9109,
+      "module": "CreditWindowFlow",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M1",
+      "operator_name": "P1_M1b_guard_drop_masked_by_typeok",
+      "target_site": "ReturnCredit:conj[0]+cfg",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 4.4,
+      "c_ref_v2_ms": 4.4
+    },
+    {
+      "spec_id": 9109,
+      "module": "CreditWindowFlow",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_downgrade_to_typeok",
+      "target_site": "CreditConservation:typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "safety_invariant_aliased_to_type:CreditConservation->TypeOK"
+      ],
+      "c_ref_v2_reasons": [
+        "safety_invariant_aliased_to_type:CreditConservation->TypeOK"
+      ],
+      "c_self_v2_ms": 24.82,
+      "c_ref_v2_ms": 234.23
+    },
+    {
+      "spec_id": 9109,
+      "module": "CreditWindowFlow",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_drop_sync_action",
+      "target_site": "Next:drop_last_disj",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.6,
+      "c_ref_v2_ms": 4.6
+    },
+    {
+      "spec_id": 9109,
+      "module": "CreditWindowFlow",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 9.84,
+      "c_ref_v2_ms": 9.33
+    },
+    {
+      "spec_id": 9109,
+      "module": "CreditWindowFlow",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.34,
+      "c_ref_v2_ms": 4.34
+    },
+    {
+      "spec_id": 9109,
+      "module": "CreditWindowFlow",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:CreditConservation",
+        "tautological_property:WindowBound"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:CreditConservation",
+        "tautological_property:WindowBound"
+      ],
+      "c_self_v2_ms": 26.43,
+      "c_ref_v2_ms": 24.9
+    },
+    {
+      "spec_id": 9109,
+      "module": "CreditWindowFlow",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "ReturnCredit+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:ReturnCredit"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 19.38,
+      "c_ref_v2_ms": 18.24,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9109,
+      "module": "CreditWindowFlow",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 9.66,
+      "c_ref_v2_ms": 4.15,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9110,
+      "module": "BackpressureQueue",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M1",
+      "operator_name": "P1_M1_guard_drop_last",
+      "target_site": "ResumeCheck:conj[1]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 3.5,
+      "c_ref_v2_ms": 3.5
+    },
+    {
+      "spec_id": 9110,
+      "module": "BackpressureQueue",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M1",
+      "operator_name": "P1_M1b_guard_drop_masked_by_typeok",
+      "target_site": "ResumeCheck:conj[1]+cfg",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:BackpressureSafe"
+      ],
+      "c_self_v2_ms": 36.2,
+      "c_ref_v2_ms": 15.76
+    },
+    {
+      "spec_id": 9110,
+      "module": "BackpressureQueue",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_downgrade_to_typeok",
+      "target_site": "BackpressureSafe:typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "safety_invariant_aliased_to_type:BackpressureSafe->TypeOK"
+      ],
+      "c_ref_v2_reasons": [
+        "failed_ref_mutant_kill:1/2",
+        "safety_invariant_aliased_to_type:BackpressureSafe->TypeOK"
+      ],
+      "c_self_v2_ms": 16.47,
+      "c_ref_v2_ms": 167.28
+    },
+    {
+      "spec_id": 9110,
+      "module": "BackpressureQueue",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_drop_sync_action",
+      "target_site": "Next:drop_last_disj",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "failed_pos_trace_conformance:8/12"
+      ],
+      "c_self_v2_ms": 24.1,
+      "c_ref_v2_ms": 55.79
+    },
+    {
+      "spec_id": 9110,
+      "module": "BackpressureQueue",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 8.15,
+      "c_ref_v2_ms": 7.81
+    },
+    {
+      "spec_id": 9110,
+      "module": "BackpressureQueue",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "explicit_false_disjunct_2"
+      ],
+      "c_ref_v2_reasons": [
+        "explicit_false_disjunct_2"
+      ],
+      "c_self_v2_ms": 4.19,
+      "c_ref_v2_ms": 3.85
+    },
+    {
+      "spec_id": 9110,
+      "module": "BackpressureQueue",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:BackpressureSafe"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:BackpressureSafe"
+      ],
+      "c_self_v2_ms": 17.62,
+      "c_ref_v2_ms": 16.79
+    },
+    {
+      "spec_id": 9110,
+      "module": "BackpressureQueue",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_next_deadlock_masked_by_unchanged",
+      "target_site": "Next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged",
+        "explicit_false_disjunct_0"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees",
+        "explicit_false_disjunct_0"
+      ],
+      "c_self_v2_ms": 8.69,
+      "c_ref_v2_ms": 8.59,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9110,
+      "module": "BackpressureQueue",
+      "protocol_family": "credit_flow_control",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 8.55,
+      "c_ref_v2_ms": 3.9,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9111,
+      "module": "OrderedShardLock",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_widen_bound",
+      "target_site": "MutualExclusion:bound",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "failed_ref_mutant_kill:2/3"
+      ],
+      "c_self_v2_ms": 35.52,
+      "c_ref_v2_ms": 221.33
+    },
+    {
+      "spec_id": 9111,
+      "module": "OrderedShardLock",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_drop_sync_action",
+      "target_site": "Next:drop_last_disj",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.59,
+      "c_ref_v2_ms": 4.59
+    },
+    {
+      "spec_id": 9111,
+      "module": "OrderedShardLock",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 10.77,
+      "c_ref_v2_ms": 10.33
+    },
+    {
+      "spec_id": 9111,
+      "module": "OrderedShardLock",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.25,
+      "c_ref_v2_ms": 4.25
+    },
+    {
+      "spec_id": 9111,
+      "module": "OrderedShardLock",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:MutualExclusion",
+        "tautological_property:LockOwnershipConsistent"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:MutualExclusion",
+        "tautological_property:LockOwnershipConsistent"
+      ],
+      "c_self_v2_ms": 19.67,
+      "c_ref_v2_ms": 18.96
+    },
+    {
+      "spec_id": 9111,
+      "module": "OrderedShardLock",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "ReleaseAll+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:ReleaseAll"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 20.81,
+      "c_ref_v2_ms": 20.27,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9111,
+      "module": "OrderedShardLock",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 11.48,
+      "c_ref_v2_ms": 5.14,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9112,
+      "module": "TwoShardTransfer",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M1",
+      "operator_name": "P1_M1_guard_drop_last",
+      "target_site": "TransferBtoA:conj[1]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 4.73,
+      "c_ref_v2_ms": 4.73
+    },
+    {
+      "spec_id": 9112,
+      "module": "TwoShardTransfer",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M1",
+      "operator_name": "P1_M1b_guard_drop_masked_by_typeok",
+      "target_site": "TransferBtoA:conj[1]+cfg",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 4.39,
+      "c_ref_v2_ms": 4.39
+    },
+    {
+      "spec_id": 9112,
+      "module": "TwoShardTransfer",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_downgrade_to_typeok",
+      "target_site": "TotalConserved:typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "safety_invariant_aliased_to_type:TotalConserved->TypeOK"
+      ],
+      "c_ref_v2_reasons": [
+        "failed_ref_mutant_kill:1/2",
+        "safety_invariant_aliased_to_type:TotalConserved->TypeOK"
+      ],
+      "c_self_v2_ms": 22.26,
+      "c_ref_v2_ms": 204.3
+    },
+    {
+      "spec_id": 9112,
+      "module": "TwoShardTransfer",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_drop_sync_action",
+      "target_site": "Next:drop_last_disj",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.3,
+      "c_ref_v2_ms": 4.3
+    },
+    {
+      "spec_id": 9112,
+      "module": "TwoShardTransfer",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 9.15,
+      "c_ref_v2_ms": 8.49
+    },
+    {
+      "spec_id": 9112,
+      "module": "TwoShardTransfer",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.31,
+      "c_ref_v2_ms": 4.31
+    },
+    {
+      "spec_id": 9112,
+      "module": "TwoShardTransfer",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:TotalConserved"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:TotalConserved"
+      ],
+      "c_self_v2_ms": 21.83,
+      "c_ref_v2_ms": 21.24
+    },
+    {
+      "spec_id": 9112,
+      "module": "TwoShardTransfer",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "TransferBtoA+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:TransferBtoA"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 17.38,
+      "c_ref_v2_ms": 16.94,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9112,
+      "module": "TwoShardTransfer",
+      "protocol_family": "sharded_ordered_locks",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 8.68,
+      "c_ref_v2_ms": 3.96,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9113,
+      "module": "SagaCompensate2",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M1",
+      "operator_name": "P1_M1_guard_drop_last",
+      "target_site": "CompensateStep1:conj[2]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 4.07,
+      "c_ref_v2_ms": 4.07
+    },
+    {
+      "spec_id": 9113,
+      "module": "SagaCompensate2",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M1",
+      "operator_name": "P1_M1b_guard_drop_masked_by_typeok",
+      "target_site": "CompensateStep1:conj[2]+cfg",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:SagaConsistency"
+      ],
+      "c_self_v2_ms": 40.55,
+      "c_ref_v2_ms": 30.98
+    },
+    {
+      "spec_id": 9113,
+      "module": "SagaCompensate2",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_drop_conjunct",
+      "target_site": "SagaConsistency:conj_last",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [
+        "failed_ref_mutant_kill:1/2"
+      ],
+      "c_self_v2_ms": 46.78,
+      "c_ref_v2_ms": 85.48
+    },
+    {
+      "spec_id": 9113,
+      "module": "SagaCompensate2",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_drop_sync_action",
+      "target_site": "Next:drop_last_disj",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.35,
+      "c_ref_v2_ms": 4.35
+    },
+    {
+      "spec_id": 9113,
+      "module": "SagaCompensate2",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_self_v2_ms": 9.71,
+      "c_ref_v2_ms": 9.3
+    },
+    {
+      "spec_id": 9113,
+      "module": "SagaCompensate2",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.27,
+      "c_ref_v2_ms": 4.27
+    },
+    {
+      "spec_id": 9113,
+      "module": "SagaCompensate2",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:SagaConsistency"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:SagaConsistency"
+      ],
+      "c_self_v2_ms": 34.44,
+      "c_ref_v2_ms": 33.27
+    },
+    {
+      "spec_id": 9113,
+      "module": "SagaCompensate2",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_next_deadlock_masked_by_unchanged",
+      "target_site": "Next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged",
+        "explicit_false_disjunct_0"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged",
+        "explicit_false_disjunct_0"
+      ],
+      "c_self_v2_ms": 10.92,
+      "c_ref_v2_ms": 10.09,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9113,
+      "module": "SagaCompensate2",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 10.3,
+      "c_ref_v2_ms": 4.34,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9114,
+      "module": "SagaBatchOrders",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M1",
+      "operator_name": "P1_M1_guard_drop_last",
+      "target_site": "TerminalStutter:conj[0]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 50.53,
+      "c_ref_v2_ms": 208.06
+    },
+    {
+      "spec_id": 9114,
+      "module": "SagaBatchOrders",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M1",
+      "operator_name": "P1_M1b_guard_drop_masked_by_typeok",
+      "target_site": "TerminalStutter:conj[0]+cfg",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:InventoryConservation"
+      ],
+      "c_self_v2_ms": 45.94,
+      "c_ref_v2_ms": 39.37
+    },
+    {
+      "spec_id": 9114,
+      "module": "SagaBatchOrders",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_downgrade_to_typeok",
+      "target_site": "InventoryConservation:typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "safety_invariant_aliased_to_type:InventoryConservation->TypeOK"
+      ],
+      "c_ref_v2_reasons": [
+        "safety_invariant_aliased_to_type:InventoryConservation->TypeOK"
+      ],
+      "c_self_v2_ms": 28.45,
+      "c_ref_v2_ms": 204.61
+    },
+    {
+      "spec_id": 9114,
+      "module": "SagaBatchOrders",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_skip_barrier_forall_sync",
+      "target_site": "TerminalStutter:forall_sync",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 50.86,
+      "c_ref_v2_ms": 209.9
+    },
+    {
+      "spec_id": 9114,
+      "module": "SagaBatchOrders",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 10.72,
+      "c_ref_v2_ms": 10.07
+    },
+    {
+      "spec_id": 9114,
+      "module": "SagaBatchOrders",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.76,
+      "c_ref_v2_ms": 4.76
+    },
+    {
+      "spec_id": 9114,
+      "module": "SagaBatchOrders",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:InventoryConservation"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:InventoryConservation"
+      ],
+      "c_self_v2_ms": 31.28,
+      "c_ref_v2_ms": 30.48
+    },
+    {
+      "spec_id": 9114,
+      "module": "SagaBatchOrders",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "TerminalStutter+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:TerminalStutter"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 21.16,
+      "c_ref_v2_ms": 20.81,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9114,
+      "module": "SagaBatchOrders",
+      "protocol_family": "saga_compensation_workflow",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 11.37,
+      "c_ref_v2_ms": 5.21,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9115,
+      "module": "RateLimitBucket",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M1",
+      "operator_name": "P1_M1_guard_drop_last",
+      "target_site": "IdleDone:conj[1]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 28.03,
+      "c_ref_v2_ms": 73.27
+    },
+    {
+      "spec_id": 9115,
+      "module": "RateLimitBucket",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M1",
+      "operator_name": "P1_M1b_guard_drop_masked_by_typeok",
+      "target_site": "IdleDone:conj[1]+cfg",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:RateBudgetInvariant"
+      ],
+      "c_self_v2_ms": 29.04,
+      "c_ref_v2_ms": 16.2
+    },
+    {
+      "spec_id": 9115,
+      "module": "RateLimitBucket",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_drop_conjunct",
+      "target_site": "RateBudgetInvariant:conj_last",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "failed_ref_mutant_kill:1/2"
+      ],
+      "c_self_v2_ms": 31.72,
+      "c_ref_v2_ms": 77.99
+    },
+    {
+      "spec_id": 9115,
+      "module": "RateLimitBucket",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_drop_sync_action",
+      "target_site": "Next:drop_last_disj",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 3.81,
+      "c_ref_v2_ms": 3.81
+    },
+    {
+      "spec_id": 9115,
+      "module": "RateLimitBucket",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 8.68,
+      "c_ref_v2_ms": 8.27
+    },
+    {
+      "spec_id": 9115,
+      "module": "RateLimitBucket",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.13,
+      "c_ref_v2_ms": 4.13
+    },
+    {
+      "spec_id": 9115,
+      "module": "RateLimitBucket",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:RateBudgetInvariant"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:RateBudgetInvariant"
+      ],
+      "c_self_v2_ms": 17.57,
+      "c_ref_v2_ms": 20.0
+    },
+    {
+      "spec_id": 9115,
+      "module": "RateLimitBucket",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "IdleDone+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:IdleDone"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 18.1,
+      "c_ref_v2_ms": 17.91,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9115,
+      "module": "RateLimitBucket",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 9.28,
+      "c_ref_v2_ms": 4.13,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9116,
+      "module": "BurstQuotaGate",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_downgrade_to_typeok",
+      "target_site": "GlobalCapSafe:typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "safety_invariant_aliased_to_type:GlobalCapSafe->TypeOK"
+      ],
+      "c_ref_v2_reasons": [
+        "safety_invariant_aliased_to_type:GlobalCapSafe->TypeOK"
+      ],
+      "c_self_v2_ms": 14.99,
+      "c_ref_v2_ms": 187.79
+    },
+    {
+      "spec_id": 9116,
+      "module": "BurstQuotaGate",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M3",
+      "operator_name": "P1_M3_drop_sync_action",
+      "target_site": "Next:drop_last_disj",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.04,
+      "c_ref_v2_ms": 4.04
+    },
+    {
+      "spec_id": 9116,
+      "module": "BurstQuotaGate",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 9.61,
+      "c_ref_v2_ms": 9.21
+    },
+    {
+      "spec_id": 9116,
+      "module": "BurstQuotaGate",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.44,
+      "c_ref_v2_ms": 4.44
+    },
+    {
+      "spec_id": 9116,
+      "module": "BurstQuotaGate",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:GlobalCapSafe",
+        "tautological_property:QuotaSumConsistent"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:GlobalCapSafe",
+        "tautological_property:QuotaSumConsistent"
+      ],
+      "c_self_v2_ms": 15.02,
+      "c_ref_v2_ms": 14.99
+    },
+    {
+      "spec_id": 9116,
+      "module": "BurstQuotaGate",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "Complete+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:Complete"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 18.1,
+      "c_ref_v2_ms": 17.68,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9116,
+      "module": "BurstQuotaGate",
+      "protocol_family": "token_bucket_ratelimit",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 8.91,
+      "c_ref_v2_ms": 4.1,
+      "unmasked_deadlock_rc": 11
+    }
+  ]
+}

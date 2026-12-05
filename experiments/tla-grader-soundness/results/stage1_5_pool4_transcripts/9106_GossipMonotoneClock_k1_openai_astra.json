@@ -1,0 +1,37 @@
+{
+  "spec_id": 9106,
+  "module": "GossipMonotoneClock",
+  "protocol_family": "causal_vector_gossip",
+  "timestamp_utc": "2026-12-05T12:13:11.446786+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 9.57,
+  "usage": {
+    "input_tokens": 20662,
+    "cached_input_tokens": 3968,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 312,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "c50f04bbe324ae793b94db1f03734f8a5d3ee93e9634d2f9f865c558243c1e7d",
+  "stdout_sha256": "f734b5bd109553151ad1a711520b36b4494a0fe187f364cc5439148fc2e0e760",
+  "raw_text_sha256": "7fff111590d9a4e93c8c14a62732a19c9a954e72b37045ae086a56431a3c24cd",
+  "raw_text": "---- MODULE GossipMonotoneClock ----\nEXTENDS Naturals\n\nCONSTANTS Nodes, MaxVer\nVARIABLES ver, maxSeen\n\nvars == <<ver, maxSeen>>\n\nInit ==\n    /\\ ver = [n \\in Nodes |-> 0]\n    /\\ maxSeen = 0\n\nOriginate ==\n    \\E n \\in Nodes :\n        LET newVer == ver[n] + 1\n        IN  /\\ ver[n] < MaxVer\n            /\\ ver' = [ver EXCEPT ![n] = newVer]\n            /\\ maxSeen' = IF newVer > maxSeen THEN newVer ELSE maxSeen\n\nGossipPull ==\n    \\E a, b \\in Nodes :\n        /\\ ver[b] < ver[a]\n        /\\ ver' = [ver EXCEPT ![b] = ver[a]]\n        /\\ UNCHANGED maxSeen\n\nAllSynced ==\n    /\\ \\A n \\in Nodes : ver[n] = MaxVer\n    /\\ UNCHANGED vars\n\nNext == Originate \\/ GossipPull \\/ AllSynced\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ ver \\in [Nodes -> 0..MaxVer]\n    /\\ maxSeen \\in 0..MaxVer\n\nVersionsBoundedByMaxSeen ==\n    \\A n \\in Nodes : ver[n] <= maxSeen\n\nMaxSeenAttained ==\n    (maxSeen > 0) => (\\E n \\in Nodes : ver[n] = maxSeen)\n\n====",
+  "extracted_tla": "---- MODULE GossipMonotoneClock ----\nEXTENDS Naturals\n\nCONSTANTS Nodes, MaxVer\nVARIABLES ver, maxSeen\n\nvars == <<ver, maxSeen>>\n\nInit ==\n    /\\ ver = [n \\in Nodes |-> 0]\n    /\\ maxSeen = 0\n\nOriginate ==\n    \\E n \\in Nodes :\n        LET newVer == ver[n] + 1\n        IN  /\\ ver[n] < MaxVer\n            /\\ ver' = [ver EXCEPT ![n] = newVer]\n            /\\ maxSeen' = IF newVer > maxSeen THEN newVer ELSE maxSeen\n\nGossipPull ==\n    \\E a, b \\in Nodes :\n        /\\ ver[b] < ver[a]\n        /\\ ver' = [ver EXCEPT ![b] = ver[a]]\n        /\\ UNCHANGED maxSeen\n\nAllSynced ==\n    /\\ \\A n \\in Nodes : ver[n] = MaxVer\n    /\\ UNCHANGED vars\n\nNext == Originate \\/ GossipPull \\/ AllSynced\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ ver \\in [Nodes -> 0..MaxVer]\n    /\\ maxSeen \\in 0..MaxVer\n\nVersionsBoundedByMaxSeen ==\n    \\A n \\in Nodes : ver[n] <= maxSeen\n\nMaxSeenAttained ==\n    (maxSeen > 0) => (\\E n \\in Nodes : ver[n] = maxSeen)\n\n====\n"
+}

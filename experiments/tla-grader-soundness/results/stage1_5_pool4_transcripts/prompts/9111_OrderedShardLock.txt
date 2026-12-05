@@ -1,0 +1,18 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: OrderedShardLock
+TLC configuration file (OrderedShardLock.cfg):
+```
+CONSTANTS Workers = {"w1", "w2"}
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT MutualExclusion
+INVARIANT LockOwnershipConsistent
+```
+
+System description:
+Model deadlock-free ordered acquisition of two shard locks (`s1` then `s2`) by workers `Workers`. Variables: `lock1` and `lock2` in `Workers \cup {"free"}` (initially `"free"`), and `phase[w]` in `{"idle", "hold1", "hold12"}` (initially `"idle"`). Actions: `Grab1` lets an idle worker acquire `lock1` when `lock1 = "free"` (`phase[w]' = "hold1"`); `Grab2` lets a `"hold1"` worker acquire `lock2` when `lock2 = "free"` (`phase[w]' = "hold12"`); `ReleaseAll` lets a `"hold12"` worker release both locks and return to `"idle"`. Verify `TypeOK`, `MutualExclusion` (at most 1 worker in `"hold12"`), and `LockOwnershipConsistent`.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

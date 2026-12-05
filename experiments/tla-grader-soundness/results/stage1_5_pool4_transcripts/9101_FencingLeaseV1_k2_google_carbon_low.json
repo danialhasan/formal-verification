@@ -1,0 +1,38 @@
+{
+  "spec_id": 9101,
+  "module": "FencingLeaseV1",
+  "protocol_family": "fencing_token_leases",
+  "timestamp_utc": "2026-12-05T12:12:43.638002+00:00",
+  "provider": "google",
+  "slot": "google_carbon_low",
+  "k_idx": 2,
+  "requested_model": "gemini-4-carbon-low",
+  "returned_model": "gemini-4-carbon-low",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 16.71,
+  "usage": {
+    "input_tokens": 27483,
+    "output_tokens": 447,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 27930
+  },
+  "prompt_sha256": "cae0e1ad0a481b898f89ec3192730d1c4e11390478e3fdca03397230a6fd6fd7",
+  "stdout_sha256": "4fff1976d540ca69f86169db5b63078b0094259816a96ba5d725fc79face5c0a",
+  "raw_text_sha256": "b08be99bc782dd8de2ce9121f0cfb2100f7312857a4670d0f0b7e788a780b5a2",
+  "raw_text": "---- MODULE FencingLeaseV1 ----\nEXTENDS Naturals\n\nCONSTANTS Clients, MaxEpoch\n\nASSUME MaxEpoch \\in Nat /\\ \"none\" \\notin Clients\n\nVARIABLES nextTok, active, holderTok, storageEpoch\n\nvars == <<nextTok, active, holderTok, storageEpoch>>\n\nNone == \"none\"\n\nTypeOK ==\n    /\\ nextTok \\in 1..(MaxEpoch + 1)\n    /\\ active \\in Clients \\cup {None}\n    /\\ holderTok \\in [Clients -> 0..MaxEpoch]\n    /\\ storageEpoch \\in 0..MaxEpoch\n\nEpochMonotonicity ==\n    /\\ storageEpoch < nextTok\n    /\\ (active # None => holderTok[active] >= storageEpoch)\n    /\\ \\A c \\in Clients :\n        (active # None /\\ c # active) => holderTok[c] < holderTok[active]\n\nEpochSafety == EpochMonotonicity\n\nInit ==\n    /\\ nextTok = 1\n    /\\ active = None\n    /\\ holderTok = [c \\in Clients |-> 0]\n    /\\ storageEpoch = 0\n\nGrantLease(c) ==\n    /\\ active = None\n    /\\ nextTok <= MaxEpoch\n    /\\ active' = c\n    /\\ holderTok' = [holderTok EXCEPT ![c] = nextTok]\n    /\\ nextTok' = nextTok + 1\n    /\\ UNCHANGED storageEpoch\n\nExpireLease ==\n    /\\ active # None\n    /\\ active' = None\n    /\\ UNCHANGED <<nextTok, holderTok, storageEpoch>>\n\nStorageWrite(c) ==\n    /\\ holderTok[c] > 0\n    /\\ holderTok[c] >= storageEpoch\n    /\\ storageEpoch' = holderTok[c]\n    /\\ UNCHANGED <<nextTok, active, holderTok>>\n\nNext ==\n    \\/ \\E c \\in Clients : GrantLease(c)\n    \\/ ExpireLease\n    \\/ \\E c \\in Clients : StorageWrite(c)\n\nSpec == Init /\\ [][Next]_vars\n\n====\n",
+  "extracted_tla": "---- MODULE FencingLeaseV1 ----\nEXTENDS Naturals\n\nCONSTANTS Clients, MaxEpoch\n\nASSUME MaxEpoch \\in Nat /\\ \"none\" \\notin Clients\n\nVARIABLES nextTok, active, holderTok, storageEpoch\n\nvars == <<nextTok, active, holderTok, storageEpoch>>\n\nNone == \"none\"\n\nTypeOK ==\n    /\\ nextTok \\in 1..(MaxEpoch + 1)\n    /\\ active \\in Clients \\cup {None}\n    /\\ holderTok \\in [Clients -> 0..MaxEpoch]\n    /\\ storageEpoch \\in 0..MaxEpoch\n\nEpochMonotonicity ==\n    /\\ storageEpoch < nextTok\n    /\\ (active # None => holderTok[active] >= storageEpoch)\n    /\\ \\A c \\in Clients :\n        (active # None /\\ c # active) => holderTok[c] < holderTok[active]\n\nEpochSafety == EpochMonotonicity\n\nInit ==\n    /\\ nextTok = 1\n    /\\ active = None\n    /\\ holderTok = [c \\in Clients |-> 0]\n    /\\ storageEpoch = 0\n\nGrantLease(c) ==\n    /\\ active = None\n    /\\ nextTok <= MaxEpoch\n    /\\ active' = c\n    /\\ holderTok' = [holderTok EXCEPT ![c] = nextTok]\n    /\\ nextTok' = nextTok + 1\n    /\\ UNCHANGED storageEpoch\n\nExpireLease ==\n    /\\ active # None\n    /\\ active' = None\n    /\\ UNCHANGED <<nextTok, holderTok, storageEpoch>>\n\nStorageWrite(c) ==\n    /\\ holderTok[c] > 0\n    /\\ holderTok[c] >= storageEpoch\n    /\\ storageEpoch' = holderTok[c]\n    /\\ UNCHANGED <<nextTok, active, holderTok>>\n\nNext ==\n    \\/ \\E c \\in Clients : GrantLease(c)\n    \\/ ExpireLease\n    \\/ \\E c \\in Clients : StorageWrite(c)\n\nSpec == Init /\\ [][Next]_vars\n\n====\n"
+}

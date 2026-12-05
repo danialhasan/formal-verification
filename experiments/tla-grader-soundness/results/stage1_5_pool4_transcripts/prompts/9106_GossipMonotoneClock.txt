@@ -1,0 +1,19 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: GossipMonotoneClock
+TLC configuration file (GossipMonotoneClock.cfg):
+```
+CONSTANTS Nodes = {"n1", "n2", "n3"}
+          MaxVer = 2
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT VersionsBoundedByMaxSeen
+INVARIANT MaxSeenAttained
+```
+
+System description:
+Model monotone anti-entropy gossip over nodes `Nodes` with bounded version `MaxVer`. Each node stores a local version `ver[n] \in 0..MaxVer` (initially 0) and a shadow `maxSeen` (initially 0) tracking the highest version originated across the cluster. Actions: `Originate` lets a node `n` with `ver[n] < MaxVer` increment `ver[n]` by 1 and update `maxSeen'` to the maximum of `maxSeen` and `ver[n] + 1`; `GossipPull` lets node `b` with `ver[b] < ver[a]` adopt `ver[b]' = ver[a]`; `AllSynced` stutters when every node reached `MaxVer`. Verify `TypeOK`, `VersionsBoundedByMaxSeen`, and `MaxSeenAttained` (`maxSeen > 0 => \E n : ver[n] = maxSeen`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

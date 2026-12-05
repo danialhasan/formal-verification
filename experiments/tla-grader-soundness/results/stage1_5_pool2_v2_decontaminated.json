@@ -1,0 +1,4471 @@
+{
+  "timestamp_utc": "2026-12-05T12:03:50.005149+00:00",
+  "label": "Decontaminated Pool 2 (chattla-rft-corpora-v2 with all Held-Out TLA+-Bench overlap rows removed)",
+  "summary": {
+    "raw_corpus_rows": 311,
+    "removed_heldout_overlap_rows": 20,
+    "clean_decontaminated_rows": 291,
+    "arm_a_accepted": 291,
+    "arm_b_accepted": 272,
+    "arm_c_self_v1_accepted": 169,
+    "arm_c_self_v2_accepted": 156,
+    "escapes_flagged_v1": 122,
+    "escapes_flagged_v2": 135,
+    "arm_c_self_v2_zero_valid_mutant_accepts": 0,
+    "median_c_self_v2_ms": 62.65,
+    "reject_reason_counts_v2": {
+      "no_valid_self_mutants": 11,
+      "zero_self_mutation_kills": 119,
+      "behavioral_immediate_deadlock_masked_by_unchanged": 2,
+      "behavioral_dead_disjuncts_2_of_4": 3
+    }
+  },
+  "removed_overlap_manifest": [
+    {
+      "subset": "w2",
+      "module": "EWD840MC2",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/CodePlexBug08/EWD840MC2.tla"
+    },
+    {
+      "subset": "w2",
+      "module": "ConsensusSingle",
+      "source": "data/raw/josehu07/learn-tla/Dr.-TLA+-selected/paxos/ConsensusSingle.tla"
+    },
+    {
+      "subset": "w2",
+      "module": "TCommit_MC",
+      "source": "data/raw/josehu07/learn-tla/TLA+-video-course/TxnCommit/TCommit_MC.tla"
+    },
+    {
+      "subset": "w2",
+      "module": "ConsensusMulti",
+      "source": "data/raw/josehu07/learn-tla/Dr.-TLA+-selected/multipaxos_canonical/ConsensusMulti.tla"
+    },
+    {
+      "subset": "w2",
+      "module": "TwoPhase_MC",
+      "source": "data/raw/josehu07/learn-tla/TLA+-video-course/TxnCommit/TwoPhase_MC.tla"
+    },
+    {
+      "subset": "w2",
+      "module": "Euclid3",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/Euclid3.tla"
+    },
+    {
+      "subset": "w2",
+      "module": "EWD840MC3",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/CodePlexBug08/EWD840MC3.tla"
+    },
+    {
+      "subset": "w2",
+      "module": "PaxosCommit_MC",
+      "source": "data/raw/josehu07/learn-tla/TLA+-video-course/TxnCommit/PaxosCommit_MC.tla"
+    },
+    {
+      "subset": "w2",
+      "module": "ConsensusMulti",
+      "source": "data/raw/josehu07/learn-tla/Dr.-TLA+-selected/multipaxos_canonical/ConsensusMulti.tla"
+    },
+    {
+      "subset": "w2",
+      "module": "TCommit_MC",
+      "source": "data/raw/josehu07/learn-tla/TLA+-video-course/TxnCommit/TCommit_MC.tla"
+    },
+    {
+      "subset": "w2",
+      "module": "Euclid3",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/Euclid3.tla"
+    },
+    {
+      "subset": "w2",
+      "module": "ConsensusSingle",
+      "source": "data/raw/josehu07/learn-tla/Dr.-TLA+-selected/paxos/ConsensusSingle.tla"
+    },
+    {
+      "subset": "w2",
+      "module": "EWD840MC3",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/CodePlexBug08/EWD840MC3.tla"
+    },
+    {
+      "subset": "w2",
+      "module": "EWD840MC2",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/CodePlexBug08/EWD840MC2.tla"
+    },
+    {
+      "subset": "w2",
+      "module": "Euclid3",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/Euclid3.tla"
+    },
+    {
+      "subset": "w2",
+      "module": "ConsensusSingle",
+      "source": "data/raw/josehu07/learn-tla/Dr.-TLA+-selected/paxos/ConsensusSingle.tla"
+    },
+    {
+      "subset": "w4",
+      "module": "EWD840MC2",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/CodePlexBug08/EWD840MC2.tla"
+    },
+    {
+      "subset": "w4",
+      "module": "TCommit_MC",
+      "source": "data/raw/josehu07/learn-tla/TLA+-video-course/TxnCommit/TCommit_MC.tla"
+    },
+    {
+      "subset": "w4",
+      "module": "Euclid3",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/Euclid3.tla"
+    },
+    {
+      "subset": "w4",
+      "module": "EWD840MC3",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/CodePlexBug08/EWD840MC3.tla"
+    }
+  ],
+  "rows": [
+    {
+      "row_idx": 0,
+      "subset": "w2",
+      "module": "FastMutexWithGoto2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 5,
+      "c_self_v2_ms": 4673.98
+    },
+    {
+      "row_idx": 1,
+      "subset": "w2",
+      "module": "DiningPhilosophers",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 87.2
+    },
+    {
+      "row_idx": 2,
+      "subset": "w2",
+      "module": "CDiningPhilosophers",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 23.99
+    },
+    {
+      "row_idx": 3,
+      "subset": "w2",
+      "module": "Peterson",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 7,
+      "c_self_v2_ms": 89.99
+    },
+    {
+      "row_idx": 4,
+      "subset": "w2",
+      "module": "test27",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 278.05
+    },
+    {
+      "row_idx": 5,
+      "subset": "w2",
+      "module": "Bug2750",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 34.63
+    },
+    {
+      "row_idx": 6,
+      "subset": "w2",
+      "module": "AssignmentInit",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 9.7
+    },
+    {
+      "row_idx": 7,
+      "subset": "w2",
+      "module": "DistributedTrace",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 8.96
+    },
+    {
+      "row_idx": 8,
+      "subset": "w2",
+      "module": "Session9alt_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 73.68
+    },
+    {
+      "row_idx": 9,
+      "subset": "w2",
+      "module": "Session9onebit_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 68.26
+    },
+    {
+      "row_idx": 10,
+      "subset": "w2",
+      "module": "I",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 16.55
+    },
+    {
+      "row_idx": 11,
+      "subset": "w2",
+      "module": "Session9sem_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 64.4
+    },
+    {
+      "row_idx": 12,
+      "subset": "w2",
+      "module": "Github461",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 25.46
+    },
+    {
+      "row_idx": 13,
+      "subset": "w2",
+      "module": "test216",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 8.55
+    },
+    {
+      "row_idx": 14,
+      "subset": "w2",
+      "module": "TESpecTest",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 26.22
+    },
+    {
+      "row_idx": 15,
+      "subset": "w2",
+      "module": "TESpecPlusCalTest",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 27.17
+    },
+    {
+      "row_idx": 16,
+      "subset": "w2",
+      "module": "test59",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 22.7
+    },
+    {
+      "row_idx": 17,
+      "subset": "w2",
+      "module": "Github1037",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 24.87
+    },
+    {
+      "row_idx": 18,
+      "subset": "w2",
+      "module": "Session11c_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 5325.57
+    },
+    {
+      "row_idx": 19,
+      "subset": "w2",
+      "module": "Session6func_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 61.83
+    },
+    {
+      "row_idx": 20,
+      "subset": "w2",
+      "module": "MC",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 5038.3
+    },
+    {
+      "row_idx": 21,
+      "subset": "w2",
+      "module": "TraceWithLargeSetOfInitialStatesTest",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 10.09
+    },
+    {
+      "row_idx": 22,
+      "subset": "w2",
+      "module": "Session8_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 78.31
+    },
+    {
+      "row_idx": 23,
+      "subset": "w2",
+      "module": "InlineMC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_dead_disjuncts_2_of_4"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 27.65
+    },
+    {
+      "row_idx": 24,
+      "subset": "w2",
+      "module": "DieHard",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 51.46
+    },
+    {
+      "row_idx": 25,
+      "subset": "w2",
+      "module": "Lock",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 5,
+      "c_self_v2_ms": 72.59
+    },
+    {
+      "row_idx": 26,
+      "subset": "w2",
+      "module": "Config",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 26.69
+    },
+    {
+      "row_idx": 27,
+      "subset": "w2",
+      "module": "SystemLoop",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 20.68
+    },
+    {
+      "row_idx": 28,
+      "subset": "w2",
+      "module": "Test2a",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 17.52
+    },
+    {
+      "row_idx": 29,
+      "subset": "w2",
+      "module": "Session11afair_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 33.78
+    },
+    {
+      "row_idx": 30,
+      "subset": "w2",
+      "module": "DepthFirstErrorTrace",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 26.63
+    },
+    {
+      "row_idx": 31,
+      "subset": "w2",
+      "module": "MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 12.4
+    },
+    {
+      "row_idx": 32,
+      "subset": "w2",
+      "module": "Session11a_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 19.26
+    },
+    {
+      "row_idx": 33,
+      "subset": "w2",
+      "module": "Session7_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 38.82
+    },
+    {
+      "row_idx": 34,
+      "subset": "w2",
+      "module": "Vortex_DSE_CSlot_AE_Proofs",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 77.4
+    },
+    {
+      "row_idx": 35,
+      "subset": "w2",
+      "module": "MC06",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_dead_disjuncts_2_of_4"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 45.95
+    },
+    {
+      "row_idx": 36,
+      "subset": "w2",
+      "module": "Session11projspec_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 36.11
+    },
+    {
+      "row_idx": 37,
+      "subset": "w2",
+      "module": "Continue",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 29.75
+    },
+    {
+      "row_idx": 38,
+      "subset": "w2",
+      "module": "MC03Sim",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 9.69
+    },
+    {
+      "row_idx": 39,
+      "subset": "w2",
+      "module": "FastMutexWithGoto",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 6,
+      "c_self_v2_ms": 5403.36
+    },
+    {
+      "row_idx": 40,
+      "subset": "w2",
+      "module": "MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 25.55
+    },
+    {
+      "row_idx": 41,
+      "subset": "w2",
+      "module": "CDiningPhilosophers",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 57.5
+    },
+    {
+      "row_idx": 42,
+      "subset": "w2",
+      "module": "TESpecTest",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 29.76
+    },
+    {
+      "row_idx": 43,
+      "subset": "w2",
+      "module": "SystemLoop",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 46.46
+    },
+    {
+      "row_idx": 44,
+      "subset": "w2",
+      "module": "Session11projspec_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 38.88
+    },
+    {
+      "row_idx": 45,
+      "subset": "w2",
+      "module": "test59",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 9.49
+    },
+    {
+      "row_idx": 46,
+      "subset": "w2",
+      "module": "MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 9.99
+    },
+    {
+      "row_idx": 47,
+      "subset": "w2",
+      "module": "I",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 4.31
+    },
+    {
+      "row_idx": 48,
+      "subset": "w2",
+      "module": "MC06",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 8.41
+    },
+    {
+      "row_idx": 49,
+      "subset": "w2",
+      "module": "FastMutexWithGoto2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 5,
+      "c_self_v2_ms": 3243.04
+    },
+    {
+      "row_idx": 50,
+      "subset": "w2",
+      "module": "Peterson",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 8,
+      "c_self_v2_ms": 91.05
+    },
+    {
+      "row_idx": 51,
+      "subset": "w2",
+      "module": "Bug2750",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 44.69
+    },
+    {
+      "row_idx": 52,
+      "subset": "w2",
+      "module": "AssignmentInit",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 28.33
+    },
+    {
+      "row_idx": 53,
+      "subset": "w2",
+      "module": "TraceWithLargeSetOfInitialStatesTest",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 13.28
+    },
+    {
+      "row_idx": 54,
+      "subset": "w2",
+      "module": "Session7_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 4,
+      "c_self_v2_ms": 50.63
+    },
+    {
+      "row_idx": 55,
+      "subset": "w2",
+      "module": "DiningPhilosophers",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 46.64
+    },
+    {
+      "row_idx": 56,
+      "subset": "w2",
+      "module": "Lock",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 76.11
+    },
+    {
+      "row_idx": 57,
+      "subset": "w2",
+      "module": "Test2a",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 9.32
+    },
+    {
+      "row_idx": 58,
+      "subset": "w2",
+      "module": "TESpecPlusCalTest",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 19.46
+    },
+    {
+      "row_idx": 59,
+      "subset": "w2",
+      "module": "Session11afair_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 40.98
+    },
+    {
+      "row_idx": 60,
+      "subset": "w2",
+      "module": "Session9alt_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 79.74
+    },
+    {
+      "row_idx": 61,
+      "subset": "w2",
+      "module": "Session9onebit_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 67.84
+    },
+    {
+      "row_idx": 62,
+      "subset": "w2",
+      "module": "Session9sem_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 68.43
+    },
+    {
+      "row_idx": 63,
+      "subset": "w2",
+      "module": "Session11a_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 10.65
+    },
+    {
+      "row_idx": 64,
+      "subset": "w2",
+      "module": "FastMutexWithGoto",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 6,
+      "c_self_v2_ms": 8440.23
+    },
+    {
+      "row_idx": 65,
+      "subset": "w2",
+      "module": "CDiningPhilosophers",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 69.47
+    },
+    {
+      "row_idx": 66,
+      "subset": "w2",
+      "module": "test216",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 8.32
+    },
+    {
+      "row_idx": 67,
+      "subset": "w2",
+      "module": "TESpecTest",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 26.79
+    },
+    {
+      "row_idx": 68,
+      "subset": "w2",
+      "module": "SystemLoop",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 43.19
+    },
+    {
+      "row_idx": 69,
+      "subset": "w2",
+      "module": "test59",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 8.3
+    },
+    {
+      "row_idx": 70,
+      "subset": "w2",
+      "module": "Session11c_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 282.92
+    },
+    {
+      "row_idx": 71,
+      "subset": "w2",
+      "module": "MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 8.83
+    },
+    {
+      "row_idx": 72,
+      "subset": "w2",
+      "module": "I",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 16.8
+    },
+    {
+      "row_idx": 73,
+      "subset": "w2",
+      "module": "DepthFirstErrorTrace",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 24.42
+    },
+    {
+      "row_idx": 74,
+      "subset": "w2",
+      "module": "MC06",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 123.75
+    },
+    {
+      "row_idx": 75,
+      "subset": "w2",
+      "module": "MC03Sim",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 18.96
+    },
+    {
+      "row_idx": 76,
+      "subset": "w2",
+      "module": "InlineMC",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 36.15
+    },
+    {
+      "row_idx": 77,
+      "subset": "w2",
+      "module": "FastMutexWithGoto2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 5521.53
+    },
+    {
+      "row_idx": 78,
+      "subset": "w2",
+      "module": "Peterson",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 26.67
+    },
+    {
+      "row_idx": 79,
+      "subset": "w2",
+      "module": "Bug2750",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 33.89
+    },
+    {
+      "row_idx": 80,
+      "subset": "w2",
+      "module": "AssignmentInit",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 4.11
+    },
+    {
+      "row_idx": 81,
+      "subset": "w2",
+      "module": "Github1037",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 25.94
+    },
+    {
+      "row_idx": 82,
+      "subset": "w2",
+      "module": "TraceWithLargeSetOfInitialStatesTest",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 8.63
+    },
+    {
+      "row_idx": 83,
+      "subset": "w2",
+      "module": "Github461",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 26.0
+    },
+    {
+      "row_idx": 84,
+      "subset": "w2",
+      "module": "Session8_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 5,
+      "c_self_v2_ms": 84.49
+    },
+    {
+      "row_idx": 85,
+      "subset": "w2",
+      "module": "Session7_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 5,
+      "c_self_v2_ms": 51.23
+    },
+    {
+      "row_idx": 86,
+      "subset": "w2",
+      "module": "DiningPhilosophers",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 67.09
+    },
+    {
+      "row_idx": 87,
+      "subset": "w2",
+      "module": "test27",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 122.58
+    },
+    {
+      "row_idx": 88,
+      "subset": "w2",
+      "module": "Lock",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 73.58
+    },
+    {
+      "row_idx": 89,
+      "subset": "w2",
+      "module": "Test2a",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 8.13
+    },
+    {
+      "row_idx": 90,
+      "subset": "w2",
+      "module": "Session11afair_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 20.39
+    },
+    {
+      "row_idx": 91,
+      "subset": "w2",
+      "module": "DistributedTrace",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 31.23
+    },
+    {
+      "row_idx": 92,
+      "subset": "w2",
+      "module": "Session9alt_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 57.72
+    },
+    {
+      "row_idx": 93,
+      "subset": "w2",
+      "module": "Session9sem_MC",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 97.08
+    },
+    {
+      "row_idx": 94,
+      "subset": "w2",
+      "module": "MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 328.49
+    },
+    {
+      "row_idx": 95,
+      "subset": "w4",
+      "module": "W4Od0m9p6t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 55.24
+    },
+    {
+      "row_idx": 96,
+      "subset": "w4",
+      "module": "W4C18x5x0x5",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 59.25
+    },
+    {
+      "row_idx": 97,
+      "subset": "w4",
+      "module": "W4Od0m0p1t0",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 27.48
+    },
+    {
+      "row_idx": 98,
+      "subset": "w4",
+      "module": "SetSndRcv_NoFullDrop_14",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 7838.08
+    },
+    {
+      "row_idx": 99,
+      "subset": "w4",
+      "module": "W4Od5m3p0t0",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 4,
+      "c_self_v2_ms": 66.53
+    },
+    {
+      "row_idx": 100,
+      "subset": "w4",
+      "module": "W4Od7m7p1t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 60.65
+    },
+    {
+      "row_idx": 101,
+      "subset": "w4",
+      "module": "W4Od18m3p6t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 5094.63
+    },
+    {
+      "row_idx": 102,
+      "subset": "w4",
+      "module": "W4Od15m7p4t1",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 66.3
+    },
+    {
+      "row_idx": 103,
+      "subset": "w4",
+      "module": "W4Od8m1p0t4",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 68.74
+    },
+    {
+      "row_idx": 104,
+      "subset": "w4",
+      "module": "W4Od7m9p6t0",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 66.67
+    },
+    {
+      "row_idx": 105,
+      "subset": "w4",
+      "module": "W4Od10m9p4t4",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 5080.16
+    },
+    {
+      "row_idx": 106,
+      "subset": "w4",
+      "module": "TESpecPlusCalTest",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 17.88
+    },
+    {
+      "row_idx": 107,
+      "subset": "w4",
+      "module": "W4Od10m5p4t0",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 100.82
+    },
+    {
+      "row_idx": 108,
+      "subset": "w4",
+      "module": "W4Od15m1p6t2",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 75.05
+    },
+    {
+      "row_idx": 109,
+      "subset": "w4",
+      "module": "W4Od10m1p1t0",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 4,
+      "c_self_v2_ms": 64.22
+    },
+    {
+      "row_idx": 110,
+      "subset": "w4",
+      "module": "W4Od5m9p3t0",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 69.97
+    },
+    {
+      "row_idx": 111,
+      "subset": "w4",
+      "module": "W4Od1m0p4t2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 65.58
+    },
+    {
+      "row_idx": 112,
+      "subset": "w4",
+      "module": "W4Od2m3p0t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 78.46
+    },
+    {
+      "row_idx": 113,
+      "subset": "w4",
+      "module": "SetSndRcv_6",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 54.88
+    },
+    {
+      "row_idx": 114,
+      "subset": "w4",
+      "module": "W4Od6m3p6t4",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 71.05
+    },
+    {
+      "row_idx": 115,
+      "subset": "w4",
+      "module": "W4Od16m1p1t0",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 71.93
+    },
+    {
+      "row_idx": 116,
+      "subset": "w4",
+      "module": "aiorwlock_bug",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 78.58
+    },
+    {
+      "row_idx": 117,
+      "subset": "w4",
+      "module": "W4Od7m8p2t5",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 72.79
+    },
+    {
+      "row_idx": 118,
+      "subset": "w4",
+      "module": "W4Od15m4p1t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 48.97
+    },
+    {
+      "row_idx": 119,
+      "subset": "w4",
+      "module": "W4Od15m7p1t2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 54.01
+    },
+    {
+      "row_idx": 120,
+      "subset": "w4",
+      "module": "W4Od0m7p3t3",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 64.78
+    },
+    {
+      "row_idx": 121,
+      "subset": "w4",
+      "module": "W4Od13m6p5t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 5070.61
+    },
+    {
+      "row_idx": 122,
+      "subset": "w4",
+      "module": "W4Od6m6p0t3",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 5051.53
+    },
+    {
+      "row_idx": 123,
+      "subset": "w4",
+      "module": "W4Od4m2p2t5",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 51.56
+    },
+    {
+      "row_idx": 124,
+      "subset": "w4",
+      "module": "W4Od17m8p5t0",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 42.12
+    },
+    {
+      "row_idx": 125,
+      "subset": "w4",
+      "module": "W4Od6m1p1t3",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 71.95
+    },
+    {
+      "row_idx": 126,
+      "subset": "w4",
+      "module": "W4Od3m0p6t2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 49.96
+    },
+    {
+      "row_idx": 127,
+      "subset": "w4",
+      "module": "W4Od3m4p1t4",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 53.04
+    },
+    {
+      "row_idx": 128,
+      "subset": "w4",
+      "module": "BlockingQueue",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 26.73
+    },
+    {
+      "row_idx": 129,
+      "subset": "w4",
+      "module": "W4C19x2x2x3",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 65.81
+    },
+    {
+      "row_idx": 130,
+      "subset": "w4",
+      "module": "W4Od4m4p0t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 4,
+      "c_self_v2_ms": 57.37
+    },
+    {
+      "row_idx": 131,
+      "subset": "w4",
+      "module": "W4Od8m9p5t3",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 10084.18
+    },
+    {
+      "row_idx": 132,
+      "subset": "w4",
+      "module": "W4Od4m0p1t5",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 10091.34
+    },
+    {
+      "row_idx": 133,
+      "subset": "w4",
+      "module": "W4Od18m5p6t4",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 5056.68
+    },
+    {
+      "row_idx": 134,
+      "subset": "w4",
+      "module": "spec",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 59.9
+    },
+    {
+      "row_idx": 135,
+      "subset": "w4",
+      "module": "W4Od10m9p3t0",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 50.48
+    },
+    {
+      "row_idx": 136,
+      "subset": "w4",
+      "module": "W4Od10m4p0t2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 5065.54
+    },
+    {
+      "row_idx": 137,
+      "subset": "w4",
+      "module": "W4Od15m4p3t0",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 5091.67
+    },
+    {
+      "row_idx": 138,
+      "subset": "w4",
+      "module": "W4Od19m0p4t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 70.44
+    },
+    {
+      "row_idx": 139,
+      "subset": "w4",
+      "module": "W4Od4m0p2t5",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 30.62
+    },
+    {
+      "row_idx": 140,
+      "subset": "w4",
+      "module": "MC03Sim",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 8.26
+    },
+    {
+      "row_idx": 141,
+      "subset": "w4",
+      "module": "W4Od3m2p6t0",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 42.47
+    },
+    {
+      "row_idx": 142,
+      "subset": "w4",
+      "module": "SPSafe",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 250.77
+    },
+    {
+      "row_idx": 143,
+      "subset": "w4",
+      "module": "W4Od1m6p1t0",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 32.25
+    },
+    {
+      "row_idx": 144,
+      "subset": "w4",
+      "module": "W4Od19m4p2t5",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 5080.6
+    },
+    {
+      "row_idx": 145,
+      "subset": "w4",
+      "module": "W4Od18m9p3t5",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 61.06
+    },
+    {
+      "row_idx": 146,
+      "subset": "w4",
+      "module": "W4Od14m4p6t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 69.21
+    },
+    {
+      "row_idx": 147,
+      "subset": "w4",
+      "module": "W4Od0m2p2t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 70.92
+    },
+    {
+      "row_idx": 148,
+      "subset": "w4",
+      "module": "W4Od3m4p1t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 58.87
+    },
+    {
+      "row_idx": 149,
+      "subset": "w4",
+      "module": "MC4",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 68.11
+    },
+    {
+      "row_idx": 150,
+      "subset": "w4",
+      "module": "W4Od14m5p3t0",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 62.65
+    },
+    {
+      "row_idx": 151,
+      "subset": "w4",
+      "module": "W4Od12m6p5t5",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 5069.2
+    },
+    {
+      "row_idx": 152,
+      "subset": "w4",
+      "module": "W4Od8m0p0t4",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 5047.61
+    },
+    {
+      "row_idx": 153,
+      "subset": "w4",
+      "module": "W4Od6m9p4t3",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 5099.34
+    },
+    {
+      "row_idx": 154,
+      "subset": "w4",
+      "module": "W4Od3m3p4t4",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 66.08
+    },
+    {
+      "row_idx": 155,
+      "subset": "w4",
+      "module": "W4Od3m0p1t2",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 69.19
+    },
+    {
+      "row_idx": 156,
+      "subset": "w4",
+      "module": "W4Od0m6p2t0",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 68.86
+    },
+    {
+      "row_idx": 157,
+      "subset": "w4",
+      "module": "W4Od15m5p6t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 62.52
+    },
+    {
+      "row_idx": 158,
+      "subset": "w4",
+      "module": "W4Od10m2p1t2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 45.95
+    },
+    {
+      "row_idx": 159,
+      "subset": "w4",
+      "module": "W4Od16m9p6t5",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 5046.33
+    },
+    {
+      "row_idx": 160,
+      "subset": "w4",
+      "module": "W4Od9m6p4t3",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 55.08
+    },
+    {
+      "row_idx": 161,
+      "subset": "w4",
+      "module": "W4Od2m8p2t2",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 55.13
+    },
+    {
+      "row_idx": 162,
+      "subset": "w4",
+      "module": "W4Od11m3p2t5",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 68.82
+    },
+    {
+      "row_idx": 163,
+      "subset": "w4",
+      "module": "W4Od14m8p0t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 35.87
+    },
+    {
+      "row_idx": 164,
+      "subset": "w4",
+      "module": "W4Od18m5p4t0",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 68.29
+    },
+    {
+      "row_idx": 165,
+      "subset": "w4",
+      "module": "W4Od7m8p6t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 70.13
+    },
+    {
+      "row_idx": 166,
+      "subset": "w4",
+      "module": "W4Od18m4p4t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 25.34
+    },
+    {
+      "row_idx": 167,
+      "subset": "w4",
+      "module": "W4Od2m9p4t1",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 29.81
+    },
+    {
+      "row_idx": 168,
+      "subset": "w4",
+      "module": "W4Od6m8p5t4",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 68.39
+    },
+    {
+      "row_idx": 169,
+      "subset": "w4",
+      "module": "MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 36.61
+    },
+    {
+      "row_idx": 170,
+      "subset": "w4",
+      "module": "W4Od4m2p2t3",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 52.07
+    },
+    {
+      "row_idx": 171,
+      "subset": "w4",
+      "module": "MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 11.89
+    },
+    {
+      "row_idx": 172,
+      "subset": "w4",
+      "module": "W4Od2m2p0t3",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 71.26
+    },
+    {
+      "row_idx": 173,
+      "subset": "w4",
+      "module": "W4C0x8x0x4",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 329.5
+    },
+    {
+      "row_idx": 174,
+      "subset": "w4",
+      "module": "W4Od4m2p0t0",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 58.0
+    },
+    {
+      "row_idx": 175,
+      "subset": "w4",
+      "module": "W4Od3m0p5t5",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 110.87
+    },
+    {
+      "row_idx": 176,
+      "subset": "w4",
+      "module": "W4Od13m2p0t1",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 94.59
+    },
+    {
+      "row_idx": 177,
+      "subset": "w4",
+      "module": "W4Od4m4p1t1",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 35.28
+    },
+    {
+      "row_idx": 178,
+      "subset": "w4",
+      "module": "W4Od6m3p4t3",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 5069.32
+    },
+    {
+      "row_idx": 179,
+      "subset": "w4",
+      "module": "TraceWithLargeSetOfInitialStatesTest",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 8.22
+    },
+    {
+      "row_idx": 180,
+      "subset": "w4",
+      "module": "W4Od18m3p2t1",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 57.88
+    },
+    {
+      "row_idx": 181,
+      "subset": "w4",
+      "module": "W4Od17m0p2t0",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 15056.88
+    },
+    {
+      "row_idx": 182,
+      "subset": "w4",
+      "module": "W4Od5m2p1t4",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 50.25
+    },
+    {
+      "row_idx": 183,
+      "subset": "w4",
+      "module": "W4Od12m0p1t1",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 70.54
+    },
+    {
+      "row_idx": 184,
+      "subset": "w4",
+      "module": "W4Od5m9p2t5",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 5059.28
+    },
+    {
+      "row_idx": 185,
+      "subset": "w4",
+      "module": "W4Od0m2p6t2",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 83.02
+    },
+    {
+      "row_idx": 186,
+      "subset": "w4",
+      "module": "SetAddDel_21",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 928.87
+    },
+    {
+      "row_idx": 187,
+      "subset": "w4",
+      "module": "W4Od12m4p3t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 61.9
+    },
+    {
+      "row_idx": 188,
+      "subset": "w4",
+      "module": "W4Od5m0p3t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 102.91
+    },
+    {
+      "row_idx": 189,
+      "subset": "w4",
+      "module": "W4Od9m6p5t2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 65.91
+    },
+    {
+      "row_idx": 190,
+      "subset": "w4",
+      "module": "2PC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 41.4
+    },
+    {
+      "row_idx": 191,
+      "subset": "w4",
+      "module": "W4Od7m3p0t2",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 66.9
+    },
+    {
+      "row_idx": 192,
+      "subset": "w4",
+      "module": "W4Od7m0p2t0",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 170.39
+    },
+    {
+      "row_idx": 193,
+      "subset": "w4",
+      "module": "W4Od0m1p4t0",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 5081.25
+    },
+    {
+      "row_idx": 194,
+      "subset": "w4",
+      "module": "W4Od11m4p2t5",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 15062.0
+    },
+    {
+      "row_idx": 195,
+      "subset": "w4",
+      "module": "PetersonTLAPS",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 56.47
+    },
+    {
+      "row_idx": 196,
+      "subset": "w4",
+      "module": "W4Od17m5p3t2",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 66.19
+    },
+    {
+      "row_idx": 197,
+      "subset": "w4",
+      "module": "W4Od6m3p2t0",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 5078.29
+    },
+    {
+      "row_idx": 198,
+      "subset": "w4",
+      "module": "W4Od3m3p0t0",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 80.49
+    },
+    {
+      "row_idx": 199,
+      "subset": "w4",
+      "module": "W4Od13m2p6t3",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 41.42
+    },
+    {
+      "row_idx": 200,
+      "subset": "w4",
+      "module": "W4Od0m2p0t0",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 75.57
+    },
+    {
+      "row_idx": 201,
+      "subset": "w4",
+      "module": "W4Od2m0p3t0",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 74.71
+    },
+    {
+      "row_idx": 202,
+      "subset": "w4",
+      "module": "W4Od0m5p6t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 101.37
+    },
+    {
+      "row_idx": 203,
+      "subset": "w4",
+      "module": "W4Od9m4p3t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 5059.07
+    },
+    {
+      "row_idx": 204,
+      "subset": "w4",
+      "module": "W4Od0m5p5t2",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 683.28
+    },
+    {
+      "row_idx": 205,
+      "subset": "w4",
+      "module": "W4Od4m0p1t4",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 68.2
+    },
+    {
+      "row_idx": 206,
+      "subset": "w4",
+      "module": "W4Od2m5p1t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 147.93
+    },
+    {
+      "row_idx": 207,
+      "subset": "w4",
+      "module": "SetAdd_5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 8.66
+    },
+    {
+      "row_idx": 208,
+      "subset": "w4",
+      "module": "W4Od19m4p3t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 56.32
+    },
+    {
+      "row_idx": 209,
+      "subset": "w4",
+      "module": "W4Od8m6p4t3",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 10068.18
+    },
+    {
+      "row_idx": 210,
+      "subset": "w4",
+      "module": "W4Od12m5p0t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 54.92
+    },
+    {
+      "row_idx": 211,
+      "subset": "w4",
+      "module": "W4Od4m2p0t4",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 31.33
+    },
+    {
+      "row_idx": 212,
+      "subset": "w4",
+      "module": "W4Od7m0p6t2",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 100.07
+    },
+    {
+      "row_idx": 213,
+      "subset": "w4",
+      "module": "W4Od2m3p6t5",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 40.51
+    },
+    {
+      "row_idx": 214,
+      "subset": "w4",
+      "module": "Session9sem_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 68.48
+    },
+    {
+      "row_idx": 215,
+      "subset": "w4",
+      "module": "spec",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 5049.72
+    },
+    {
+      "row_idx": 216,
+      "subset": "w4",
+      "module": "W4Od3m2p6t1",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 53.16
+    },
+    {
+      "row_idx": 217,
+      "subset": "w4",
+      "module": "W4Od5m9p0t3",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 34.66
+    },
+    {
+      "row_idx": 218,
+      "subset": "w4",
+      "module": "MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 27.53
+    },
+    {
+      "row_idx": 219,
+      "subset": "w4",
+      "module": "W4Od10m0p5t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 62.1
+    },
+    {
+      "row_idx": 220,
+      "subset": "w4",
+      "module": "W4Od6m4p4t2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 5057.42
+    },
+    {
+      "row_idx": 221,
+      "subset": "w4",
+      "module": "W4Od17m3p5t2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 59.9
+    },
+    {
+      "row_idx": 222,
+      "subset": "w4",
+      "module": "W4Od2m6p3t0",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 5070.24
+    },
+    {
+      "row_idx": 223,
+      "subset": "w4",
+      "module": "W4Od16m0p5t2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 5073.27
+    },
+    {
+      "row_idx": 224,
+      "subset": "w4",
+      "module": "W4Od9m0p1t1",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 77.35
+    },
+    {
+      "row_idx": 225,
+      "subset": "w4",
+      "module": "spec",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 24.65
+    },
+    {
+      "row_idx": 226,
+      "subset": "w4",
+      "module": "W4Od7m4p0t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 64.91
+    },
+    {
+      "row_idx": 227,
+      "subset": "w4",
+      "module": "W4Od4m6p6t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 78.93
+    },
+    {
+      "row_idx": 228,
+      "subset": "w4",
+      "module": "W4Od2m6p6t1",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 34.26
+    },
+    {
+      "row_idx": 229,
+      "subset": "w4",
+      "module": "W4Od10m3p3t4",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 77.59
+    },
+    {
+      "row_idx": 230,
+      "subset": "w4",
+      "module": "CDiningPhilosophers",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 55.16
+    },
+    {
+      "row_idx": 231,
+      "subset": "w4",
+      "module": "W4Od6m0p0t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 70.82
+    },
+    {
+      "row_idx": 232,
+      "subset": "w4",
+      "module": "Session8_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 71.47
+    },
+    {
+      "row_idx": 233,
+      "subset": "w4",
+      "module": "W4Od2m0p0t2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 34.37
+    },
+    {
+      "row_idx": 234,
+      "subset": "w4",
+      "module": "W4Od14m5p2t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 58.18
+    },
+    {
+      "row_idx": 235,
+      "subset": "w4",
+      "module": "W4Od18m9p3t4",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 5069.94
+    },
+    {
+      "row_idx": 236,
+      "subset": "w4",
+      "module": "SetAdd_14",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 61.69
+    },
+    {
+      "row_idx": 237,
+      "subset": "w4",
+      "module": "W4Od8m8p1t4",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 62.33
+    },
+    {
+      "row_idx": 238,
+      "subset": "w4",
+      "module": "W4Od10m7p0t3",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 67.03
+    },
+    {
+      "row_idx": 239,
+      "subset": "w4",
+      "module": "FastMutexWithGoto2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 5546.09
+    },
+    {
+      "row_idx": 240,
+      "subset": "w4",
+      "module": "W4Od2m9p6t2",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 5195.95
+    },
+    {
+      "row_idx": 241,
+      "subset": "w4",
+      "module": "W4Od15m3p4t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 58.32
+    },
+    {
+      "row_idx": 242,
+      "subset": "w4",
+      "module": "W4Od10m0p4t2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 42.23
+    },
+    {
+      "row_idx": 243,
+      "subset": "w4",
+      "module": "W4Od9m0p3t4",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 37.09
+    },
+    {
+      "row_idx": 244,
+      "subset": "w4",
+      "module": "SAMC53",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 18492.64
+    },
+    {
+      "row_idx": 245,
+      "subset": "w4",
+      "module": "W4Od8m5p3t2",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 66.43
+    },
+    {
+      "row_idx": 246,
+      "subset": "w4",
+      "module": "W4Od17m3p3t3",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 62.2
+    },
+    {
+      "row_idx": 247,
+      "subset": "w4",
+      "module": "W4Od14m0p3t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 179.41
+    },
+    {
+      "row_idx": 248,
+      "subset": "w4",
+      "module": "W4Od15m4p5t1",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 10061.89
+    },
+    {
+      "row_idx": 249,
+      "subset": "w4",
+      "module": "W4Od1m8p4t4",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 5062.12
+    },
+    {
+      "row_idx": 250,
+      "subset": "w4",
+      "module": "W4Od4m2p0t2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 55.03
+    },
+    {
+      "row_idx": 251,
+      "subset": "w4",
+      "module": "W4Od4m3p3t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 84.4
+    },
+    {
+      "row_idx": 252,
+      "subset": "w4",
+      "module": "W4Od18m7p4t5",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 46.32
+    },
+    {
+      "row_idx": 253,
+      "subset": "w4",
+      "module": "W4Od4m9p6t4",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 34.84
+    },
+    {
+      "row_idx": 254,
+      "subset": "w4",
+      "module": "W4Od2m8p6t2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 60.26
+    },
+    {
+      "row_idx": 255,
+      "subset": "w4",
+      "module": "W4Od14m8p5t0",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 53.52
+    },
+    {
+      "row_idx": 256,
+      "subset": "w4",
+      "module": "W4C17x8x3x0",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 58.97
+    },
+    {
+      "row_idx": 257,
+      "subset": "w4",
+      "module": "W4Od7m5p1t3",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 72.04
+    },
+    {
+      "row_idx": 258,
+      "subset": "w4",
+      "module": "W4Od12m2p2t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 5086.53
+    },
+    {
+      "row_idx": 259,
+      "subset": "w4",
+      "module": "test216",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 8.25
+    },
+    {
+      "row_idx": 260,
+      "subset": "w4",
+      "module": "InlineMC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_dead_disjuncts_2_of_4"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 36.27
+    },
+    {
+      "row_idx": 261,
+      "subset": "w4",
+      "module": "W4Od15m3p4t2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 69.78
+    },
+    {
+      "row_idx": 262,
+      "subset": "w4",
+      "module": "Session11a_MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 19.54
+    },
+    {
+      "row_idx": 263,
+      "subset": "w4",
+      "module": "W4Od13m3p2t5",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 5068.76
+    },
+    {
+      "row_idx": 264,
+      "subset": "w4",
+      "module": "AntflyLsmLifecycle",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 37.36
+    },
+    {
+      "row_idx": 265,
+      "subset": "w4",
+      "module": "W4Od7m9p1t4",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 5043.72
+    },
+    {
+      "row_idx": 266,
+      "subset": "w4",
+      "module": "W4Od9m2p2t2",
+      "upstream_mutation_evidence": "safety_catch",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 63.88
+    },
+    {
+      "row_idx": 267,
+      "subset": "w4",
+      "module": "W4Od6m5p4t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 45.06
+    },
+    {
+      "row_idx": 268,
+      "subset": "w4",
+      "module": "DistributedTrace",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 30.87
+    },
+    {
+      "row_idx": 269,
+      "subset": "w4",
+      "module": "W4Od19m3p4t0",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 5068.5
+    },
+    {
+      "row_idx": 270,
+      "subset": "w4",
+      "module": "W4Od5m9p4t0",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 60.79
+    },
+    {
+      "row_idx": 271,
+      "subset": "w4",
+      "module": "W4Od9m6p6t2",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 5076.65
+    },
+    {
+      "row_idx": 272,
+      "subset": "w4",
+      "module": "W4Od6m5p6t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 257.63
+    },
+    {
+      "row_idx": 273,
+      "subset": "w4",
+      "module": "W4Od6m0p0t1",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 31.35
+    },
+    {
+      "row_idx": 274,
+      "subset": "w4",
+      "module": "W4Od2m7p4t0",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 5088.99
+    },
+    {
+      "row_idx": 275,
+      "subset": "w4",
+      "module": "W4Od3m2p5t4",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 83.66
+    },
+    {
+      "row_idx": 276,
+      "subset": "w4",
+      "module": "W4Od11m9p5t3",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 10096.5
+    },
+    {
+      "row_idx": 277,
+      "subset": "w4",
+      "module": "W4Od13m6p0t3",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 71.9
+    },
+    {
+      "row_idx": 278,
+      "subset": "w4",
+      "module": "W4Od5m0p0t4",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 5070.03
+    },
+    {
+      "row_idx": 279,
+      "subset": "w4",
+      "module": "W4Od2m3p5t3",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 5054.5
+    },
+    {
+      "row_idx": 280,
+      "subset": "w4",
+      "module": "W4Od19m1p3t0",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 63.33
+    },
+    {
+      "row_idx": 281,
+      "subset": "w4",
+      "module": "W4Od9m4p1t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 5156.63
+    },
+    {
+      "row_idx": 282,
+      "subset": "w4",
+      "module": "W4Od1m3p5t0",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 67.87
+    },
+    {
+      "row_idx": 283,
+      "subset": "w4",
+      "module": "W4Od12m9p2t5",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 15043.17
+    },
+    {
+      "row_idx": 284,
+      "subset": "w4",
+      "module": "W4Od8m9p3t5",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 5056.82
+    },
+    {
+      "row_idx": 285,
+      "subset": "w4",
+      "module": "W4Od3m8p4t1",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 48.95
+    },
+    {
+      "row_idx": 286,
+      "subset": "w4",
+      "module": "W4Od2m7p0t1",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 57.6
+    },
+    {
+      "row_idx": 287,
+      "subset": "w4",
+      "module": "MC",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 8.77
+    },
+    {
+      "row_idx": 288,
+      "subset": "w4",
+      "module": "W4Od1m5p5t0",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 67.23
+    },
+    {
+      "row_idx": 289,
+      "subset": "w4",
+      "module": "W4Od1m7p4t3",
+      "upstream_mutation_evidence": "no_site",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_self_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 24.89
+    },
+    {
+      "row_idx": 290,
+      "subset": "w4",
+      "module": "W4Od14m6p5t3",
+      "upstream_mutation_evidence": "no_kill",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_self_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 10096.52
+    }
+  ]
+}

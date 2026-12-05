@@ -1,0 +1,38 @@
+{
+  "spec_id": 9113,
+  "module": "SagaCompensate2",
+  "protocol_family": "saga_compensation_workflow",
+  "timestamp_utc": "2026-12-05T12:15:37.667833+00:00",
+  "provider": "google",
+  "slot": "google_carbon_low",
+  "k_idx": 2,
+  "requested_model": "gemini-4-carbon-low",
+  "returned_model": "gemini-4-carbon-low",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 16.09,
+  "usage": {
+    "input_tokens": 26392,
+    "output_tokens": 405,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 26797
+  },
+  "prompt_sha256": "658fc42ef454c54aac296b96d7a5625ec1ab54150bada0b9ffcab2c62dc375ee",
+  "stdout_sha256": "9f8b117067192014161a49a04e07c17610ff849771486093bb26f73b6819ec8b",
+  "raw_text_sha256": "24acb8cbd1c9f87b077f86c6d2b4ce7b6507b2ba274dede0bea697ba04a8e8d1",
+  "raw_text": "---- MODULE SagaCompensate2 ----\nVARIABLES step1, step2, saga\n\nvars == <<step1, step2, saga>>\n\nTypeOK ==\n    /\\ step1 \\in {\"init\", \"done\", \"compensated\"}\n    /\\ step2 \\in {\"init\", \"done\", \"failed\"}\n    /\\ saga \\in {\"running\", \"committed\", \"aborted\"}\n\nInit ==\n    /\\ step1 = \"init\"\n    /\\ step2 = \"init\"\n    /\\ saga = \"running\"\n\nExecStep1 ==\n    /\\ step1 = \"init\"\n    /\\ saga = \"running\"\n    /\\ step1' = \"done\"\n    /\\ UNCHANGED <<step2, saga>>\n\nExecStep2OK ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"init\"\n    /\\ step2' = \"done\"\n    /\\ saga' = \"committed\"\n    /\\ UNCHANGED step1\n\nExecStep2Fail ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"init\"\n    /\\ step2' = \"failed\"\n    /\\ UNCHANGED <<step1, saga>>\n\nCompensateStep1 ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"failed\"\n    /\\ step1' = \"compensated\"\n    /\\ saga' = \"aborted\"\n    /\\ UNCHANGED step2\n\nNext ==\n    \\/ ExecStep1\n    \\/ ExecStep2OK\n    \\/ ExecStep2Fail\n    \\/ CompensateStep1\n    \\/ UNCHANGED vars\n\nSpec == Init /\\ [][Next]_vars\n\nSagaConsistency ==\n    /\\ (saga = \"committed\" => (step1 = \"done\" /\\ step2 = \"done\"))\n    /\\ (saga = \"aborted\" => (step1 = \"compensated\" /\\ step2 = \"failed\"))\n\n====\n",
+  "extracted_tla": "---- MODULE SagaCompensate2 ----\nVARIABLES step1, step2, saga\n\nvars == <<step1, step2, saga>>\n\nTypeOK ==\n    /\\ step1 \\in {\"init\", \"done\", \"compensated\"}\n    /\\ step2 \\in {\"init\", \"done\", \"failed\"}\n    /\\ saga \\in {\"running\", \"committed\", \"aborted\"}\n\nInit ==\n    /\\ step1 = \"init\"\n    /\\ step2 = \"init\"\n    /\\ saga = \"running\"\n\nExecStep1 ==\n    /\\ step1 = \"init\"\n    /\\ saga = \"running\"\n    /\\ step1' = \"done\"\n    /\\ UNCHANGED <<step2, saga>>\n\nExecStep2OK ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"init\"\n    /\\ step2' = \"done\"\n    /\\ saga' = \"committed\"\n    /\\ UNCHANGED step1\n\nExecStep2Fail ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"init\"\n    /\\ step2' = \"failed\"\n    /\\ UNCHANGED <<step1, saga>>\n\nCompensateStep1 ==\n    /\\ step1 = \"done\"\n    /\\ step2 = \"failed\"\n    /\\ step1' = \"compensated\"\n    /\\ saga' = \"aborted\"\n    /\\ UNCHANGED step2\n\nNext ==\n    \\/ ExecStep1\n    \\/ ExecStep2OK\n    \\/ ExecStep2Fail\n    \\/ CompensateStep1\n    \\/ UNCHANGED vars\n\nSpec == Init /\\ [][Next]_vars\n\nSagaConsistency ==\n    /\\ (saga = \"committed\" => (step1 = \"done\" /\\ step2 = \"done\"))\n    /\\ (saga = \"aborted\" => (step1 = \"compensated\" /\\ step2 = \"failed\"))\n\n====\n"
+}

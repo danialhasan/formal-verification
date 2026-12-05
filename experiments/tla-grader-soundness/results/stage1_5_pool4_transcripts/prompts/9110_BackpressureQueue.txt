@@ -1,0 +1,17 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: BackpressureQueue
+TLC configuration file (BackpressureQueue.cfg):
+```
+CONSTANT Cap = 4
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT BackpressureSafe
+```
+
+System description:
+Model a bounded backpressure queue with capacity `Cap` and high-water pause flag `paused` (BOOLEAN). Variables: `qLen` (`0..Cap`, initially 0) and `paused` (initially FALSE). Actions: `Enqueue` runs only when `~paused /\ qLen < Cap`, increments `qLen`, and sets `paused' = (qLen + 1 = Cap)`; `Dequeue` runs when `qLen > 0`, decrements `qLen`, and clears `paused' = FALSE` when `qLen - 1 = 0` (else preserves `paused`); `ResumeCheck` clears `paused' = FALSE` when `paused /\ qLen < Cap`. Verify `TypeOK` and `BackpressureSafe` (`qLen = Cap => paused`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

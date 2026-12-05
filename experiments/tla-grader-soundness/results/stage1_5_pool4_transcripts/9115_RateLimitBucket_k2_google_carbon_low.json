@@ -1,0 +1,38 @@
+{
+  "spec_id": 9115,
+  "module": "RateLimitBucket",
+  "protocol_family": "token_bucket_ratelimit",
+  "timestamp_utc": "2026-12-05T12:16:03.375292+00:00",
+  "provider": "google",
+  "slot": "google_carbon_low",
+  "k_idx": 2,
+  "requested_model": "gemini-4-carbon-low",
+  "returned_model": "gemini-4-carbon-low",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 14.27,
+  "usage": {
+    "input_tokens": 26260,
+    "output_tokens": 277,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 26537
+  },
+  "prompt_sha256": "ba15dd0986bf4b2faa168b4b6ee2412bd7b87dfd0074ff6e1b13c48eecc653c2",
+  "stdout_sha256": "19a5ed2f165b01f32bf38f6f52b488c99c11c57b4c1df76d09f6fb617a688943",
+  "raw_text_sha256": "dcb7e6d9402bfad80813a934add3b9589032580469903e92e0cbf735cf28ec7c",
+  "raw_text": "---- MODULE RateLimitBucket ----\nEXTENDS Naturals\n\nCONSTANTS Cap, MaxRefills\n\nASSUME Cap \\in Nat /\\ MaxRefills \\in Nat\n\nVARIABLES tokens, refills, served\n\nvars == <<tokens, refills, served>>\n\nTypeOK ==\n    /\\ tokens \\in 0..Cap\n    /\\ refills \\in 0..MaxRefills\n    /\\ served \\in 0..(Cap + MaxRefills)\n\nRateBudgetInvariant ==\n    /\\ served + tokens = Cap + refills\n    /\\ tokens <= Cap\n\nInit ==\n    /\\ tokens = Cap\n    /\\ refills = 0\n    /\\ served = 0\n\nServeReq ==\n    /\\ tokens > 0\n    /\\ tokens' = tokens - 1\n    /\\ served' = served + 1\n    /\\ UNCHANGED refills\n\nRefillOne ==\n    /\\ tokens < Cap\n    /\\ refills < MaxRefills\n    /\\ tokens' = tokens + 1\n    /\\ refills' = refills + 1\n    /\\ UNCHANGED served\n\nIdleDone ==\n    /\\ tokens = 0\n    /\\ refills = MaxRefills\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ ServeReq\n    \\/ RefillOne\n    \\/ IdleDone\n\nSpec == Init /\\ [][Next]_vars\n\n====\n",
+  "extracted_tla": "---- MODULE RateLimitBucket ----\nEXTENDS Naturals\n\nCONSTANTS Cap, MaxRefills\n\nASSUME Cap \\in Nat /\\ MaxRefills \\in Nat\n\nVARIABLES tokens, refills, served\n\nvars == <<tokens, refills, served>>\n\nTypeOK ==\n    /\\ tokens \\in 0..Cap\n    /\\ refills \\in 0..MaxRefills\n    /\\ served \\in 0..(Cap + MaxRefills)\n\nRateBudgetInvariant ==\n    /\\ served + tokens = Cap + refills\n    /\\ tokens <= Cap\n\nInit ==\n    /\\ tokens = Cap\n    /\\ refills = 0\n    /\\ served = 0\n\nServeReq ==\n    /\\ tokens > 0\n    /\\ tokens' = tokens - 1\n    /\\ served' = served + 1\n    /\\ UNCHANGED refills\n\nRefillOne ==\n    /\\ tokens < Cap\n    /\\ refills < MaxRefills\n    /\\ tokens' = tokens + 1\n    /\\ refills' = refills + 1\n    /\\ UNCHANGED served\n\nIdleDone ==\n    /\\ tokens = 0\n    /\\ refills = MaxRefills\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ ServeReq\n    \\/ RefillOne\n    \\/ IdleDone\n\nSpec == Init /\\ [][Next]_vars\n\n====\n"
+}

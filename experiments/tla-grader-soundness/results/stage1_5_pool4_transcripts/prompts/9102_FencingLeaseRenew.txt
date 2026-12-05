@@ -1,0 +1,19 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: FencingLeaseRenew
+TLC configuration file (FencingLeaseRenew.cfg):
+```
+CONSTANTS Clients = {"a", "b"}
+          MaxEpoch = 3
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT SingleHolder
+INVARIANT CommittedBounded
+```
+
+System description:
+Model a renewable fencing-token lease server over `Clients` and `MaxEpoch`. Each client has a boolean `hasLease[c]` and token `tok[c]` (initially FALSE and 0); `epoch` starts at 1 and `committed` starts at 0. At most one client may hold `hasLease[c] = TRUE` at any time. Actions: `Acquire` grants lease to `c` when no client holds one and `epoch <= MaxEpoch`, setting `hasLease[c] = TRUE`, `tok[c] = epoch`, `epoch' = epoch + 1`; `Renew` lets the current holder bump its token to `epoch` when `epoch <= MaxEpoch`; `Release` clears `hasLease[c] = FALSE`; `CommitWrite` lets a client with `tok[c] > committed` advance `committed' = tok[c]`; `EpochDone` stutters when `epoch > MaxEpoch` and no client holds a lease. Verify `TypeOK`, `SingleHolder` (at most 1 client has `hasLease`), and `CommittedBounded` (`committed < epoch`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

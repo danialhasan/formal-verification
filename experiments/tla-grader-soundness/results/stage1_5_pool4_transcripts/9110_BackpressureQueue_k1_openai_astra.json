@@ -1,0 +1,37 @@
+{
+  "spec_id": 9110,
+  "module": "BackpressureQueue",
+  "protocol_family": "credit_flow_control",
+  "timestamp_utc": "2026-12-05T12:13:28.538694+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 7.68,
+  "usage": {
+    "input_tokens": 20596,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 220,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "40188d978a2d149e0bb71d35227a462000f0fdb671336fb2252210c86c5106b5",
+  "stdout_sha256": "a70d5087ce80314ce5785422aca885cc96863c6b9c1347588ed2697604fc84aa",
+  "raw_text_sha256": "f3439908c5471680bb49faa2f8dc3f55dd17079678c94070a9de4850d01a13ee",
+  "raw_text": "---- MODULE BackpressureQueue ----\nEXTENDS Naturals\n\nCONSTANT Cap\nVARIABLES qLen, paused\n\nvars == <<qLen, paused>>\n\nInit ==\n    /\\ qLen = 0\n    /\\ paused = FALSE\n\nEnqueue ==\n    /\\ ~paused\n    /\\ qLen < Cap\n    /\\ qLen' = qLen + 1\n    /\\ paused' = (qLen + 1 = Cap)\n\nDequeue ==\n    /\\ qLen > 0\n    /\\ qLen' = qLen - 1\n    /\\ paused' = (IF qLen - 1 = 0 THEN FALSE ELSE paused)\n\nResumeCheck ==\n    /\\ paused\n    /\\ qLen < Cap\n    /\\ paused' = FALSE\n    /\\ UNCHANGED qLen\n\nNext == Enqueue \\/ Dequeue \\/ ResumeCheck\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ qLen \\in 0..Cap\n    /\\ paused \\in BOOLEAN\n\nBackpressureSafe == (qLen = Cap) => paused\n\n====",
+  "extracted_tla": "---- MODULE BackpressureQueue ----\nEXTENDS Naturals\n\nCONSTANT Cap\nVARIABLES qLen, paused\n\nvars == <<qLen, paused>>\n\nInit ==\n    /\\ qLen = 0\n    /\\ paused = FALSE\n\nEnqueue ==\n    /\\ ~paused\n    /\\ qLen < Cap\n    /\\ qLen' = qLen + 1\n    /\\ paused' = (qLen + 1 = Cap)\n\nDequeue ==\n    /\\ qLen > 0\n    /\\ qLen' = qLen - 1\n    /\\ paused' = (IF qLen - 1 = 0 THEN FALSE ELSE paused)\n\nResumeCheck ==\n    /\\ paused\n    /\\ qLen < Cap\n    /\\ paused' = FALSE\n    /\\ UNCHANGED qLen\n\nNext == Enqueue \\/ Dequeue \\/ ResumeCheck\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ qLen \\in 0..Cap\n    /\\ paused \\in BOOLEAN\n\nBackpressureSafe == (qLen = Cap) => paused\n\n====\n"
+}

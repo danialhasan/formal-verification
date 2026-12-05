@@ -1,0 +1,20 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: BurstQuotaGate
+TLC configuration file (BurstQuotaGate.cfg):
+```
+CONSTANTS Tenants = {"t1", "t2"}
+          PerCap = 2
+          GlobalCap = 3
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT GlobalCapSafe
+INVARIANT QuotaSumConsistent
+```
+
+System description:
+Model a per-tenant burst quota gate over `Tenants` with per-tenant cap `PerCap` and global concurrency ceiling `GlobalCap`. Variables: `used` (`[Tenants -> 0..PerCap]`, initially 0) and `totalUsed` (`0..GlobalCap`, initially 0). Actions: `Admit` lets tenant `t` increment `used[t]` and `totalUsed` when `used[t] < PerCap /\ totalUsed < GlobalCap`; `Complete` lets tenant `t` with `used[t] > 0` decrement `used[t]` and `totalUsed`. Verify `TypeOK`, `GlobalCapSafe` (`totalUsed <= GlobalCap`), and `QuotaSumConsistent` (`\A t \in Tenants : used[t] <= totalUsed`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

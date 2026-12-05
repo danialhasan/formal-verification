@@ -1,0 +1,20 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: QuorumVote2of3
+TLC configuration file (QuorumVote2of3.cfg):
+```
+CONSTANTS Voters = {"v1", "v2", "v3"}
+          Vals = {"x", "y"}
+          Quorum = 2
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT QuorumAgreement
+INVARIANT DecidedHasQuorum
+```
+
+System description:
+Model a single-round quorum voting protocol over voters `Voters` and candidate values `Vals` requiring at least `Quorum` distinct votes to decide a value. Variables: `voted` maps each voter to `"none"` or a value in `Vals`; `decided` is a subset of `Vals` (initially `{}`). Actions: `CastVote` lets a voter with `voted[v] = "none"` vote for some `val \in Vals`; `Decide` adds `val` to `decided` when `Cardinality({v \in Voters : voted[v] = val}) >= Quorum`; stuttering is permitted via `UNCHANGED vars` once decided. Verify `TypeOK`, `QuorumAgreement` (`Cardinality(decided) <= 1`), and `DecidedHasQuorum`.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

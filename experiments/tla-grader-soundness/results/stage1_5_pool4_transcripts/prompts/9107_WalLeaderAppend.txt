@@ -1,0 +1,20 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: WalLeaderAppend
+TLC configuration file (WalLeaderAppend.cfg):
+```
+CONSTANTS Followers = {"f1", "f2"}
+          MaxLog = 3
+          Quorum = 1
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT FollowerBoundedByLeader
+INVARIANT CommitReplicated
+```
+
+System description:
+Model a single-leader write-ahead log (WAL) replicating integer indices up to `MaxLog` across followers `Followers`. Variables: `leaderLen` (0..MaxLog), `followerLen` (`[Followers -> 0..MaxLog]`), `commitIdx` (0..MaxLog), all initially 0. Actions: `LeaderAppend` increments `leaderLen` when `leaderLen < MaxLog`; `ReplicateStep` increments `followerLen[f]` when `followerLen[f] < leaderLen`; `AdvanceCommit` increments `commitIdx` when `commitIdx < leaderLen` and at least `Quorum` followers have `followerLen[f] >= commitIdx + 1`; `DoneStutter` stutters when `commitIdx = MaxLog`. Verify `TypeOK`, `FollowerBoundedByLeader`, and `CommitReplicated`.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

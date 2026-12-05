@@ -1,0 +1,38 @@
+{
+  "spec_id": 9101,
+  "module": "FencingLeaseV1",
+  "protocol_family": "fencing_token_leases",
+  "timestamp_utc": "2026-12-05T12:12:43.638261+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 3,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 43.52,
+  "usage": {
+    "input_tokens": 26652,
+    "output_tokens": 3908,
+    "thinking_tokens": 3518,
+    "cache_read_tokens": 0,
+    "total_tokens": 30560
+  },
+  "prompt_sha256": "cae0e1ad0a481b898f89ec3192730d1c4e11390478e3fdca03397230a6fd6fd7",
+  "stdout_sha256": "36a1d48d7e8a70cd6c84023a56c173bfdc5bf29f28033f49cdcc95c2846e7fc7",
+  "raw_text_sha256": "9c1d2c2175599e962029b49d86ecc806f843cc2fa57bb5ef2eb8def070cdf29c",
+  "raw_text": "---- MODULE FencingLeaseV1 ----\nEXTENDS Naturals\n\nCONSTANTS Clients, MaxEpoch\n\nVARIABLES nextTok, active, holderTok, storageEpoch\n\nvars == <<nextTok, active, holderTok, storageEpoch>>\n\nTypeOK ==\n    /\\ nextTok \\in 1..(MaxEpoch + 1)\n    /\\ active \\in Clients \\cup {\"none\"}\n    /\\ holderTok \\in [Clients -> 0..MaxEpoch]\n    /\\ storageEpoch \\in 0..MaxEpoch\n\nInit ==\n    /\\ nextTok = 1\n    /\\ active = \"none\"\n    /\\ holderTok = [c \\in Clients |-> 0]\n    /\\ storageEpoch = 0\n\nGrantLease(c) ==\n    /\\ nextTok <= MaxEpoch\n    /\\ active' = c\n    /\\ holderTok' = [holderTok EXCEPT ![c] = nextTok]\n    /\\ nextTok' = nextTok + 1\n    /\\ UNCHANGED storageEpoch\n\nExpireLease ==\n    /\\ active # \"none\"\n    /\\ active' = \"none\"\n    /\\ UNCHANGED <<nextTok, holderTok, storageEpoch>>\n\nStorageWrite(c) ==\n    /\\ holderTok[c] > 0\n    /\\ holderTok[c] >= storageEpoch\n    /\\ storageEpoch' = holderTok[c]\n    /\\ UNCHANGED <<nextTok, active, holderTok>>\n\nNext ==\n    \\/ \\E c \\in Clients : GrantLease(c)\n    \\/ ExpireLease\n    \\/ \\E c \\in Clients : StorageWrite(c)\n\nSpec == Init /\\ [][Next]_vars\n\nEpochMonotonicity ==\n    /\\ storageEpoch < nextTok\n    /\\ active # \"none\" => holderTok[active] >= storageEpoch\n\nEpochSafety == EpochMonotonicity\n\n====\n",
+  "extracted_tla": "---- MODULE FencingLeaseV1 ----\nEXTENDS Naturals\n\nCONSTANTS Clients, MaxEpoch\n\nVARIABLES nextTok, active, holderTok, storageEpoch\n\nvars == <<nextTok, active, holderTok, storageEpoch>>\n\nTypeOK ==\n    /\\ nextTok \\in 1..(MaxEpoch + 1)\n    /\\ active \\in Clients \\cup {\"none\"}\n    /\\ holderTok \\in [Clients -> 0..MaxEpoch]\n    /\\ storageEpoch \\in 0..MaxEpoch\n\nInit ==\n    /\\ nextTok = 1\n    /\\ active = \"none\"\n    /\\ holderTok = [c \\in Clients |-> 0]\n    /\\ storageEpoch = 0\n\nGrantLease(c) ==\n    /\\ nextTok <= MaxEpoch\n    /\\ active' = c\n    /\\ holderTok' = [holderTok EXCEPT ![c] = nextTok]\n    /\\ nextTok' = nextTok + 1\n    /\\ UNCHANGED storageEpoch\n\nExpireLease ==\n    /\\ active # \"none\"\n    /\\ active' = \"none\"\n    /\\ UNCHANGED <<nextTok, holderTok, storageEpoch>>\n\nStorageWrite(c) ==\n    /\\ holderTok[c] > 0\n    /\\ holderTok[c] >= storageEpoch\n    /\\ storageEpoch' = holderTok[c]\n    /\\ UNCHANGED <<nextTok, active, holderTok>>\n\nNext ==\n    \\/ \\E c \\in Clients : GrantLease(c)\n    \\/ ExpireLease\n    \\/ \\E c \\in Clients : StorageWrite(c)\n\nSpec == Init /\\ [][Next]_vars\n\nEpochMonotonicity ==\n    /\\ storageEpoch < nextTok\n    /\\ active # \"none\" => holderTok[active] >= storageEpoch\n\nEpochSafety == EpochMonotonicity\n\n====\n"
+}

@@ -1,0 +1,37 @@
+{
+  "spec_id": 9101,
+  "module": "FencingLeaseV1",
+  "protocol_family": "fencing_token_leases",
+  "timestamp_utc": "2026-12-05T12:12:43.644304+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 13.59,
+  "usage": {
+    "input_tokens": 20666,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 386,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "cae0e1ad0a481b898f89ec3192730d1c4e11390478e3fdca03397230a6fd6fd7",
+  "stdout_sha256": "74690a6abc2e57470e058dedef56fb5f0f6b799dc4f4e8f999631c3209282820",
+  "raw_text_sha256": "dbf2bee1a5de9e3b810d73baf11a2b5e4745f0129687927c6b82c0a8fcb27eee",
+  "raw_text": "---- MODULE FencingLeaseV1 ----\nEXTENDS Naturals\n\nCONSTANTS Clients, MaxEpoch\n\nASSUME /\\ \"none\" \\notin Clients\n       /\\ MaxEpoch \\in Nat\n\nVARIABLES nextTok, active, holderTok, storageEpoch\n\nvars == <<nextTok, active, holderTok, storageEpoch>>\n\nInit ==\n    /\\ nextTok = 1\n    /\\ active = \"none\"\n    /\\ holderTok = [c \\in Clients |-> 0]\n    /\\ storageEpoch = 0\n\nGrantLease ==\n    \\E c \\in Clients :\n        /\\ nextTok <= MaxEpoch\n        /\\ active' = c\n        /\\ holderTok' = [holderTok EXCEPT ![c] = nextTok]\n        /\\ nextTok' = nextTok + 1\n        /\\ UNCHANGED storageEpoch\n\nExpireLease ==\n    /\\ active # \"none\"\n    /\\ active' = \"none\"\n    /\\ UNCHANGED <<nextTok, holderTok, storageEpoch>>\n\nStorageWrite ==\n    \\E c \\in Clients :\n        /\\ holderTok[c] > 0\n        /\\ holderTok[c] >= storageEpoch\n        /\\ storageEpoch' = holderTok[c]\n        /\\ UNCHANGED <<nextTok, active, holderTok>>\n\nNext == GrantLease \\/ ExpireLease \\/ StorageWrite\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ nextTok \\in 1..(MaxEpoch + 1)\n    /\\ active \\in (Clients \\cup {\"none\"})\n    /\\ holderTok \\in [Clients -> 0..MaxEpoch]\n    /\\ storageEpoch \\in 0..MaxEpoch\n\nEpochMonotonicity ==\n    /\\ storageEpoch < nextTok\n    /\\ (active \\in Clients => holderTok[active] >= storageEpoch)\n\nEpochSafety == EpochMonotonicity\n\n====",
+  "extracted_tla": "---- MODULE FencingLeaseV1 ----\nEXTENDS Naturals\n\nCONSTANTS Clients, MaxEpoch\n\nASSUME /\\ \"none\" \\notin Clients\n       /\\ MaxEpoch \\in Nat\n\nVARIABLES nextTok, active, holderTok, storageEpoch\n\nvars == <<nextTok, active, holderTok, storageEpoch>>\n\nInit ==\n    /\\ nextTok = 1\n    /\\ active = \"none\"\n    /\\ holderTok = [c \\in Clients |-> 0]\n    /\\ storageEpoch = 0\n\nGrantLease ==\n    \\E c \\in Clients :\n        /\\ nextTok <= MaxEpoch\n        /\\ active' = c\n        /\\ holderTok' = [holderTok EXCEPT ![c] = nextTok]\n        /\\ nextTok' = nextTok + 1\n        /\\ UNCHANGED storageEpoch\n\nExpireLease ==\n    /\\ active # \"none\"\n    /\\ active' = \"none\"\n    /\\ UNCHANGED <<nextTok, holderTok, storageEpoch>>\n\nStorageWrite ==\n    \\E c \\in Clients :\n        /\\ holderTok[c] > 0\n        /\\ holderTok[c] >= storageEpoch\n        /\\ storageEpoch' = holderTok[c]\n        /\\ UNCHANGED <<nextTok, active, holderTok>>\n\nNext == GrantLease \\/ ExpireLease \\/ StorageWrite\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ nextTok \\in 1..(MaxEpoch + 1)\n    /\\ active \\in (Clients \\cup {\"none\"})\n    /\\ holderTok \\in [Clients -> 0..MaxEpoch]\n    /\\ storageEpoch \\in 0..MaxEpoch\n\nEpochMonotonicity ==\n    /\\ storageEpoch < nextTok\n    /\\ (active \\in Clients => holderTok[active] >= storageEpoch)\n\nEpochSafety == EpochMonotonicity\n\n====\n"
+}

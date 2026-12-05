@@ -1,0 +1,18 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: CausalDelivery3
+TLC configuration file (CausalDelivery3.cfg):
+```
+CONSTANTS Nodes = {"n1", "n2"}
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT DeliveredSubsetSent
+INVARIANT CausalClosed
+```
+
+System description:
+Model causal broadcast delivery over a chain of 3 events `{1, 2, 3}` (where event `i > 1` causally depends on `i - 1`) across nodes `Nodes`. Variable `sent` is the subset of `1..3` broadcast so far (initially `{}`), and `delivered[n]` is the subset of `1..3` delivered at node `n` (initially `{}`). Actions: `Publish` adds `e \in 1..3` to `sent` only if `e \notin sent` and `(e = 1 \/ (e - 1) \in sent)`; `Deliver` adds `e \in sent` to `delivered[n]` only if `e \notin delivered[n]` and `(e = 1 \/ (e - 1) \in delivered[n])`; `Idle` stutters when all nodes delivered `1..3`. Verify `TypeOK`, `DeliveredSubsetSent`, and `CausalClosed` (for all `n` and `e \in delivered[n]`, `e > 1 => (e - 1) \in delivered[n]`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

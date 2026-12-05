@@ -1,0 +1,18 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: SagaBatchOrders
+TLC configuration file (SagaBatchOrders.cfg):
+```
+CONSTANTS Orders = {"o1", "o2"}
+          Stock = 2
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT InventoryConservation
+```
+
+System description:
+Model parallel order sagas over `Orders` with per-order `status[o]` in `{"new", "reserved", "paid", "shipped", "refunded"}` and `inventory` (starts at `Stock`). Actions: `Reserve` transitions `"new" -> "reserved"` while `inventory > 0` (`inventory' = inventory - 1`); `Pay` transitions `"reserved" -> "paid"`; `Ship` transitions `"paid" -> "shipped"`; `CancelRefund` transitions `"reserved"` or `"paid"` to `"refunded"` and restores `inventory' = inventory + 1`; `TerminalStutter` stutters when all orders are `"shipped"` or `"refunded"`. Verify `TypeOK` and `InventoryConservation` (`inventory + Cardinality({o \in Orders : status[o] \in {"reserved", "paid", "shipped"}}) = Stock`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

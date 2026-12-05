@@ -1,0 +1,37 @@
+{
+  "spec_id": 9103,
+  "module": "QuorumVote2of3",
+  "protocol_family": "quorum_epoch_vote",
+  "timestamp_utc": "2026-12-05T12:12:49.736089+00:00",
+  "provider": "openai",
+  "slot": "openai_sol",
+  "k_idx": 0,
+  "requested_model": "gpt-6.2-sol",
+  "returned_model": "gpt-6.2-sol",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 3.97,
+  "usage": {
+    "input_tokens": 24540,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 296,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "51ce6d3e2e130ccf6622169fe4d9901bd45f60b299d875d617da56ce417d7fad",
+  "stdout_sha256": "1a9fdf7b3609640941accd12f3de1f1b7ca82aebcb73688cf6567882c53fa714",
+  "raw_text_sha256": "b488686ca0c66f282da1e36a83f8114d0435e10b21ca9202fc5a49f088beb10a",
+  "raw_text": "---- MODULE QuorumVote2of3 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Voters, Vals, Quorum\nVARIABLES voted, decided\n\nvars == <<voted, decided>>\n\nInit ==\n    /\\ voted = [v \\in Voters |-> \"none\"]\n    /\\ decided = {}\n\nHasQuorum(val) ==\n    Cardinality({v \\in Voters : voted[v] = val}) >= Quorum\n\nCastVote(v, val) ==\n    /\\ voted[v] = \"none\"\n    /\\ voted' = [voted EXCEPT ![v] = val]\n    /\\ UNCHANGED decided\n\nDecide(val) ==\n    /\\ val \\notin decided\n    /\\ HasQuorum(val)\n    /\\ decided' = decided \\cup {val}\n    /\\ UNCHANGED voted\n\nNext ==\n    \\/ \\E v \\in Voters, val \\in Vals : CastVote(v, val)\n    \\/ \\E val \\in Vals : Decide(val)\n    \\/ /\\ decided # {}\n       /\\ UNCHANGED vars\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ voted \\in [Voters -> (Vals \\cup {\"none\"})]\n    /\\ decided \\subseteq Vals\n\nQuorumAgreement == Cardinality(decided) <= 1\n\nDecidedHasQuorum == \\A val \\in decided : HasQuorum(val)\n\n====",
+  "extracted_tla": "---- MODULE QuorumVote2of3 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Voters, Vals, Quorum\nVARIABLES voted, decided\n\nvars == <<voted, decided>>\n\nInit ==\n    /\\ voted = [v \\in Voters |-> \"none\"]\n    /\\ decided = {}\n\nHasQuorum(val) ==\n    Cardinality({v \\in Voters : voted[v] = val}) >= Quorum\n\nCastVote(v, val) ==\n    /\\ voted[v] = \"none\"\n    /\\ voted' = [voted EXCEPT ![v] = val]\n    /\\ UNCHANGED decided\n\nDecide(val) ==\n    /\\ val \\notin decided\n    /\\ HasQuorum(val)\n    /\\ decided' = decided \\cup {val}\n    /\\ UNCHANGED voted\n\nNext ==\n    \\/ \\E v \\in Voters, val \\in Vals : CastVote(v, val)\n    \\/ \\E val \\in Vals : Decide(val)\n    \\/ /\\ decided # {}\n       /\\ UNCHANGED vars\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ voted \\in [Voters -> (Vals \\cup {\"none\"})]\n    /\\ decided \\subseteq Vals\n\nQuorumAgreement == Cardinality(decided) <= 1\n\nDecidedHasQuorum == \\A val \\in decided : HasQuorum(val)\n\n====\n"
+}

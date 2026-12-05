@@ -1,0 +1,37 @@
+{
+  "spec_id": 9105,
+  "module": "CausalDelivery3",
+  "protocol_family": "causal_vector_gossip",
+  "timestamp_utc": "2026-12-05T12:13:03.149430+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 9.64,
+  "usage": {
+    "input_tokens": 20691,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 317,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "e54d4c82dd0a5883d98cd93c459228216b003ca3cc6e8adfbff162cfdbef4cd7",
+  "stdout_sha256": "2b639b36d34ef20aee29c09dba326897fd68b53dd9979f5b96a8f1f149d5abef",
+  "raw_text_sha256": "1f563991b687a95c81767fd81957e48a92dfda6ee6d07f34c5e563376424e24b",
+  "raw_text": "---- MODULE CausalDelivery3 ----\nEXTENDS Naturals\n\nCONSTANT Nodes\nVARIABLES sent, delivered\n\nEvents == 1..3\nvars == <<sent, delivered>>\n\nInit ==\n    /\\ sent = {}\n    /\\ delivered = [n \\in Nodes |-> {}]\n\nPublish ==\n    \\E e \\in Events :\n        /\\ e \\notin sent\n        /\\ (e = 1 \\/ (e - 1) \\in sent)\n        /\\ sent' = sent \\cup {e}\n        /\\ UNCHANGED delivered\n\nDeliver ==\n    \\E n \\in Nodes :\n        \\E e \\in sent :\n            /\\ e \\notin delivered[n]\n            /\\ (e = 1 \\/ (e - 1) \\in delivered[n])\n            /\\ delivered' = [delivered EXCEPT ![n] = @ \\cup {e}]\n            /\\ UNCHANGED sent\n\nIdle ==\n    /\\ \\A n \\in Nodes : delivered[n] = Events\n    /\\ UNCHANGED vars\n\nNext == Publish \\/ Deliver \\/ Idle\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ sent \\in SUBSET Events\n    /\\ delivered \\in [Nodes -> SUBSET Events]\n\nDeliveredSubsetSent ==\n    \\A n \\in Nodes : delivered[n] \\subseteq sent\n\nCausalClosed ==\n    \\A n \\in Nodes :\n        \\A e \\in delivered[n] :\n            (e > 1) => ((e - 1) \\in delivered[n])\n\n====",
+  "extracted_tla": "---- MODULE CausalDelivery3 ----\nEXTENDS Naturals\n\nCONSTANT Nodes\nVARIABLES sent, delivered\n\nEvents == 1..3\nvars == <<sent, delivered>>\n\nInit ==\n    /\\ sent = {}\n    /\\ delivered = [n \\in Nodes |-> {}]\n\nPublish ==\n    \\E e \\in Events :\n        /\\ e \\notin sent\n        /\\ (e = 1 \\/ (e - 1) \\in sent)\n        /\\ sent' = sent \\cup {e}\n        /\\ UNCHANGED delivered\n\nDeliver ==\n    \\E n \\in Nodes :\n        \\E e \\in sent :\n            /\\ e \\notin delivered[n]\n            /\\ (e = 1 \\/ (e - 1) \\in delivered[n])\n            /\\ delivered' = [delivered EXCEPT ![n] = @ \\cup {e}]\n            /\\ UNCHANGED sent\n\nIdle ==\n    /\\ \\A n \\in Nodes : delivered[n] = Events\n    /\\ UNCHANGED vars\n\nNext == Publish \\/ Deliver \\/ Idle\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ sent \\in SUBSET Events\n    /\\ delivered \\in [Nodes -> SUBSET Events]\n\nDeliveredSubsetSent ==\n    \\A n \\in Nodes : delivered[n] \\subseteq sent\n\nCausalClosed ==\n    \\A n \\in Nodes :\n        \\A e \\in delivered[n] :\n            (e > 1) => ((e - 1) \\in delivered[n])\n\n====\n"
+}

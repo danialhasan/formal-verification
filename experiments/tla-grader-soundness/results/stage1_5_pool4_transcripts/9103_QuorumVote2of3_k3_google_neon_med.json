@@ -1,0 +1,38 @@
+{
+  "spec_id": 9103,
+  "module": "QuorumVote2of3",
+  "protocol_family": "quorum_epoch_vote",
+  "timestamp_utc": "2026-12-05T12:13:15.075772+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 3,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 31.87,
+  "usage": {
+    "input_tokens": 26305,
+    "output_tokens": 2876,
+    "thinking_tokens": 2566,
+    "cache_read_tokens": 0,
+    "total_tokens": 29181
+  },
+  "prompt_sha256": "51ce6d3e2e130ccf6622169fe4d9901bd45f60b299d875d617da56ce417d7fad",
+  "stdout_sha256": "e3e326905cbf05656322c107110572453c2287967d4e4dae99ccc1c38e368bb3",
+  "raw_text_sha256": "712d70441739303d8830568f43807563ef214d7e558e524c3fd0f2265f4c4408",
+  "raw_text": "---- MODULE QuorumVote2of3 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Voters, Vals, Quorum\n\nVARIABLES voted, decided\n\nvars == <<voted, decided>>\n\nVotesFor(val) == {v \\in Voters : voted[v] = val}\n\nTypeOK ==\n    /\\ voted \\in [Voters -> Vals \\cup {\"none\"}]\n    /\\ decided \\in SUBSET Vals\n\nInit ==\n    /\\ voted = [v \\in Voters |-> \"none\"]\n    /\\ decided = {}\n\nCastVote(v, val) ==\n    /\\ voted[v] = \"none\"\n    /\\ voted' = [voted EXCEPT ![v] = val]\n    /\\ UNCHANGED decided\n\nDecide(val) ==\n    /\\ val \\notin decided\n    /\\ Cardinality(VotesFor(val)) >= Quorum\n    /\\ decided' = decided \\cup {val}\n    /\\ UNCHANGED voted\n\nStutter ==\n    /\\ decided /= {}\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ \\E v \\in Voters, val \\in Vals : CastVote(v, val)\n    \\/ \\E val \\in Vals : Decide(val)\n    \\/ Stutter\n\nSpec == Init /\\ [][Next]_vars\n\nQuorumAgreement ==\n    Cardinality(decided) <= 1\n\nDecidedHasQuorum ==\n    \\A val \\in decided : Cardinality(VotesFor(val)) >= Quorum\n\n====\n",
+  "extracted_tla": "---- MODULE QuorumVote2of3 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Voters, Vals, Quorum\n\nVARIABLES voted, decided\n\nvars == <<voted, decided>>\n\nVotesFor(val) == {v \\in Voters : voted[v] = val}\n\nTypeOK ==\n    /\\ voted \\in [Voters -> Vals \\cup {\"none\"}]\n    /\\ decided \\in SUBSET Vals\n\nInit ==\n    /\\ voted = [v \\in Voters |-> \"none\"]\n    /\\ decided = {}\n\nCastVote(v, val) ==\n    /\\ voted[v] = \"none\"\n    /\\ voted' = [voted EXCEPT ![v] = val]\n    /\\ UNCHANGED decided\n\nDecide(val) ==\n    /\\ val \\notin decided\n    /\\ Cardinality(VotesFor(val)) >= Quorum\n    /\\ decided' = decided \\cup {val}\n    /\\ UNCHANGED voted\n\nStutter ==\n    /\\ decided /= {}\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ \\E v \\in Voters, val \\in Vals : CastVote(v, val)\n    \\/ \\E val \\in Vals : Decide(val)\n    \\/ Stutter\n\nSpec == Init /\\ [][Next]_vars\n\nQuorumAgreement ==\n    Cardinality(decided) <= 1\n\nDecidedHasQuorum ==\n    \\A val \\in decided : Cardinality(VotesFor(val)) >= Quorum\n\n====\n"
+}

@@ -1,0 +1,18 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: FencingLeaseV1
+TLC configuration file (FencingLeaseV1.cfg):
+```
+CONSTANTS Clients = {"c1", "c2"}
+          MaxEpoch = 3
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT EpochSafety
+```
+
+System description:
+Model a distributed storage fencing-token lease protocol with a set of clients `Clients` and bounded fencing epoch `MaxEpoch`. A coordinator issues monotonically increasing fencing tokens (`nextTok` starts at 1, `active` starts at "none", `holderTok` maps each client to 0 initially, and `storageEpoch` starts at 0). Actions: (1) `GrantLease` assigns `active' = c`, `holderTok' = [holderTok EXCEPT ![c] = nextTok]`, and increments `nextTok` while `nextTok <= MaxEpoch`; (2) `ExpireLease` clears `active' = "none"` when `active # "none"`; (3) `StorageWrite` allows any client `c` holding `holderTok[c] > 0` and `holderTok[c] >= storageEpoch` to update `storageEpoch' = holderTok[c]`. Enforce `TypeOK` and `EpochMonotonicity` (`storageEpoch < nextTok` and active client holds `holderTok[active] >= storageEpoch`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.
