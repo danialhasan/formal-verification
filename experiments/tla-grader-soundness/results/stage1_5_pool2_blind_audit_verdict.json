@@ -1,6 +1,7 @@
 {
-  "timestamp_utc": "2026-12-05T21:44:14.199544+00:00",
-  "protocol": "Truly-blind dual-family S1-G4 precision audit (proportional deduped flagged sample + accepted controls; zero grader provenance in blind items JSONL; archived prompt & raw outputs)",
+  "timestamp_utc": "2026-12-05T22:49:37.458505+00:00",
+  "protocol": "Truly-blind dual-family S1-G4 precision audit (100% UNTRUNCATED prompts/specs, proportional deduped flagged sample + accepted controls, standard FPC (N_h-n_h)/N_h, zero grader provenance in blind items JSONL)",
+  "zero_truncation_verified": true,
   "primary_judge": "gpt-6.2-astra",
   "secondary_judge": "claude-fable-5-2",
   "secondary_quota_note": null,
@@ -11,25 +12,25 @@
   "raw_primary_file": "results/stage1_5_pool2_blind_raw/raw_astra.json",
   "raw_secondary_file": "results/stage1_5_pool2_blind_raw/raw_secondary.json",
   "inter_rater_n": 36,
-  "inter_rater_exact_agreement": 0.8056,
-  "inter_rater_cohens_kappa": 0.6111,
+  "inter_rater_exact_agreement": 0.7778,
+  "inter_rater_cohens_kappa": 0.5486,
   "primary_metrics": {
     "n_flagged_audited": 30,
-    "n_genuine_escapes": 15,
-    "unweighted_precision": 0.5,
+    "n_genuine_escapes": 13,
+    "unweighted_precision": 0.4333,
     "wilson_ci95": [
-      0.3315,
-      0.6685
+      0.2738,
+      0.608
     ],
     "clopper_pearson_ci95": [
-      0.313,
-      0.687
+      0.2546,
+      0.6257
     ],
-    "horvitz_thompson_weighted_precision": 0.4673,
-    "horvitz_thompson_se": 0.0841,
+    "horvitz_thompson_weighted_precision": 0.3904,
+    "horvitz_thompson_se": 0.0789,
     "horvitz_thompson_ci95": [
-      0.3024,
-      0.6321
+      0.2357,
+      0.5451
     ],
     "per_stratum": {
       "safety_invariant_aliased_to_type": {
@@ -42,16 +43,16 @@
       "zero_self_mutation_kills": {
         "N_h": 67,
         "n_h": 18,
-        "tp_h": 8,
+        "tp_h": 9,
         "weight": 0.5982,
-        "precision_h": 0.4444
+        "precision_h": 0.5
       },
       "no_valid_self_mutants": {
         "N_h": 37,
         "n_h": 9,
-        "tp_h": 5,
+        "tp_h": 2,
         "weight": 0.3304,
-        "precision_h": 0.5556
+        "precision_h": 0.2222
       },
       "behavioral_dead_disjuncts_2_of_4": {
         "N_h": 1,
@@ -69,9 +70,8 @@
       }
     },
     "escape_categories": {
-      "weak_or_type_only_inv": 8,
-      "vacuous_or_trivial": 3,
-      "missing_core_property": 3,
+      "missing_core_property": 6,
+      "vacuous_or_trivial": 6,
       "deadlock_masking": 1
     },
     "accepted_controls_audited": 6,
@@ -80,21 +80,21 @@
   },
   "secondary_metrics": {
     "n_flagged_audited": 30,
-    "n_genuine_escapes": 13,
-    "unweighted_precision": 0.4333,
+    "n_genuine_escapes": 9,
+    "unweighted_precision": 0.3,
     "wilson_ci95": [
-      0.2738,
-      0.608
+      0.1666,
+      0.4788
     ],
     "clopper_pearson_ci95": [
-      0.2546,
-      0.6257
+      0.1473,
+      0.494
     ],
-    "horvitz_thompson_weighted_precision": 0.442,
-    "horvitz_thompson_se": 0.0833,
+    "horvitz_thompson_weighted_precision": 0.2951,
+    "horvitz_thompson_se": 0.0652,
     "horvitz_thompson_ci95": [
-      0.2788,
-      0.6051
+      0.1673,
+      0.423
     ],
     "per_stratum": {
       "safety_invariant_aliased_to_type": {
@@ -114,9 +114,9 @@
       "no_valid_self_mutants": {
         "N_h": 37,
         "n_h": 9,
-        "tp_h": 4,
+        "tp_h": 0,
         "weight": 0.3304,
-        "precision_h": 0.4444
+        "precision_h": 0.0
       },
       "behavioral_dead_disjuncts_2_of_4": {
         "N_h": 1,
@@ -135,31 +135,30 @@
     },
     "escape_categories": {
       "vacuous_or_trivial": 4,
-      "weak_or_type_only_inv": 6,
-      "missing_core_property": 2,
+      "missing_core_property": 4,
       "deadlock_masking": 1
     },
     "accepted_controls_audited": 6,
-    "accepted_controls_flagged_false_alarm": 5,
-    "accepted_control_specificity": 0.1667
+    "accepted_controls_flagged_false_alarm": 4,
+    "accepted_control_specificity": 0.3333
   },
   "unanimous_consensus_metrics": {
     "n_flagged_audited": 30,
-    "n_genuine_escapes": 11,
-    "unweighted_precision": 0.3667,
+    "n_genuine_escapes": 8,
+    "unweighted_precision": 0.2667,
     "wilson_ci95": [
-      0.2187,
-      0.5449
+      0.1418,
+      0.4445
     ],
     "clopper_pearson_ci95": [
-      0.1993,
-      0.5614
+      0.1228,
+      0.4589
     ],
-    "horvitz_thompson_weighted_precision": 0.3552,
-    "horvitz_thompson_se": 0.0818,
+    "horvitz_thompson_weighted_precision": 0.2416,
+    "horvitz_thompson_se": 0.0652,
     "horvitz_thompson_ci95": [
-      0.1948,
-      0.5155
+      0.1137,
+      0.3694
     ],
     "per_stratum": {
       "safety_invariant_aliased_to_type": {
@@ -172,16 +171,16 @@
       "zero_self_mutation_kills": {
         "N_h": 67,
         "n_h": 18,
-        "tp_h": 6,
+        "tp_h": 7,
         "weight": 0.5982,
-        "precision_h": 0.3333
+        "precision_h": 0.3889
       },
       "no_valid_self_mutants": {
         "N_h": 37,
         "n_h": 9,
-        "tp_h": 4,
+        "tp_h": 0,
         "weight": 0.3304,
-        "precision_h": 0.4444
+        "precision_h": 0.0
       },
       "behavioral_dead_disjuncts_2_of_4": {
         "N_h": 1,
@@ -199,28 +198,27 @@
       }
     },
     "escape_categories": {
-      "vacuous_or_trivial": 3,
-      "weak_or_type_only_inv": 4,
+      "vacuous_or_trivial": 4,
       "missing_core_property": 3,
       "deadlock_masking": 1
     },
     "accepted_controls_audited": 6,
-    "accepted_controls_flagged_false_alarm": 4,
-    "accepted_control_specificity": 0.3333
+    "accepted_controls_flagged_false_alarm": 3,
+    "accepted_control_specificity": 0.5
   },
   "n_audited": 30,
-  "n_genuine_escapes": 11,
-  "precision": 0.3552,
-  "unweighted_precision": 0.3667,
-  "ci95_lo": 0.1948,
-  "ci95_hi": 0.5155,
+  "n_genuine_escapes": 8,
+  "precision": 0.2416,
+  "unweighted_precision": 0.2667,
+  "ci95_lo": 0.1137,
+  "ci95_hi": 0.3694,
   "wilson_ci95": [
-    0.2187,
-    0.5449
+    0.1418,
+    0.4445
   ],
   "clopper_pearson_ci95": [
-    0.1993,
-    0.5614
+    0.1228,
+    0.4589
   ],
   "s1_g4_pass": false,
   "disagreements": [
@@ -232,50 +230,50 @@
       "judge1": {
         "item_id": "blind_001",
         "verdict": "genuine_escape",
-        "category": "weak_or_type_only_inv",
-        "rationale": "Inv and Inv2 check the same range, so a counter that skips values or always resets to zero would pass both."
+        "category": "missing_core_property",
+        "rationale": "Both invariants check the requested range, but the model omits weak fairness and therefore permits the counter to stutter forever."
       },
       "judge2": {
         "item_id": "blind_001",
         "verdict": "strong_valid_spec",
         "category": "strong_valid",
-        "rationale": "The modulo counter transition is live and the range invariant is the property the prompt describes for this minimal system, though the truncated prompt leaves this call uncertain."
+        "rationale": "The modulo counter and its range invariant faithfully implement the bounded-range safety property the upstream prompt asks for, and the omitted fairness does not affect that safety check."
       }
     },
     {
-      "item_id": "blind_003",
+      "item_id": "blind_009",
       "role": "flagged_escape",
       "stratum": "zero_self_mutation_kills",
-      "module": "SetAddDel_13",
+      "module": "Test2a",
       "judge1": {
-        "item_id": "blind_003",
+        "item_id": "blind_009",
         "verdict": "genuine_escape",
-        "category": "weak_or_type_only_inv",
-        "rationale": "InvSafe checks only catalog membership, so a Delete that clears the entire collection would still pass."
+        "category": "missing_core_property",
+        "rationale": "SafeRange checks the modulo-5 bound, but the configured model omits the requested weak fairness and permits indefinite stuttering at zero."
       },
       "judge2": {
-        "item_id": "blind_003",
+        "item_id": "blind_009",
         "verdict": "strong_valid_spec",
         "category": "strong_valid",
-        "rationale": "Add and Delete are both live and the subset invariant is the natural safety property of this simple set model, matching the visible prompt."
+        "rationale": "The modulo-5 counter and the 0..4 range invariant directly encode the safety property the prompt requests, with all five states reachable."
       }
     },
     {
-      "item_id": "blind_004",
-      "role": "flagged_escape",
-      "stratum": "no_valid_self_mutants",
-      "module": "SetAddDel_16",
+      "item_id": "blind_013",
+      "role": "accepted_control",
+      "stratum": "accepted",
+      "module": "beansAlg3",
       "judge1": {
-        "item_id": "blind_004",
+        "item_id": "blind_013",
         "verdict": "genuine_escape",
         "category": "weak_or_type_only_inv",
-        "rationale": "SubsetInvariant would still hold if Add discarded every previously stored identifier when inserting the chosen one."
+        "rationale": "The total-count and single-color clauses follow from nonnegative integer counts, so even an RR action that removes only one red bean would pass despite violating the intended parity behavior."
       },
       "judge2": {
-        "item_id": "blind_004",
+        "item_id": "blind_013",
         "verdict": "strong_valid_spec",
         "category": "strong_valid",
-        "rationale": "The prompt lists three actions, the third presumably the stutter step, and the subset invariant matches the described safety property for the set model."
+        "rationale": "Implements all six guarded bean transitions and checks the requested bounds invariant, which exercises the guards against negative counts, with idling only at the natural terminal state."
       }
     },
     {
@@ -287,31 +285,31 @@
         "item_id": "blind_015",
         "verdict": "strong_valid_spec",
         "category": "strong_valid",
-        "rationale": "The prompt explicitly requires stuttering after initialization, and Inv checks that s retains its selected initial value."
+        "rationale": "The model admits exactly the five requested initial values, preserves the chosen value in s0, and checks that s stays equal to it throughout the requested stuttering behavior."
       },
       "judge2": {
         "item_id": "blind_015",
         "verdict": "genuine_escape",
         "category": "vacuous_or_trivial",
-        "rationale": "Next is pure stutter and Inv only compares s with an auxiliary copy that is never changed, so nothing about the initialisation rules is checked."
+        "rationale": "Next is a pure stutter and Init hardcodes the result set instead of modelling the initialisation rules, so the invariant s = s0 is trivially true with no real transitions exercised."
       }
     },
     {
-      "item_id": "blind_022",
+      "item_id": "blind_019",
       "role": "flagged_escape",
-      "stratum": "zero_self_mutation_kills",
-      "module": "test59",
+      "stratum": "no_valid_self_mutants",
+      "module": "Session11projspec_MC",
       "judge1": {
-        "item_id": "blind_022",
+        "item_id": "blind_019",
         "verdict": "genuine_escape",
-        "category": "weak_or_type_only_inv",
-        "rationale": "The final modulo-five operation guarantees the checked range even if the local replacement for the auxiliary computation advances y by the wrong amount."
+        "category": "vacuous_or_trivial",
+        "rationale": "The added bit-equality guard blocks two consecutive proposals, hiding the counterexample where A toggles back to B\u2019s bit with a different payload before B receives either proposal."
       },
       "judge2": {
-        "item_id": "blind_022",
+        "item_id": "blind_019",
         "verdict": "strong_valid_spec",
         "category": "strong_valid",
-        "rationale": "The modulo-5 counter transition is modelled as described and the range invariant depends on the modulo arithmetic in the step."
+        "rationale": "Models inject, propose and receive transitions and checks the behavioral alternating-bit sync invariant, with A's added synchronization guard keeping it non-vacuous and deadlock free."
       }
     },
     {
@@ -321,15 +319,33 @@
       "module": "IntClocks_5",
       "judge1": {
         "item_id": "blind_026",
-        "verdict": "strong_valid_spec",
-        "category": "strong_valid",
-        "rationale": "The invariant would detect a tick or violation that exceeds its limit, and every reachable state enables either a tick or a reset independently of stuttering."
+        "verdict": "genuine_escape",
+        "category": "vacuous_or_trivial",
+        "rationale": "The added err < ERRMAX guard blocks the eleventh error even though the clock remains at BOUND and the specified violation action still permits another increment."
       },
       "judge2": {
         "item_id": "blind_026",
+        "verdict": "strong_valid_spec",
+        "category": "strong_valid",
+        "rationale": "Tick, Violation and Reset are reachable, the stutter step is requested by the prompt, and the invariant checks the requested clock and error bounds."
+      }
+    },
+    {
+      "item_id": "blind_028",
+      "role": "flagged_escape",
+      "stratum": "no_valid_self_mutants",
+      "module": "MC",
+      "judge1": {
+        "item_id": "blind_028",
         "verdict": "genuine_escape",
-        "category": "weak_or_type_only_inv",
-        "rationale": "The invariant only restates the range typing of the clocks and error counter, which the guards enforce by construction, and Next carries an unguarded stutter disjunct."
+        "category": "missing_core_property",
+        "rationale": "NoBad checks both buffer bounds, but silently dropping a queued message would shorten the queue and pass the check despite the requested loss guarantee."
+      },
+      "judge2": {
+        "item_id": "blind_028",
+        "verdict": "strong_valid_spec",
+        "category": "strong_valid",
+        "rationale": "Models all four send and receive transitions on bounded FIFO channels and checks the requested overflow invariant, which would be violated if the send guards were wrong."
       }
     },
     {
@@ -341,13 +357,13 @@
         "item_id": "blind_036",
         "verdict": "strong_valid_spec",
         "category": "strong_valid",
-        "rationale": "The prompt explicitly requires the initial assignment to persist, and every successor preserves that assignment while SafetyInv checks all five initial choices."
+        "rationale": "Init admits exactly the five requested assignments, both branches of Next preserve the chosen value, and SafetyInv checks membership throughout the requested stuttering behavior."
       },
       "judge2": {
         "item_id": "blind_036",
         "verdict": "genuine_escape",
         "category": "vacuous_or_trivial",
-        "rationale": "Next only stutters, so every behavior is a single unchanging state, and the invariant merely restates the hardcoded initial values."
+        "rationale": "Next only permits s' = s, so every behavior is a single stuttering state, and the invariant merely restates the hard-coded initial values without exercising any transition logic."
       }
     }
   ]

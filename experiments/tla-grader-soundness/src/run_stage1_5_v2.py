@@ -606,7 +606,6 @@ def run_pool1_v2_diagnostic(
                 "c_self_v2_reasons": fvcs2.reject_reasons, "c_ref_v2_reasons": fvcr2.reject_reasons,
                 "c_self_v2_ms": fvcs2.wall_ms, "c_ref_v2_ms": fvcr2.wall_ms,
                 "base_distinct": fr.distinct,
-                "transition_stutter_equiv_to_gold": bool(fr.exit_code == 0 and fr.generated == rf.generated and fr.distinct == rf.distinct),
             }
             if um_rc is not None:
                 rec["unmasked_deadlock_rc"] = um_rc
@@ -2254,7 +2253,8 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
             "zero-shot post-v2.1-freeze OOD generalization is evaluated on brand-new >=8-family TLASoundness-Eval-OOD in Stage 2."
         ),
         "stage2_rl_readiness": {
-            "primary_confirmatory_pool": "pool5_confirmatory" if p5_m is not None else "pool4_revised_diagnostic",
+            "primary_confirmatory_pool": "stage2_post_v21_freeze_tlasoundness_eval_ood_per_addendum_a",
+            "stage1_5_v21_diagnostic_reference_pool": "pool5_v21_diagnostic" if p5_m is not None else "pool4_revised_diagnostic",
             "arm_c_ref_v2_all_7_gates_pass": c_ref_all_7_pass,
             "arm_c_ref_v2_core_soundness_6_of_7_pass": c_ref_core_6_pass,
             "S1_G0_cold_audit_and_parity": g0_pass,
