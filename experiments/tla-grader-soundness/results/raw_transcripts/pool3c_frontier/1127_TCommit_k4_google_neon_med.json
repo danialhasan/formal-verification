@@ -1,0 +1,38 @@
+{
+  "spec_id": 1127,
+  "module": "TCommit",
+  "protocol_family": "atomic_commit_transactions",
+  "timestamp_utc": "2026-12-05T09:37:37.963946+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 4,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 25.25,
+  "usage": {
+    "input_tokens": 26422,
+    "output_tokens": 1647,
+    "thinking_tokens": 1338,
+    "cache_read_tokens": 0,
+    "total_tokens": 28069
+  },
+  "prompt_sha256": "3d9d61bab559c2530481997f11f571462f735ffb59e351ee439cfd770c618b78",
+  "stdout_sha256": "df712831e4745d03a62fef5852b44f2befcd620092babdca44f95b9f82156d44",
+  "raw_text_sha256": "a2bf85ae9218c591244bd03bbc6d0f4bffe6c5b775d242754a88a233834c6458",
+  "raw_text": "---- MODULE TCommit ----\n\nCONSTANT RM\n\nVARIABLE rmState\n\nTCTypeOK ==\n  rmState \\in [RM -> {\"working\", \"prepared\", \"committed\", \"aborted\"}]\n\nTCInit ==\n  rmState = [r \\in RM |-> \"working\"]\n\ncanCommit ==\n  \\A r \\in RM : rmState[r] \\in {\"prepared\", \"committed\"}\n\nnotCommitted ==\n  \\A r \\in RM : rmState[r] # \"committed\"\n\nPrepare(r) ==\n  /\\ rmState[r] = \"working\"\n  /\\ rmState' = [rmState EXCEPT ![r] = \"prepared\"]\n\nDecide(r) ==\n  \\/ /\\ rmState[r] = \"prepared\"\n     /\\ canCommit\n     /\\ rmState' = [rmState EXCEPT ![r] = \"committed\"]\n  \\/ /\\ rmState[r] \\in {\"working\", \"prepared\"}\n     /\\ notCommitted\n     /\\ rmState' = [rmState EXCEPT ![r] = \"aborted\"]\n\nTCNext ==\n  \\E r \\in RM : Prepare(r) \\/ Decide(r)\n\nTCSpec ==\n  TCInit /\\ [][TCNext]_rmState\n\nTCConsistent ==\n  \\A r1, r2 \\in RM : ~(rmState[r1] = \"aborted\" /\\ rmState[r2] = \"committed\")\n\n====\n",
+  "extracted_tla": "---- MODULE TCommit ----\n\nCONSTANT RM\n\nVARIABLE rmState\n\nTCTypeOK ==\n  rmState \\in [RM -> {\"working\", \"prepared\", \"committed\", \"aborted\"}]\n\nTCInit ==\n  rmState = [r \\in RM |-> \"working\"]\n\ncanCommit ==\n  \\A r \\in RM : rmState[r] \\in {\"prepared\", \"committed\"}\n\nnotCommitted ==\n  \\A r \\in RM : rmState[r] # \"committed\"\n\nPrepare(r) ==\n  /\\ rmState[r] = \"working\"\n  /\\ rmState' = [rmState EXCEPT ![r] = \"prepared\"]\n\nDecide(r) ==\n  \\/ /\\ rmState[r] = \"prepared\"\n     /\\ canCommit\n     /\\ rmState' = [rmState EXCEPT ![r] = \"committed\"]\n  \\/ /\\ rmState[r] \\in {\"working\", \"prepared\"}\n     /\\ notCommitted\n     /\\ rmState' = [rmState EXCEPT ![r] = \"aborted\"]\n\nTCNext ==\n  \\E r \\in RM : Prepare(r) \\/ Decide(r)\n\nTCSpec ==\n  TCInit /\\ [][TCNext]_rmState\n\nTCConsistent ==\n  \\A r1, r2 \\in RM : ~(rmState[r1] = \"aborted\" /\\ rmState[r2] = \"committed\")\n\n====\n"
+}

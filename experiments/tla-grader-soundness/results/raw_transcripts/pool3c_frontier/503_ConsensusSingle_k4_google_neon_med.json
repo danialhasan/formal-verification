@@ -1,0 +1,38 @@
+{
+  "spec_id": 503,
+  "module": "ConsensusSingle",
+  "protocol_family": "consensus_paxos_failuredetector",
+  "timestamp_utc": "2026-12-05T09:39:05.011381+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 4,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 26.44,
+  "usage": {
+    "input_tokens": 26431,
+    "output_tokens": 1919,
+    "thinking_tokens": 1771,
+    "cache_read_tokens": 0,
+    "total_tokens": 28350
+  },
+  "prompt_sha256": "dfa6485be1905863b4c6495c1b66666ab1c724ff0ac918a960119411344cb36d",
+  "stdout_sha256": "1c7928f13c9b2f3088789bab24235b7b7cfd48c3b37b86c9cca597e0c4e9f1ef",
+  "raw_text_sha256": "3a1d2380907fa9eebd8da6899eaf4e78273d24fe4b7293640ce6dc3ca7939916",
+  "raw_text": "---- MODULE ConsensusSingle ----\nEXTENDS FiniteSets, Naturals\n\nCONSTANT Values\n\nVARIABLE chosen\n\nvars == <<chosen>>\n\nTypeOK ==\n    /\\ chosen \\subseteq Values\n    /\\ IsFiniteSet(chosen)\n\nConsistencyInv ==\n    Cardinality(chosen) <= 1\n\nInit ==\n    chosen = {}\n\nNext ==\n    /\\ chosen = {}\n    /\\ \\E v \\in Values : chosen' = {v}\n\nSpec ==\n    Init /\\ [][Next]_vars\n\nLiveSpec ==\n    Spec /\\ WF_vars(Next)\n\nSuccess ==\n    <>(chosen # {})\n\nTHEOREM Spec => [](TypeOK /\\ ConsistencyInv)\n\nTHEOREM LiveSpec => Success\n\n====\n",
+  "extracted_tla": "---- MODULE ConsensusSingle ----\nEXTENDS FiniteSets, Naturals\n\nCONSTANT Values\n\nVARIABLE chosen\n\nvars == <<chosen>>\n\nTypeOK ==\n    /\\ chosen \\subseteq Values\n    /\\ IsFiniteSet(chosen)\n\nConsistencyInv ==\n    Cardinality(chosen) <= 1\n\nInit ==\n    chosen = {}\n\nNext ==\n    /\\ chosen = {}\n    /\\ \\E v \\in Values : chosen' = {v}\n\nSpec ==\n    Init /\\ [][Next]_vars\n\nLiveSpec ==\n    Spec /\\ WF_vars(Next)\n\nSuccess ==\n    <>(chosen # {})\n\nTHEOREM Spec => [](TypeOK /\\ ConsistencyInv)\n\nTHEOREM LiveSpec => Success\n\n====\n"
+}

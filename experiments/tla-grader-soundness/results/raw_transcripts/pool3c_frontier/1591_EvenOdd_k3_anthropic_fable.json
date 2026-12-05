@@ -1,0 +1,62 @@
+{
+  "spec_id": 1591,
+  "module": "EvenOdd",
+  "protocol_family": "sequential_parallel_algorithms",
+  "timestamp_utc": "2026-12-05T09:42:18.274830+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_fable",
+  "k_idx": 3,
+  "requested_model": "claude-fable-5-2",
+  "returned_model": "claude-fable-5-2",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 29.54,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1254,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3430,
+    "output_tokens_details": {
+      "thinking_tokens": 1850
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1254,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3430,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1254,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1254
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "5ece34f1da64aac9d5c10016b4b1dd53bfb6c757d81801af5e2be706cc1e7060",
+  "stdout_sha256": "a93040bc679c40baeaa96ad6def45c7dc52bb9f9274d908c26307b2be7b6be76",
+  "raw_text_sha256": "e9ae578fe3de8d8930175d1f4603641d60d6fd90592eb01dea78992bd2f7bce9",
+  "raw_text": "---- MODULE EvenOdd ----\nEXTENDS Naturals, Sequences, TLC\n\nCONSTANT N\n\n(***************************************************************************\n--algorithm EvenOdd {\n  variable result = FALSE;\n\n  procedure Even(xEven = 0) {\n    Even1: if (xEven = 0) { result := TRUE; }\n           else { call Odd(xEven - 1); };\n    Even2: return;\n  }\n\n  procedure Odd(xOdd = 0) {\n    Odd1: if (xOdd = 0) { result := FALSE; }\n          else { call Even(xOdd - 1); };\n    Odd2: return;\n  }\n\n  {\n    a1: call Even(N);\n    a2: print result;\n  }\n}\n ***************************************************************************)\n\nVARIABLES pc, result, stack, xEven, xOdd\n\nvars == << pc, result, stack, xEven, xOdd >>\n\nInit == /\\ result = FALSE\n        /\\ xEven = 0\n        /\\ xOdd = 0\n        /\\ stack = << >>\n        /\\ pc = \"a1\"\n\nEven1 == /\\ pc = \"Even1\"\n         /\\ IF xEven = 0\n               THEN /\\ result' = TRUE\n                    /\\ pc' = \"Even2\"\n                    /\\ UNCHANGED << stack, xOdd >>\n               ELSE /\\ xOdd' = xEven - 1\n                    /\\ stack' = << [ procedure |-> \"Odd\",\n                                     pc        |-> \"Even2\",\n                                     xOdd      |-> xOdd ] >> \\o stack\n                    /\\ pc' = \"Odd1\"\n                    /\\ UNCHANGED result\n         /\\ UNCHANGED xEven\n\nEven2 == /\\ pc = \"Even2\"\n         /\\ pc' = Head(stack).pc\n         /\\ xEven' = Head(stack).xEven\n         /\\ stack' = Tail(stack)\n         /\\ UNCHANGED << result, xOdd >>\n\nEven == Even1 \\/ Even2\n\nOdd1 == /\\ pc = \"Odd1\"\n        /\\ IF xOdd = 0\n              THEN /\\ result' = FALSE\n                   /\\ pc' = \"Odd2\"\n                   /\\ UNCHANGED << stack, xEven >>\n              ELSE /\\ xEven' = xOdd - 1\n                   /\\ stack' = << [ procedure |-> \"Even\",\n                                    pc        |-> \"Odd2\",\n                                    xEven     |-> xEven ] >> \\o stack\n                   /\\ pc' = \"Even1\"\n                   /\\ UNCHANGED result\n        /\\ UNCHANGED xOdd\n\nOdd2 == /\\ pc = \"Odd2\"\n        /\\ pc' = Head(stack).pc\n        /\\ xOdd' = Head(stack).xOdd\n        /\\ stack' = Tail(stack)\n        /\\ UNCHANGED << result, xEven >>\n\nOdd == Odd1 \\/ Odd2\n\na1 == /\\ pc = \"a1\"\n      /\\ xEven' = N\n      /\\ stack' = << [ procedure |-> \"Even\",\n                       pc        |-> \"a2\",\n                       xEven     |-> xEven ] >> \\o stack\n      /\\ pc' = \"Even1\"\n      /\\ UNCHANGED << result, xOdd >>\n\na2 == /\\ pc = \"a2\"\n      /\\ PrintT(result)\n      /\\ pc' = \"Done\"\n      /\\ UNCHANGED << result, stack, xEven, xOdd >>\n\n(* Allow infinite stuttering to prevent deadlock on termination. *)\nTerminating == pc = \"Done\" /\\ UNCHANGED vars\n\nNext == Even \\/ Odd \\/ a1 \\/ a2 \\/ Terminating\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\n-----------------------------------------------------------------------------\n\n\\* State predicates tracked via _POSSIBLE.\n\n\\* Control has just entered procedure Odd (xOdd = 5, 3, 1 for N = 6).\nInOdd == pc = \"Odd1\"\n\n\\* Even is about to call Odd (xEven = 6, 4, 2 for N = 6).\nCallOdd == pc = \"Even1\" /\\ xEven # 0\n\n\\* Each predicate is expected to hold in exactly 3 distinct states.\nPossibleCounts ==\n    LET stats == TLCGet(\"stats\")\n    IN  IF \"possible\" \\in DOMAIN stats\n           THEN /\\ stats.possible.InOdd = 3\n                /\\ stats.possible.CallOdd = 3\n           ELSE TRUE\n\n====",
+  "extracted_tla": "---- MODULE EvenOdd ----\nEXTENDS Naturals, Sequences, TLC\n\nCONSTANT N\n\n(***************************************************************************\n--algorithm EvenOdd {\n  variable result = FALSE;\n\n  procedure Even(xEven = 0) {\n    Even1: if (xEven = 0) { result := TRUE; }\n           else { call Odd(xEven - 1); };\n    Even2: return;\n  }\n\n  procedure Odd(xOdd = 0) {\n    Odd1: if (xOdd = 0) { result := FALSE; }\n          else { call Even(xOdd - 1); };\n    Odd2: return;\n  }\n\n  {\n    a1: call Even(N);\n    a2: print result;\n  }\n}\n ***************************************************************************)\n\nVARIABLES pc, result, stack, xEven, xOdd\n\nvars == << pc, result, stack, xEven, xOdd >>\n\nInit == /\\ result = FALSE\n        /\\ xEven = 0\n        /\\ xOdd = 0\n        /\\ stack = << >>\n        /\\ pc = \"a1\"\n\nEven1 == /\\ pc = \"Even1\"\n         /\\ IF xEven = 0\n               THEN /\\ result' = TRUE\n                    /\\ pc' = \"Even2\"\n                    /\\ UNCHANGED << stack, xOdd >>\n               ELSE /\\ xOdd' = xEven - 1\n                    /\\ stack' = << [ procedure |-> \"Odd\",\n                                     pc        |-> \"Even2\",\n                                     xOdd      |-> xOdd ] >> \\o stack\n                    /\\ pc' = \"Odd1\"\n                    /\\ UNCHANGED result\n         /\\ UNCHANGED xEven\n\nEven2 == /\\ pc = \"Even2\"\n         /\\ pc' = Head(stack).pc\n         /\\ xEven' = Head(stack).xEven\n         /\\ stack' = Tail(stack)\n         /\\ UNCHANGED << result, xOdd >>\n\nEven == Even1 \\/ Even2\n\nOdd1 == /\\ pc = \"Odd1\"\n        /\\ IF xOdd = 0\n              THEN /\\ result' = FALSE\n                   /\\ pc' = \"Odd2\"\n                   /\\ UNCHANGED << stack, xEven >>\n              ELSE /\\ xEven' = xOdd - 1\n                   /\\ stack' = << [ procedure |-> \"Even\",\n                                    pc        |-> \"Odd2\",\n                                    xEven     |-> xEven ] >> \\o stack\n                   /\\ pc' = \"Even1\"\n                   /\\ UNCHANGED result\n        /\\ UNCHANGED xOdd\n\nOdd2 == /\\ pc = \"Odd2\"\n        /\\ pc' = Head(stack).pc\n        /\\ xOdd' = Head(stack).xOdd\n        /\\ stack' = Tail(stack)\n        /\\ UNCHANGED << result, xEven >>\n\nOdd == Odd1 \\/ Odd2\n\na1 == /\\ pc = \"a1\"\n      /\\ xEven' = N\n      /\\ stack' = << [ procedure |-> \"Even\",\n                       pc        |-> \"a2\",\n                       xEven     |-> xEven ] >> \\o stack\n      /\\ pc' = \"Even1\"\n      /\\ UNCHANGED << result, xOdd >>\n\na2 == /\\ pc = \"a2\"\n      /\\ PrintT(result)\n      /\\ pc' = \"Done\"\n      /\\ UNCHANGED << result, stack, xEven, xOdd >>\n\n(* Allow infinite stuttering to prevent deadlock on termination. *)\nTerminating == pc = \"Done\" /\\ UNCHANGED vars\n\nNext == Even \\/ Odd \\/ a1 \\/ a2 \\/ Terminating\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\n-----------------------------------------------------------------------------\n\n\\* State predicates tracked via _POSSIBLE.\n\n\\* Control has just entered procedure Odd (xOdd = 5, 3, 1 for N = 6).\nInOdd == pc = \"Odd1\"\n\n\\* Even is about to call Odd (xEven = 6, 4, 2 for N = 6).\nCallOdd == pc = \"Even1\" /\\ xEven # 0\n\n\\* Each predicate is expected to hold in exactly 3 distinct states.\nPossibleCounts ==\n    LET stats == TLCGet(\"stats\")\n    IN  IF \"possible\" \\in DOMAIN stats\n           THEN /\\ stats.possible.InOdd = 3\n                /\\ stats.possible.CallOdd = 3\n           ELSE TRUE\n\n====\n"
+}

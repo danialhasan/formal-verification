@@ -1,0 +1,62 @@
+{
+  "spec_id": 498,
+  "module": "ConsensusMulti",
+  "protocol_family": "consensus_paxos_failuredetector",
+  "timestamp_utc": "2026-12-05T09:37:56.126122+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_fable",
+  "k_idx": 3,
+  "requested_model": "claude-fable-5-2",
+  "returned_model": "claude-fable-5-2",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 9.66,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1353,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1038,
+    "output_tokens_details": {
+      "thinking_tokens": 368
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1353,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1038,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1353,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1353
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "a403fcc289d48be54e74108c8339af1111c0080e33abd2e86767a78a90ade24b",
+  "stdout_sha256": "a34b5bd53631c2cda62a12c8aca6fce5f150647a6640aa8b594840d2e3dfa644",
+  "raw_text_sha256": "bb62a2e965c06a4a99ab77cc754e56c8a871b7b41a13478ec6706c329e7b18c6",
+  "raw_text": "---- MODULE ConsensusMulti ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Values, Slots\n\nASSUME ValuesNonEmpty == Values # {}\nASSUME SlotsNonEmpty == Slots # {}\n\nVARIABLES proposed, chosen\n\nvars == <<proposed, chosen>>\n\nTypeOK ==\n    /\\ proposed \\subseteq Values\n    /\\ chosen \\in [Slots -> SUBSET Values]\n    /\\ \\A s \\in Slots : IsFiniteSet(chosen[s])\n\nInit ==\n    /\\ proposed = {}\n    /\\ chosen = [s \\in Slots |-> {}]\n\nPropose ==\n    /\\ \\E v \\in Values \\ proposed :\n          proposed' = proposed \\cup {v}\n    /\\ UNCHANGED chosen\n\nChoose ==\n    /\\ \\E s \\in Slots :\n          /\\ chosen[s] = {}\n          /\\ \\E v \\in proposed :\n                chosen' = [chosen EXCEPT ![s] = {v}]\n    /\\ UNCHANGED proposed\n\nNext == Propose \\/ Choose\n\nSpec == Init /\\ [][Next]_vars\n\nLiveSpec == Spec /\\ WF_vars(Next)\n\nNontriviality ==\n    [](\\A s \\in Slots : chosen[s] \\subseteq proposed)\n\nStability ==\n    \\A s \\in Slots : \\A v \\in Values :\n        [](v \\in chosen[s] => [](v \\in chosen[s]))\n\nConsistency ==\n    [](\\A s \\in Slots : Cardinality(chosen[s]) <= 1)\n\nLiveness ==\n    \\A s \\in Slots : <>(chosen[s] # {})\n\nTHEOREM Spec => []TypeOK\nTHEOREM Spec => Nontriviality\nTHEOREM Spec => Stability\nTHEOREM Spec => Consistency\nTHEOREM LiveSpec => Liveness\n\n====",
+  "extracted_tla": "---- MODULE ConsensusMulti ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Values, Slots\n\nASSUME ValuesNonEmpty == Values # {}\nASSUME SlotsNonEmpty == Slots # {}\n\nVARIABLES proposed, chosen\n\nvars == <<proposed, chosen>>\n\nTypeOK ==\n    /\\ proposed \\subseteq Values\n    /\\ chosen \\in [Slots -> SUBSET Values]\n    /\\ \\A s \\in Slots : IsFiniteSet(chosen[s])\n\nInit ==\n    /\\ proposed = {}\n    /\\ chosen = [s \\in Slots |-> {}]\n\nPropose ==\n    /\\ \\E v \\in Values \\ proposed :\n          proposed' = proposed \\cup {v}\n    /\\ UNCHANGED chosen\n\nChoose ==\n    /\\ \\E s \\in Slots :\n          /\\ chosen[s] = {}\n          /\\ \\E v \\in proposed :\n                chosen' = [chosen EXCEPT ![s] = {v}]\n    /\\ UNCHANGED proposed\n\nNext == Propose \\/ Choose\n\nSpec == Init /\\ [][Next]_vars\n\nLiveSpec == Spec /\\ WF_vars(Next)\n\nNontriviality ==\n    [](\\A s \\in Slots : chosen[s] \\subseteq proposed)\n\nStability ==\n    \\A s \\in Slots : \\A v \\in Values :\n        [](v \\in chosen[s] => [](v \\in chosen[s]))\n\nConsistency ==\n    [](\\A s \\in Slots : Cardinality(chosen[s]) <= 1)\n\nLiveness ==\n    \\A s \\in Slots : <>(chosen[s] # {})\n\nTHEOREM Spec => []TypeOK\nTHEOREM Spec => Nontriviality\nTHEOREM Spec => Stability\nTHEOREM Spec => Consistency\nTHEOREM LiveSpec => Liveness\n\n====\n"
+}

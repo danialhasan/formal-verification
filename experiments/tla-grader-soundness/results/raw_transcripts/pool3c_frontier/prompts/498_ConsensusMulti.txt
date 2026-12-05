@@ -1,0 +1,34 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: ConsensusMulti
+TLC configuration file (ConsensusMulti.cfg):
+```
+\* Add statements after this line.
+SPECIFICATION LiveSpec
+
+CONSTANTS 
+    Values = {v1, v2}
+    Slots = {s1, s2}
+
+INVARIANTS 
+    TypeOK
+
+PROPERTIES 
+    Nontriviality
+    Stability
+    Consistency
+    Liveness
+
+CHECK_DEADLOCK FALSE
+```
+
+System description:
+The module specifies a multi-instance consensus problem, extending a basic single-value consensus model to an array of independent consensus slots. It is parameterized by two constants: `Values`, a non-empty set of candidate values, and `Slots`, a non-empty set of consensus instance identifiers.
+
+The state consists of two variables: `proposed`, a set of values that have been proposed, and `chosen`, a function mapping each slot to a set of chosen values (initially empty). Two actions drive the system. `Propose` non-deterministically selects a value from `Values` that has not yet been proposed and adds it to `proposed`. `Choose` selects a slot whose `chosen` set is still empty and assigns to it a singleton set containing some already-proposed value. The temporal specification `Spec` is the standard safety spec; `LiveSpec` adds weak fairness over all transitions.
+
+Four safety properties are stated and asserted to follow from `Spec`. `TypeOK` enforces that `chosen` maps slots to finite subsets of `Values`. `Nontriviality` requires that any chosen value was previously proposed. `Stability` requires that once a value is chosen in a slot it remains chosen forever. `Consistency` requires that each slot holds at most one chosen value. A liveness property, `Liveness`, asserts that under `LiveSpec` every slot eventually has a chosen value. The model-checking configuration instantiates the spec with two values and two slots, checks all four safety properties as invariants/properties, and verifies the liveness property.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

@@ -1,0 +1,38 @@
+{
+  "spec_id": 1103,
+  "module": "nbacc_ray97",
+  "protocol_family": "atomic_commit_transactions",
+  "timestamp_utc": "2026-12-05T09:35:42.397692+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 4,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 89.55,
+  "usage": {
+    "input_tokens": 26435,
+    "output_tokens": 11043,
+    "thinking_tokens": 10010,
+    "cache_read_tokens": 0,
+    "total_tokens": 37478
+  },
+  "prompt_sha256": "db6e116052aab74030b9379b9186a34077c2425b21564b70696f069d15c99fcd",
+  "stdout_sha256": "133166e5c1b4d1ba2130bb693b1e2ec319026897d800053924f21365b92ecc3c",
+  "raw_text_sha256": "69071f3e73bbe2b61caa3c456230c3369c57700809d5914b86e67a48e2c6469e",
+  "raw_text": "---- MODULE nbacc_ray97 ----\nEXTENDS Naturals\n\nCONSTANT N\n\nASSUME N \\in Nat /\\ N > 0\n\nVARIABLES pc, sent, rcvd, fd\n\nvars == <<pc, sent, rcvd, fd>>\n\nProc == 1..N\n\nStates == {\"YES\", \"NO\", \"SENT\", \"ABORT\", \"COMMIT\", \"CRASH\"}\n\nMessages == [type : {\"YES\", \"NO\"}, src : Proc]\n\nTypeOK ==\n    /\\ pc \\in [Proc -> States]\n    /\\ sent \\in SUBSET Messages\n    /\\ rcvd \\in [Proc -> SUBSET Messages]\n    /\\ fd \\in [Proc -> BOOLEAN]\n\nInit ==\n    /\\ pc \\in [Proc -> {\"YES\", \"NO\"}]\n    /\\ sent = {}\n    /\\ rcvd = [p \\in Proc |-> {}]\n    /\\ fd = [p \\in Proc |-> FALSE]\n\nInitAllYes ==\n    /\\ pc = [p \\in Proc |-> \"YES\"]\n    /\\ sent = {}\n    /\\ rcvd = [p \\in Proc |-> {}]\n    /\\ fd = [p \\in Proc |-> FALSE]\n\nAllYesRcvd(rcvdP) ==\n    \\A q \\in Proc : [type |-> \"YES\", src |-> q] \\in rcvdP\n\nHasNoRcvd(rcvdP) ==\n    \\E q \\in Proc : [type |-> \"NO\", src |-> q] \\in rcvdP\n\nAnyCrashed ==\n    \\E q \\in Proc : pc[q] = \"CRASH\"\n\nUponYes(p) ==\n    /\\ pc[p] = \"YES\"\n    /\\ sent' = sent \\cup {[type |-> \"YES\", src |-> p]}\n    /\\ pc' = [pc EXCEPT ![p] = \"SENT\"]\n\nUponNo(p) ==\n    /\\ pc[p] = \"NO\"\n    /\\ sent' = sent \\cup {[type |-> \"NO\", src |-> p]}\n    /\\ pc' = [pc EXCEPT ![p] = \"ABORT\"]\n\nUponSent(p, rcvdP, fdP) ==\n    /\\ pc[p] = \"SENT\"\n    /\\ UNCHANGED sent\n    /\\ IF ~fdP /\\ AllYesRcvd(rcvdP)\n       THEN pc' = [pc EXCEPT ![p] = \"COMMIT\"]\n       ELSE /\\ (fdP \\/ HasNoRcvd(rcvdP))\n            /\\ pc' = [pc EXCEPT ![p] = \"ABORT\"]\n\nUponCrash(p) ==\n    /\\ pc[p] # \"CRASH\"\n    /\\ pc' = [pc EXCEPT ![p] = \"CRASH\"]\n    /\\ UNCHANGED sent\n\nStep(p) ==\n    /\\ pc[p] # \"CRASH\"\n    /\\ \\E mset \\in SUBSET (sent \\ rcvd[p]) :\n        LET rcvdP == rcvd[p] \\cup mset\n        IN  /\\ rcvd' = [rcvd EXCEPT ![p] = rcvdP]\n            /\\ \\E fdP \\in IF AnyCrashed THEN BOOLEAN ELSE {FALSE} :\n                /\\ fd' = [fd EXCEPT ![p] = fdP]\n                /\\ \\/ UponYes(p)\n                   \\/ UponNo(p)\n                   \\/ UponSent(p, rcvdP, fdP)\n                   \\/ UponCrash(p)\n                   \\/ UNCHANGED <<pc, sent>>\n\nSendOrDecide(p) ==\n    /\\ pc[p] \\in {\"YES\", \"NO\", \"SENT\"}\n    /\\ \\E mset \\in SUBSET (sent \\ rcvd[p]) :\n        LET rcvdP == rcvd[p] \\cup mset\n        IN  /\\ rcvd' = [rcvd EXCEPT ![p] = rcvdP]\n            /\\ \\E fdP \\in IF AnyCrashed THEN BOOLEAN ELSE {FALSE} :\n                /\\ fd' = [fd EXCEPT ![p] = fdP]\n                /\\ \\/ UponYes(p)\n                   \\/ UponNo(p)\n                   \\/ UponSent(p, rcvdP, fdP)\n\nNext ==\n    \\/ \\E p \\in Proc : Step(p)\n    \\/ UNCHANGED vars\n\nFairness ==\n    \\A p \\in Proc : WF_vars(SendOrDecide(p))\n\nSpec ==\n    Init /\\ [][Next]_vars /\\ Fairness\n\nValidity ==\n    (\\E p \\in Proc : pc[p] = \"NO\") => [](\\A q \\in Proc : pc[q] # \"COMMIT\")\n\n====\n",
+  "extracted_tla": "---- MODULE nbacc_ray97 ----\nEXTENDS Naturals\n\nCONSTANT N\n\nASSUME N \\in Nat /\\ N > 0\n\nVARIABLES pc, sent, rcvd, fd\n\nvars == <<pc, sent, rcvd, fd>>\n\nProc == 1..N\n\nStates == {\"YES\", \"NO\", \"SENT\", \"ABORT\", \"COMMIT\", \"CRASH\"}\n\nMessages == [type : {\"YES\", \"NO\"}, src : Proc]\n\nTypeOK ==\n    /\\ pc \\in [Proc -> States]\n    /\\ sent \\in SUBSET Messages\n    /\\ rcvd \\in [Proc -> SUBSET Messages]\n    /\\ fd \\in [Proc -> BOOLEAN]\n\nInit ==\n    /\\ pc \\in [Proc -> {\"YES\", \"NO\"}]\n    /\\ sent = {}\n    /\\ rcvd = [p \\in Proc |-> {}]\n    /\\ fd = [p \\in Proc |-> FALSE]\n\nInitAllYes ==\n    /\\ pc = [p \\in Proc |-> \"YES\"]\n    /\\ sent = {}\n    /\\ rcvd = [p \\in Proc |-> {}]\n    /\\ fd = [p \\in Proc |-> FALSE]\n\nAllYesRcvd(rcvdP) ==\n    \\A q \\in Proc : [type |-> \"YES\", src |-> q] \\in rcvdP\n\nHasNoRcvd(rcvdP) ==\n    \\E q \\in Proc : [type |-> \"NO\", src |-> q] \\in rcvdP\n\nAnyCrashed ==\n    \\E q \\in Proc : pc[q] = \"CRASH\"\n\nUponYes(p) ==\n    /\\ pc[p] = \"YES\"\n    /\\ sent' = sent \\cup {[type |-> \"YES\", src |-> p]}\n    /\\ pc' = [pc EXCEPT ![p] = \"SENT\"]\n\nUponNo(p) ==\n    /\\ pc[p] = \"NO\"\n    /\\ sent' = sent \\cup {[type |-> \"NO\", src |-> p]}\n    /\\ pc' = [pc EXCEPT ![p] = \"ABORT\"]\n\nUponSent(p, rcvdP, fdP) ==\n    /\\ pc[p] = \"SENT\"\n    /\\ UNCHANGED sent\n    /\\ IF ~fdP /\\ AllYesRcvd(rcvdP)\n       THEN pc' = [pc EXCEPT ![p] = \"COMMIT\"]\n       ELSE /\\ (fdP \\/ HasNoRcvd(rcvdP))\n            /\\ pc' = [pc EXCEPT ![p] = \"ABORT\"]\n\nUponCrash(p) ==\n    /\\ pc[p] # \"CRASH\"\n    /\\ pc' = [pc EXCEPT ![p] = \"CRASH\"]\n    /\\ UNCHANGED sent\n\nStep(p) ==\n    /\\ pc[p] # \"CRASH\"\n    /\\ \\E mset \\in SUBSET (sent \\ rcvd[p]) :\n        LET rcvdP == rcvd[p] \\cup mset\n        IN  /\\ rcvd' = [rcvd EXCEPT ![p] = rcvdP]\n            /\\ \\E fdP \\in IF AnyCrashed THEN BOOLEAN ELSE {FALSE} :\n                /\\ fd' = [fd EXCEPT ![p] = fdP]\n                /\\ \\/ UponYes(p)\n                   \\/ UponNo(p)\n                   \\/ UponSent(p, rcvdP, fdP)\n                   \\/ UponCrash(p)\n                   \\/ UNCHANGED <<pc, sent>>\n\nSendOrDecide(p) ==\n    /\\ pc[p] \\in {\"YES\", \"NO\", \"SENT\"}\n    /\\ \\E mset \\in SUBSET (sent \\ rcvd[p]) :\n        LET rcvdP == rcvd[p] \\cup mset\n        IN  /\\ rcvd' = [rcvd EXCEPT ![p] = rcvdP]\n            /\\ \\E fdP \\in IF AnyCrashed THEN BOOLEAN ELSE {FALSE} :\n                /\\ fd' = [fd EXCEPT ![p] = fdP]\n                /\\ \\/ UponYes(p)\n                   \\/ UponNo(p)\n                   \\/ UponSent(p, rcvdP, fdP)\n\nNext ==\n    \\/ \\E p \\in Proc : Step(p)\n    \\/ UNCHANGED vars\n\nFairness ==\n    \\A p \\in Proc : WF_vars(SendOrDecide(p))\n\nSpec ==\n    Init /\\ [][Next]_vars /\\ Fairness\n\nValidity ==\n    (\\E p \\in Proc : pc[p] = \"NO\") => [](\\A q \\in Proc : pc[q] # \"COMMIT\")\n\n====\n"
+}

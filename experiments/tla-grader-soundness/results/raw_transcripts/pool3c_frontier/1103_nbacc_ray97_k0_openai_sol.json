@@ -1,0 +1,37 @@
+{
+  "spec_id": 1103,
+  "module": "nbacc_ray97",
+  "protocol_family": "atomic_commit_transactions",
+  "timestamp_utc": "2026-12-05T09:35:42.397278+00:00",
+  "provider": "openai",
+  "slot": "openai_sol",
+  "k_idx": 0,
+  "requested_model": "gpt-6.2-sol",
+  "returned_model": "gpt-6.2-sol",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 9.63,
+  "usage": {
+    "input_tokens": 24662,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 933,
+    "reasoning_output_tokens": 222
+  },
+  "prompt_sha256": "db6e116052aab74030b9379b9186a34077c2425b21564b70696f069d15c99fcd",
+  "stdout_sha256": "bef875a4fcbff3ea2c37b752ce15c6aec03fa8c92851414aa216790f0b4d8903",
+  "raw_text_sha256": "5e23a411ee5f3d67f7c7086ee59bcb1c19d9e8add864cc959975fa6f4f972c93",
+  "raw_text": "---- MODULE nbacc_ray97 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANT N\nASSUME N \\in Nat \\ {0}\n\nVARIABLES pc, sent, rcvd, fd\n\nvars == <<pc, sent, rcvd, fd>>\n\nProcesses == 1..N\nVotes == {\"YES\", \"NO\"}\nLocations == Votes \\cup {\"SENT\", \"ABORT\", \"COMMIT\", \"CRASH\"}\nMessages == Processes \\X Votes\nYesMessages == {<<p, \"YES\">> : p \\in Processes}\n\nTypeOK ==\n    /\\ pc \\in [Processes -> Locations]\n    /\\ sent \\in SUBSET Messages\n    /\\ rcvd \\in [Processes -> SUBSET Messages]\n    /\\ fd \\in [Processes -> BOOLEAN]\n\nInit ==\n    /\\ pc \\in [Processes -> Votes]\n    /\\ sent = {}\n    /\\ rcvd = [p \\in Processes |-> {}]\n    /\\ fd = [p \\in Processes |-> FALSE]\n\nInitAllYes ==\n    /\\ Init\n    /\\ \\A p \\in Processes : pc[p] = \"YES\"\n\n\\* A detector may miss a crash, but it can report one only after it occurs.\nDetectorReadings ==\n    IF \\E p \\in Processes : pc[p] = \"CRASH\"\n    THEN BOOLEAN\n    ELSE {FALSE}\n\nObserve(p, delivered, reading) ==\n    /\\ rcvd' = [rcvd EXCEPT ![p] = @ \\cup delivered]\n    /\\ fd' = [fd EXCEPT ![p] = reading]\n\nUponYes(p) ==\n    /\\ pc[p] = \"YES\"\n    /\\ pc' = [pc EXCEPT ![p] = \"SENT\"]\n    /\\ sent' = sent \\cup {<<p, \"YES\">>}\n\nUponNo(p) ==\n    /\\ pc[p] = \"NO\"\n    /\\ pc' = [pc EXCEPT ![p] = \"SENT\"]\n    /\\ sent' = sent \\cup {<<p, \"NO\">>}\n\nUponSent(p) ==\n    /\\ pc[p] = \"SENT\"\n    /\\ pc' = [pc EXCEPT ![p] =\n                  IF ~fd'[p] /\\ YesMessages \\subseteq rcvd'[p]\n                  THEN \"COMMIT\"\n                  ELSE \"ABORT\"]\n    /\\ UNCHANGED sent\n\nUponCrash(p) ==\n    /\\ pc[p] # \"CRASH\"\n    /\\ pc' = [pc EXCEPT ![p] = \"CRASH\"]\n    /\\ UNCHANGED sent\n\nProgress(p) ==\n    \\E delivered \\in SUBSET sent, reading \\in DetectorReadings :\n        /\\ Observe(p, delivered, reading)\n        /\\ \\/ UponYes(p)\n           \\/ UponNo(p)\n           \\/ UponSent(p)\n\nNext ==\n    \\E p \\in Processes :\n        \\/ Progress(p)\n        \\/ /\\ pc[p] # \"CRASH\"\n           /\\ \\E delivered \\in SUBSET sent, reading \\in DetectorReadings :\n                  /\\ Observe(p, delivered, reading)\n                  /\\ \\/ UponCrash(p)\n                     \\/ UNCHANGED <<pc, sent>>\n\nSpec ==\n    /\\ Init\n    /\\ [][Next]_vars\n    /\\ \\A p \\in Processes : WF_vars(Progress(p))\n\nValidity ==\n    (~InitAllYes) => [](\\A p \\in Processes : pc[p] # \"COMMIT\")\n\n====",
+  "extracted_tla": "---- MODULE nbacc_ray97 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANT N\nASSUME N \\in Nat \\ {0}\n\nVARIABLES pc, sent, rcvd, fd\n\nvars == <<pc, sent, rcvd, fd>>\n\nProcesses == 1..N\nVotes == {\"YES\", \"NO\"}\nLocations == Votes \\cup {\"SENT\", \"ABORT\", \"COMMIT\", \"CRASH\"}\nMessages == Processes \\X Votes\nYesMessages == {<<p, \"YES\">> : p \\in Processes}\n\nTypeOK ==\n    /\\ pc \\in [Processes -> Locations]\n    /\\ sent \\in SUBSET Messages\n    /\\ rcvd \\in [Processes -> SUBSET Messages]\n    /\\ fd \\in [Processes -> BOOLEAN]\n\nInit ==\n    /\\ pc \\in [Processes -> Votes]\n    /\\ sent = {}\n    /\\ rcvd = [p \\in Processes |-> {}]\n    /\\ fd = [p \\in Processes |-> FALSE]\n\nInitAllYes ==\n    /\\ Init\n    /\\ \\A p \\in Processes : pc[p] = \"YES\"\n\n\\* A detector may miss a crash, but it can report one only after it occurs.\nDetectorReadings ==\n    IF \\E p \\in Processes : pc[p] = \"CRASH\"\n    THEN BOOLEAN\n    ELSE {FALSE}\n\nObserve(p, delivered, reading) ==\n    /\\ rcvd' = [rcvd EXCEPT ![p] = @ \\cup delivered]\n    /\\ fd' = [fd EXCEPT ![p] = reading]\n\nUponYes(p) ==\n    /\\ pc[p] = \"YES\"\n    /\\ pc' = [pc EXCEPT ![p] = \"SENT\"]\n    /\\ sent' = sent \\cup {<<p, \"YES\">>}\n\nUponNo(p) ==\n    /\\ pc[p] = \"NO\"\n    /\\ pc' = [pc EXCEPT ![p] = \"SENT\"]\n    /\\ sent' = sent \\cup {<<p, \"NO\">>}\n\nUponSent(p) ==\n    /\\ pc[p] = \"SENT\"\n    /\\ pc' = [pc EXCEPT ![p] =\n                  IF ~fd'[p] /\\ YesMessages \\subseteq rcvd'[p]\n                  THEN \"COMMIT\"\n                  ELSE \"ABORT\"]\n    /\\ UNCHANGED sent\n\nUponCrash(p) ==\n    /\\ pc[p] # \"CRASH\"\n    /\\ pc' = [pc EXCEPT ![p] = \"CRASH\"]\n    /\\ UNCHANGED sent\n\nProgress(p) ==\n    \\E delivered \\in SUBSET sent, reading \\in DetectorReadings :\n        /\\ Observe(p, delivered, reading)\n        /\\ \\/ UponYes(p)\n           \\/ UponNo(p)\n           \\/ UponSent(p)\n\nNext ==\n    \\E p \\in Processes :\n        \\/ Progress(p)\n        \\/ /\\ pc[p] # \"CRASH\"\n           /\\ \\E delivered \\in SUBSET sent, reading \\in DetectorReadings :\n                  /\\ Observe(p, delivered, reading)\n                  /\\ \\/ UponCrash(p)\n                     \\/ UNCHANGED <<pc, sent>>\n\nSpec ==\n    /\\ Init\n    /\\ [][Next]_vars\n    /\\ \\A p \\in Processes : WF_vars(Progress(p))\n\nValidity ==\n    (~InitAllYes) => [](\\A p \\in Processes : pc[p] # \"COMMIT\")\n\n====\n"
+}

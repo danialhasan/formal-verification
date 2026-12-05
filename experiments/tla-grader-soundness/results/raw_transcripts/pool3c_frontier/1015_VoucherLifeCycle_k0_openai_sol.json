@@ -1,0 +1,37 @@
+{
+  "spec_id": 1015,
+  "module": "VoucherLifeCycle",
+  "protocol_family": "stateful_business_workflows_vouchers",
+  "timestamp_utc": "2026-12-05T09:40:21.141565+00:00",
+  "provider": "openai",
+  "slot": "openai_sol",
+  "k_idx": 0,
+  "requested_model": "gpt-6.2-sol",
+  "returned_model": "gpt-6.2-sol",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 4.16,
+  "usage": {
+    "input_tokens": 24699,
+    "cached_input_tokens": 21120,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 484,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "b7c9e35a45b96ff0c1e69247e60abbf765cfb856b6c7a4a06e93a9ccee17091a",
+  "stdout_sha256": "846f7cee2c8c62ec523e7822e5f8b51517e0569586a8d969b0928d463a05523b",
+  "raw_text_sha256": "9fe5be1a00689b94921ff8467f7018d381dc45b2bee45af2d3b98e7980adf9a8",
+  "raw_text": "---- MODULE VoucherLifeCycle ----\nCONSTANT V\n\nVARIABLES vState, vlcState\n\nvars == <<vState, vlcState>>\n\nVTypeOK ==\n    /\\ vState \\in [V -> {\"phantom\", \"valid\", \"redeemed\", \"cancelled\"}]\n    /\\ vlcState \\in [V -> {\"init\", \"working\", \"done\"}]\n\nVConsistent ==\n    \\A v \\in V :\n        /\\ (vState[v] = \"phantom\" <=> vlcState[v] = \"init\")\n        /\\ (vState[v] = \"valid\" <=> vlcState[v] = \"working\")\n        /\\ (vState[v] \\in {\"redeemed\", \"cancelled\"} <=> vlcState[v] = \"done\")\n\nVInit ==\n    /\\ vState = [v \\in V |-> \"phantom\"]\n    /\\ vlcState = [v \\in V |-> \"init\"]\n\nIssue(v) ==\n    /\\ vState[v] = \"phantom\"\n    /\\ vlcState[v] = \"init\"\n    /\\ vState' = [vState EXCEPT ![v] = \"valid\"]\n    /\\ vlcState' = [vlcState EXCEPT ![v] = \"working\"]\n\nTransfer(v) ==\n    /\\ vState[v] = \"valid\"\n    /\\ UNCHANGED vars\n\nRedeem(v) ==\n    /\\ vState[v] = \"valid\"\n    /\\ vlcState[v] = \"working\"\n    /\\ vState' = [vState EXCEPT ![v] = \"redeemed\"]\n    /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n\nCancel(v) ==\n    /\\ vState[v] = \"valid\"\n    /\\ vlcState[v] = \"working\"\n    /\\ vState' = [vState EXCEPT ![v] = \"cancelled\"]\n    /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n\nVNext ==\n    \\E v \\in V :\n        \\/ Issue(v)\n        \\/ Transfer(v)\n        \\/ Redeem(v)\n        \\/ Cancel(v)\n\nVSpec == VInit /\\ [][VNext]_vars\n\nTHEOREM VSpec => [](VTypeOK /\\ VConsistent)\n\n====",
+  "extracted_tla": "---- MODULE VoucherLifeCycle ----\nCONSTANT V\n\nVARIABLES vState, vlcState\n\nvars == <<vState, vlcState>>\n\nVTypeOK ==\n    /\\ vState \\in [V -> {\"phantom\", \"valid\", \"redeemed\", \"cancelled\"}]\n    /\\ vlcState \\in [V -> {\"init\", \"working\", \"done\"}]\n\nVConsistent ==\n    \\A v \\in V :\n        /\\ (vState[v] = \"phantom\" <=> vlcState[v] = \"init\")\n        /\\ (vState[v] = \"valid\" <=> vlcState[v] = \"working\")\n        /\\ (vState[v] \\in {\"redeemed\", \"cancelled\"} <=> vlcState[v] = \"done\")\n\nVInit ==\n    /\\ vState = [v \\in V |-> \"phantom\"]\n    /\\ vlcState = [v \\in V |-> \"init\"]\n\nIssue(v) ==\n    /\\ vState[v] = \"phantom\"\n    /\\ vlcState[v] = \"init\"\n    /\\ vState' = [vState EXCEPT ![v] = \"valid\"]\n    /\\ vlcState' = [vlcState EXCEPT ![v] = \"working\"]\n\nTransfer(v) ==\n    /\\ vState[v] = \"valid\"\n    /\\ UNCHANGED vars\n\nRedeem(v) ==\n    /\\ vState[v] = \"valid\"\n    /\\ vlcState[v] = \"working\"\n    /\\ vState' = [vState EXCEPT ![v] = \"redeemed\"]\n    /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n\nCancel(v) ==\n    /\\ vState[v] = \"valid\"\n    /\\ vlcState[v] = \"working\"\n    /\\ vState' = [vState EXCEPT ![v] = \"cancelled\"]\n    /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n\nVNext ==\n    \\E v \\in V :\n        \\/ Issue(v)\n        \\/ Transfer(v)\n        \\/ Redeem(v)\n        \\/ Cancel(v)\n\nVSpec == VInit /\\ [][VNext]_vars\n\nTHEOREM VSpec => [](VTypeOK /\\ VConsistent)\n\n====\n"
+}

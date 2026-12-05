@@ -1,0 +1,27 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: MergeSort
+TLC configuration file (MergeSort.cfg):
+```
+SPECIFICATION Spec
+PROPERTY Termination
+CONSTANT defaultInitValue = defaultInitValue
+\* Add statements after this line.
+CONSTANTS ArrayLen = 2
+INVARIANT Invariant
+_POSSIBLE Sorted MergeStep
+POSTCONDITION PossibleCounts
+```
+
+System description:
+The module specifies Lamport's PlusCal encoding of Robert Sedgewick's merge sort algorithm, translated into TLA+. It is intended as a model-checked executable test rather than a design-level specification of a concurrent system.
+
+The single constant `ArrayLen` bounds the size of the input. The algorithm initializes the global array `a` nondeterministically as any function from `1..N` to `1..N` for any length `N` between 0 and `ArrayLen`, and allocates a scratch buffer `b` of the same length. The procedure `mergesort(l, r)` is recursive: it computes a midpoint, recursively sorts the left and right halves, copies each half into `b` (the left half forward, the right half in reverse), and then merges them back into `a` via a single pointer traversal. Local variables `i`, `j`, `k`, and `m` track indices; the call stack is modeled explicitly with a sequence variable `stack`.
+
+The temporal specification `Spec` combines the initial condition, the always-enabled next-state relation (with stuttering allowed at termination), and weak fairness on all variables. The liveness property `Termination` asserts that `pc` eventually reaches `"Done"`. The safety invariant `Invariant` requires that once execution finishes, `a` is sorted in non-decreasing order across its entire domain.
+
+The configuration fixes `ArrayLen = 2` and checks both `Termination` and `Invariant`. A `POSTCONDITION` named `PossibleCounts` additionally verifies, via TLC coverage counters, that exactly 12 states where sorting is complete and exactly 8 merge-step transitions were observed during model checking.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

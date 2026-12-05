@@ -1,0 +1,62 @@
+{
+  "spec_id": 1129,
+  "module": "TwoPhase",
+  "protocol_family": "atomic_commit_transactions",
+  "timestamp_utc": "2026-12-05T09:37:20.650671+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_opus",
+  "k_idx": 2,
+  "requested_model": "opus",
+  "returned_model": "claude-opus-5-5",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model opus --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 18.76,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1338,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2342,
+    "output_tokens_details": {
+      "thinking_tokens": 485
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1338,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2342,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1338,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1338
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "cb5e0578a4d271f96fb74a64a70ab7acd264fe836eeacb85b24b9a4e7118edb2",
+  "stdout_sha256": "a1f8628d175e1a82370a16bbc7fc50b4cd006c31993b851b046ce4a1663cb960",
+  "raw_text_sha256": "dce87074cd9a835d4581010f321b69ec8fc82f08b97e9113f1ce7c8dcaaef641",
+  "raw_text": "---- MODULE TwoPhase ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANT RM  \\* The set of participating resource managers\n\nVARIABLES\n  rmState,     \\* rmState[r] is the state of resource manager r\n  tmState,     \\* The state of the transaction manager\n  tmPrepared,  \\* The set of RMs from which the TM has received \"Prepared\" messages\n  msgs         \\* The set of all messages that have been sent\n\nvars == <<rmState, tmState, tmPrepared, msgs>>\n\nMessages ==\n  [type : {\"Prepared\"}, rm : RM]  \\cup  [type : {\"Commit\", \"Abort\"}]\n\nTPTypeOK ==\n  /\\ rmState \\in [RM -> {\"working\", \"prepared\", \"committed\", \"aborted\"}]\n  /\\ tmState \\in {\"init\", \"committed\", \"aborted\"}\n  /\\ tmPrepared \\subseteq RM\n  /\\ msgs \\subseteq Messages\n\nTPInit ==\n  /\\ rmState = [r \\in RM |-> \"working\"]\n  /\\ tmState = \"init\"\n  /\\ tmPrepared = {}\n  /\\ msgs = {}\n\n-----------------------------------------------------------------------------\n\\* Transaction manager actions\n\nTMRcvPrepared(r) ==\n  /\\ tmState = \"init\"\n  /\\ [type |-> \"Prepared\", rm |-> r] \\in msgs\n  /\\ tmPrepared' = tmPrepared \\cup {r}\n  /\\ UNCHANGED <<rmState, tmState, msgs>>\n\nTMCommit ==\n  /\\ tmState = \"init\"\n  /\\ tmPrepared = RM\n  /\\ tmState' = \"committed\"\n  /\\ msgs' = msgs \\cup {[type |-> \"Commit\"]}\n  /\\ UNCHANGED <<rmState, tmPrepared>>\n\nTMAbort ==\n  /\\ tmState = \"init\"\n  /\\ tmState' = \"aborted\"\n  /\\ msgs' = msgs \\cup {[type |-> \"Abort\"]}\n  /\\ UNCHANGED <<rmState, tmPrepared>>\n\n-----------------------------------------------------------------------------\n\\* Resource manager actions\n\nRMPrepare(r) ==\n  /\\ rmState[r] = \"working\"\n  /\\ rmState' = [rmState EXCEPT ![r] = \"prepared\"]\n  /\\ msgs' = msgs \\cup {[type |-> \"Prepared\", rm |-> r]}\n  /\\ UNCHANGED <<tmState, tmPrepared>>\n\nRMChooseToAbort(r) ==\n  /\\ rmState[r] = \"working\"\n  /\\ rmState' = [rmState EXCEPT ![r] = \"aborted\"]\n  /\\ UNCHANGED <<tmState, tmPrepared, msgs>>\n\nRMRcvCommitMsg(r) ==\n  /\\ [type |-> \"Commit\"] \\in msgs\n  /\\ rmState' = [rmState EXCEPT ![r] = \"committed\"]\n  /\\ UNCHANGED <<tmState, tmPrepared, msgs>>\n\nRMRcvAbortMsg(r) ==\n  /\\ [type |-> \"Abort\"] \\in msgs\n  /\\ rmState' = [rmState EXCEPT ![r] = \"aborted\"]\n  /\\ UNCHANGED <<tmState, tmPrepared, msgs>>\n\n-----------------------------------------------------------------------------\n\nTPNext ==\n  \\/ TMCommit\n  \\/ TMAbort\n  \\/ \\E r \\in RM :\n       \\/ TMRcvPrepared(r)\n       \\/ RMPrepare(r)\n       \\/ RMChooseToAbort(r)\n       \\/ RMRcvCommitMsg(r)\n       \\/ RMRcvAbortMsg(r)\n\nTPSpec == TPInit /\\ [][TPNext]_vars\n\n-----------------------------------------------------------------------------\n\\* The abstract Transaction Commit specification (as in module TCommit),\n\\* stated inline over rmState so this module is self-contained.\n\nTCTypeOK == rmState \\in [RM -> {\"working\", \"prepared\", \"committed\", \"aborted\"}]\n\nTCInit == rmState = [r \\in RM |-> \"working\"]\n\ncanCommit == \\A r \\in RM : rmState[r] \\in {\"prepared\", \"committed\"}\n\nnotCommitted == \\A r \\in RM : rmState[r] # \"committed\"\n\nTCPrepare(r) ==\n  /\\ rmState[r] = \"working\"\n  /\\ rmState' = [rmState EXCEPT ![r] = \"prepared\"]\n\nTCDecide(r) ==\n  \\/ /\\ rmState[r] = \"prepared\"\n     /\\ canCommit\n     /\\ rmState' = [rmState EXCEPT ![r] = \"committed\"]\n  \\/ /\\ rmState[r] \\in {\"working\", \"prepared\"}\n     /\\ notCommitted\n     /\\ rmState' = [rmState EXCEPT ![r] = \"aborted\"]\n\nTCNext == \\E r \\in RM : TCPrepare(r) \\/ TCDecide(r)\n\nTCSpec == TCInit /\\ [][TCNext]_rmState\n\nTCConsistent ==\n  \\A r1, r2 \\in RM : ~ /\\ rmState[r1] = \"aborted\"\n                       /\\ rmState[r2] = \"committed\"\n\nTHEOREM TPSpec => []TPTypeOK\n\nTHEOREM TPSpec => TCSpec\n====",
+  "extracted_tla": "---- MODULE TwoPhase ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANT RM  \\* The set of participating resource managers\n\nVARIABLES\n  rmState,     \\* rmState[r] is the state of resource manager r\n  tmState,     \\* The state of the transaction manager\n  tmPrepared,  \\* The set of RMs from which the TM has received \"Prepared\" messages\n  msgs         \\* The set of all messages that have been sent\n\nvars == <<rmState, tmState, tmPrepared, msgs>>\n\nMessages ==\n  [type : {\"Prepared\"}, rm : RM]  \\cup  [type : {\"Commit\", \"Abort\"}]\n\nTPTypeOK ==\n  /\\ rmState \\in [RM -> {\"working\", \"prepared\", \"committed\", \"aborted\"}]\n  /\\ tmState \\in {\"init\", \"committed\", \"aborted\"}\n  /\\ tmPrepared \\subseteq RM\n  /\\ msgs \\subseteq Messages\n\nTPInit ==\n  /\\ rmState = [r \\in RM |-> \"working\"]\n  /\\ tmState = \"init\"\n  /\\ tmPrepared = {}\n  /\\ msgs = {}\n\n-----------------------------------------------------------------------------\n\\* Transaction manager actions\n\nTMRcvPrepared(r) ==\n  /\\ tmState = \"init\"\n  /\\ [type |-> \"Prepared\", rm |-> r] \\in msgs\n  /\\ tmPrepared' = tmPrepared \\cup {r}\n  /\\ UNCHANGED <<rmState, tmState, msgs>>\n\nTMCommit ==\n  /\\ tmState = \"init\"\n  /\\ tmPrepared = RM\n  /\\ tmState' = \"committed\"\n  /\\ msgs' = msgs \\cup {[type |-> \"Commit\"]}\n  /\\ UNCHANGED <<rmState, tmPrepared>>\n\nTMAbort ==\n  /\\ tmState = \"init\"\n  /\\ tmState' = \"aborted\"\n  /\\ msgs' = msgs \\cup {[type |-> \"Abort\"]}\n  /\\ UNCHANGED <<rmState, tmPrepared>>\n\n-----------------------------------------------------------------------------\n\\* Resource manager actions\n\nRMPrepare(r) ==\n  /\\ rmState[r] = \"working\"\n  /\\ rmState' = [rmState EXCEPT ![r] = \"prepared\"]\n  /\\ msgs' = msgs \\cup {[type |-> \"Prepared\", rm |-> r]}\n  /\\ UNCHANGED <<tmState, tmPrepared>>\n\nRMChooseToAbort(r) ==\n  /\\ rmState[r] = \"working\"\n  /\\ rmState' = [rmState EXCEPT ![r] = \"aborted\"]\n  /\\ UNCHANGED <<tmState, tmPrepared, msgs>>\n\nRMRcvCommitMsg(r) ==\n  /\\ [type |-> \"Commit\"] \\in msgs\n  /\\ rmState' = [rmState EXCEPT ![r] = \"committed\"]\n  /\\ UNCHANGED <<tmState, tmPrepared, msgs>>\n\nRMRcvAbortMsg(r) ==\n  /\\ [type |-> \"Abort\"] \\in msgs\n  /\\ rmState' = [rmState EXCEPT ![r] = \"aborted\"]\n  /\\ UNCHANGED <<tmState, tmPrepared, msgs>>\n\n-----------------------------------------------------------------------------\n\nTPNext ==\n  \\/ TMCommit\n  \\/ TMAbort\n  \\/ \\E r \\in RM :\n       \\/ TMRcvPrepared(r)\n       \\/ RMPrepare(r)\n       \\/ RMChooseToAbort(r)\n       \\/ RMRcvCommitMsg(r)\n       \\/ RMRcvAbortMsg(r)\n\nTPSpec == TPInit /\\ [][TPNext]_vars\n\n-----------------------------------------------------------------------------\n\\* The abstract Transaction Commit specification (as in module TCommit),\n\\* stated inline over rmState so this module is self-contained.\n\nTCTypeOK == rmState \\in [RM -> {\"working\", \"prepared\", \"committed\", \"aborted\"}]\n\nTCInit == rmState = [r \\in RM |-> \"working\"]\n\ncanCommit == \\A r \\in RM : rmState[r] \\in {\"prepared\", \"committed\"}\n\nnotCommitted == \\A r \\in RM : rmState[r] # \"committed\"\n\nTCPrepare(r) ==\n  /\\ rmState[r] = \"working\"\n  /\\ rmState' = [rmState EXCEPT ![r] = \"prepared\"]\n\nTCDecide(r) ==\n  \\/ /\\ rmState[r] = \"prepared\"\n     /\\ canCommit\n     /\\ rmState' = [rmState EXCEPT ![r] = \"committed\"]\n  \\/ /\\ rmState[r] \\in {\"working\", \"prepared\"}\n     /\\ notCommitted\n     /\\ rmState' = [rmState EXCEPT ![r] = \"aborted\"]\n\nTCNext == \\E r \\in RM : TCPrepare(r) \\/ TCDecide(r)\n\nTCSpec == TCInit /\\ [][TCNext]_rmState\n\nTCConsistent ==\n  \\A r1, r2 \\in RM : ~ /\\ rmState[r1] = \"aborted\"\n                       /\\ rmState[r2] = \"committed\"\n\nTHEOREM TPSpec => []TPTypeOK\n\nTHEOREM TPSpec => TCSpec\n====\n"
+}

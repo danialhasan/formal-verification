@@ -1,0 +1,29 @@
+{
+  "spec_id": 1589,
+  "module": "Euclid",
+  "protocol_family": "sequential_parallel_algorithms",
+  "timestamp_utc": "2026-12-05T09:50:02.692594+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 4,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": -99,
+  "transport_status": "cli_timeout",
+  "timeout_s": 240.0,
+  "num_turns": null,
+  "num_tool_events": 0,
+  "event_trace": [
+    "transport_timeout_240s"
+  ],
+  "isolation_violations": [],
+  "wall_s": 240.05,
+  "usage": {},
+  "prompt_sha256": "227ae3cff9d1a0d3de91700e31c5913eec9bc11fa4145df15346a91f00662a90",
+  "stdout_sha256": "c17b0076ccda993d5b2a69fcb7b8fc217047d31bb45214ae8e5150173169e5ac",
+  "raw_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "raw_text": "",
+  "extracted_tla": ""
+}

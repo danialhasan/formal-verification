@@ -1,0 +1,62 @@
+{
+  "spec_id": 1589,
+  "module": "Euclid",
+  "protocol_family": "sequential_parallel_algorithms",
+  "timestamp_utc": "2026-12-05T09:41:49.388307+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_fable",
+  "k_idx": 3,
+  "requested_model": "claude-fable-5-2",
+  "returned_model": "claude-fable-5-2",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 28.88,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1300,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2799,
+    "output_tokens_details": {
+      "thinking_tokens": 1684
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1300,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2799,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1300,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1300
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "227ae3cff9d1a0d3de91700e31c5913eec9bc11fa4145df15346a91f00662a90",
+  "stdout_sha256": "b3e2326de0d085baec0972616406fe52c6ae738bc5b9465c6d50fb46b2d9c9a4",
+  "raw_text_sha256": "9d6b29df22abbb199c33b068dfdf82bd40b029ba789fb1c39e295970c18decb2",
+  "raw_text": "---- MODULE Euclid ----\nEXTENDS Naturals, TLC\n\nMaxNum == 20\n\nASSUME MaxNum > 0\n\n\\* Naive definition of the greatest common divisor.\nGCD(x, y) ==\n    CHOOSE i \\in (1..x) \\cap (1..y) :\n        /\\ x % i = 0\n        /\\ y % i = 0\n        /\\ \\A j \\in (1..x) \\cap (1..y) :\n              (x % j = 0 /\\ y % j = 0) => i >= j\n\n(***************************************************************************\n--algorithm Euclid {\n  variables u_ini \\in 1..MaxNum, v_ini \\in 1..MaxNum,\n            u = u_ini, v = v_ini;\n  {\n    a: while (u # 0) {\n         if (u < v) { u := v || v := u };\n    b:   u := u - v;\n       };\n       assert v = GCD(u_ini, v_ini);\n  }\n}\n ***************************************************************************)\n\nVARIABLES pc, u, v, u_ini, v_ini\n\nvars == << pc, u, v, u_ini, v_ini >>\n\nInit ==\n    /\\ u_ini \\in 1..MaxNum\n    /\\ v_ini \\in 1..MaxNum\n    /\\ u = u_ini\n    /\\ v = v_ini\n    /\\ pc = \"a\"\n\na ==\n    /\\ pc = \"a\"\n    /\\ IF u # 0\n          THEN /\\ IF u < v\n                     THEN /\\ u' = v\n                          /\\ v' = u\n                     ELSE /\\ UNCHANGED << u, v >>\n               /\\ pc' = \"b\"\n          ELSE /\\ Assert(v = GCD(u_ini, v_ini),\n                         \"Failure of assertion: v = GCD(u_ini, v_ini)\")\n               /\\ pc' = \"Done\"\n               /\\ UNCHANGED << u, v >>\n    /\\ UNCHANGED << u_ini, v_ini >>\n\nb ==\n    /\\ pc = \"b\"\n    /\\ u' = u - v\n    /\\ pc' = \"a\"\n    /\\ UNCHANGED << v, u_ini, v_ini >>\n\n\\* Allow infinite stuttering to prevent deadlock on termination.\nTerminating == pc = \"Done\" /\\ UNCHANGED vars\n\nNext == a \\/ b \\/ Terminating\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\n\\* Add statements after this line.\n\nInvariant == (pc = \"Done\") => (v = GCD(u_ini, v_ini))\n\n\\* State predicate: the computation has finished (u has reached zero).\n\\* This holds in two states per initial pair (at label a and at Done).\nFinished == u = 0\n\n\\* Action predicate: a transition that actually swaps u and v.\nSwapOccurs ==\n    /\\ pc = \"a\"\n    /\\ u # 0\n    /\\ u < v\n    /\\ u' = v\n    /\\ v' = u\n\n\\* Checked once model checking has completed; uses the counts collected\n\\* for the _POSSIBLE predicates.\nPossibleCounts ==\n    LET possible == TLCGet(\"stats\")._possible\n    IN  /\\ possible.Finished = 800\n        /\\ possible.SwapOccurs = 698\n\n====",
+  "extracted_tla": "---- MODULE Euclid ----\nEXTENDS Naturals, TLC\n\nMaxNum == 20\n\nASSUME MaxNum > 0\n\n\\* Naive definition of the greatest common divisor.\nGCD(x, y) ==\n    CHOOSE i \\in (1..x) \\cap (1..y) :\n        /\\ x % i = 0\n        /\\ y % i = 0\n        /\\ \\A j \\in (1..x) \\cap (1..y) :\n              (x % j = 0 /\\ y % j = 0) => i >= j\n\n(***************************************************************************\n--algorithm Euclid {\n  variables u_ini \\in 1..MaxNum, v_ini \\in 1..MaxNum,\n            u = u_ini, v = v_ini;\n  {\n    a: while (u # 0) {\n         if (u < v) { u := v || v := u };\n    b:   u := u - v;\n       };\n       assert v = GCD(u_ini, v_ini);\n  }\n}\n ***************************************************************************)\n\nVARIABLES pc, u, v, u_ini, v_ini\n\nvars == << pc, u, v, u_ini, v_ini >>\n\nInit ==\n    /\\ u_ini \\in 1..MaxNum\n    /\\ v_ini \\in 1..MaxNum\n    /\\ u = u_ini\n    /\\ v = v_ini\n    /\\ pc = \"a\"\n\na ==\n    /\\ pc = \"a\"\n    /\\ IF u # 0\n          THEN /\\ IF u < v\n                     THEN /\\ u' = v\n                          /\\ v' = u\n                     ELSE /\\ UNCHANGED << u, v >>\n               /\\ pc' = \"b\"\n          ELSE /\\ Assert(v = GCD(u_ini, v_ini),\n                         \"Failure of assertion: v = GCD(u_ini, v_ini)\")\n               /\\ pc' = \"Done\"\n               /\\ UNCHANGED << u, v >>\n    /\\ UNCHANGED << u_ini, v_ini >>\n\nb ==\n    /\\ pc = \"b\"\n    /\\ u' = u - v\n    /\\ pc' = \"a\"\n    /\\ UNCHANGED << v, u_ini, v_ini >>\n\n\\* Allow infinite stuttering to prevent deadlock on termination.\nTerminating == pc = \"Done\" /\\ UNCHANGED vars\n\nNext == a \\/ b \\/ Terminating\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\n\\* Add statements after this line.\n\nInvariant == (pc = \"Done\") => (v = GCD(u_ini, v_ini))\n\n\\* State predicate: the computation has finished (u has reached zero).\n\\* This holds in two states per initial pair (at label a and at Done).\nFinished == u = 0\n\n\\* Action predicate: a transition that actually swaps u and v.\nSwapOccurs ==\n    /\\ pc = \"a\"\n    /\\ u # 0\n    /\\ u < v\n    /\\ u' = v\n    /\\ v' = u\n\n\\* Checked once model checking has completed; uses the counts collected\n\\* for the _POSSIBLE predicates.\nPossibleCounts ==\n    LET possible == TLCGet(\"stats\")._possible\n    IN  /\\ possible.Finished = 800\n        /\\ possible.SwapOccurs = 698\n\n====\n"
+}

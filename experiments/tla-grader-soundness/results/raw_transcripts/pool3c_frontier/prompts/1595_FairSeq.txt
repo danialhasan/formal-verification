@@ -1,0 +1,21 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: FairSeq
+TLC configuration file (FairSeq.cfg):
+```
+SPECIFICATION Spec
+PROPERTY Termination
+\* Add statements after this line.
+PROPERTY Termination
+_POSSIBLE AtFive FinishLoop
+POSTCONDITION PossibleCounts
+```
+
+System description:
+The module models a simple sequential counter algorithm written in PlusCal and translated to TLA+. The system has two variables: `x`, an integer initialized to zero, and `pc`, a program counter initialized to label `"Lbl_1"`. The single action `Lbl_1` repeatedly increments `x` by one while `x < 10`; once `x` reaches 10, the program counter advances to `"Done"` and the system terminates. A `Terminating` action allows infinite stuttering once `"Done"` is reached, preventing false deadlock detection.
+
+The temporal specification `Spec` combines the initial condition and next-state relation with weak fairness on `Next`, ensuring the loop cannot stall indefinitely. The liveness property `Termination` asserts that the program counter eventually reaches `"Done"`. Two state predicates, `AtFive` (holding when `x = 5`) and `FinishLoop` (holding when `x = 9` and `x` is about to become 10), are tracked as `_POSSIBLE` properties for model-checking purposes. The postcondition `PossibleCounts` uses TLC's introspection API to verify that both `AtFive` and `FinishLoop` are each witnessed exactly once during model checking, confirming the counter passes through those values precisely one time on its way from 0 to 10.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

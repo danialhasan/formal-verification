@@ -1,0 +1,62 @@
+{
+  "spec_id": 1589,
+  "module": "Euclid",
+  "protocol_family": "sequential_parallel_algorithms",
+  "timestamp_utc": "2026-12-05T09:41:47.015103+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_opus",
+  "k_idx": 2,
+  "requested_model": "opus",
+  "returned_model": "claude-opus-5-5",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model opus --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 21.01,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1300,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2172,
+    "output_tokens_details": {
+      "thinking_tokens": 1195
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1300,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2172,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1300,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1300
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "227ae3cff9d1a0d3de91700e31c5913eec9bc11fa4145df15346a91f00662a90",
+  "stdout_sha256": "06f0dfc422ff7abce75333713220493c18f8369a75ad2e8d130049b9b033650b",
+  "raw_text_sha256": "e58c5a5eee9ee1cecfcce69a4d4ea616f746c642748446d3ff1ff8829f1914cd",
+  "raw_text": "---- MODULE Euclid ----\nEXTENDS Naturals, TLC\n\nMaxNum == 20\n\nVARIABLES pc, u, v, u_ini, v_ini\n\nvars == << pc, u, v, u_ini, v_ini >>\n\n\\* Naive GCD definition used to check the algorithm's result.\nGCD(x, y) ==\n  CHOOSE i \\in (1..x) \\cap (1..y) :\n    /\\ x % i = 0\n    /\\ y % i = 0\n    /\\ \\A j \\in (1..x) \\cap (1..y) :\n         (x % j = 0 /\\ y % j = 0) => i >= j\n\nInit ==\n  /\\ u_ini \\in 1..MaxNum\n  /\\ v_ini \\in 1..MaxNum\n  /\\ u = u_ini\n  /\\ v = v_ini\n  /\\ pc = \"a\"\n\na ==\n  /\\ pc = \"a\"\n  /\\ IF u # 0\n       THEN /\\ IF u < v\n                 THEN /\\ u' = v\n                      /\\ v' = u\n                 ELSE /\\ UNCHANGED << u, v >>\n            /\\ pc' = \"b\"\n       ELSE /\\ Assert(v = GCD(u_ini, v_ini),\n                      \"Failure of assertion: v is not the GCD\")\n            /\\ pc' = \"Done\"\n            /\\ UNCHANGED << u, v >>\n  /\\ UNCHANGED << u_ini, v_ini >>\n\nb ==\n  /\\ pc = \"b\"\n  /\\ u' = u - v\n  /\\ pc' = \"a\"\n  /\\ UNCHANGED << v, u_ini, v_ini >>\n\nTerminating ==\n  /\\ pc = \"Done\"\n  /\\ UNCHANGED vars\n\nNext == a \\/ b \\/ Terminating\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\n\\* Safety: upon termination, v holds the correct GCD.\nInvariant == (pc = \"Done\") => (v = GCD(u_ini, v_ini))\n\n\\* State predicate: the algorithm has finished.\nFinished == pc = \"Done\"\n\n\\* Action predicate: a swap of u and v occurs.\nSwapOccurs ==\n  /\\ pc = \"a\"\n  /\\ u # 0\n  /\\ u < v\n  /\\ u' = v\n  /\\ v' = u\n\n\\* Post-condition checking TLC's coverage statistics for the _POSSIBLE predicates.\nPossibleCounts ==\n  LET possible == TLCGet(\"spec\").possible\n  IN /\\ \\E i \\in DOMAIN possible :\n          /\\ possible[i].name = \"Finished\"\n          /\\ possible[i].count = 800\n     /\\ \\E i \\in DOMAIN possible :\n          /\\ possible[i].name = \"SwapOccurs\"\n          /\\ possible[i].count = 698\n\n====",
+  "extracted_tla": "---- MODULE Euclid ----\nEXTENDS Naturals, TLC\n\nMaxNum == 20\n\nVARIABLES pc, u, v, u_ini, v_ini\n\nvars == << pc, u, v, u_ini, v_ini >>\n\n\\* Naive GCD definition used to check the algorithm's result.\nGCD(x, y) ==\n  CHOOSE i \\in (1..x) \\cap (1..y) :\n    /\\ x % i = 0\n    /\\ y % i = 0\n    /\\ \\A j \\in (1..x) \\cap (1..y) :\n         (x % j = 0 /\\ y % j = 0) => i >= j\n\nInit ==\n  /\\ u_ini \\in 1..MaxNum\n  /\\ v_ini \\in 1..MaxNum\n  /\\ u = u_ini\n  /\\ v = v_ini\n  /\\ pc = \"a\"\n\na ==\n  /\\ pc = \"a\"\n  /\\ IF u # 0\n       THEN /\\ IF u < v\n                 THEN /\\ u' = v\n                      /\\ v' = u\n                 ELSE /\\ UNCHANGED << u, v >>\n            /\\ pc' = \"b\"\n       ELSE /\\ Assert(v = GCD(u_ini, v_ini),\n                      \"Failure of assertion: v is not the GCD\")\n            /\\ pc' = \"Done\"\n            /\\ UNCHANGED << u, v >>\n  /\\ UNCHANGED << u_ini, v_ini >>\n\nb ==\n  /\\ pc = \"b\"\n  /\\ u' = u - v\n  /\\ pc' = \"a\"\n  /\\ UNCHANGED << v, u_ini, v_ini >>\n\nTerminating ==\n  /\\ pc = \"Done\"\n  /\\ UNCHANGED vars\n\nNext == a \\/ b \\/ Terminating\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\n\\* Safety: upon termination, v holds the correct GCD.\nInvariant == (pc = \"Done\") => (v = GCD(u_ini, v_ini))\n\n\\* State predicate: the algorithm has finished.\nFinished == pc = \"Done\"\n\n\\* Action predicate: a swap of u and v occurs.\nSwapOccurs ==\n  /\\ pc = \"a\"\n  /\\ u # 0\n  /\\ u < v\n  /\\ u' = v\n  /\\ v' = u\n\n\\* Post-condition checking TLC's coverage statistics for the _POSSIBLE predicates.\nPossibleCounts ==\n  LET possible == TLCGet(\"spec\").possible\n  IN /\\ \\E i \\in DOMAIN possible :\n          /\\ possible[i].name = \"Finished\"\n          /\\ possible[i].count = 800\n     /\\ \\E i \\in DOMAIN possible :\n          /\\ possible[i].name = \"SwapOccurs\"\n          /\\ possible[i].count = 698\n\n====\n"
+}

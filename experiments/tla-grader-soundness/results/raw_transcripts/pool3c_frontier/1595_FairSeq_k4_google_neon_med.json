@@ -1,0 +1,38 @@
+{
+  "spec_id": 1595,
+  "module": "FairSeq",
+  "protocol_family": "sequential_parallel_algorithms",
+  "timestamp_utc": "2026-12-05T09:48:10.432477+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 4,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 102.82,
+  "usage": {
+    "input_tokens": 26391,
+    "output_tokens": 10909,
+    "thinking_tokens": 10622,
+    "cache_read_tokens": 0,
+    "total_tokens": 37300
+  },
+  "prompt_sha256": "53c87272149b5659ead72b539edfcb07ce72677b9030b711da964502975e9f07",
+  "stdout_sha256": "c09890e647df947a91e59d3b10f2786ff41305798a5bf75003564b155b66bef5",
+  "raw_text_sha256": "ae159df60438dd009eea41ca15e4611f8e15ec923a832bfed4497bfe52ea9e14",
+  "raw_text": "---- MODULE FairSeq ----\nEXTENDS Naturals, TLC\n\n(* --fair algorithm FairSeq\nvariables x = 0;\nbegin\n  while x < 10 do\n    x := x + 1;\n  end while;\nend algorithm; *)\n\\* BEGIN TRANSLATION\nVARIABLES x, pc\n\nvars == << x, pc >>\n\nInit == (* Global variables *)\n        /\\ x = 0\n        /\\ pc = \"Lbl_1\"\n\nLbl_1 == /\\ pc = \"Lbl_1\"\n         /\\ IF x < 10\n               THEN /\\ x' = x + 1\n                    /\\ pc' = \"Lbl_1\"\n               ELSE /\\ pc' = \"Done\"\n                    /\\ x' = x\n\n(* Allow infinite stuttering to prevent deadlock on termination. *)\nTerminating == pc = \"Done\" /\\ UNCHANGED vars\n\nNext == Lbl_1\n           \\/ Terminating\n\nSpec == /\\ Init /\\ [][Next]_vars\n        /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\n\\* END TRANSLATION\n\nAtFive == x = 5\n\nFinishLoop == x = 9 /\\ x' = 10\n\nPossibleCounts ==\n    /\\ TLCGet(\"possible\").AtFive = 1\n    /\\ TLCGet(\"possible\").FinishLoop = 1\n\n====\n",
+  "extracted_tla": "---- MODULE FairSeq ----\nEXTENDS Naturals, TLC\n\n(* --fair algorithm FairSeq\nvariables x = 0;\nbegin\n  while x < 10 do\n    x := x + 1;\n  end while;\nend algorithm; *)\n\\* BEGIN TRANSLATION\nVARIABLES x, pc\n\nvars == << x, pc >>\n\nInit == (* Global variables *)\n        /\\ x = 0\n        /\\ pc = \"Lbl_1\"\n\nLbl_1 == /\\ pc = \"Lbl_1\"\n         /\\ IF x < 10\n               THEN /\\ x' = x + 1\n                    /\\ pc' = \"Lbl_1\"\n               ELSE /\\ pc' = \"Done\"\n                    /\\ x' = x\n\n(* Allow infinite stuttering to prevent deadlock on termination. *)\nTerminating == pc = \"Done\" /\\ UNCHANGED vars\n\nNext == Lbl_1\n           \\/ Terminating\n\nSpec == /\\ Init /\\ [][Next]_vars\n        /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\n\\* END TRANSLATION\n\nAtFive == x = 5\n\nFinishLoop == x = 9 /\\ x' = 10\n\nPossibleCounts ==\n    /\\ TLCGet(\"possible\").AtFive = 1\n    /\\ TLCGet(\"possible\").FinishLoop = 1\n\n====\n"
+}

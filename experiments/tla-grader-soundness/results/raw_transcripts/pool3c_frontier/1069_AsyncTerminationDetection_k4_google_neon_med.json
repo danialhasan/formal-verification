@@ -1,0 +1,38 @@
+{
+  "spec_id": 1069,
+  "module": "AsyncTerminationDetection",
+  "protocol_family": "termination_detection",
+  "timestamp_utc": "2026-12-05T09:58:59.784728+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 4,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 55.22,
+  "usage": {
+    "input_tokens": 26450,
+    "output_tokens": 6133,
+    "thinking_tokens": 5658,
+    "cache_read_tokens": 0,
+    "total_tokens": 32583
+  },
+  "prompt_sha256": "0bc70c277650f0dbe6b9b67feac8c5da1360dfe0bfafb70e73a81bd9074fb33f",
+  "stdout_sha256": "f09f970e345f7057bdde8d207deb0c663f37f5620a500faf8b1cb29d92057b11",
+  "raw_text_sha256": "0392b014c241fc0ffc5a7991fbaafa240a9d4973625705318e29efc254414c9f",
+  "raw_text": "---- MODULE AsyncTerminationDetection ----\nEXTENDS Naturals\n\nCONSTANT N\nASSUME NAssumption == N \\in Nat /\\ N > 0\n\nNode == 0 .. N-1\n\nVARIABLES\n  active,\n  pending,\n  terminationDetected\n\nvars == <<active, pending, terminationDetected>>\n\nTypeOK ==\n  /\\ active \\in [Node -> BOOLEAN]\n  /\\ pending \\in [Node -> Nat]\n  /\\ terminationDetected \\in BOOLEAN\n\nterminated == \\A n \\in Node : ~active[n] /\\ pending[n] = 0\n\nInit ==\n  /\\ active \\in [Node -> BOOLEAN]\n  /\\ pending = [n \\in Node |-> 0]\n  /\\ terminationDetected \\in {FALSE, terminated}\n\nTerminate(i) ==\n  /\\ active[i]\n  /\\ active' = [active EXCEPT ![i] = FALSE]\n  /\\ UNCHANGED pending\n  /\\ terminationDetected' \\in {terminationDetected, terminated'}\n\nSendMsg(i) ==\n  /\\ active[i]\n  /\\ \\E j \\in Node : pending' = [pending EXCEPT ![j] = @ + 1]\n  /\\ UNCHANGED <<active, terminationDetected>>\n\nRcvMsg(i) ==\n  /\\ pending[i] > 0\n  /\\ active' = [active EXCEPT ![i] = TRUE]\n  /\\ pending' = [pending EXCEPT ![i] = @ - 1]\n  /\\ UNCHANGED terminationDetected\n\nDetectTermination ==\n  /\\ terminated\n  /\\ terminationDetected' = TRUE\n  /\\ UNCHANGED <<active, pending>>\n\nNext ==\n  \\/ \\E i \\in Node : Terminate(i) \\/ SendMsg(i) \\/ RcvMsg(i)\n  \\/ DetectTermination\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(DetectTermination)\n\nSafe == terminationDetected => terminated\n\nQuiescence == [](terminated => []terminated)\n\nQuiescenceAction == terminated => terminated'\n\nQuiescenceBoxAction == [][terminated => terminated']_vars\n\nLive == terminated ~> terminationDetected\n\nIndInv == TypeOK /\\ Safe\n\nStateConstraint == \\A n \\in Node : pending[n] <= 3\n\n====\n",
+  "extracted_tla": "---- MODULE AsyncTerminationDetection ----\nEXTENDS Naturals\n\nCONSTANT N\nASSUME NAssumption == N \\in Nat /\\ N > 0\n\nNode == 0 .. N-1\n\nVARIABLES\n  active,\n  pending,\n  terminationDetected\n\nvars == <<active, pending, terminationDetected>>\n\nTypeOK ==\n  /\\ active \\in [Node -> BOOLEAN]\n  /\\ pending \\in [Node -> Nat]\n  /\\ terminationDetected \\in BOOLEAN\n\nterminated == \\A n \\in Node : ~active[n] /\\ pending[n] = 0\n\nInit ==\n  /\\ active \\in [Node -> BOOLEAN]\n  /\\ pending = [n \\in Node |-> 0]\n  /\\ terminationDetected \\in {FALSE, terminated}\n\nTerminate(i) ==\n  /\\ active[i]\n  /\\ active' = [active EXCEPT ![i] = FALSE]\n  /\\ UNCHANGED pending\n  /\\ terminationDetected' \\in {terminationDetected, terminated'}\n\nSendMsg(i) ==\n  /\\ active[i]\n  /\\ \\E j \\in Node : pending' = [pending EXCEPT ![j] = @ + 1]\n  /\\ UNCHANGED <<active, terminationDetected>>\n\nRcvMsg(i) ==\n  /\\ pending[i] > 0\n  /\\ active' = [active EXCEPT ![i] = TRUE]\n  /\\ pending' = [pending EXCEPT ![i] = @ - 1]\n  /\\ UNCHANGED terminationDetected\n\nDetectTermination ==\n  /\\ terminated\n  /\\ terminationDetected' = TRUE\n  /\\ UNCHANGED <<active, pending>>\n\nNext ==\n  \\/ \\E i \\in Node : Terminate(i) \\/ SendMsg(i) \\/ RcvMsg(i)\n  \\/ DetectTermination\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(DetectTermination)\n\nSafe == terminationDetected => terminated\n\nQuiescence == [](terminated => []terminated)\n\nQuiescenceAction == terminated => terminated'\n\nQuiescenceBoxAction == [][terminated => terminated']_vars\n\nLive == terminated ~> terminationDetected\n\nIndInv == TypeOK /\\ Safe\n\nStateConstraint == \\A n \\in Node : pending[n] <= 3\n\n====\n"
+}

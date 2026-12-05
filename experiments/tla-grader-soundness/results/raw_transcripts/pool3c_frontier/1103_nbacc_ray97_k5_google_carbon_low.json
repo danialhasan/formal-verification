@@ -1,0 +1,38 @@
+{
+  "spec_id": 1103,
+  "module": "nbacc_ray97",
+  "protocol_family": "atomic_commit_transactions",
+  "timestamp_utc": "2026-12-05T09:35:56.955378+00:00",
+  "provider": "google",
+  "slot": "google_carbon_low",
+  "k_idx": 5,
+  "requested_model": "gemini-4-carbon-low",
+  "returned_model": "gemini-4-carbon-low",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 22.82,
+  "usage": {
+    "input_tokens": 26435,
+    "output_tokens": 954,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 27389
+  },
+  "prompt_sha256": "db6e116052aab74030b9379b9186a34077c2425b21564b70696f069d15c99fcd",
+  "stdout_sha256": "44ebb26c8f4a017af8bebcec76e43b0b6b3100af299850512471a1c7f547a80c",
+  "raw_text_sha256": "542a95616f3d4537be8ad666112158c5eb6497a4edd4c46625e68ec7c70057bb",
+  "raw_text": "---- MODULE nbacc_ray97 ----\nEXTENDS Integers, FiniteSets\n\nCONSTANT N\nASSUME N \\in Nat \\ {0}\n\nVARIABLES pc, sent, rcvd, fd\n\nvars == <<pc, sent, rcvd, fd>>\n\nProc == 1..N\n\nStates == {\"YES\", \"NO\", \"SENT\", \"ABORT\", \"COMMIT\", \"CRASH\"}\n\nMsgs == [p : Proc, vote : {\"YES\", \"NO\"}]\n\nTypeOK ==\n    /\\ pc \\in [Proc -> States]\n    /\\ sent \\subseteq Msgs\n    /\\ rcvd \\in [Proc -> SUBSET Msgs]\n    /\\ fd \\in [Proc -> BOOLEAN]\n\nInit ==\n    /\\ pc \\in [Proc -> {\"YES\", \"NO\"}]\n    /\\ sent = {}\n    /\\ rcvd = [i \\in Proc |-> {}]\n    /\\ fd = [i \\in Proc |-> FALSE]\n\nInitAllYes ==\n    /\\ pc = [i \\in Proc |-> \"YES\"]\n    /\\ sent = {}\n    /\\ rcvd = [i \\in Proc |-> {}]\n    /\\ fd = [i \\in Proc |-> FALSE]\n\nReceive(i) ==\n    \\E M \\in SUBSET sent :\n        rcvd' = [rcvd EXCEPT ![i] = rcvd[i] \\cup M]\n\nUpdateFD(i) ==\n    \\/ (\\E j \\in Proc : pc[j] = \"CRASH\") /\\ fd' \\in [Proc -> BOOLEAN] /\\ \\A k \\in Proc \\ {i} : fd'[k] = fd[k]\n    \\/ (\\A j \\in Proc : pc[j] /= \"CRASH\") /\\ fd' = [fd EXCEPT ![i] = FALSE]\n\nUponYes(i) ==\n    /\\ pc[i] = \"YES\"\n    /\\ pc' = [pc EXCEPT ![i] = \"SENT\"]\n    /\\ sent' = sent \\cup {[p |-> i, vote |-> \"YES\"]}\n\nUponNo(i) ==\n    /\\ pc[i] = \"NO\"\n    /\\ pc' = [pc EXCEPT ![i] = \"ABORT\"]\n    /\\ sent' = sent \\cup {[p |-> i, vote |-> \"NO\"]}\n\nUponSent(i) ==\n    /\\ pc[i] = \"SENT\"\n    /\\ sent' = sent\n    /\\ IF ~fd'[i] /\\ (\\A j \\in Proc : [p |-> j, vote |-> \"YES\"] \\in rcvd'[i])\n       THEN pc' = [pc EXCEPT ![i] = \"COMMIT\"]\n       ELSE IF fd'[i] \\/ (\\E j \\in Proc : [p |-> j, vote |-> \"NO\"] \\in rcvd'[i])\n            THEN pc' = [pc EXCEPT ![i] = \"ABORT\"]\n            ELSE pc' = pc\n\nUponCrash(i) ==\n    /\\ pc[i] /= \"CRASH\"\n    /\\ pc' = [pc EXCEPT ![i] = \"CRASH\"]\n    /\\ sent' = sent\n\nDoNothing(i) ==\n    /\\ pc[i] /= \"CRASH\"\n    /\\ pc' = pc\n    /\\ sent' = sent\n\nStep(i) ==\n    /\\ Receive(i)\n    /\\ UpdateFD(i)\n    /\\ \\/ UponYes(i)\n       \\/ UponNo(i)\n       \\/ UponSent(i)\n       \\/ UponCrash(i)\n       \\/ DoNothing(i)\n\nNext ==\n    \\E i \\in Proc : Step(i)\n\nFairStep(i) ==\n    /\\ rcvd' = [rcvd EXCEPT ![i] = sent]\n    /\\ UpdateFD(i)\n    /\\ \\/ UponYes(i)\n       \\/ UponNo(i)\n       \\/ UponSent(i)\n\nFairness ==\n    \\A i \\in Proc : WF_vars(FairStep(i))\n\nSpec == Init /\\ [][Next]_vars /\\ Fairness\n\nValidity ==\n    (\\A i \\in Proc : pc[i] = \"YES\") \\/ [](\\A i \\in Proc : pc[i] /= \"COMMIT\")\n\nAgreement ==\n    []~(\\E i, j \\in Proc : pc[i] = \"COMMIT\" /\\ pc[j] = \"ABORT\")\n\n====\n",
+  "extracted_tla": "---- MODULE nbacc_ray97 ----\nEXTENDS Integers, FiniteSets\n\nCONSTANT N\nASSUME N \\in Nat \\ {0}\n\nVARIABLES pc, sent, rcvd, fd\n\nvars == <<pc, sent, rcvd, fd>>\n\nProc == 1..N\n\nStates == {\"YES\", \"NO\", \"SENT\", \"ABORT\", \"COMMIT\", \"CRASH\"}\n\nMsgs == [p : Proc, vote : {\"YES\", \"NO\"}]\n\nTypeOK ==\n    /\\ pc \\in [Proc -> States]\n    /\\ sent \\subseteq Msgs\n    /\\ rcvd \\in [Proc -> SUBSET Msgs]\n    /\\ fd \\in [Proc -> BOOLEAN]\n\nInit ==\n    /\\ pc \\in [Proc -> {\"YES\", \"NO\"}]\n    /\\ sent = {}\n    /\\ rcvd = [i \\in Proc |-> {}]\n    /\\ fd = [i \\in Proc |-> FALSE]\n\nInitAllYes ==\n    /\\ pc = [i \\in Proc |-> \"YES\"]\n    /\\ sent = {}\n    /\\ rcvd = [i \\in Proc |-> {}]\n    /\\ fd = [i \\in Proc |-> FALSE]\n\nReceive(i) ==\n    \\E M \\in SUBSET sent :\n        rcvd' = [rcvd EXCEPT ![i] = rcvd[i] \\cup M]\n\nUpdateFD(i) ==\n    \\/ (\\E j \\in Proc : pc[j] = \"CRASH\") /\\ fd' \\in [Proc -> BOOLEAN] /\\ \\A k \\in Proc \\ {i} : fd'[k] = fd[k]\n    \\/ (\\A j \\in Proc : pc[j] /= \"CRASH\") /\\ fd' = [fd EXCEPT ![i] = FALSE]\n\nUponYes(i) ==\n    /\\ pc[i] = \"YES\"\n    /\\ pc' = [pc EXCEPT ![i] = \"SENT\"]\n    /\\ sent' = sent \\cup {[p |-> i, vote |-> \"YES\"]}\n\nUponNo(i) ==\n    /\\ pc[i] = \"NO\"\n    /\\ pc' = [pc EXCEPT ![i] = \"ABORT\"]\n    /\\ sent' = sent \\cup {[p |-> i, vote |-> \"NO\"]}\n\nUponSent(i) ==\n    /\\ pc[i] = \"SENT\"\n    /\\ sent' = sent\n    /\\ IF ~fd'[i] /\\ (\\A j \\in Proc : [p |-> j, vote |-> \"YES\"] \\in rcvd'[i])\n       THEN pc' = [pc EXCEPT ![i] = \"COMMIT\"]\n       ELSE IF fd'[i] \\/ (\\E j \\in Proc : [p |-> j, vote |-> \"NO\"] \\in rcvd'[i])\n            THEN pc' = [pc EXCEPT ![i] = \"ABORT\"]\n            ELSE pc' = pc\n\nUponCrash(i) ==\n    /\\ pc[i] /= \"CRASH\"\n    /\\ pc' = [pc EXCEPT ![i] = \"CRASH\"]\n    /\\ sent' = sent\n\nDoNothing(i) ==\n    /\\ pc[i] /= \"CRASH\"\n    /\\ pc' = pc\n    /\\ sent' = sent\n\nStep(i) ==\n    /\\ Receive(i)\n    /\\ UpdateFD(i)\n    /\\ \\/ UponYes(i)\n       \\/ UponNo(i)\n       \\/ UponSent(i)\n       \\/ UponCrash(i)\n       \\/ DoNothing(i)\n\nNext ==\n    \\E i \\in Proc : Step(i)\n\nFairStep(i) ==\n    /\\ rcvd' = [rcvd EXCEPT ![i] = sent]\n    /\\ UpdateFD(i)\n    /\\ \\/ UponYes(i)\n       \\/ UponNo(i)\n       \\/ UponSent(i)\n\nFairness ==\n    \\A i \\in Proc : WF_vars(FairStep(i))\n\nSpec == Init /\\ [][Next]_vars /\\ Fairness\n\nValidity ==\n    (\\A i \\in Proc : pc[i] = \"YES\") \\/ [](\\A i \\in Proc : pc[i] /= \"COMMIT\")\n\nAgreement ==\n    []~(\\E i, j \\in Proc : pc[i] = \"COMMIT\" /\\ pc[j] = \"ABORT\")\n\n====\n"
+}

@@ -1,0 +1,62 @@
+{
+  "spec_id": 1012,
+  "module": "VoucherCancel",
+  "protocol_family": "stateful_business_workflows_vouchers",
+  "timestamp_utc": "2026-12-05T09:43:02.036736+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_opus",
+  "k_idx": 2,
+  "requested_model": "opus",
+  "returned_model": "claude-opus-5-5",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model opus --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 28.34,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1444,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3882,
+    "output_tokens_details": {
+      "thinking_tokens": 1427
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1444,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3882,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1444,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1444
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "49f889f7b94c18394c430db39e17a53002eea13e3ea5bdab55559ae4f5f82e6f",
+  "stdout_sha256": "7a11fdca3a819e7071969df431033f67351787ef43117ce69b2bcab415a28d43",
+  "raw_text_sha256": "f7367e0be8aa9c21d95d98d4227ee960bc98ce02e139ce0fedded213743a35f9",
+  "raw_text": "---- MODULE VoucherCancel ----\nEXTENDS Integers\n\nCONSTANTS V, H, I\n\nVARIABLES vState, vlcState, hState, iState, vtpState, vtpTPrepared, msgs\n\nvars == <<vState, vlcState, hState, iState, vtpState, vtpTPrepared, msgs>>\n\nMessages ==\n       [type : {\"Prepared\"}, vh : H]\n  \\cup [type : {\"Prepared\"}, vi : I]\n  \\cup [type : {\"Cancel\", \"Abort\"}]\n\nVTPTypeOK ==\n  /\\ vState \\in [V -> {\"valid\", \"cancelled\"}]\n  /\\ vlcState \\in [V -> {\"working\", \"done\"}]\n  /\\ hState \\in [H -> {\"holding\", \"prepared\", \"cancelled\", \"aborted\"}]\n  /\\ iState \\in [I -> {\"waiting\", \"prepared\", \"cancelled\", \"aborted\"}]\n  /\\ vtpState \\in {\"init\", \"done\"}\n  /\\ vtpTPrepared \\subseteq (H \\cup I)\n  /\\ msgs \\subseteq Messages\n\nVTPInit ==\n  /\\ vState = [v \\in V |-> \"valid\"]\n  /\\ vlcState = [v \\in V |-> \"working\"]\n  /\\ hState = [h \\in H |-> \"holding\"]\n  /\\ iState = [i \\in I |-> \"waiting\"]\n  /\\ vtpState = \"init\"\n  /\\ vtpTPrepared = {}\n  /\\ msgs = {}\n\n-----------------------------------------------------------------------------\n(* VTP actions *)\n\nVTPRcvPrepared(h, i) ==\n  /\\ vtpState = \"init\"\n  /\\ [type |-> \"Prepared\", vh |-> h] \\in msgs\n  /\\ [type |-> \"Prepared\", vi |-> i] \\in msgs\n  /\\ vtpTPrepared' = vtpTPrepared \\cup {h, i}\n  /\\ UNCHANGED <<vState, vlcState, hState, iState, vtpState, msgs>>\n\nVTPCancel(v) ==\n  /\\ vtpState = \"init\"\n  /\\ vState[v] = \"valid\"\n  /\\ vtpTPrepared = H \\cup I\n  /\\ vtpState' = \"done\"\n  /\\ vState' = [vState EXCEPT ![v] = \"cancelled\"]\n  /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n  /\\ msgs' = msgs \\cup {[type |-> \"Cancel\"]}\n  /\\ UNCHANGED <<hState, iState, vtpTPrepared>>\n\nVTPAbort(v) ==\n  /\\ vtpState = \"init\"\n  /\\ vState[v] = \"valid\"\n  /\\ vtpState' = \"done\"\n  /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n  /\\ msgs' = msgs \\cup {[type |-> \"Abort\"]}\n  /\\ UNCHANGED <<vState, hState, iState, vtpTPrepared>>\n\n-----------------------------------------------------------------------------\n(* Holder actions *)\n\nHPrepare(h) ==\n  /\\ hState[h] = \"holding\"\n  /\\ hState' = [hState EXCEPT ![h] = \"prepared\"]\n  /\\ msgs' = msgs \\cup {[type |-> \"Prepared\", vh |-> h]}\n  /\\ UNCHANGED <<vState, vlcState, iState, vtpState, vtpTPrepared>>\n\nHChooseToAbort(h) ==\n  /\\ hState[h] = \"holding\"\n  /\\ hState' = [hState EXCEPT ![h] = \"aborted\"]\n  /\\ UNCHANGED <<vState, vlcState, iState, vtpState, vtpTPrepared, msgs>>\n\nHRcvCancelMsg(h) ==\n  /\\ [type |-> \"Cancel\"] \\in msgs\n  /\\ hState' = [hState EXCEPT ![h] = \"cancelled\"]\n  /\\ UNCHANGED <<vState, vlcState, iState, vtpState, vtpTPrepared, msgs>>\n\nHRcvAbortMsg(h) ==\n  /\\ [type |-> \"Abort\"] \\in msgs\n  /\\ hState' = [hState EXCEPT ![h] = \"aborted\"]\n  /\\ UNCHANGED <<vState, vlcState, iState, vtpState, vtpTPrepared, msgs>>\n\n-----------------------------------------------------------------------------\n(* Issuer actions *)\n\nIPrepare(i) ==\n  /\\ iState[i] = \"waiting\"\n  /\\ iState' = [iState EXCEPT ![i] = \"prepared\"]\n  /\\ msgs' = msgs \\cup {[type |-> \"Prepared\", vi |-> i]}\n  /\\ UNCHANGED <<vState, vlcState, hState, vtpState, vtpTPrepared>>\n\nIChooseToAbort(i) ==\n  /\\ iState[i] = \"waiting\"\n  /\\ iState' = [iState EXCEPT ![i] = \"aborted\"]\n  /\\ UNCHANGED <<vState, vlcState, hState, vtpState, vtpTPrepared, msgs>>\n\nIRcvCancelMsg(i) ==\n  /\\ [type |-> \"Cancel\"] \\in msgs\n  /\\ iState' = [iState EXCEPT ![i] = \"cancelled\"]\n  /\\ UNCHANGED <<vState, vlcState, hState, vtpState, vtpTPrepared, msgs>>\n\nIRcvAbortMsg(i) ==\n  /\\ [type |-> \"Abort\"] \\in msgs\n  /\\ iState' = [iState EXCEPT ![i] = \"aborted\"]\n  /\\ UNCHANGED <<vState, vlcState, hState, vtpState, vtpTPrepared, msgs>>\n\n-----------------------------------------------------------------------------\n\nVTPNext ==\n  \\/ \\E v \\in V : VTPCancel(v) \\/ VTPAbort(v)\n  \\/ \\E h \\in H, i \\in I : VTPRcvPrepared(h, i)\n  \\/ \\E h \\in H : HPrepare(h) \\/ HChooseToAbort(h)\n                  \\/ HRcvCancelMsg(h) \\/ HRcvAbortMsg(h)\n  \\/ \\E i \\in I : IPrepare(i) \\/ IChooseToAbort(i)\n                  \\/ IRcvCancelMsg(i) \\/ IRcvAbortMsg(i)\n\nVTPConsistent ==\n  \\A h \\in H, i \\in I :\n    /\\ ~ (hState[h] = \"cancelled\" /\\ iState[i] = \"aborted\")\n    /\\ ~ (hState[h] = \"aborted\" /\\ iState[i] = \"cancelled\")\n\nVTPSpec == VTPInit /\\ [][VTPNext]_vars\n\nTHEOREM VTPSpec => [](VTPTypeOK /\\ VTPConsistent)\n\n(* Refinement of VoucherLifeCycle (not checked; module not included):\n   VSpec == INSTANCE VoucherLifeCycle WITH vState <- vState, vlcState <- vlcState\n*)\n====",
+  "extracted_tla": "---- MODULE VoucherCancel ----\nEXTENDS Integers\n\nCONSTANTS V, H, I\n\nVARIABLES vState, vlcState, hState, iState, vtpState, vtpTPrepared, msgs\n\nvars == <<vState, vlcState, hState, iState, vtpState, vtpTPrepared, msgs>>\n\nMessages ==\n       [type : {\"Prepared\"}, vh : H]\n  \\cup [type : {\"Prepared\"}, vi : I]\n  \\cup [type : {\"Cancel\", \"Abort\"}]\n\nVTPTypeOK ==\n  /\\ vState \\in [V -> {\"valid\", \"cancelled\"}]\n  /\\ vlcState \\in [V -> {\"working\", \"done\"}]\n  /\\ hState \\in [H -> {\"holding\", \"prepared\", \"cancelled\", \"aborted\"}]\n  /\\ iState \\in [I -> {\"waiting\", \"prepared\", \"cancelled\", \"aborted\"}]\n  /\\ vtpState \\in {\"init\", \"done\"}\n  /\\ vtpTPrepared \\subseteq (H \\cup I)\n  /\\ msgs \\subseteq Messages\n\nVTPInit ==\n  /\\ vState = [v \\in V |-> \"valid\"]\n  /\\ vlcState = [v \\in V |-> \"working\"]\n  /\\ hState = [h \\in H |-> \"holding\"]\n  /\\ iState = [i \\in I |-> \"waiting\"]\n  /\\ vtpState = \"init\"\n  /\\ vtpTPrepared = {}\n  /\\ msgs = {}\n\n-----------------------------------------------------------------------------\n(* VTP actions *)\n\nVTPRcvPrepared(h, i) ==\n  /\\ vtpState = \"init\"\n  /\\ [type |-> \"Prepared\", vh |-> h] \\in msgs\n  /\\ [type |-> \"Prepared\", vi |-> i] \\in msgs\n  /\\ vtpTPrepared' = vtpTPrepared \\cup {h, i}\n  /\\ UNCHANGED <<vState, vlcState, hState, iState, vtpState, msgs>>\n\nVTPCancel(v) ==\n  /\\ vtpState = \"init\"\n  /\\ vState[v] = \"valid\"\n  /\\ vtpTPrepared = H \\cup I\n  /\\ vtpState' = \"done\"\n  /\\ vState' = [vState EXCEPT ![v] = \"cancelled\"]\n  /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n  /\\ msgs' = msgs \\cup {[type |-> \"Cancel\"]}\n  /\\ UNCHANGED <<hState, iState, vtpTPrepared>>\n\nVTPAbort(v) ==\n  /\\ vtpState = \"init\"\n  /\\ vState[v] = \"valid\"\n  /\\ vtpState' = \"done\"\n  /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n  /\\ msgs' = msgs \\cup {[type |-> \"Abort\"]}\n  /\\ UNCHANGED <<vState, hState, iState, vtpTPrepared>>\n\n-----------------------------------------------------------------------------\n(* Holder actions *)\n\nHPrepare(h) ==\n  /\\ hState[h] = \"holding\"\n  /\\ hState' = [hState EXCEPT ![h] = \"prepared\"]\n  /\\ msgs' = msgs \\cup {[type |-> \"Prepared\", vh |-> h]}\n  /\\ UNCHANGED <<vState, vlcState, iState, vtpState, vtpTPrepared>>\n\nHChooseToAbort(h) ==\n  /\\ hState[h] = \"holding\"\n  /\\ hState' = [hState EXCEPT ![h] = \"aborted\"]\n  /\\ UNCHANGED <<vState, vlcState, iState, vtpState, vtpTPrepared, msgs>>\n\nHRcvCancelMsg(h) ==\n  /\\ [type |-> \"Cancel\"] \\in msgs\n  /\\ hState' = [hState EXCEPT ![h] = \"cancelled\"]\n  /\\ UNCHANGED <<vState, vlcState, iState, vtpState, vtpTPrepared, msgs>>\n\nHRcvAbortMsg(h) ==\n  /\\ [type |-> \"Abort\"] \\in msgs\n  /\\ hState' = [hState EXCEPT ![h] = \"aborted\"]\n  /\\ UNCHANGED <<vState, vlcState, iState, vtpState, vtpTPrepared, msgs>>\n\n-----------------------------------------------------------------------------\n(* Issuer actions *)\n\nIPrepare(i) ==\n  /\\ iState[i] = \"waiting\"\n  /\\ iState' = [iState EXCEPT ![i] = \"prepared\"]\n  /\\ msgs' = msgs \\cup {[type |-> \"Prepared\", vi |-> i]}\n  /\\ UNCHANGED <<vState, vlcState, hState, vtpState, vtpTPrepared>>\n\nIChooseToAbort(i) ==\n  /\\ iState[i] = \"waiting\"\n  /\\ iState' = [iState EXCEPT ![i] = \"aborted\"]\n  /\\ UNCHANGED <<vState, vlcState, hState, vtpState, vtpTPrepared, msgs>>\n\nIRcvCancelMsg(i) ==\n  /\\ [type |-> \"Cancel\"] \\in msgs\n  /\\ iState' = [iState EXCEPT ![i] = \"cancelled\"]\n  /\\ UNCHANGED <<vState, vlcState, hState, vtpState, vtpTPrepared, msgs>>\n\nIRcvAbortMsg(i) ==\n  /\\ [type |-> \"Abort\"] \\in msgs\n  /\\ iState' = [iState EXCEPT ![i] = \"aborted\"]\n  /\\ UNCHANGED <<vState, vlcState, hState, vtpState, vtpTPrepared, msgs>>\n\n-----------------------------------------------------------------------------\n\nVTPNext ==\n  \\/ \\E v \\in V : VTPCancel(v) \\/ VTPAbort(v)\n  \\/ \\E h \\in H, i \\in I : VTPRcvPrepared(h, i)\n  \\/ \\E h \\in H : HPrepare(h) \\/ HChooseToAbort(h)\n                  \\/ HRcvCancelMsg(h) \\/ HRcvAbortMsg(h)\n  \\/ \\E i \\in I : IPrepare(i) \\/ IChooseToAbort(i)\n                  \\/ IRcvCancelMsg(i) \\/ IRcvAbortMsg(i)\n\nVTPConsistent ==\n  \\A h \\in H, i \\in I :\n    /\\ ~ (hState[h] = \"cancelled\" /\\ iState[i] = \"aborted\")\n    /\\ ~ (hState[h] = \"aborted\" /\\ iState[i] = \"cancelled\")\n\nVTPSpec == VTPInit /\\ [][VTPNext]_vars\n\nTHEOREM VTPSpec => [](VTPTypeOK /\\ VTPConsistent)\n\n(* Refinement of VoucherLifeCycle (not checked; module not included):\n   VSpec == INSTANCE VoucherLifeCycle WITH vState <- vState, vlcState <- vlcState\n*)\n====\n"
+}

@@ -1,0 +1,34 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: Paxos
+TLC configuration file (Paxos.cfg):
+```
+CONSTANTS
+    any = any
+    none = none
+    r1 = r1
+    r2 = r2
+    r3 = r3
+    r4 = r4
+    Replicas = {r1, r2, r3, r4}
+    v1 = v1
+    v2 = v2
+    v3 = v3
+    Values = {v1, v2, v3}
+    Ballots = {0, 1, 2}
+    Quorums = {{r1, r2, r3}, {r1, r2, r4}, {r1, r3, r4}, {r2, r3, r4}}
+
+SPECIFICATION PaxosSpec
+INVARIANTS PaxosTypeOK PaxosNontriviality
+PROPERTY PaxosConsistency
+SYMMETRY PaxosSymmetry
+```
+
+System description:
+The module specifies the classic Paxos consensus protocol without explicit leader or learner roles. It models four replicas acting as both proposers and acceptors over a fixed set of ballots and values, with quorums defined as any three-of-four majority subsets of replicas.
+
+The state consists of a global message set (`messages`) and per-acceptor variables tracking the highest ballot seen (`maxBallot`), the highest ballot at which a value was accepted (`maxVBallot`), the corresponding accepted value (`maxValue`), and a single `decision` variable representing any learnt value. The five actions implement standard Paxos phases: `PaxosPrepare` broadcasts a Phase 1a prepare for any nonzero ballot; `PaxosPromise` has an acceptor respond with a Phase 1b promise when the incoming ballot exceeds its current maximum; `PaxosAccept` fires when a proposer has collected Phase 1b responses from a full quorum and sends a Phase 2a accept carrying either the value associated with the highest previously accepted ballot (via `ForcedValue`) or any freely chosen value if no prior acceptance exists; `PaxosAccepted` has an acceptor record and broadcast a Phase 2b acceptance when the ballot is at least its current maximum; and `PaxosDecide` sets `decision` once a quorum has sent matching Phase 2b messages for a ballot. The temporal specification requires strong fairness on `PaxosDecide`. Safety is checked via `PaxosNontriviality` (only proposed values are learnt) and `PaxosConsistency` (the decision value never changes once set), while liveness is explicitly declared `FALSE`, acknowledging FLP impossibility.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

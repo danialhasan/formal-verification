@@ -1,0 +1,37 @@
+{
+  "spec_id": 1065,
+  "module": "EWD840",
+  "protocol_family": "termination_detection",
+  "timestamp_utc": "2026-12-05T09:41:24.309951+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 26.56,
+  "usage": {
+    "input_tokens": 20807,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1074,
+    "reasoning_output_tokens": 264
+  },
+  "prompt_sha256": "28aefe03fab6b6a3af2eb6580c72abc68aff67b316f0a04f6f45dd2efe2d83d9",
+  "stdout_sha256": "d5e635a5f2e7ef601a027baa6decab28cf4e910c3e548bf8deafcd558263566a",
+  "raw_text_sha256": "e29e190b68df1bf5641aa28162f57391bb6daca5a62c6b57288dafd07aaef43c",
+  "raw_text": "---- MODULE EWD840 ----\nEXTENDS Naturals\n\nCONSTANT N\nASSUME N \\in Nat /\\ N > 0\n\nNodes == 0..(N - 1)\nColors == {\"white\", \"black\"}\n\nVARIABLES active, color, tpos, tcolor\n\nvars == <<active, color, tpos, tcolor>>\n\nTypeOK ==\n    /\\ active \\in [Nodes -> BOOLEAN]\n    /\\ color \\in [Nodes -> Colors]\n    /\\ tpos \\in Nodes\n    /\\ tcolor \\in Colors\n\nInit ==\n    /\\ TypeOK\n    /\\ tcolor = \"black\"\n\nStartProbe ==\n    /\\ tpos = 0\n    /\\ (tcolor = \"black\" \\/ color[0] = \"black\")\n    /\\ tpos' = N - 1\n    /\\ tcolor' = \"white\"\n    /\\ color' = [color EXCEPT ![0] = \"white\"]\n    /\\ UNCHANGED active\n\nPassToken(i) ==\n    /\\ i # 0\n    /\\ tpos = i\n    /\\ (~active[i] \\/ color[i] = \"black\" \\/ tcolor = \"black\")\n    /\\ tpos' = i - 1\n    /\\ tcolor' = IF color[i] = \"black\" THEN \"black\" ELSE tcolor\n    /\\ color' = [color EXCEPT ![i] = \"white\"]\n    /\\ UNCHANGED active\n\nSystem ==\n    StartProbe \\/ (\\E i \\in Nodes : PassToken(i))\n\nSend(i, j) ==\n    /\\ i # j\n    /\\ active[i]\n    /\\ active' = [active EXCEPT ![j] = TRUE]\n    /\\ color' = IF j > i THEN [color EXCEPT ![i] = \"black\"] ELSE color\n    /\\ UNCHANGED <<tpos, tcolor>>\n\nDeactivate(i) ==\n    /\\ active[i]\n    /\\ active' = [active EXCEPT ![i] = FALSE]\n    /\\ UNCHANGED <<color, tpos, tcolor>>\n\nEnvironment ==\n    \\/ \\E i, j \\in Nodes : Send(i, j)\n    \\/ \\E i \\in Nodes : Deactivate(i)\n\nNext == System \\/ Environment\n\nSpec ==\n    /\\ Init\n    /\\ [][Next]_vars\n    /\\ WF_vars(System)\n\nTerminated == \\A i \\in Nodes : ~active[i]\n\nDetected ==\n    /\\ tpos = 0\n    /\\ tcolor = \"white\"\n    /\\ color[0] = \"white\"\n    /\\ ~active[0]\n\nTerminationDetection == Detected => Terminated\n\nLiveness == Terminated ~> Detected\n\n\\* If the token and all nodes still to be visited are white,\n\\* every node the token has already passed is inactive.\nInv ==\n    \\/ tcolor = \"black\"\n    \\/ \\E i \\in 0..tpos : color[i] = \"black\"\n    \\/ \\A i \\in Nodes : (i > tpos) => ~active[i]\n\nCheckInductiveSpec ==\n    (TypeOK /\\ Inv) /\\ [][Next]_vars\n\n---- MODULE SyncTerminationDetection ----\nVARIABLES done, announced\n\nabstractVars == <<done, announced>>\n\nAbstractInit ==\n    /\\ done \\in BOOLEAN\n    /\\ announced = FALSE\n\n\\* The final computation step may also reveal termination to the detector.\nFinish ==\n    /\\ ~done\n    /\\ done' = TRUE\n    /\\ announced' \\in BOOLEAN\n\nAnnounce ==\n    /\\ done\n    /\\ ~announced\n    /\\ announced' = TRUE\n    /\\ UNCHANGED done\n\nAbstractSpec ==\n    /\\ AbstractInit\n    /\\ [][Finish \\/ Announce]_abstractVars\n    /\\ WF_abstractVars(Announce)\n====\n\nTD == INSTANCE SyncTerminationDetection\n          WITH done <- Terminated, announced <- Detected\n\nTDSpec == TD!AbstractSpec\n\n====",
+  "extracted_tla": "---- MODULE EWD840 ----\nEXTENDS Naturals\n\nCONSTANT N\nASSUME N \\in Nat /\\ N > 0\n\nNodes == 0..(N - 1)\nColors == {\"white\", \"black\"}\n\nVARIABLES active, color, tpos, tcolor\n\nvars == <<active, color, tpos, tcolor>>\n\nTypeOK ==\n    /\\ active \\in [Nodes -> BOOLEAN]\n    /\\ color \\in [Nodes -> Colors]\n    /\\ tpos \\in Nodes\n    /\\ tcolor \\in Colors\n\nInit ==\n    /\\ TypeOK\n    /\\ tcolor = \"black\"\n\nStartProbe ==\n    /\\ tpos = 0\n    /\\ (tcolor = \"black\" \\/ color[0] = \"black\")\n    /\\ tpos' = N - 1\n    /\\ tcolor' = \"white\"\n    /\\ color' = [color EXCEPT ![0] = \"white\"]\n    /\\ UNCHANGED active\n\nPassToken(i) ==\n    /\\ i # 0\n    /\\ tpos = i\n    /\\ (~active[i] \\/ color[i] = \"black\" \\/ tcolor = \"black\")\n    /\\ tpos' = i - 1\n    /\\ tcolor' = IF color[i] = \"black\" THEN \"black\" ELSE tcolor\n    /\\ color' = [color EXCEPT ![i] = \"white\"]\n    /\\ UNCHANGED active\n\nSystem ==\n    StartProbe \\/ (\\E i \\in Nodes : PassToken(i))\n\nSend(i, j) ==\n    /\\ i # j\n    /\\ active[i]\n    /\\ active' = [active EXCEPT ![j] = TRUE]\n    /\\ color' = IF j > i THEN [color EXCEPT ![i] = \"black\"] ELSE color\n    /\\ UNCHANGED <<tpos, tcolor>>\n\nDeactivate(i) ==\n    /\\ active[i]\n    /\\ active' = [active EXCEPT ![i] = FALSE]\n    /\\ UNCHANGED <<color, tpos, tcolor>>\n\nEnvironment ==\n    \\/ \\E i, j \\in Nodes : Send(i, j)\n    \\/ \\E i \\in Nodes : Deactivate(i)\n\nNext == System \\/ Environment\n\nSpec ==\n    /\\ Init\n    /\\ [][Next]_vars\n    /\\ WF_vars(System)\n\nTerminated == \\A i \\in Nodes : ~active[i]\n\nDetected ==\n    /\\ tpos = 0\n    /\\ tcolor = \"white\"\n    /\\ color[0] = \"white\"\n    /\\ ~active[0]\n\nTerminationDetection == Detected => Terminated\n\nLiveness == Terminated ~> Detected\n\n\\* If the token and all nodes still to be visited are white,\n\\* every node the token has already passed is inactive.\nInv ==\n    \\/ tcolor = \"black\"\n    \\/ \\E i \\in 0..tpos : color[i] = \"black\"\n    \\/ \\A i \\in Nodes : (i > tpos) => ~active[i]\n\nCheckInductiveSpec ==\n    (TypeOK /\\ Inv) /\\ [][Next]_vars\n\n---- MODULE SyncTerminationDetection ----\nVARIABLES done, announced\n\nabstractVars == <<done, announced>>\n\nAbstractInit ==\n    /\\ done \\in BOOLEAN\n    /\\ announced = FALSE\n\n\\* The final computation step may also reveal termination to the detector.\nFinish ==\n    /\\ ~done\n    /\\ done' = TRUE\n    /\\ announced' \\in BOOLEAN\n\nAnnounce ==\n    /\\ done\n    /\\ ~announced\n    /\\ announced' = TRUE\n    /\\ UNCHANGED done\n\nAbstractSpec ==\n    /\\ AbstractInit\n    /\\ [][Finish \\/ Announce]_abstractVars\n    /\\ WF_abstractVars(Announce)\n====\n\nTD == INSTANCE SyncTerminationDetection\n          WITH done <- Terminated, announced <- Detected\n\nTDSpec == TD!AbstractSpec\n\n====\n"
+}

@@ -1,0 +1,38 @@
+{
+  "spec_id": 1054,
+  "module": "TokenRing",
+  "protocol_family": "graph_ring_topology_protocols",
+  "timestamp_utc": "2026-12-05T09:43:34.393584+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 4,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 70.27,
+  "usage": {
+    "input_tokens": 26463,
+    "output_tokens": 7476,
+    "thinking_tokens": 7039,
+    "cache_read_tokens": 0,
+    "total_tokens": 33939
+  },
+  "prompt_sha256": "3261704332df59575939d59fc98bf6b1a326fc1600102a2e82bc80b59dcd8b33",
+  "stdout_sha256": "d59ae58021f4528fb123671d31024d4dfb11a08689f3a7c5ef1353742e153785",
+  "raw_text_sha256": "e5204ffd2914a07abb558b8bcb336328a5e212d5955662d94c4f07d141cde770",
+  "raw_text": "---- MODULE TokenRing ----\nEXTENDS Integers\n\nCONSTANTS N, M\n\nASSUME N \\in Nat /\\ N > 0 /\\ M \\in Nat /\\ M > 0 /\\ N <= M + 1\n\nVARIABLE c\n\nNodes == 0..(N - 1)\nValues == 0..(M - 1)\n\nTypeOK ==\n    c \\in [Nodes -> Values]\n\nInit ==\n    c \\in [Nodes -> Values]\n\nCreateToken ==\n    /\\ c[0] = c[N - 1]\n    /\\ c' = [c EXCEPT ![0] = (@ + 1) % M]\n\nPassToken(i) ==\n    /\\ c[i] # c[i - 1]\n    /\\ c' = [c EXCEPT ![i] = c[i - 1]]\n\nNext ==\n    \\/ CreateToken\n    \\/ \\E i \\in 1..(N - 1) : PassToken(i)\n\nSpec ==\n    Init /\\ [][Next]_c /\\ WF_c(Next)\n\nHasToken(i) ==\n    IF i = 0\n    THEN c[0] = c[N - 1]\n    ELSE c[i] # c[i - 1]\n\nOneTokenAt(i) ==\n    IF i = 0\n    THEN \\A j \\in Nodes : c[j] = c[0]\n    ELSE /\\ \\A j \\in 0..(i - 1) : c[j] = c[0]\n         /\\ \\A j \\in i..(N - 1) : c[j] = (c[0] - 1) % M\n\nOneToken ==\n    \\E i \\in Nodes : OneTokenAt(i)\n\nStab ==\n    <>[]OneToken\n\nAlias ==\n    [\n        c |-> c,\n        tokens |-> {i \\in Nodes : HasToken(i)},\n        oneToken |-> OneToken\n    ]\n\n====\n",
+  "extracted_tla": "---- MODULE TokenRing ----\nEXTENDS Integers\n\nCONSTANTS N, M\n\nASSUME N \\in Nat /\\ N > 0 /\\ M \\in Nat /\\ M > 0 /\\ N <= M + 1\n\nVARIABLE c\n\nNodes == 0..(N - 1)\nValues == 0..(M - 1)\n\nTypeOK ==\n    c \\in [Nodes -> Values]\n\nInit ==\n    c \\in [Nodes -> Values]\n\nCreateToken ==\n    /\\ c[0] = c[N - 1]\n    /\\ c' = [c EXCEPT ![0] = (@ + 1) % M]\n\nPassToken(i) ==\n    /\\ c[i] # c[i - 1]\n    /\\ c' = [c EXCEPT ![i] = c[i - 1]]\n\nNext ==\n    \\/ CreateToken\n    \\/ \\E i \\in 1..(N - 1) : PassToken(i)\n\nSpec ==\n    Init /\\ [][Next]_c /\\ WF_c(Next)\n\nHasToken(i) ==\n    IF i = 0\n    THEN c[0] = c[N - 1]\n    ELSE c[i] # c[i - 1]\n\nOneTokenAt(i) ==\n    IF i = 0\n    THEN \\A j \\in Nodes : c[j] = c[0]\n    ELSE /\\ \\A j \\in 0..(i - 1) : c[j] = c[0]\n         /\\ \\A j \\in i..(N - 1) : c[j] = (c[0] - 1) % M\n\nOneToken ==\n    \\E i \\in Nodes : OneTokenAt(i)\n\nStab ==\n    <>[]OneToken\n\nAlias ==\n    [\n        c |-> c,\n        tokens |-> {i \\in Nodes : HasToken(i)},\n        oneToken |-> OneToken\n    ]\n\n====\n"
+}

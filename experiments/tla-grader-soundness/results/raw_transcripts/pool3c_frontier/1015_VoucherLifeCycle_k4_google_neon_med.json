@@ -1,0 +1,38 @@
+{
+  "spec_id": 1015,
+  "module": "VoucherLifeCycle",
+  "protocol_family": "stateful_business_workflows_vouchers",
+  "timestamp_utc": "2026-12-05T09:55:19.357665+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 4,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 30.73,
+  "usage": {
+    "input_tokens": 26478,
+    "output_tokens": 2773,
+    "thinking_tokens": 2252,
+    "cache_read_tokens": 0,
+    "total_tokens": 29251
+  },
+  "prompt_sha256": "b7c9e35a45b96ff0c1e69247e60abbf765cfb856b6c7a4a06e93a9ccee17091a",
+  "stdout_sha256": "f8431b5a570ec979a2dacf9c9ef2a4d700ece517dd31891d3e229895a6398bfb",
+  "raw_text_sha256": "227ae3b2d37da09e74f25da504bc9f2f5b8368d72f4d432e26636f25b9fc3a0e",
+  "raw_text": "---- MODULE VoucherLifeCycle ----\n\nCONSTANT V\n\nVARIABLES vState, vlcState\n\nvars == <<vState, vlcState>>\n\nVStates == {\"phantom\", \"valid\", \"redeemed\", \"cancelled\"}\nVLCStates == {\"init\", \"working\", \"done\"}\n\nVTypeOK ==\n    /\\ vState \\in [V -> VStates]\n    /\\ vlcState \\in [V -> VLCStates]\n\nVConsistent ==\n    \\A v \\in V :\n        /\\ (vState[v] = \"phantom\") <=> (vlcState[v] = \"init\")\n        /\\ (vState[v] = \"valid\") <=> (vlcState[v] = \"working\")\n        /\\ (vState[v] \\in {\"redeemed\", \"cancelled\"}) <=> (vlcState[v] = \"done\")\n\nVInit ==\n    /\\ vState = [v \\in V |-> \"phantom\"]\n    /\\ vlcState = [v \\in V |-> \"init\"]\n\nIssue(v) ==\n    /\\ vState[v] = \"phantom\"\n    /\\ vlcState[v] = \"init\"\n    /\\ vState' = [vState EXCEPT ![v] = \"valid\"]\n    /\\ vlcState' = [vlcState EXCEPT ![v] = \"working\"]\n\nTransfer(v) ==\n    /\\ vState[v] = \"valid\"\n    /\\ UNCHANGED vars\n\nRedeem(v) ==\n    /\\ vState[v] = \"valid\"\n    /\\ vlcState[v] = \"working\"\n    /\\ vState' = [vState EXCEPT ![v] = \"redeemed\"]\n    /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n\nCancel(v) ==\n    /\\ vState[v] = \"valid\"\n    /\\ vlcState[v] = \"working\"\n    /\\ vState' = [vState EXCEPT ![v] = \"cancelled\"]\n    /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n\nVNext ==\n    \\E v \\in V :\n        \\/ Issue(v)\n        \\/ Transfer(v)\n        \\/ Redeem(v)\n        \\/ Cancel(v)\n\nVSpec ==\n    VInit /\\ [][VNext]_vars\n\nTHEOREM VSpec => [](VTypeOK /\\ VConsistent)\n\n====\n",
+  "extracted_tla": "---- MODULE VoucherLifeCycle ----\n\nCONSTANT V\n\nVARIABLES vState, vlcState\n\nvars == <<vState, vlcState>>\n\nVStates == {\"phantom\", \"valid\", \"redeemed\", \"cancelled\"}\nVLCStates == {\"init\", \"working\", \"done\"}\n\nVTypeOK ==\n    /\\ vState \\in [V -> VStates]\n    /\\ vlcState \\in [V -> VLCStates]\n\nVConsistent ==\n    \\A v \\in V :\n        /\\ (vState[v] = \"phantom\") <=> (vlcState[v] = \"init\")\n        /\\ (vState[v] = \"valid\") <=> (vlcState[v] = \"working\")\n        /\\ (vState[v] \\in {\"redeemed\", \"cancelled\"}) <=> (vlcState[v] = \"done\")\n\nVInit ==\n    /\\ vState = [v \\in V |-> \"phantom\"]\n    /\\ vlcState = [v \\in V |-> \"init\"]\n\nIssue(v) ==\n    /\\ vState[v] = \"phantom\"\n    /\\ vlcState[v] = \"init\"\n    /\\ vState' = [vState EXCEPT ![v] = \"valid\"]\n    /\\ vlcState' = [vlcState EXCEPT ![v] = \"working\"]\n\nTransfer(v) ==\n    /\\ vState[v] = \"valid\"\n    /\\ UNCHANGED vars\n\nRedeem(v) ==\n    /\\ vState[v] = \"valid\"\n    /\\ vlcState[v] = \"working\"\n    /\\ vState' = [vState EXCEPT ![v] = \"redeemed\"]\n    /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n\nCancel(v) ==\n    /\\ vState[v] = \"valid\"\n    /\\ vlcState[v] = \"working\"\n    /\\ vState' = [vState EXCEPT ![v] = \"cancelled\"]\n    /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n\nVNext ==\n    \\E v \\in V :\n        \\/ Issue(v)\n        \\/ Transfer(v)\n        \\/ Redeem(v)\n        \\/ Cancel(v)\n\nVSpec ==\n    VInit /\\ [][VNext]_vars\n\nTHEOREM VSpec => [](VTypeOK /\\ VConsistent)\n\n====\n"
+}

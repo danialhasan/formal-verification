@@ -1,0 +1,62 @@
+{
+  "spec_id": 1054,
+  "module": "TokenRing",
+  "protocol_family": "graph_ring_topology_protocols",
+  "timestamp_utc": "2026-12-05T09:41:01.844065+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_opus",
+  "k_idx": 2,
+  "requested_model": "opus",
+  "returned_model": "claude-opus-5-5",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model opus --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 11.91,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1319,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1350,
+    "output_tokens_details": {
+      "thinking_tokens": 762
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1319,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1350,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1319,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1319
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "3261704332df59575939d59fc98bf6b1a326fc1600102a2e82bc80b59dcd8b33",
+  "stdout_sha256": "f550846772c8652ff9dd3e21a084d94fc49407aa624e98ac648d87be2e32ad88",
+  "raw_text_sha256": "88393191c4f98fa1a8b0d639c3bfa044d148a29aae374dcdb3a4fe34b68664f3",
+  "raw_text": "---- MODULE TokenRing ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS N, M\n\nASSUME NMAssumption == /\\ N \\in Nat \\ {0}\n                       /\\ M \\in Nat \\ {0}\n                       /\\ N <= M + 1\n\nNode == 0 .. N-1\nValue == 0 .. M-1\n\nVARIABLES c\n\nvars == << c >>\n\nTypeOK == c \\in [Node -> Value]\n\nInit == c \\in [Node -> Value]\n\nCreateToken ==\n    /\\ c[0] = c[N-1]\n    /\\ c' = [c EXCEPT ![0] = (c[N-1] + 1) % M]\n\nPassToken(i) ==\n    /\\ i # 0\n    /\\ c[i] # c[i-1]\n    /\\ c' = [c EXCEPT ![i] = c[i-1]]\n\nNext ==\n    \\/ CreateToken\n    \\/ \\E i \\in Node \\ {0} : PassToken(i)\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nHasToken(i) == IF i = 0 THEN c[0] = c[N-1] ELSE c[i] # c[i-1]\n\nTokenHolders == { i \\in Node : HasToken(i) }\n\nUniqueToken ==\n    \\E i \\in 0 .. N :\n        /\\ \\A j \\in 0 .. i-1 : c[j] = c[0]\n        /\\ \\A j \\in i .. N-1 : c[j] = (c[0] + M - 1) % M\n\nStab == <>[]UniqueToken\n\nAlias ==\n    [ c       |-> c,\n      tokens  |-> TokenHolders,\n      unique  |-> UniqueToken ]\n\n====",
+  "extracted_tla": "---- MODULE TokenRing ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS N, M\n\nASSUME NMAssumption == /\\ N \\in Nat \\ {0}\n                       /\\ M \\in Nat \\ {0}\n                       /\\ N <= M + 1\n\nNode == 0 .. N-1\nValue == 0 .. M-1\n\nVARIABLES c\n\nvars == << c >>\n\nTypeOK == c \\in [Node -> Value]\n\nInit == c \\in [Node -> Value]\n\nCreateToken ==\n    /\\ c[0] = c[N-1]\n    /\\ c' = [c EXCEPT ![0] = (c[N-1] + 1) % M]\n\nPassToken(i) ==\n    /\\ i # 0\n    /\\ c[i] # c[i-1]\n    /\\ c' = [c EXCEPT ![i] = c[i-1]]\n\nNext ==\n    \\/ CreateToken\n    \\/ \\E i \\in Node \\ {0} : PassToken(i)\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nHasToken(i) == IF i = 0 THEN c[0] = c[N-1] ELSE c[i] # c[i-1]\n\nTokenHolders == { i \\in Node : HasToken(i) }\n\nUniqueToken ==\n    \\E i \\in 0 .. N :\n        /\\ \\A j \\in 0 .. i-1 : c[j] = c[0]\n        /\\ \\A j \\in i .. N-1 : c[j] = (c[0] + M - 1) % M\n\nStab == <>[]UniqueToken\n\nAlias ==\n    [ c       |-> c,\n      tokens  |-> TokenHolders,\n      unique  |-> UniqueToken ]\n\n====\n"
+}

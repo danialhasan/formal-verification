@@ -1,0 +1,38 @@
+{
+  "spec_id": 498,
+  "module": "ConsensusMulti",
+  "protocol_family": "consensus_paxos_failuredetector",
+  "timestamp_utc": "2026-12-05T09:38:59.389783+00:00",
+  "provider": "google",
+  "slot": "google_carbon_low",
+  "k_idx": 5,
+  "requested_model": "gemini-4-carbon-low",
+  "returned_model": "gemini-4-carbon-low",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 15.87,
+  "usage": {
+    "input_tokens": 26472,
+    "output_tokens": 354,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 26826
+  },
+  "prompt_sha256": "a403fcc289d48be54e74108c8339af1111c0080e33abd2e86767a78a90ade24b",
+  "stdout_sha256": "7d65b318c96d3dd280fead98ca6d01c6bca01349b916d9cd3bc2b3537e09b203",
+  "raw_text_sha256": "9ddc1ac758b443b4ead94a55bba4448ea2b30caf225fa5a5b550b21b9f59e6a9",
+  "raw_text": "---- MODULE ConsensusMulti ----\nEXTENDS FiniteSets\n\nCONSTANTS Values, Slots\n\nASSUME Values /= {} /\\ Slots /= {}\n\nVARIABLES proposed, chosen\n\nvars == <<proposed, chosen>>\n\nTypeOK ==\n    /\\ proposed \\subseteq Values\n    /\\ chosen \\in [Slots -> SUBSET Values]\n    /\\ \\A s \\in Slots : IsFiniteSet(chosen[s])\n\nInit ==\n    /\\ proposed = {}\n    /\\ chosen = [s \\in Slots |-> {}]\n\nPropose ==\n    \\E v \\in Values \\ proposed :\n        /\\ proposed' = proposed \\cup {v}\n        /\\ UNCHANGED chosen\n\nChoose ==\n    \\E s \\in Slots, v \\in proposed :\n        /\\ chosen[s] = {}\n        /\\ chosen' = [chosen EXCEPT ![s] = {v}]\n        /\\ UNCHANGED proposed\n\nNext ==\n    \\/ Propose\n    \\/ Choose\n\nSpec == Init /\\ [][Next]_vars\n\nLiveSpec == Spec /\\ WF_vars(Next)\n\nNontriviality ==\n    [](\\A s \\in Slots : chosen[s] \\subseteq proposed)\n\nStability ==\n    [][\\A s \\in Slots, v \\in Values : v \\in chosen[s] => v \\in chosen'[s]]_vars\n\nConsistency ==\n    [](\\A s \\in Slots : Cardinality(chosen[s]) <= 1)\n\nLiveness ==\n    \\A s \\in Slots : <>(chosen[s] /= {})\n\nTHEOREM Spec => []TypeOK /\\ Nontriviality /\\ Stability /\\ Consistency\nTHEOREM LiveSpec => Liveness\n\n====\n",
+  "extracted_tla": "---- MODULE ConsensusMulti ----\nEXTENDS FiniteSets\n\nCONSTANTS Values, Slots\n\nASSUME Values /= {} /\\ Slots /= {}\n\nVARIABLES proposed, chosen\n\nvars == <<proposed, chosen>>\n\nTypeOK ==\n    /\\ proposed \\subseteq Values\n    /\\ chosen \\in [Slots -> SUBSET Values]\n    /\\ \\A s \\in Slots : IsFiniteSet(chosen[s])\n\nInit ==\n    /\\ proposed = {}\n    /\\ chosen = [s \\in Slots |-> {}]\n\nPropose ==\n    \\E v \\in Values \\ proposed :\n        /\\ proposed' = proposed \\cup {v}\n        /\\ UNCHANGED chosen\n\nChoose ==\n    \\E s \\in Slots, v \\in proposed :\n        /\\ chosen[s] = {}\n        /\\ chosen' = [chosen EXCEPT ![s] = {v}]\n        /\\ UNCHANGED proposed\n\nNext ==\n    \\/ Propose\n    \\/ Choose\n\nSpec == Init /\\ [][Next]_vars\n\nLiveSpec == Spec /\\ WF_vars(Next)\n\nNontriviality ==\n    [](\\A s \\in Slots : chosen[s] \\subseteq proposed)\n\nStability ==\n    [][\\A s \\in Slots, v \\in Values : v \\in chosen[s] => v \\in chosen'[s]]_vars\n\nConsistency ==\n    [](\\A s \\in Slots : Cardinality(chosen[s]) <= 1)\n\nLiveness ==\n    \\A s \\in Slots : <>(chosen[s] /= {})\n\nTHEOREM Spec => []TypeOK /\\ Nontriviality /\\ Stability /\\ Consistency\nTHEOREM LiveSpec => Liveness\n\n====\n"
+}

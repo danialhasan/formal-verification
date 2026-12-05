@@ -1,0 +1,21 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: EvenOdd
+TLC configuration file (EvenOdd.cfg):
+```
+SPECIFICATION Spec
+PROPERTY Termination
+\* Add statements after this line.
+CONSTANT N = 6
+_POSSIBLE InOdd CallOdd
+POSTCONDITION PossibleCounts
+```
+
+System description:
+The EvenOdd module models a mutually recursive algorithm that determines whether a natural number N is even or odd, implemented in PlusCal and translated to TLA+. The algorithm uses two procedures, `Even` and `Odd`, that call each other with a decremented argument until the base case is reached: `Even(0)` sets the global variable `result` to TRUE, while `Odd(0)` sets it to FALSE.
+
+The state consists of `pc` (program counter), `result` (a Boolean), `stack` (an explicit call stack modeled as a sequence), `xEven` (the parameter for `Even`), and `xOdd` (the parameter for `Odd`). The main program calls `Even(N)` and then prints `result`. The constant `N` is fixed at 6 in the model-checking configuration, so the expected outcome is `result = TRUE`. The specification `Spec` is defined with weak fairness over all variables, and the liveness property `Termination` asserts that the program counter eventually reaches `"Done"`. Two auxiliary state predicates, `InOdd` and `CallOdd`, are tracked via TLC's `_POSSIBLE` directive, and the postcondition `PossibleCounts` asserts that each predicate was observed in exactly 3 distinct states during model checking, reflecting the 3 recursive calls to `Odd` when computing `Even(6)`.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

@@ -1,0 +1,62 @@
+{
+  "spec_id": 1105,
+  "module": "nbacg_guer01",
+  "protocol_family": "atomic_commit_transactions",
+  "timestamp_utc": "2026-12-05T09:36:24.068999+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_fable",
+  "k_idx": 3,
+  "requested_model": "claude-fable-5-2",
+  "returned_model": "claude-fable-5-2",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 47.38,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1439,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5390,
+    "output_tokens_details": {
+      "thinking_tokens": 2771
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1439,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5390,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1439,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1439
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "c96fe5d296e6e5bf1215f738f8774853edf975571f8971da8681704203fb7799",
+  "stdout_sha256": "7032df6e32c878fec81c829be3f7bbd33b0e1635e2750444fd94830d1ceef80c",
+  "raw_text_sha256": "7984a1718bd6901592d448122534aa7056e04cfeee2626924927e6c40299d4fe",
+  "raw_text": "---- MODULE nbacg_guer01 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANT N\n\nASSUME N \\in Nat /\\ N >= 1\n\nVARIABLES pc, nSntNo, nSntYes, nSntNoF, nSntYesF, nRcvdYes, nRcvdNo, someFail\n\nProc == 1 .. N\nStatus == { \"YES\", \"NO\", \"SENT\", \"ABORT\", \"COMMIT\", \"BYZ\" }\n\nvars == << pc, nSntNo, nSntYes, nSntNoF, nSntYesF, nRcvdYes, nRcvdNo, someFail >>\n\nTypeOK ==\n  /\\ pc \\in [ Proc -> Status ]\n  /\\ nSntNo \\in 0 .. N\n  /\\ nSntYes \\in 0 .. N\n  /\\ nSntNoF \\in 0 .. N\n  /\\ nSntYesF \\in 0 .. N\n  /\\ nRcvdYes \\in [ Proc -> 0 .. N ]\n  /\\ nRcvdNo \\in [ Proc -> 0 .. N ]\n  /\\ someFail \\in [ Proc -> BOOLEAN ]\n\nInitCommon ==\n  /\\ nSntNo = 0\n  /\\ nSntYes = 0\n  /\\ nSntNoF = 0\n  /\\ nSntYesF = 0\n  /\\ nRcvdYes = [ i \\in Proc |-> 0 ]\n  /\\ nRcvdNo = [ i \\in Proc |-> 0 ]\n  /\\ someFail = [ i \\in Proc |-> FALSE ]\n\nInit ==\n  /\\ InitCommon\n  /\\ pc \\in [ Proc -> { \"YES\", \"NO\" } ]\n\nInitAllYes ==\n  /\\ InitCommon\n  /\\ pc = [ i \\in Proc |-> \"YES\" ]\n\nInitAllNo ==\n  /\\ InitCommon\n  /\\ pc = [ i \\in Proc |-> \"NO\" ]\n\n(* A process crashes. If it had not yet sent its vote, it may have sent it\n   to some processes: this is bounded by the faulty counters. The perfect\n   failure detector reports the failure (only real crashes are suspected). *)\nCrash(self) ==\n  /\\ pc[self] # \"BYZ\"\n  /\\ pc' = [ pc EXCEPT ![self] = \"BYZ\" ]\n  /\\ nSntYesF' = IF pc[self] = \"YES\" THEN nSntYesF + 1 ELSE nSntYesF\n  /\\ nSntNoF' = IF pc[self] = \"NO\" THEN nSntNoF + 1 ELSE nSntNoF\n  /\\ someFail' = [ i \\in Proc |-> TRUE ]\n  /\\ UNCHANGED << nSntNo, nSntYes, nRcvdYes, nRcvdNo >>\n\nSendYes(self) ==\n  /\\ pc[self] = \"YES\"\n  /\\ someFail[self] = FALSE\n  /\\ pc' = [ pc EXCEPT ![self] = \"SENT\" ]\n  /\\ nSntYes' = nSntYes + 1\n  /\\ UNCHANGED << nSntNo, nSntNoF, nSntYesF, nRcvdYes, nRcvdNo, someFail >>\n\nSendNo(self) ==\n  /\\ pc[self] = \"NO\"\n  /\\ someFail[self] = FALSE\n  /\\ pc' = [ pc EXCEPT ![self] = \"SENT\" ]\n  /\\ nSntNo' = nSntNo + 1\n  /\\ UNCHANGED << nSntYes, nSntNoF, nSntYesF, nRcvdYes, nRcvdNo, someFail >>\n\nReceive(self) ==\n  /\\ pc[self] = \"SENT\"\n  /\\ \\/ /\\ nRcvdYes[self] < nSntYes + nSntYesF\n        /\\ nRcvdYes' = [ nRcvdYes EXCEPT ![self] = nRcvdYes[self] + 1 ]\n        /\\ UNCHANGED nRcvdNo\n     \\/ /\\ nRcvdNo[self] < nSntNo + nSntNoF\n        /\\ nRcvdNo' = [ nRcvdNo EXCEPT ![self] = nRcvdNo[self] + 1 ]\n        /\\ UNCHANGED nRcvdYes\n  /\\ UNCHANGED << pc, nSntNo, nSntYes, nSntNoF, nSntYesF, someFail >>\n\nCommit(self) ==\n  /\\ pc[self] = \"SENT\"\n  /\\ nRcvdYes[self] >= N\n  /\\ nRcvdNo[self] = 0\n  /\\ pc' = [ pc EXCEPT ![self] = \"COMMIT\" ]\n  /\\ UNCHANGED << nSntNo, nSntYes, nSntNoF, nSntYesF, nRcvdYes, nRcvdNo, someFail >>\n\nAbortSent(self) ==\n  /\\ pc[self] = \"SENT\"\n  /\\ nRcvdNo[self] > 0\n  /\\ pc' = [ pc EXCEPT ![self] = \"ABORT\" ]\n  /\\ UNCHANGED << nSntNo, nSntYes, nSntNoF, nSntYesF, nRcvdYes, nRcvdNo, someFail >>\n\nAbortNoYes(self) ==\n  /\\ pc[self] \\in { \"YES\", \"NO\" }\n  /\\ someFail[self] = TRUE\n  /\\ pc' = [ pc EXCEPT ![self] = \"ABORT\" ]\n  /\\ UNCHANGED << nSntNo, nSntYes, nSntNoF, nSntYesF, nRcvdYes, nRcvdNo, someFail >>\n\nNonCrash(self) ==\n  \\/ SendYes(self)\n  \\/ SendNo(self)\n  \\/ Receive(self)\n  \\/ Commit(self)\n  \\/ AbortSent(self)\n  \\/ AbortNoYes(self)\n\nNext ==\n  \\E self \\in Proc : Crash(self) \\/ NonCrash(self)\n\nFairness == \\A self \\in Proc : WF_vars(NonCrash(self))\n\nSpec == Init /\\ [][Next]_vars /\\ Fairness\n\nSpecYes == InitAllYes /\\ [][Next]_vars /\\ Fairness\n\nSpecNo == InitAllNo /\\ [][Next]_vars /\\ Fairness\n\n(* Agreement: no two processes decide differently *)\nAgrrLtl ==\n  [](~(\\E i \\in Proc, j \\in Proc : pc[i] = \"ABORT\" /\\ pc[j] = \"COMMIT\"))\n\n(* Abort validity: a NO vote prevents any commit *)\nAbortValidityLtl ==\n  (\\E i \\in Proc : pc[i] = \"NO\") => [](\\A i \\in Proc : pc[i] # \"COMMIT\")\n\n(* Commit validity: unanimous YES and no suspicions prevent aborts *)\nCommitValidityLtl ==\n  ((\\A i \\in Proc : pc[i] = \"YES\") /\\ [](\\A i \\in Proc : someFail[i] = FALSE))\n    => [](\\A i \\in Proc : pc[i] # \"ABORT\")\n\n(* Termination: crash-free and suspicion-free runs eventually decide *)\nTerminationLtl ==\n  ([](\\A i \\in Proc : pc[i] # \"BYZ\" /\\ someFail[i] = FALSE))\n    => <>(\\A i \\in Proc : pc[i] = \"COMMIT\" \\/ pc[i] = \"ABORT\")\n\n====",
+  "extracted_tla": "---- MODULE nbacg_guer01 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANT N\n\nASSUME N \\in Nat /\\ N >= 1\n\nVARIABLES pc, nSntNo, nSntYes, nSntNoF, nSntYesF, nRcvdYes, nRcvdNo, someFail\n\nProc == 1 .. N\nStatus == { \"YES\", \"NO\", \"SENT\", \"ABORT\", \"COMMIT\", \"BYZ\" }\n\nvars == << pc, nSntNo, nSntYes, nSntNoF, nSntYesF, nRcvdYes, nRcvdNo, someFail >>\n\nTypeOK ==\n  /\\ pc \\in [ Proc -> Status ]\n  /\\ nSntNo \\in 0 .. N\n  /\\ nSntYes \\in 0 .. N\n  /\\ nSntNoF \\in 0 .. N\n  /\\ nSntYesF \\in 0 .. N\n  /\\ nRcvdYes \\in [ Proc -> 0 .. N ]\n  /\\ nRcvdNo \\in [ Proc -> 0 .. N ]\n  /\\ someFail \\in [ Proc -> BOOLEAN ]\n\nInitCommon ==\n  /\\ nSntNo = 0\n  /\\ nSntYes = 0\n  /\\ nSntNoF = 0\n  /\\ nSntYesF = 0\n  /\\ nRcvdYes = [ i \\in Proc |-> 0 ]\n  /\\ nRcvdNo = [ i \\in Proc |-> 0 ]\n  /\\ someFail = [ i \\in Proc |-> FALSE ]\n\nInit ==\n  /\\ InitCommon\n  /\\ pc \\in [ Proc -> { \"YES\", \"NO\" } ]\n\nInitAllYes ==\n  /\\ InitCommon\n  /\\ pc = [ i \\in Proc |-> \"YES\" ]\n\nInitAllNo ==\n  /\\ InitCommon\n  /\\ pc = [ i \\in Proc |-> \"NO\" ]\n\n(* A process crashes. If it had not yet sent its vote, it may have sent it\n   to some processes: this is bounded by the faulty counters. The perfect\n   failure detector reports the failure (only real crashes are suspected). *)\nCrash(self) ==\n  /\\ pc[self] # \"BYZ\"\n  /\\ pc' = [ pc EXCEPT ![self] = \"BYZ\" ]\n  /\\ nSntYesF' = IF pc[self] = \"YES\" THEN nSntYesF + 1 ELSE nSntYesF\n  /\\ nSntNoF' = IF pc[self] = \"NO\" THEN nSntNoF + 1 ELSE nSntNoF\n  /\\ someFail' = [ i \\in Proc |-> TRUE ]\n  /\\ UNCHANGED << nSntNo, nSntYes, nRcvdYes, nRcvdNo >>\n\nSendYes(self) ==\n  /\\ pc[self] = \"YES\"\n  /\\ someFail[self] = FALSE\n  /\\ pc' = [ pc EXCEPT ![self] = \"SENT\" ]\n  /\\ nSntYes' = nSntYes + 1\n  /\\ UNCHANGED << nSntNo, nSntNoF, nSntYesF, nRcvdYes, nRcvdNo, someFail >>\n\nSendNo(self) ==\n  /\\ pc[self] = \"NO\"\n  /\\ someFail[self] = FALSE\n  /\\ pc' = [ pc EXCEPT ![self] = \"SENT\" ]\n  /\\ nSntNo' = nSntNo + 1\n  /\\ UNCHANGED << nSntYes, nSntNoF, nSntYesF, nRcvdYes, nRcvdNo, someFail >>\n\nReceive(self) ==\n  /\\ pc[self] = \"SENT\"\n  /\\ \\/ /\\ nRcvdYes[self] < nSntYes + nSntYesF\n        /\\ nRcvdYes' = [ nRcvdYes EXCEPT ![self] = nRcvdYes[self] + 1 ]\n        /\\ UNCHANGED nRcvdNo\n     \\/ /\\ nRcvdNo[self] < nSntNo + nSntNoF\n        /\\ nRcvdNo' = [ nRcvdNo EXCEPT ![self] = nRcvdNo[self] + 1 ]\n        /\\ UNCHANGED nRcvdYes\n  /\\ UNCHANGED << pc, nSntNo, nSntYes, nSntNoF, nSntYesF, someFail >>\n\nCommit(self) ==\n  /\\ pc[self] = \"SENT\"\n  /\\ nRcvdYes[self] >= N\n  /\\ nRcvdNo[self] = 0\n  /\\ pc' = [ pc EXCEPT ![self] = \"COMMIT\" ]\n  /\\ UNCHANGED << nSntNo, nSntYes, nSntNoF, nSntYesF, nRcvdYes, nRcvdNo, someFail >>\n\nAbortSent(self) ==\n  /\\ pc[self] = \"SENT\"\n  /\\ nRcvdNo[self] > 0\n  /\\ pc' = [ pc EXCEPT ![self] = \"ABORT\" ]\n  /\\ UNCHANGED << nSntNo, nSntYes, nSntNoF, nSntYesF, nRcvdYes, nRcvdNo, someFail >>\n\nAbortNoYes(self) ==\n  /\\ pc[self] \\in { \"YES\", \"NO\" }\n  /\\ someFail[self] = TRUE\n  /\\ pc' = [ pc EXCEPT ![self] = \"ABORT\" ]\n  /\\ UNCHANGED << nSntNo, nSntYes, nSntNoF, nSntYesF, nRcvdYes, nRcvdNo, someFail >>\n\nNonCrash(self) ==\n  \\/ SendYes(self)\n  \\/ SendNo(self)\n  \\/ Receive(self)\n  \\/ Commit(self)\n  \\/ AbortSent(self)\n  \\/ AbortNoYes(self)\n\nNext ==\n  \\E self \\in Proc : Crash(self) \\/ NonCrash(self)\n\nFairness == \\A self \\in Proc : WF_vars(NonCrash(self))\n\nSpec == Init /\\ [][Next]_vars /\\ Fairness\n\nSpecYes == InitAllYes /\\ [][Next]_vars /\\ Fairness\n\nSpecNo == InitAllNo /\\ [][Next]_vars /\\ Fairness\n\n(* Agreement: no two processes decide differently *)\nAgrrLtl ==\n  [](~(\\E i \\in Proc, j \\in Proc : pc[i] = \"ABORT\" /\\ pc[j] = \"COMMIT\"))\n\n(* Abort validity: a NO vote prevents any commit *)\nAbortValidityLtl ==\n  (\\E i \\in Proc : pc[i] = \"NO\") => [](\\A i \\in Proc : pc[i] # \"COMMIT\")\n\n(* Commit validity: unanimous YES and no suspicions prevent aborts *)\nCommitValidityLtl ==\n  ((\\A i \\in Proc : pc[i] = \"YES\") /\\ [](\\A i \\in Proc : someFail[i] = FALSE))\n    => [](\\A i \\in Proc : pc[i] # \"ABORT\")\n\n(* Termination: crash-free and suspicion-free runs eventually decide *)\nTerminationLtl ==\n  ([](\\A i \\in Proc : pc[i] # \"BYZ\" /\\ someFail[i] = FALSE))\n    => <>(\\A i \\in Proc : pc[i] = \"COMMIT\" \\/ pc[i] = \"ABORT\")\n\n====\n"
+}

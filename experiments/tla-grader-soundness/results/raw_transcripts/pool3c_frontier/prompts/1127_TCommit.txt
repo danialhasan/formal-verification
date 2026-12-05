@@ -1,0 +1,19 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: TCommit
+TLC configuration file (TCommit.cfg):
+```
+CONSTANT RM = {r1, r2, r3}
+INVARIANTS TCTypeOK TCConsistent
+SPECIFICATION TCSpec
+CHECK_DEADLOCK FALSE
+```
+
+System description:
+The module specifies a simplified, single-node view of the Two-Phase Commit (2PC) protocol for a set of resource managers (RMs). The constant `RM` names the participating resource managers, and the single variable `rmState` is a function mapping each RM to one of four states: `"working"`, `"prepared"`, `"committed"`, or `"aborted"`.
+
+Initially every RM is in the `"working"` state. Each RM may take one of two actions: `Prepare` transitions it from `"working"` to `"prepared"`, while `Decide` allows it either to commit (moving from `"prepared"` to `"committed"`, but only when all RMs are already prepared or committed) or to abort (moving from `"working"` or `"prepared"` to `"aborted"`, but only when no RM has yet committed). The overall next-state relation requires that some RM performs one of these two actions. The temporal specification `TCSpec` is the initial condition conjoined with a stuttering-tolerant always-`TCNext` formula, with no fairness requirements. The model-checking configuration instantiates `RM` as the three-element set `{r1, r2, r3}` and checks two invariants: `TCTypeOK`, asserting that `rmState` remains a well-typed function into the four allowed states, and `TCConsistent`, asserting that no two RMs ever reach conflicting decisions—that is, no RM is aborted while another is committed. Deadlock checking is disabled.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

@@ -1,0 +1,62 @@
+{
+  "spec_id": 1065,
+  "module": "EWD840",
+  "protocol_family": "termination_detection",
+  "timestamp_utc": "2026-12-05T09:45:23.364397+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_fable",
+  "k_idx": 3,
+  "requested_model": "claude-fable-5-2",
+  "returned_model": "claude-fable-5-2",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 20.04,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1357,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2344,
+    "output_tokens_details": {
+      "thinking_tokens": 1054
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1357,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2344,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1357,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1357
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "28aefe03fab6b6a3af2eb6580c72abc68aff67b316f0a04f6f45dd2efe2d83d9",
+  "stdout_sha256": "55a25d6a9d8317716b3edb849f29e84a9e29bf25d92eb7abb312558e7271dc9a",
+  "raw_text_sha256": "c78456fd5551a158a2146dad0f9cee2359364277d2ac790e96a89b393132af8b",
+  "raw_text": "---- MODULE EWD840 ----\nEXTENDS Naturals\n\nCONSTANT N\nASSUME NAssumption == N \\in Nat \\ {0}\n\nVARIABLES active, color, tpos, tcolor\n\nNode == 0 .. N-1\nColor == {\"white\", \"black\"}\n\nTypeOK ==\n  /\\ active \\in [Node -> BOOLEAN]\n  /\\ color \\in [Node -> Color]\n  /\\ tpos \\in Node\n  /\\ tcolor \\in Color\n\n(* Initially the token is black; other variables take any type-correct values. *)\nInit ==\n  /\\ active \\in [Node -> BOOLEAN]\n  /\\ color \\in [Node -> Color]\n  /\\ tpos \\in Node\n  /\\ tcolor = \"black\"\n\n(* Node 0 initiates a new probe. *)\nInitiateProbe ==\n  /\\ tpos = 0\n  /\\ tcolor = \"black\" \\/ color[0] = \"black\"\n  /\\ tpos' = N-1\n  /\\ tcolor' = \"white\"\n  /\\ active' = active\n  /\\ color' = [color EXCEPT ![0] = \"white\"]\n\n(* A non-zero node passes the token to its left neighbor. *)\nPassToken(i) ==\n  /\\ tpos = i\n  /\\ ~ active[i] \\/ color[i] = \"black\" \\/ tcolor = \"black\"\n  /\\ tpos' = i-1\n  /\\ tcolor' = IF color[i] = \"black\" THEN \"black\" ELSE tcolor\n  /\\ active' = active\n  /\\ color' = [color EXCEPT ![i] = \"white\"]\n\nSystem == InitiateProbe \\/ \\E i \\in Node \\ {0} : PassToken(i)\n\n(* An active node sends a message to another node. *)\nSendMsg(i) ==\n  /\\ active[i]\n  /\\ \\E j \\in Node \\ {i} :\n        /\\ active' = [active EXCEPT ![j] = TRUE]\n        /\\ color' = [color EXCEPT ![i] = IF j > i THEN \"black\" ELSE @]\n  /\\ UNCHANGED <<tpos, tcolor>>\n\n(* An active node may deactivate at any time. *)\nDeactivate(i) ==\n  /\\ active[i]\n  /\\ active' = [active EXCEPT ![i] = FALSE]\n  /\\ UNCHANGED <<color, tpos, tcolor>>\n\nEnvironment == \\E i \\in Node : SendMsg(i) \\/ Deactivate(i)\n\nNext == System \\/ Environment\n\nvars == <<active, color, tpos, tcolor>>\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(System)\n\n-----------------------------------------------------------------------------\n\nterminationDetected ==\n  /\\ tpos = 0 /\\ tcolor = \"white\"\n  /\\ color[0] = \"white\" /\\ ~ active[0]\n\nTerminationDetection ==\n  terminationDetected => \\A i \\in Node : ~ active[i]\n\nLiveness ==\n  (\\A i \\in Node : ~ active[i]) ~> terminationDetected\n\n(* Dijkstra's inductive invariant. *)\nInv ==\n  \\/ P0:: \\A i \\in Node : tpos < i => ~ active[i]\n  \\/ P1:: \\E j \\in 0 .. tpos : color[j] = \"black\"\n  \\/ P2:: tcolor = \"black\"\n\n(* Use this specification to check that Inv is inductive. *)\nCheckInductiveSpec == TypeOK /\\ Inv /\\ [][Next]_vars\n\n-----------------------------------------------------------------------------\n(* Refinement of the higher-level synchronous termination detection spec. *)\nTD == INSTANCE SyncTerminationDetection WITH terminationDetected <- terminationDetected\n\nTDSpec == TD!Spec\n\n====",
+  "extracted_tla": "---- MODULE EWD840 ----\nEXTENDS Naturals\n\nCONSTANT N\nASSUME NAssumption == N \\in Nat \\ {0}\n\nVARIABLES active, color, tpos, tcolor\n\nNode == 0 .. N-1\nColor == {\"white\", \"black\"}\n\nTypeOK ==\n  /\\ active \\in [Node -> BOOLEAN]\n  /\\ color \\in [Node -> Color]\n  /\\ tpos \\in Node\n  /\\ tcolor \\in Color\n\n(* Initially the token is black; other variables take any type-correct values. *)\nInit ==\n  /\\ active \\in [Node -> BOOLEAN]\n  /\\ color \\in [Node -> Color]\n  /\\ tpos \\in Node\n  /\\ tcolor = \"black\"\n\n(* Node 0 initiates a new probe. *)\nInitiateProbe ==\n  /\\ tpos = 0\n  /\\ tcolor = \"black\" \\/ color[0] = \"black\"\n  /\\ tpos' = N-1\n  /\\ tcolor' = \"white\"\n  /\\ active' = active\n  /\\ color' = [color EXCEPT ![0] = \"white\"]\n\n(* A non-zero node passes the token to its left neighbor. *)\nPassToken(i) ==\n  /\\ tpos = i\n  /\\ ~ active[i] \\/ color[i] = \"black\" \\/ tcolor = \"black\"\n  /\\ tpos' = i-1\n  /\\ tcolor' = IF color[i] = \"black\" THEN \"black\" ELSE tcolor\n  /\\ active' = active\n  /\\ color' = [color EXCEPT ![i] = \"white\"]\n\nSystem == InitiateProbe \\/ \\E i \\in Node \\ {0} : PassToken(i)\n\n(* An active node sends a message to another node. *)\nSendMsg(i) ==\n  /\\ active[i]\n  /\\ \\E j \\in Node \\ {i} :\n        /\\ active' = [active EXCEPT ![j] = TRUE]\n        /\\ color' = [color EXCEPT ![i] = IF j > i THEN \"black\" ELSE @]\n  /\\ UNCHANGED <<tpos, tcolor>>\n\n(* An active node may deactivate at any time. *)\nDeactivate(i) ==\n  /\\ active[i]\n  /\\ active' = [active EXCEPT ![i] = FALSE]\n  /\\ UNCHANGED <<color, tpos, tcolor>>\n\nEnvironment == \\E i \\in Node : SendMsg(i) \\/ Deactivate(i)\n\nNext == System \\/ Environment\n\nvars == <<active, color, tpos, tcolor>>\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(System)\n\n-----------------------------------------------------------------------------\n\nterminationDetected ==\n  /\\ tpos = 0 /\\ tcolor = \"white\"\n  /\\ color[0] = \"white\" /\\ ~ active[0]\n\nTerminationDetection ==\n  terminationDetected => \\A i \\in Node : ~ active[i]\n\nLiveness ==\n  (\\A i \\in Node : ~ active[i]) ~> terminationDetected\n\n(* Dijkstra's inductive invariant. *)\nInv ==\n  \\/ P0:: \\A i \\in Node : tpos < i => ~ active[i]\n  \\/ P1:: \\E j \\in 0 .. tpos : color[j] = \"black\"\n  \\/ P2:: tcolor = \"black\"\n\n(* Use this specification to check that Inv is inductive. *)\nCheckInductiveSpec == TypeOK /\\ Inv /\\ [][Next]_vars\n\n-----------------------------------------------------------------------------\n(* Refinement of the higher-level synchronous termination detection spec. *)\nTD == INSTANCE SyncTerminationDetection WITH terminationDetected <- terminationDetected\n\nTDSpec == TD!Spec\n\n====\n"
+}

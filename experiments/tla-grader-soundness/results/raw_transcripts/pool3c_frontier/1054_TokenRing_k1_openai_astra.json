@@ -1,0 +1,37 @@
+{
+  "spec_id": 1054,
+  "module": "TokenRing",
+  "protocol_family": "graph_ring_topology_protocols",
+  "timestamp_utc": "2026-12-05T09:38:06.569261+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 13.27,
+  "usage": {
+    "input_tokens": 20777,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 443,
+    "reasoning_output_tokens": 46
+  },
+  "prompt_sha256": "3261704332df59575939d59fc98bf6b1a326fc1600102a2e82bc80b59dcd8b33",
+  "stdout_sha256": "0c9be4190fd921330ff9893d36d8550bc66a0df1b31de21007c142770535f56f",
+  "raw_text_sha256": "9dd8074829d1697bc7962969cc020b2ee40bad750466291e60bf2aa17f130823",
+  "raw_text": "---- MODULE TokenRing ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS N, M\n\nASSUME /\\ N \\in Nat \\ {0}\n       /\\ M \\in Nat \\ {0}\n       /\\ N <= M + 1\n\nNodes  == 0..(N - 1)\nValues == 0..(M - 1)\n\nVARIABLE c\n\nTypeOK == c \\in [Nodes -> Values]\n\nInit == TypeOK\n\nCreateToken ==\n    /\\ c[0] = c[N - 1]\n    /\\ c' = [c EXCEPT ![0] = (@ + 1) % M]\n\nPassToken(i) ==\n    /\\ c[i] # c[i - 1]\n    /\\ c' = [c EXCEPT ![i] = c[i - 1]]\n\nNext ==\n    \\/ CreateToken\n    \\/ \\E i \\in (Nodes \\ {0}) : PassToken(i)\n\nSpec == Init /\\ [][Next]_c /\\ WF_c(Next)\n\n\\* In a uniform ring, the token is at node 0. At any other token\n\\* position, the counter changes from c[0] to its modular predecessor.\nTokenAt(i) ==\n    IF i = 0\n    THEN \\A j \\in Nodes : c[j] = c[0]\n    ELSE /\\ c[i] # c[i - 1]\n         /\\ \\A j \\in 0..(i - 1) : c[j] = c[0]\n         /\\ \\A j \\in i..(N - 1) : c[j] = (c[0] + M - 1) % M\n\nTokenPositions == {i \\in Nodes : TokenAt(i)}\n\nStab == <>[](Cardinality(TokenPositions) = 1)\n\nAlias == [counters |-> c, tokenPositions |-> TokenPositions]\n\n====",
+  "extracted_tla": "---- MODULE TokenRing ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS N, M\n\nASSUME /\\ N \\in Nat \\ {0}\n       /\\ M \\in Nat \\ {0}\n       /\\ N <= M + 1\n\nNodes  == 0..(N - 1)\nValues == 0..(M - 1)\n\nVARIABLE c\n\nTypeOK == c \\in [Nodes -> Values]\n\nInit == TypeOK\n\nCreateToken ==\n    /\\ c[0] = c[N - 1]\n    /\\ c' = [c EXCEPT ![0] = (@ + 1) % M]\n\nPassToken(i) ==\n    /\\ c[i] # c[i - 1]\n    /\\ c' = [c EXCEPT ![i] = c[i - 1]]\n\nNext ==\n    \\/ CreateToken\n    \\/ \\E i \\in (Nodes \\ {0}) : PassToken(i)\n\nSpec == Init /\\ [][Next]_c /\\ WF_c(Next)\n\n\\* In a uniform ring, the token is at node 0. At any other token\n\\* position, the counter changes from c[0] to its modular predecessor.\nTokenAt(i) ==\n    IF i = 0\n    THEN \\A j \\in Nodes : c[j] = c[0]\n    ELSE /\\ c[i] # c[i - 1]\n         /\\ \\A j \\in 0..(i - 1) : c[j] = c[0]\n         /\\ \\A j \\in i..(N - 1) : c[j] = (c[0] + M - 1) % M\n\nTokenPositions == {i \\in Nodes : TokenAt(i)}\n\nStab == <>[](Cardinality(TokenPositions) = 1)\n\nAlias == [counters |-> c, tokenPositions |-> TokenPositions]\n\n====\n"
+}

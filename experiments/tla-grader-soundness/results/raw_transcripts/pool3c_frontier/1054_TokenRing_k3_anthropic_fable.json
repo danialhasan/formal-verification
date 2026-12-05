@@ -1,0 +1,62 @@
+{
+  "spec_id": 1054,
+  "module": "TokenRing",
+  "protocol_family": "graph_ring_topology_protocols",
+  "timestamp_utc": "2026-12-05T09:41:13.752980+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_fable",
+  "k_idx": 3,
+  "requested_model": "claude-fable-5-2",
+  "returned_model": "claude-fable-5-2",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 15.3,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1319,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1678,
+    "output_tokens_details": {
+      "thinking_tokens": 927
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1319,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1678,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1319,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1319
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "3261704332df59575939d59fc98bf6b1a326fc1600102a2e82bc80b59dcd8b33",
+  "stdout_sha256": "e04e3b3eea84527322a74a7eea26d3a15f06f08a8d4e852d1c16255c0ef39f2c",
+  "raw_text_sha256": "96f488f5866f13980385e73f281fc1006ca754bb9c1151da27dd005e70f5e312",
+  "raw_text": "---- MODULE TokenRing ----\nEXTENDS Integers\n\nCONSTANTS N, M\n\nASSUME NAssumption == N \\in Nat \\ {0}\nASSUME MAssumption == M \\in Nat \\ {0}\nASSUME NMAssumption == N <= M + 1\n\nNode == 0 .. (N - 1)\n\nVARIABLE c\n\nvars == <<c>>\n\nTypeOK == c \\in [Node -> 0 .. (M - 1)]\n\n\\* Arbitrary (possibly illegitimate) initial configuration.\nInit == c \\in [Node -> 0 .. (M - 1)]\n\n\\* Node 0 injects a fresh token when its counter equals its predecessor's.\nCreateToken ==\n    /\\ c[0] = c[N - 1]\n    /\\ c' = [c EXCEPT ![0] = (c[N - 1] + 1) % M]\n\n\\* A non-zero node copies its predecessor's value, passing the token on.\nPassToken(i) ==\n    /\\ i # 0\n    /\\ c[i] # c[i - 1]\n    /\\ c' = [c EXCEPT ![i] = c[i - 1]]\n\nNext ==\n    \\/ CreateToken\n    \\/ \\E i \\in Node \\ {0} : PassToken(i)\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\n\\* Exactly one token exists at position i: all counters before i equal c[0],\n\\* and all counters from i onward equal (c[0] - 1) mod M.\n\\* (i = N means that the token is at node 0.)\nUniqueToken ==\n    \\E i \\in 1 .. N :\n        /\\ \\A j \\in 0 .. (i - 1) : c[j] = c[0]\n        /\\ \\A j \\in i .. (N - 1) : c[j] = (c[0] + M - 1) % M\n\n\\* Self-stabilization: eventually there is always exactly one token.\nStab == <>[]UniqueToken\n\nAlias ==\n    [ c |-> c,\n      unique |-> UniqueToken,\n      tokens |-> {i \\in Node : IF i = 0 THEN c[0] = c[N - 1]\n                                        ELSE c[i] # c[i - 1]} ]\n\n====",
+  "extracted_tla": "---- MODULE TokenRing ----\nEXTENDS Integers\n\nCONSTANTS N, M\n\nASSUME NAssumption == N \\in Nat \\ {0}\nASSUME MAssumption == M \\in Nat \\ {0}\nASSUME NMAssumption == N <= M + 1\n\nNode == 0 .. (N - 1)\n\nVARIABLE c\n\nvars == <<c>>\n\nTypeOK == c \\in [Node -> 0 .. (M - 1)]\n\n\\* Arbitrary (possibly illegitimate) initial configuration.\nInit == c \\in [Node -> 0 .. (M - 1)]\n\n\\* Node 0 injects a fresh token when its counter equals its predecessor's.\nCreateToken ==\n    /\\ c[0] = c[N - 1]\n    /\\ c' = [c EXCEPT ![0] = (c[N - 1] + 1) % M]\n\n\\* A non-zero node copies its predecessor's value, passing the token on.\nPassToken(i) ==\n    /\\ i # 0\n    /\\ c[i] # c[i - 1]\n    /\\ c' = [c EXCEPT ![i] = c[i - 1]]\n\nNext ==\n    \\/ CreateToken\n    \\/ \\E i \\in Node \\ {0} : PassToken(i)\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\n\\* Exactly one token exists at position i: all counters before i equal c[0],\n\\* and all counters from i onward equal (c[0] - 1) mod M.\n\\* (i = N means that the token is at node 0.)\nUniqueToken ==\n    \\E i \\in 1 .. N :\n        /\\ \\A j \\in 0 .. (i - 1) : c[j] = c[0]\n        /\\ \\A j \\in i .. (N - 1) : c[j] = (c[0] + M - 1) % M\n\n\\* Self-stabilization: eventually there is always exactly one token.\nStab == <>[]UniqueToken\n\nAlias ==\n    [ c |-> c,\n      unique |-> UniqueToken,\n      tokens |-> {i \\in Node : IF i = 0 THEN c[0] = c[N - 1]\n                                        ELSE c[i] # c[i - 1]} ]\n\n====\n"
+}

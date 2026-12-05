@@ -1,0 +1,62 @@
+{
+  "spec_id": 1588,
+  "module": "Euclid3",
+  "protocol_family": "sequential_parallel_algorithms",
+  "timestamp_utc": "2026-12-05T09:41:36.961389+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_fable",
+  "k_idx": 3,
+  "requested_model": "claude-fable-5-2",
+  "returned_model": "claude-fable-5-2",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 12.42,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1228,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1397,
+    "output_tokens_details": {
+      "thinking_tokens": 668
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1228,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1397,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1228,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1228
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "5ccd637be3dd4533bbdf014bfa459608cd000cf4fcc0418b88163f91de596a85",
+  "stdout_sha256": "4e9e2da45bebb7e804cbb3c614589e8f5ff5479a5bc3b4e9d074f99e4b6ac8f0",
+  "raw_text_sha256": "275e977d6d8bc82e6d3d903d640d8efd3118124b8e87535314b2d9f32ef34a73",
+  "raw_text": "---- MODULE Euclid3 ----\nEXTENDS Naturals, TLC\n\nCONSTANT N\n\n(***************************************************************************\n--algorithm EuclidAlg\nvariables u = 24, v \\in 1..N, v_ini = v;\nbegin\nlp: while u # 0 do\n      if u < v then u := v || v := u; end if;\na:    u := u - v;\n    end while;\n    print <<24, v_ini, \"have gcd\", v>>\nend algorithm\n***************************************************************************)\n\n\\* Reference definition of the greatest common divisor\nDivides(d, n) == n % d = 0\n\nGCD(x, y) == CHOOSE i \\in 1..x :\n                /\\ Divides(i, x)\n                /\\ Divides(i, y)\n                /\\ \\A j \\in 1..x : (Divides(j, x) /\\ Divides(j, y)) => i >= j\n\nVARIABLES u, v, v_ini, pc\n\nvars == << u, v, v_ini, pc >>\n\nInit == /\\ u = 24\n        /\\ v \\in 1..N\n        /\\ v_ini = v\n        /\\ pc = \"lp\"\n\nlp == /\\ pc = \"lp\"\n      /\\ IF u # 0\n            THEN /\\ IF u < v\n                       THEN /\\ u' = v\n                            /\\ v' = u\n                       ELSE /\\ UNCHANGED << u, v >>\n                 /\\ pc' = \"a\"\n            ELSE /\\ PrintT(<<24, v_ini, \"have gcd\", v>>)\n                 /\\ pc' = \"Done\"\n                 /\\ UNCHANGED << u, v >>\n      /\\ v_ini' = v_ini\n\na == /\\ pc = \"a\"\n     /\\ u' = u - v\n     /\\ pc' = \"lp\"\n     /\\ UNCHANGED << v, v_ini >>\n\n\\* Allow infinite stuttering to prevent deadlock on termination.\nTerminating == pc = \"Done\" /\\ UNCHANGED vars\n\nNext == lp \\/ a \\/ Terminating\n\nSpec == /\\ Init\n        /\\ [][Next]_vars\n        /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\n====",
+  "extracted_tla": "---- MODULE Euclid3 ----\nEXTENDS Naturals, TLC\n\nCONSTANT N\n\n(***************************************************************************\n--algorithm EuclidAlg\nvariables u = 24, v \\in 1..N, v_ini = v;\nbegin\nlp: while u # 0 do\n      if u < v then u := v || v := u; end if;\na:    u := u - v;\n    end while;\n    print <<24, v_ini, \"have gcd\", v>>\nend algorithm\n***************************************************************************)\n\n\\* Reference definition of the greatest common divisor\nDivides(d, n) == n % d = 0\n\nGCD(x, y) == CHOOSE i \\in 1..x :\n                /\\ Divides(i, x)\n                /\\ Divides(i, y)\n                /\\ \\A j \\in 1..x : (Divides(j, x) /\\ Divides(j, y)) => i >= j\n\nVARIABLES u, v, v_ini, pc\n\nvars == << u, v, v_ini, pc >>\n\nInit == /\\ u = 24\n        /\\ v \\in 1..N\n        /\\ v_ini = v\n        /\\ pc = \"lp\"\n\nlp == /\\ pc = \"lp\"\n      /\\ IF u # 0\n            THEN /\\ IF u < v\n                       THEN /\\ u' = v\n                            /\\ v' = u\n                       ELSE /\\ UNCHANGED << u, v >>\n                 /\\ pc' = \"a\"\n            ELSE /\\ PrintT(<<24, v_ini, \"have gcd\", v>>)\n                 /\\ pc' = \"Done\"\n                 /\\ UNCHANGED << u, v >>\n      /\\ v_ini' = v_ini\n\na == /\\ pc = \"a\"\n     /\\ u' = u - v\n     /\\ pc' = \"lp\"\n     /\\ UNCHANGED << v, v_ini >>\n\n\\* Allow infinite stuttering to prevent deadlock on termination.\nTerminating == pc = \"Done\" /\\ UNCHANGED vars\n\nNext == lp \\/ a \\/ Terminating\n\nSpec == /\\ Init\n        /\\ [][Next]_vars\n        /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\n====\n"
+}

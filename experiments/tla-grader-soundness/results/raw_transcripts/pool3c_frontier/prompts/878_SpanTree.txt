@@ -1,0 +1,26 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: SpanTree
+TLC configuration file (SpanTree.cfg):
+```
+CONSTANTS
+  Nodes = {n1, n2, n3, n4, n5}
+  Edges = {{n1, n2}, {n1, n3}, {n2, n3}, {n2, n4}, {n3, n4}, {n3, n5}, {n4, n5}}
+  MaxCardinality = 6
+  Root = n1
+INVARIANT TypeOK
+PROPERTIES Liveness Safety
+SPECIFICATION Spec
+CHECK_DEADLOCK FALSE
+```
+
+System description:
+The module specifies a spanning-tree algorithm for an undirected graph with a designated root node. The graph is represented by constants `Nodes`, `Edges`, `Root`, and `MaxCardinality` (an upper bound on the node count used in place of infinity). An assumption block enforces that `Root` is in `Nodes`, every edge is a two-element subset of `Nodes`, and `MaxCardinality` is a natural number at least as large as the cardinality of `Nodes`.
+
+The two variables are `mom`, a function mapping each node to its designated parent, and `dist`, a function mapping each node to its current distance estimate from the root. Initially, `dist[Root] = 0`, all other nodes have `dist[n] = MaxCardinality`, and `mom[n] = n` for all nodes. The `Next` action non-deterministically picks a node `n` and a neighbor `m` such that `dist[m] + 1 < dist[n]`, then sets `dist[n]` to some value `d` strictly between `dist[m]` and `dist[n]` (inclusive of `dist[m]+1` but exclusive of `dist[n]`), and sets `mom[n] = m`. The temporal specification `Spec` combines `Init`, the always-`Next` safety frame, and weak fairness of `Next`, ensuring the algorithm cannot stall while a step remains enabled.
+
+The postcondition characterizes correct termination: the root has distance 0 and is its own parent; unreachable nodes retain `dist = MaxCardinality` and `mom[n] = n` with all neighbors also at `MaxCardinality`; and all other nodes have their distance equal to `dist[mom[n]] + 1` with `mom[n]` an actual neighbor. The checked properties are `TypeOK` (an invariant), `Safety` (whenever `Next` is disabled the postcondition holds), and `Liveness` (the algorithm eventually terminates). The model instantiates a five-node, seven-edge connected graph with `Root = n1`.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

@@ -1,0 +1,35 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: kvstore
+TLC configuration file (kvstore.cfg):
+```
+SPECIFICATION Spec
+\* Uncomment the previous line and provide the specification name if it's declared
+\* in the specification file. Comment INIT / NEXT parameters if you use SPECIFICATION.
+
+CONSTANTS
+    Keys = {"A", "B", "C"}
+    Vals = {X, Y, Z}
+    NIL = NIL
+    MISSING = "missing"
+
+\* INIT Init
+\* NEXT Next
+
+\* PROPERTY
+
+\* Uncomment the previous line and add property names
+
+
+INVARIANT
+TypeOK
+```
+
+System description:
+The module models a simple key-value store supporting four operations: get, insert, update, and delete. The system is parameterized by sets `Keys` and `Vals`, along with sentinel constants `MISSING` (representing an absent key in the dictionary) and `NIL` (representing an uninitialized variable), which are assumed distinct from values and operation names.
+
+The state consists of five variables: `op` (the current operation or NIL), `args` (a tuple of key or key-value arguments, or NIL), `ret` (the return value), `dict` (a total function from keys to values or MISSING, representing the store contents), and `state` (either "ready" or "working"). The system follows a request-response protocol: a request action transitions from "ready" to "working" by setting `op` and `args`, and the corresponding response action performs the actual work and returns to "ready". Get returns the current value or MISSING if absent. Insert stores the value and returns "ok" only if the key is absent, otherwise returns "error" without modifying the store. Update modifies an existing key and returns "ok", or returns "error" if the key is absent. Delete unconditionally removes the key and always returns "ok". The temporal specification is `Init /\ [][Next]_vars` with a weak fairness condition on delete requests, ensuring delete operations are not indefinitely postponed. The sole checked property is the `TypeOK` invariant, which constrains all variables to their expected types and domains.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

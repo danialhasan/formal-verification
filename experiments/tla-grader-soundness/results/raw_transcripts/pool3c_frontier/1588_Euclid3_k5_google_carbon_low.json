@@ -1,0 +1,38 @@
+{
+  "spec_id": 1588,
+  "module": "Euclid3",
+  "protocol_family": "sequential_parallel_algorithms",
+  "timestamp_utc": "2026-12-05T09:45:44.484188+00:00",
+  "provider": "google",
+  "slot": "google_carbon_low",
+  "k_idx": 5,
+  "requested_model": "gemini-4-carbon-low",
+  "returned_model": "gemini-4-carbon-low",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 16.16,
+  "usage": {
+    "input_tokens": 26422,
+    "output_tokens": 396,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 26818
+  },
+  "prompt_sha256": "5ccd637be3dd4533bbdf014bfa459608cd000cf4fcc0418b88163f91de596a85",
+  "stdout_sha256": "7f272c06db690fe5f30a29dfbb4d7dddf6f429c976fc6be1d7b1767b73506cc1",
+  "raw_text_sha256": "af9770143eedf0a4355c5475f4d2b75783516045659e09f5e26de6d7da4ce5d7",
+  "raw_text": "---- MODULE Euclid3 ----\nEXTENDS Integers, TLC\n\nCONSTANT N\n\nASSUME N \\in Nat \\ {0}\n\nDivides(p, q) == \\E d \\in 1..q : q = p * d\nDivisorsOf(q) == {p \\in 1..q : Divides(p, q)}\nSetMax(S) == CHOOSE i \\in S : \\A j \\in S : i >= j\nGCD(x, y) == SetMax(DivisorsOf(x) \\cap DivisorsOf(y))\n\nVARIABLES u, v, v_ini, pc\n\nvars == << u, v, v_ini, pc >>\n\nInit == /\\ u = 24\n        /\\ v \\in 1..N\n        /\\ v_ini = v\n        /\\ pc = \"lp\"\n\nlp == /\\ pc = \"lp\"\n      /\\ IF u /= 0\n            THEN /\\ IF u < v\n                       THEN /\\ u' = v\n                            /\\ v' = u\n                       ELSE /\\ TRUE\n                            /\\ UNCHANGED << u, v >>\n                 /\\ pc' = \"a\"\n            ELSE /\\ PrintT(<<24, v_ini, \"have gcd\", v>>)\n                 /\\ pc' = \"Done\"\n                 /\\ UNCHANGED << u, v >>\n      /\\ v_ini' = v_ini\n\na == /\\ pc = \"a\"\n     /\\ u' = u - v\n     /\\ pc' = \"lp\"\n     /\\ UNCHANGED << v, v_ini >>\n\nTerminating == pc = \"Done\" /\\ UNCHANGED vars\n\nNext == lp \\/ a\n           \\/ Terminating\n\nSpec == /\\ Init /\\ [][Next]_vars\n        /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\n====\n",
+  "extracted_tla": "---- MODULE Euclid3 ----\nEXTENDS Integers, TLC\n\nCONSTANT N\n\nASSUME N \\in Nat \\ {0}\n\nDivides(p, q) == \\E d \\in 1..q : q = p * d\nDivisorsOf(q) == {p \\in 1..q : Divides(p, q)}\nSetMax(S) == CHOOSE i \\in S : \\A j \\in S : i >= j\nGCD(x, y) == SetMax(DivisorsOf(x) \\cap DivisorsOf(y))\n\nVARIABLES u, v, v_ini, pc\n\nvars == << u, v, v_ini, pc >>\n\nInit == /\\ u = 24\n        /\\ v \\in 1..N\n        /\\ v_ini = v\n        /\\ pc = \"lp\"\n\nlp == /\\ pc = \"lp\"\n      /\\ IF u /= 0\n            THEN /\\ IF u < v\n                       THEN /\\ u' = v\n                            /\\ v' = u\n                       ELSE /\\ TRUE\n                            /\\ UNCHANGED << u, v >>\n                 /\\ pc' = \"a\"\n            ELSE /\\ PrintT(<<24, v_ini, \"have gcd\", v>>)\n                 /\\ pc' = \"Done\"\n                 /\\ UNCHANGED << u, v >>\n      /\\ v_ini' = v_ini\n\na == /\\ pc = \"a\"\n     /\\ u' = u - v\n     /\\ pc' = \"lp\"\n     /\\ UNCHANGED << v, v_ini >>\n\nTerminating == pc = \"Done\" /\\ UNCHANGED vars\n\nNext == lp \\/ a\n           \\/ Terminating\n\nSpec == /\\ Init /\\ [][Next]_vars\n        /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\n====\n"
+}

@@ -1,0 +1,48 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: Test3
+TLC configuration file (Test3.cfg):
+```
+CONSTANT
+  k1 = k1
+  k2 = k2
+  c1 = c1
+  c2 = c2
+
+CONSTANT
+  KEY <- Keys
+  OPTIMISTIC_CLIENT <- OptimistiicClient
+  PESSIMISTIC_CLIENT <- PessimisticClient
+  CLIENT_READ_KEY <- ClientReadKeys
+  CLIENT_WRITE_KEY <- ClientWriteKeys
+  CLIENT_PRIMARY <- ClientPrimary
+
+INIT
+  Init
+
+NEXT
+  Next
+
+INVARIANT
+  TypeOK
+  UniqueCommitOrAbort
+  CommitConsistency
+  AbortConsistency
+  WriteConsistency
+  UniqueLockOrWrite
+  UniqueWrite
+  OptimisticReadSnapshotIsolation
+  PessimisticReadSnapshotIsolation
+  MsgTsConsistency
+```
+
+System description:
+This is a model-checking configuration wrapper module for a distributed transaction protocol specified in the `DistributedTransaction` module. It instantiates that module's generic specification with two concrete keys (`k1`, `k2`) and two clients (`c1`, `c2`), where `c1` is a pessimistic client and `c2` is an optimistic client.
+
+The module defines the constant parameters required by `DistributedTransaction`: the set of keys, the classification of clients by concurrency-control mode, each client's read and write key sets, and each client's primary key. Specifically, `c1` performs no reads but writes both keys with `k1` as its primary, while `c2` reads and writes both keys also with `k1` as its primary.
+
+The configuration file wires these definitions into the model checker, using `Init` and `Next` from the parent module as the initial-state predicate and next-state relation. Ten invariants are checked: `TypeOK` (type correctness), `UniqueCommitOrAbort` and `CommitConsistency` and `AbortConsistency` (atomicity and consistency of commit/abort outcomes), `WriteConsistency` and `UniqueWrite` and `UniqueLockOrWrite` (correctness of write operations and lock discipline), `OptimisticReadSnapshotIsolation` and `PessimisticReadSnapshotIsolation` (snapshot isolation guarantees for each client class), and `MsgTsConsistency` (timestamp consistency of messages).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

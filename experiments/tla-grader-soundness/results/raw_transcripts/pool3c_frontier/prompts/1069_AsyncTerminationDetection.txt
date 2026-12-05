@@ -1,0 +1,29 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: AsyncTerminationDetection
+TLC configuration file (AsyncTerminationDetection.cfg):
+```
+SPECIFICATION 
+  Spec
+CONSTANT
+  N = 4
+INVARIANTS
+  TypeOK
+  Safe
+PROPERTIES 
+  Quiescence
+  Live
+CONSTRAINT
+  StateConstraint
+```
+
+System description:
+The module specifies an abstract model of the termination detection problem in a ring of N nodes with asynchronous message passing. Each node has an activation status (`active`) and a count of messages pending delivery (`pending`), and a boolean `terminationDetected` records whether termination has been globally observed. The system is considered truly terminated when every node is inactive and no messages are in flight.
+
+In the initial state, nodes may be active or inactive with no pending messages, and termination may already be flagged if all nodes happen to be inactive. The four actions are: `Terminate`, where an active node deactivates and may optionally set `terminationDetected` if the system is already terminated; `SendMsg`, where an active node increments the pending count at any destination node; `RcvMsg`, where a node with pending messages consumes one and becomes active; and `DetectTermination`, which sets `terminationDetected` to true whenever the system is truly terminated. The overall specification `Spec` is the initial condition, the always-enabled next-state relation, and weak fairness on `DetectTermination`, ensuring termination is eventually detected once it occurs.
+
+The safety property `Safe` asserts that `terminationDetected` implies actual termination. The liveness property `Live` asserts that true termination eventually leads to detection. `Quiescence` asserts that once terminated the system remains terminated. An inductive invariant `IndInv` combining `TypeOK` and `Safe` is provided for Apalache verification, along with action-formula variants of quiescence. The model is checked with N=4 and a state constraint bounding pending counts to at most 3.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

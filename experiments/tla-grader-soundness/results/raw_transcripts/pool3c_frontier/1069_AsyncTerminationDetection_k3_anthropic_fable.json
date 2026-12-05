@@ -1,0 +1,62 @@
+{
+  "spec_id": 1069,
+  "module": "AsyncTerminationDetection",
+  "protocol_family": "termination_detection",
+  "timestamp_utc": "2026-12-05T09:45:39.157613+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_fable",
+  "k_idx": 3,
+  "requested_model": "claude-fable-5-2",
+  "returned_model": "claude-fable-5-2",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 14.61,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1334,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1718,
+    "output_tokens_details": {
+      "thinking_tokens": 692
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1334,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1718,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1334,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1334
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "0bc70c277650f0dbe6b9b67feac8c5da1360dfe0bfafb70e73a81bd9074fb33f",
+  "stdout_sha256": "5dd4abf466ea537a37b333dbbae3e73fc8d49af2c3cc9405eab6fc5ba8dd14ba",
+  "raw_text_sha256": "f284e4782e17928a018627a3941d161a28b59849c649d9803d9455c647b1153c",
+  "raw_text": "---- MODULE AsyncTerminationDetection ----\nEXTENDS Naturals\n\nCONSTANT N\n\nASSUME NIsPosNat == N \\in Nat \\ {0}\n\nNode == 0 .. N-1\n\nVARIABLES\n    active,               \\* activation status of nodes\n    pending,              \\* number of messages pending at each node\n    terminationDetected   \\* has termination been detected?\n\nvars == <<active, pending, terminationDetected>>\n\nterminated == \\A n \\in Node : ~ active[n] /\\ pending[n] = 0\n\nTypeOK ==\n    /\\ active \\in [Node -> BOOLEAN]\n    /\\ pending \\in [Node -> Nat]\n    /\\ terminationDetected \\in BOOLEAN\n\n-----------------------------------------------------------------------------\n\nInit ==\n    /\\ active \\in [Node -> BOOLEAN]\n    /\\ pending = [n \\in Node |-> 0]\n    /\\ terminationDetected \\in {FALSE, terminated}\n\n\\* An active node deactivates; termination may be detected right away.\nTerminate(i) ==\n    /\\ active[i]\n    /\\ active' = [active EXCEPT ![i] = FALSE]\n    /\\ pending' = pending\n    /\\ terminationDetected' \\in {terminationDetected, terminated'}\n\n\\* An active node i sends a message to node j.\nSendMsg(i, j) ==\n    /\\ active[i]\n    /\\ pending' = [pending EXCEPT ![j] = @ + 1]\n    /\\ UNCHANGED <<active, terminationDetected>>\n\n\\* Node i receives a pending message and becomes active.\nRcvMsg(i) ==\n    /\\ pending[i] > 0\n    /\\ active' = [active EXCEPT ![i] = TRUE]\n    /\\ pending' = [pending EXCEPT ![i] = @ - 1]\n    /\\ UNCHANGED terminationDetected\n\nDetectTermination ==\n    /\\ terminated\n    /\\ ~terminationDetected\n    /\\ terminationDetected' = TRUE\n    /\\ UNCHANGED <<active, pending>>\n\nNext ==\n    \\/ \\E i \\in Node : RcvMsg(i)\n    \\/ \\E i \\in Node : Terminate(i)\n    \\/ \\E i, j \\in Node : SendMsg(i, j)\n    \\/ DetectTermination\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(DetectTermination)\n\n-----------------------------------------------------------------------------\n\nStateConstraint == \\A n \\in Node : pending[n] <= 3\n\nSafe == terminationDetected => terminated\n\nLive == terminated ~> terminationDetected\n\nQuiescence == [](terminated => []terminated)\n\n\\* Action-formula variants of quiescence.\nQuiescenceAsActionInv == terminated => terminated'\n\nQuiescenceAsTraceInv == [][terminated => terminated']_vars\n\n\\* Inductive invariant (for Apalache).\nIndInv ==\n    /\\ TypeOK\n    /\\ Safe\n\n====",
+  "extracted_tla": "---- MODULE AsyncTerminationDetection ----\nEXTENDS Naturals\n\nCONSTANT N\n\nASSUME NIsPosNat == N \\in Nat \\ {0}\n\nNode == 0 .. N-1\n\nVARIABLES\n    active,               \\* activation status of nodes\n    pending,              \\* number of messages pending at each node\n    terminationDetected   \\* has termination been detected?\n\nvars == <<active, pending, terminationDetected>>\n\nterminated == \\A n \\in Node : ~ active[n] /\\ pending[n] = 0\n\nTypeOK ==\n    /\\ active \\in [Node -> BOOLEAN]\n    /\\ pending \\in [Node -> Nat]\n    /\\ terminationDetected \\in BOOLEAN\n\n-----------------------------------------------------------------------------\n\nInit ==\n    /\\ active \\in [Node -> BOOLEAN]\n    /\\ pending = [n \\in Node |-> 0]\n    /\\ terminationDetected \\in {FALSE, terminated}\n\n\\* An active node deactivates; termination may be detected right away.\nTerminate(i) ==\n    /\\ active[i]\n    /\\ active' = [active EXCEPT ![i] = FALSE]\n    /\\ pending' = pending\n    /\\ terminationDetected' \\in {terminationDetected, terminated'}\n\n\\* An active node i sends a message to node j.\nSendMsg(i, j) ==\n    /\\ active[i]\n    /\\ pending' = [pending EXCEPT ![j] = @ + 1]\n    /\\ UNCHANGED <<active, terminationDetected>>\n\n\\* Node i receives a pending message and becomes active.\nRcvMsg(i) ==\n    /\\ pending[i] > 0\n    /\\ active' = [active EXCEPT ![i] = TRUE]\n    /\\ pending' = [pending EXCEPT ![i] = @ - 1]\n    /\\ UNCHANGED terminationDetected\n\nDetectTermination ==\n    /\\ terminated\n    /\\ ~terminationDetected\n    /\\ terminationDetected' = TRUE\n    /\\ UNCHANGED <<active, pending>>\n\nNext ==\n    \\/ \\E i \\in Node : RcvMsg(i)\n    \\/ \\E i \\in Node : Terminate(i)\n    \\/ \\E i, j \\in Node : SendMsg(i, j)\n    \\/ DetectTermination\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(DetectTermination)\n\n-----------------------------------------------------------------------------\n\nStateConstraint == \\A n \\in Node : pending[n] <= 3\n\nSafe == terminationDetected => terminated\n\nLive == terminated ~> terminationDetected\n\nQuiescence == [](terminated => []terminated)\n\n\\* Action-formula variants of quiescence.\nQuiescenceAsActionInv == terminated => terminated'\n\nQuiescenceAsTraceInv == [][terminated => terminated']_vars\n\n\\* Inductive invariant (for Apalache).\nIndInv ==\n    /\\ TypeOK\n    /\\ Safe\n\n====\n"
+}

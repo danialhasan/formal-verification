@@ -1,0 +1,29 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: ConsensusSingle
+TLC configuration file (ConsensusSingle.cfg):
+```
+\* Add statements after this line.
+SPECIFICATION LiveSpec
+
+CONSTANTS 
+    Values = {v1, v2}
+
+INVARIANTS 
+    TypeOK
+    ConsistencyInv
+
+PROPERTIES 
+    Success
+
+CHECK_DEADLOCK FALSE
+```
+
+System description:
+The module specifies the consensus problem in its most distilled form: a set of processes must collectively choose a single value from a constant set `Values`, and once a value is chosen it cannot change. The sole variable `chosen` represents the set of all chosen values, initialized to the empty set. The only action, `Next`, fires when `chosen` is empty and nondeterministically sets it to a singleton `{v}` for some `v` in `Values`, after which no further state change is possible. The safety specification `Spec` is the standard `Init /\ [][Next]_vars` formula, admitting behaviors where nothing is ever chosen as well as behaviors where exactly one value is chosen.
+
+Two invariants are checked: `TypeOK` asserts that `chosen` is a finite subset of `Values`, and `ConsistencyInv` asserts that the cardinality of `chosen` is at most one, capturing the core consensus safety requirement that no two distinct values are ever chosen. A liveness extension, `LiveSpec`, adds weak fairness over `Next`, ensuring that if the choose action is continuously enabled it must eventually execute. The liveness property `Success` asserts that `chosen` eventually becomes non-empty. The module states theorems that `Spec` implies the invariants hold in all reachable states and that `LiveSpec` implies `Success`. The model-checking configuration instantiates `Values` as a two-element set and verifies both invariants and the liveness property under `LiveSpec`.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

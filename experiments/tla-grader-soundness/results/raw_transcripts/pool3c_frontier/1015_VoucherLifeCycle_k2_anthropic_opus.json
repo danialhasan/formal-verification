@@ -1,0 +1,62 @@
+{
+  "spec_id": 1015,
+  "module": "VoucherLifeCycle",
+  "protocol_family": "stateful_business_workflows_vouchers",
+  "timestamp_utc": "2026-12-05T09:44:05.069710+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_opus",
+  "k_idx": 2,
+  "requested_model": "opus",
+  "returned_model": "claude-opus-5-5",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model opus --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 7.86,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1363,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 949,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1363,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 949,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1363,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1363
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "b7c9e35a45b96ff0c1e69247e60abbf765cfb856b6c7a4a06e93a9ccee17091a",
+  "stdout_sha256": "8dc223411f0b651af0a9aab2565a689c0664d9f0394fd162616484ad350ab89d",
+  "raw_text_sha256": "a6747e9110680b76f83871ceac8b29299858079fe6137cf23578172e9b6c49f4",
+  "raw_text": "---- MODULE VoucherLifeCycle ----\n(***************************************************************************)\n(* The life cycle of vouchers as defined by RFC 3506.                      *)\n(***************************************************************************)\n\nCONSTANT V          \\* The set of vouchers\n\nVARIABLES vState,   \\* vState[v] is the state of voucher v\n          vlcState  \\* vlcState[v] is the state of the life-cycle machine for v\n\nvars == <<vState, vlcState>>\n\n-----------------------------------------------------------------------------\n\nVTypeOK ==\n  /\\ vState \\in [V -> {\"phantom\", \"valid\", \"redeemed\", \"cancelled\"}]\n  /\\ vlcState \\in [V -> {\"init\", \"working\", \"done\"}]\n\nVInit ==\n  /\\ vState = [v \\in V |-> \"phantom\"]\n  /\\ vlcState = [v \\in V |-> \"init\"]\n\n-----------------------------------------------------------------------------\n\n(* Issue: one-way, irreversible transition from phantom to valid. *)\nIssue(v) ==\n  /\\ vState[v] = \"phantom\"\n  /\\ vlcState[v] = \"init\"\n  /\\ vState' = [vState EXCEPT ![v] = \"valid\"]\n  /\\ vlcState' = [vlcState EXCEPT ![v] = \"working\"]\n\n(* Transfer: no change to state, but voucher must be valid. *)\nTransfer(v) ==\n  /\\ vState[v] = \"valid\"\n  /\\ UNCHANGED vars\n\nRedeem(v) ==\n  /\\ vState[v] = \"valid\"\n  /\\ vlcState[v] = \"working\"\n  /\\ vState' = [vState EXCEPT ![v] = \"redeemed\"]\n  /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n\nCancel(v) ==\n  /\\ vState[v] = \"valid\"\n  /\\ vlcState[v] = \"working\"\n  /\\ vState' = [vState EXCEPT ![v] = \"cancelled\"]\n  /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n\nVNext ==\n  \\E v \\in V : Issue(v) \\/ Transfer(v) \\/ Redeem(v) \\/ Cancel(v)\n\n-----------------------------------------------------------------------------\n\nVConsistent ==\n  \\A v \\in V :\n    /\\ (vState[v] = \"phantom\") <=> (vlcState[v] = \"init\")\n    /\\ (vState[v] = \"valid\") <=> (vlcState[v] = \"working\")\n    /\\ (vState[v] \\in {\"redeemed\", \"cancelled\"}) <=> (vlcState[v] = \"done\")\n\nVSpec == VInit /\\ [][VNext]_vars\n\nTHEOREM VSpec => [](VTypeOK /\\ VConsistent)\n=============================================================================",
+  "extracted_tla": "---- MODULE VoucherLifeCycle ----\n(***************************************************************************)\n(* The life cycle of vouchers as defined by RFC 3506.                      *)\n(***************************************************************************)\n\nCONSTANT V          \\* The set of vouchers\n\nVARIABLES vState,   \\* vState[v] is the state of voucher v\n          vlcState  \\* vlcState[v] is the state of the life-cycle machine for v\n\nvars == <<vState, vlcState>>\n\n-----------------------------------------------------------------------------\n\nVTypeOK ==\n  /\\ vState \\in [V -> {\"phantom\", \"valid\", \"redeemed\", \"cancelled\"}]\n  /\\ vlcState \\in [V -> {\"init\", \"working\", \"done\"}]\n\nVInit ==\n  /\\ vState = [v \\in V |-> \"phantom\"]\n  /\\ vlcState = [v \\in V |-> \"init\"]\n\n-----------------------------------------------------------------------------\n\n(* Issue: one-way, irreversible transition from phantom to valid. *)\nIssue(v) ==\n  /\\ vState[v] = \"phantom\"\n  /\\ vlcState[v] = \"init\"\n  /\\ vState' = [vState EXCEPT ![v] = \"valid\"]\n  /\\ vlcState' = [vlcState EXCEPT ![v] = \"working\"]\n\n(* Transfer: no change to state, but voucher must be valid. *)\nTransfer(v) ==\n  /\\ vState[v] = \"valid\"\n  /\\ UNCHANGED vars\n\nRedeem(v) ==\n  /\\ vState[v] = \"valid\"\n  /\\ vlcState[v] = \"working\"\n  /\\ vState' = [vState EXCEPT ![v] = \"redeemed\"]\n  /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n\nCancel(v) ==\n  /\\ vState[v] = \"valid\"\n  /\\ vlcState[v] = \"working\"\n  /\\ vState' = [vState EXCEPT ![v] = \"cancelled\"]\n  /\\ vlcState' = [vlcState EXCEPT ![v] = \"done\"]\n\nVNext ==\n  \\E v \\in V : Issue(v) \\/ Transfer(v) \\/ Redeem(v) \\/ Cancel(v)\n\n-----------------------------------------------------------------------------\n\nVConsistent ==\n  \\A v \\in V :\n    /\\ (vState[v] = \"phantom\") <=> (vlcState[v] = \"init\")\n    /\\ (vState[v] = \"valid\") <=> (vlcState[v] = \"working\")\n    /\\ (vState[v] \\in {\"redeemed\", \"cancelled\"}) <=> (vlcState[v] = \"done\")\n\nVSpec == VInit /\\ [][VNext]_vars\n\nTHEOREM VSpec => [](VTypeOK /\\ VConsistent)\n=============================================================================\n"
+}

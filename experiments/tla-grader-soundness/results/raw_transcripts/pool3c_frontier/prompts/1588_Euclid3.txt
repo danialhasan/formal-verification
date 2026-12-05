@@ -1,0 +1,19 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: Euclid3
+TLC configuration file (Euclid3.cfg):
+```
+SPECIFICATION Spec
+PROPERTY Termination
+\* Add statements after this line.
+CONSTANT N = 3
+```
+
+System description:
+The module specifies Euclid's subtraction-based algorithm for computing the greatest common divisor of the fixed value 24 and a non-deterministically chosen initial value of `v`.
+
+The system has four variables: `pc` (program counter), `u` (initialized to 24), `v` (initialized non-deterministically from `1..N`), and `v_ini` (a copy of `v`'s initial value, used only for the final print statement). The constant `N` bounds the range of `v`; in the model-checking configuration it is set to 3. The algorithm proceeds through two labeled steps. At label `lp`, it checks whether `u` is nonzero; if so, it swaps `u` and `v` when `u < v`, then transitions to label `a`. At label `a`, it subtracts `v` from `u` and returns to `lp`. When `u` reaches zero, the algorithm prints `v` as the GCD of 24 and `v_ini` and moves to `Done`. A `Terminating` action allows infinite stuttering once `Done` is reached, preventing deadlock. The temporal specification `Spec` combines the initial condition, the always-enabled next-state relation, and weak fairness over all variables. The module also defines a `GCD` operator as a reference function. The sole checked property is `Termination`, asserting that the algorithm eventually reaches `pc = "Done"` for every non-deterministic choice of `v` in `1..N`.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

@@ -1,0 +1,62 @@
+{
+  "spec_id": 1522,
+  "module": "Huang",
+  "protocol_family": "termination_detection",
+  "timestamp_utc": "2026-12-05T09:45:53.770512+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_opus",
+  "k_idx": 2,
+  "requested_model": "opus",
+  "returned_model": "claude-opus-5-5",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model opus --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 44.18,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1392,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5121,
+    "output_tokens_details": {
+      "thinking_tokens": 3012
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1392,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5121,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1392,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1392
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "c882c15498ec149fda1410ec330e60b70b85884f4068e17c4503167533cb4140",
+  "stdout_sha256": "053826c15e13eeed66231e77721b993690b14fb276bd69582509e9db9029881f",
+  "raw_text_sha256": "550a0b0b416b07cad152628960858906128c8f5c8ecfa984f9f18b6d8473a99b",
+  "raw_text": "---- MODULE Huang ----\nEXTENDS Naturals, Sequences, FiniteSets\n\nCONSTANTS L, P1, P2, P3, Leader, Procs\n\nASSUME Leader \\in Procs\n\nVARIABLES active, weight, msgs\n\nvars == <<active, weight, msgs>>\n\n(***************************************************************************)\n(* Dyadic rationals are records [num |-> n, den |-> d] where d is a power  *)\n(* of two. They are always kept in reduced form.                           *)\n(***************************************************************************)\nMaxDen == 4\n\nMax(a, b) == IF a >= b THEN a ELSE b\n\nRECURSIVE Reduce(_, _)\nReduce(n, d) ==\n    IF n % 2 = 0 /\\ d > 1\n    THEN Reduce(n \\div 2, d \\div 2)\n    ELSE [num |-> n, den |-> d]\n\nZero == [num |-> 0, den |-> 1]\nOne  == [num |-> 1, den |-> 1]\n\nHalf(w) == Reduce(w.num, w.den * 2)\n\nAdd(w1, w2) ==\n    LET d == Max(w1.den, w2.den)\n    IN  Reduce(w1.num * (d \\div w1.den) + w2.num * (d \\div w2.den), d)\n\nIsWeight(w) ==\n    /\\ w \\in [num : Nat, den : Nat]\n    /\\ w.den >= 1\n\nIsWeightSeq(s) ==\n    /\\ DOMAIN s = 1..Len(s)\n    /\\ \\A i \\in 1..Len(s) : IsWeight(s[i])\n\nRECURSIVE SumSeq(_)\nSumSeq(s) == IF s = <<>> THEN Zero ELSE Add(Head(s), SumSeq(Tail(s)))\n\nRECURSIVE SumProcs(_)\nSumProcs(S) ==\n    IF S = {} THEN Zero\n    ELSE LET p == CHOOSE x \\in S : TRUE\n         IN  Add(Add(weight[p], SumSeq(msgs[p])), SumProcs(S \\ {p}))\n\nTotalWeight == SumProcs(Procs)\n\n(***************************************************************************)\n(* Specification                                                           *)\n(***************************************************************************)\nInit ==\n    /\\ active = [p \\in Procs |-> p = Leader]\n    /\\ weight = [p \\in Procs |-> IF p = Leader THEN One ELSE Zero]\n    /\\ msgs   = [p \\in Procs |-> <<>>]\n\nSend(p, q) ==\n    /\\ p # q\n    /\\ active[p]\n    /\\ weight' = [weight EXCEPT ![p] = Half(weight[p])]\n    /\\ msgs'   = [msgs EXCEPT ![q] = Append(@, Half(weight[p]))]\n    /\\ UNCHANGED active\n\nRcv(p) ==\n    /\\ p # Leader\n    /\\ msgs[p] # <<>>\n    /\\ active' = [active EXCEPT ![p] = TRUE]\n    /\\ weight' = [weight EXCEPT ![p] = Add(weight[p], Head(msgs[p]))]\n    /\\ msgs'   = [msgs EXCEPT ![p] = Tail(@)]\n\nIdle(p) ==\n    /\\ p # Leader\n    /\\ active[p]\n    /\\ active' = [active EXCEPT ![p] = FALSE]\n    /\\ weight' = [weight EXCEPT ![p] = Zero]\n    /\\ msgs'   = [msgs EXCEPT ![Leader] = Append(@, weight[p])]\n\nIdleLdr ==\n    /\\ active[Leader]\n    /\\ active' = [active EXCEPT ![Leader] = FALSE]\n    /\\ UNCHANGED <<weight, msgs>>\n\nRcvLdr ==\n    /\\ msgs[Leader] # <<>>\n    /\\ weight' = [weight EXCEPT ![Leader] = Add(weight[Leader], Head(msgs[Leader]))]\n    /\\ msgs'   = [msgs EXCEPT ![Leader] = Tail(@)]\n    /\\ UNCHANGED active\n\nNext ==\n    \\/ \\E p, q \\in Procs : Send(p, q)\n    \\/ \\E p \\in Procs \\ {Leader} : Rcv(p) \\/ Idle(p)\n    \\/ RcvLdr\n    \\/ IdleLdr\n\nFairness ==\n    /\\ \\A p \\in Procs \\ {Leader} : WF_vars(Rcv(p)) /\\ WF_vars(Idle(p))\n    /\\ WF_vars(RcvLdr)\n    /\\ WF_vars(IdleLdr)\n\nSpec == Init /\\ [][Next]_vars /\\ Fairness\n\n(***************************************************************************)\n(* Properties                                                              *)\n(***************************************************************************)\nTypeOK ==\n    /\\ active \\in [Procs -> BOOLEAN]\n    /\\ DOMAIN weight = Procs\n    /\\ \\A p \\in Procs : IsWeight(weight[p])\n    /\\ DOMAIN msgs = Procs\n    /\\ \\A p \\in Procs : IsWeightSeq(msgs[p])\n    /\\ TotalWeight = One\n\nTerminated ==\n    \\A p \\in Procs : ~active[p] /\\ msgs[p] = <<>>\n\nDetected ==\n    ~active[Leader] /\\ weight[Leader] = One\n\nSafe == [](Detected => []Terminated)\n\nLive == Terminated ~> Detected\n\nTHEOREM Spec => Safe\nTHEOREM Spec => Live\n\n(***************************************************************************)\n(* Model checking helpers                                                  *)\n(***************************************************************************)\nStateConstraint ==\n    \\A p \\in Procs :\n        /\\ weight[p].den <= MaxDen\n        /\\ \\A i \\in 1..Len(msgs[p]) : msgs[p][i].den <= MaxDen\n\nAlias ==\n    [active     |-> active,\n     weight     |-> weight,\n     msgs       |-> msgs,\n     total      |-> TotalWeight,\n     terminated |-> Terminated,\n     detected   |-> Detected]\n\n====",
+  "extracted_tla": "---- MODULE Huang ----\nEXTENDS Naturals, Sequences, FiniteSets\n\nCONSTANTS L, P1, P2, P3, Leader, Procs\n\nASSUME Leader \\in Procs\n\nVARIABLES active, weight, msgs\n\nvars == <<active, weight, msgs>>\n\n(***************************************************************************)\n(* Dyadic rationals are records [num |-> n, den |-> d] where d is a power  *)\n(* of two. They are always kept in reduced form.                           *)\n(***************************************************************************)\nMaxDen == 4\n\nMax(a, b) == IF a >= b THEN a ELSE b\n\nRECURSIVE Reduce(_, _)\nReduce(n, d) ==\n    IF n % 2 = 0 /\\ d > 1\n    THEN Reduce(n \\div 2, d \\div 2)\n    ELSE [num |-> n, den |-> d]\n\nZero == [num |-> 0, den |-> 1]\nOne  == [num |-> 1, den |-> 1]\n\nHalf(w) == Reduce(w.num, w.den * 2)\n\nAdd(w1, w2) ==\n    LET d == Max(w1.den, w2.den)\n    IN  Reduce(w1.num * (d \\div w1.den) + w2.num * (d \\div w2.den), d)\n\nIsWeight(w) ==\n    /\\ w \\in [num : Nat, den : Nat]\n    /\\ w.den >= 1\n\nIsWeightSeq(s) ==\n    /\\ DOMAIN s = 1..Len(s)\n    /\\ \\A i \\in 1..Len(s) : IsWeight(s[i])\n\nRECURSIVE SumSeq(_)\nSumSeq(s) == IF s = <<>> THEN Zero ELSE Add(Head(s), SumSeq(Tail(s)))\n\nRECURSIVE SumProcs(_)\nSumProcs(S) ==\n    IF S = {} THEN Zero\n    ELSE LET p == CHOOSE x \\in S : TRUE\n         IN  Add(Add(weight[p], SumSeq(msgs[p])), SumProcs(S \\ {p}))\n\nTotalWeight == SumProcs(Procs)\n\n(***************************************************************************)\n(* Specification                                                           *)\n(***************************************************************************)\nInit ==\n    /\\ active = [p \\in Procs |-> p = Leader]\n    /\\ weight = [p \\in Procs |-> IF p = Leader THEN One ELSE Zero]\n    /\\ msgs   = [p \\in Procs |-> <<>>]\n\nSend(p, q) ==\n    /\\ p # q\n    /\\ active[p]\n    /\\ weight' = [weight EXCEPT ![p] = Half(weight[p])]\n    /\\ msgs'   = [msgs EXCEPT ![q] = Append(@, Half(weight[p]))]\n    /\\ UNCHANGED active\n\nRcv(p) ==\n    /\\ p # Leader\n    /\\ msgs[p] # <<>>\n    /\\ active' = [active EXCEPT ![p] = TRUE]\n    /\\ weight' = [weight EXCEPT ![p] = Add(weight[p], Head(msgs[p]))]\n    /\\ msgs'   = [msgs EXCEPT ![p] = Tail(@)]\n\nIdle(p) ==\n    /\\ p # Leader\n    /\\ active[p]\n    /\\ active' = [active EXCEPT ![p] = FALSE]\n    /\\ weight' = [weight EXCEPT ![p] = Zero]\n    /\\ msgs'   = [msgs EXCEPT ![Leader] = Append(@, weight[p])]\n\nIdleLdr ==\n    /\\ active[Leader]\n    /\\ active' = [active EXCEPT ![Leader] = FALSE]\n    /\\ UNCHANGED <<weight, msgs>>\n\nRcvLdr ==\n    /\\ msgs[Leader] # <<>>\n    /\\ weight' = [weight EXCEPT ![Leader] = Add(weight[Leader], Head(msgs[Leader]))]\n    /\\ msgs'   = [msgs EXCEPT ![Leader] = Tail(@)]\n    /\\ UNCHANGED active\n\nNext ==\n    \\/ \\E p, q \\in Procs : Send(p, q)\n    \\/ \\E p \\in Procs \\ {Leader} : Rcv(p) \\/ Idle(p)\n    \\/ RcvLdr\n    \\/ IdleLdr\n\nFairness ==\n    /\\ \\A p \\in Procs \\ {Leader} : WF_vars(Rcv(p)) /\\ WF_vars(Idle(p))\n    /\\ WF_vars(RcvLdr)\n    /\\ WF_vars(IdleLdr)\n\nSpec == Init /\\ [][Next]_vars /\\ Fairness\n\n(***************************************************************************)\n(* Properties                                                              *)\n(***************************************************************************)\nTypeOK ==\n    /\\ active \\in [Procs -> BOOLEAN]\n    /\\ DOMAIN weight = Procs\n    /\\ \\A p \\in Procs : IsWeight(weight[p])\n    /\\ DOMAIN msgs = Procs\n    /\\ \\A p \\in Procs : IsWeightSeq(msgs[p])\n    /\\ TotalWeight = One\n\nTerminated ==\n    \\A p \\in Procs : ~active[p] /\\ msgs[p] = <<>>\n\nDetected ==\n    ~active[Leader] /\\ weight[Leader] = One\n\nSafe == [](Detected => []Terminated)\n\nLive == Terminated ~> Detected\n\nTHEOREM Spec => Safe\nTHEOREM Spec => Live\n\n(***************************************************************************)\n(* Model checking helpers                                                  *)\n(***************************************************************************)\nStateConstraint ==\n    \\A p \\in Procs :\n        /\\ weight[p].den <= MaxDen\n        /\\ \\A i \\in 1..Len(msgs[p]) : msgs[p][i].den <= MaxDen\n\nAlias ==\n    [active     |-> active,\n     weight     |-> weight,\n     msgs       |-> msgs,\n     total      |-> TotalWeight,\n     terminated |-> Terminated,\n     detected   |-> Detected]\n\n====\n"
+}

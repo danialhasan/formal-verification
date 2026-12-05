@@ -1,0 +1,38 @@
+{
+  "spec_id": 1065,
+  "module": "EWD840",
+  "protocol_family": "termination_detection",
+  "timestamp_utc": "2026-12-05T09:58:04.788007+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 4,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 68.95,
+  "usage": {
+    "input_tokens": 26485,
+    "output_tokens": 8197,
+    "thinking_tokens": 7294,
+    "cache_read_tokens": 0,
+    "total_tokens": 34682
+  },
+  "prompt_sha256": "28aefe03fab6b6a3af2eb6580c72abc68aff67b316f0a04f6f45dd2efe2d83d9",
+  "stdout_sha256": "31fb683e25afe41c661bb79be75247cbdc56dab57219cf765fa4a3a26a62fa6d",
+  "raw_text_sha256": "6b8394fb5cfba79b4787e5d661f5316c2bac42939db5ca901ad47139c2c068ff",
+  "raw_text": "---- MODULE EWD840 ----\nEXTENDS Naturals\n\nCONSTANT N\nASSUME NAssumption == N \\in Nat \\ {0}\n\nVARIABLES\n  active,   \\* status of nodes (active or passive)\n  color,    \\* color of nodes\n  tpos,     \\* token position\n  tcolor    \\* token color\n\nNodes == 0 .. N-1\nColor == {\"white\", \"black\"}\n\nTypeOK ==\n  /\\ active \\in [Nodes -> BOOLEAN]\n  /\\ color \\in [Nodes -> Color]\n  /\\ tpos \\in Nodes\n  /\\ tcolor \\in Color\n\n(* Initially the token is black; all other variables may take any type-correct values. *)\nInit ==\n  /\\ active \\in [Nodes -> BOOLEAN]\n  /\\ color \\in [Nodes -> Color]\n  /\\ tpos \\in Nodes\n  /\\ tcolor = \"black\"\n\n(* Node 0 initiates a new probe when it holds a black token or is itself black. *)\nInitiateProbe ==\n  /\\ tpos = 0\n  /\\ tcolor = \"black\" \\/ color[0] = \"black\"\n  /\\ tpos' = N - 1\n  /\\ tcolor' = \"white\"\n  /\\ active' = active\n  /\\ color' = [color EXCEPT ![0] = \"white\"]\n\n(* A non-zero node passes the token leftward when inactive, black, or holding a black token. *)\nPassToken(i) ==\n  /\\ tpos = i\n  /\\ ~ active[i] \\/ color[i] = \"black\" \\/ tcolor = \"black\"\n  /\\ tpos' = i - 1\n  /\\ tcolor' = IF color[i] = \"black\" THEN \"black\" ELSE tcolor\n  /\\ active' = active\n  /\\ color' = [color EXCEPT ![i] = \"white\"]\n\n(* Token circulation actions *)\nSystem ==\n  \\/ InitiateProbe\n  \\/ \\E i \\in Nodes \\ {0} : PassToken(i)\n\n(* An active node sends a message to another node, activating it and blackening\n   the sender if the target has a higher index. *)\nSendMsg(i) ==\n  /\\ active[i]\n  /\\ \\E j \\in Nodes \\ {i} :\n        /\\ active' = [active EXCEPT ![j] = TRUE]\n        /\\ color' = [color EXCEPT ![i] = IF j > i THEN \"black\" ELSE @]\n  /\\ UNCHANGED <<tpos, tcolor>>\n\n(* An active node deactivates itself. *)\nDeactivate(i) ==\n  /\\ active[i]\n  /\\ active' = [active EXCEPT ![i] = FALSE]\n  /\\ UNCHANGED <<color, tpos, tcolor>>\n\n(* Underlying computation actions *)\nEnvironment ==\n  \\E i \\in Nodes : SendMsg(i) \\/ Deactivate(i)\n\nNext == System \\/ Environment\n\nvars == <<active, color, tpos, tcolor>>\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(System)\n\n(* Termination and detection predicates *)\nterminated == \\A i \\in Nodes : ~ active[i]\n\nterminationDetected ==\n  /\\ tpos = 0\n  /\\ tcolor = \"white\"\n  /\\ color[0] = \"white\"\n  /\\ ~ active[0]\n\n(* Safety: termination is only detected when all nodes are inactive. *)\nTerminationDetection ==\n  terminationDetected => terminated\n\n(* Liveness: once all nodes are inactive, termination is eventually detected. *)\nLiveness ==\n  terminated ~> terminationDetected\n\n(* Dijkstra's inductive invariant *)\nInv ==\n  /\\ TypeOK\n  /\\ \\/ \\A i \\in Nodes : tpos < i => ~ active[i]\n     \\/ \\E j \\in 0 .. tpos : color[j] = \"black\"\n     \\/ tcolor = \"black\"\n\n(* Specification for checking inductiveness of Inv *)\nCheckInductiveSpec == Inv /\\ [][Next]_vars\n\n(* Refinement of the high-level synchronous termination detection specification *)\nTD == INSTANCE SyncTerminationDetection\nTDSpec == TD!Spec\n\n====\n",
+  "extracted_tla": "---- MODULE EWD840 ----\nEXTENDS Naturals\n\nCONSTANT N\nASSUME NAssumption == N \\in Nat \\ {0}\n\nVARIABLES\n  active,   \\* status of nodes (active or passive)\n  color,    \\* color of nodes\n  tpos,     \\* token position\n  tcolor    \\* token color\n\nNodes == 0 .. N-1\nColor == {\"white\", \"black\"}\n\nTypeOK ==\n  /\\ active \\in [Nodes -> BOOLEAN]\n  /\\ color \\in [Nodes -> Color]\n  /\\ tpos \\in Nodes\n  /\\ tcolor \\in Color\n\n(* Initially the token is black; all other variables may take any type-correct values. *)\nInit ==\n  /\\ active \\in [Nodes -> BOOLEAN]\n  /\\ color \\in [Nodes -> Color]\n  /\\ tpos \\in Nodes\n  /\\ tcolor = \"black\"\n\n(* Node 0 initiates a new probe when it holds a black token or is itself black. *)\nInitiateProbe ==\n  /\\ tpos = 0\n  /\\ tcolor = \"black\" \\/ color[0] = \"black\"\n  /\\ tpos' = N - 1\n  /\\ tcolor' = \"white\"\n  /\\ active' = active\n  /\\ color' = [color EXCEPT ![0] = \"white\"]\n\n(* A non-zero node passes the token leftward when inactive, black, or holding a black token. *)\nPassToken(i) ==\n  /\\ tpos = i\n  /\\ ~ active[i] \\/ color[i] = \"black\" \\/ tcolor = \"black\"\n  /\\ tpos' = i - 1\n  /\\ tcolor' = IF color[i] = \"black\" THEN \"black\" ELSE tcolor\n  /\\ active' = active\n  /\\ color' = [color EXCEPT ![i] = \"white\"]\n\n(* Token circulation actions *)\nSystem ==\n  \\/ InitiateProbe\n  \\/ \\E i \\in Nodes \\ {0} : PassToken(i)\n\n(* An active node sends a message to another node, activating it and blackening\n   the sender if the target has a higher index. *)\nSendMsg(i) ==\n  /\\ active[i]\n  /\\ \\E j \\in Nodes \\ {i} :\n        /\\ active' = [active EXCEPT ![j] = TRUE]\n        /\\ color' = [color EXCEPT ![i] = IF j > i THEN \"black\" ELSE @]\n  /\\ UNCHANGED <<tpos, tcolor>>\n\n(* An active node deactivates itself. *)\nDeactivate(i) ==\n  /\\ active[i]\n  /\\ active' = [active EXCEPT ![i] = FALSE]\n  /\\ UNCHANGED <<color, tpos, tcolor>>\n\n(* Underlying computation actions *)\nEnvironment ==\n  \\E i \\in Nodes : SendMsg(i) \\/ Deactivate(i)\n\nNext == System \\/ Environment\n\nvars == <<active, color, tpos, tcolor>>\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(System)\n\n(* Termination and detection predicates *)\nterminated == \\A i \\in Nodes : ~ active[i]\n\nterminationDetected ==\n  /\\ tpos = 0\n  /\\ tcolor = \"white\"\n  /\\ color[0] = \"white\"\n  /\\ ~ active[0]\n\n(* Safety: termination is only detected when all nodes are inactive. *)\nTerminationDetection ==\n  terminationDetected => terminated\n\n(* Liveness: once all nodes are inactive, termination is eventually detected. *)\nLiveness ==\n  terminated ~> terminationDetected\n\n(* Dijkstra's inductive invariant *)\nInv ==\n  /\\ TypeOK\n  /\\ \\/ \\A i \\in Nodes : tpos < i => ~ active[i]\n     \\/ \\E j \\in 0 .. tpos : color[j] = \"black\"\n     \\/ tcolor = \"black\"\n\n(* Specification for checking inductiveness of Inv *)\nCheckInductiveSpec == Inv /\\ [][Next]_vars\n\n(* Refinement of the high-level synchronous termination detection specification *)\nTD == INSTANCE SyncTerminationDetection\nTDSpec == TD!Spec\n\n====\n"
+}

@@ -1,0 +1,62 @@
+{
+  "spec_id": 878,
+  "module": "SpanTree",
+  "protocol_family": "graph_ring_topology_protocols",
+  "timestamp_utc": "2026-12-05T09:39:30.446699+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_fable",
+  "k_idx": 3,
+  "requested_model": "claude-fable-5-2",
+  "returned_model": "claude-fable-5-2",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 11.62,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1557,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1321,
+    "output_tokens_details": {
+      "thinking_tokens": 592
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1557,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1321,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1557,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1557
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "d4d0f80572c2e28231f95b22c2384e15dfa9211d5bcc5550847333cf450c5867",
+  "stdout_sha256": "12b84f3e090b412c5c329b901ff7ec7f93c3673da0ea31a18a231838f9cb86cf",
+  "raw_text_sha256": "5b108aad2455b9e9e90aedaf1b11e6a30bed87f344f01e057555816b27872c93",
+  "raw_text": "---- MODULE SpanTree ----\nEXTENDS Integers, FiniteSets\n\nCONSTANTS Nodes, Edges, Root, MaxCardinality\n\nASSUME /\\ Root \\in Nodes\n       /\\ \\A e \\in Edges : (e \\subseteq Nodes) /\\ (Cardinality(e) = 2)\n       /\\ MaxCardinality \\in Nat\n       /\\ MaxCardinality >= Cardinality(Nodes)\n\nVARIABLES mom, dist\n\nvars == <<mom, dist>>\n\nNbrs(n) == {m \\in Nodes : {m, n} \\in Edges}\n\nTypeOK == /\\ mom \\in [Nodes -> Nodes]\n          /\\ dist \\in [Nodes -> Nat]\n\nInit == /\\ mom = [n \\in Nodes |-> n]\n        /\\ dist = [n \\in Nodes |-> IF n = Root THEN 0 ELSE MaxCardinality]\n\nNext == \\E n \\in Nodes :\n          \\E m \\in Nbrs(n) :\n            /\\ dist[m] + 1 < dist[n]\n            /\\ \\E d \\in (dist[m] + 1) .. (dist[n] - 1) :\n                 /\\ dist' = [dist EXCEPT ![n] = d]\n                 /\\ mom'  = [mom EXCEPT ![n] = m]\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nPostCondition ==\n  \\A n \\in Nodes :\n    \\/ /\\ n = Root\n       /\\ dist[n] = 0\n       /\\ mom[n] = n\n    \\/ /\\ dist[n] = MaxCardinality\n       /\\ mom[n] = n\n       /\\ \\A m \\in Nbrs(n) : dist[m] = MaxCardinality\n    \\/ /\\ dist[n] \\in 1 .. (MaxCardinality - 1)\n       /\\ mom[n] \\in Nbrs(n)\n       /\\ dist[n] = dist[mom[n]] + 1\n\nSafety == []((~ ENABLED Next) => PostCondition)\n\nLiveness == <>PostCondition\n\n====",
+  "extracted_tla": "---- MODULE SpanTree ----\nEXTENDS Integers, FiniteSets\n\nCONSTANTS Nodes, Edges, Root, MaxCardinality\n\nASSUME /\\ Root \\in Nodes\n       /\\ \\A e \\in Edges : (e \\subseteq Nodes) /\\ (Cardinality(e) = 2)\n       /\\ MaxCardinality \\in Nat\n       /\\ MaxCardinality >= Cardinality(Nodes)\n\nVARIABLES mom, dist\n\nvars == <<mom, dist>>\n\nNbrs(n) == {m \\in Nodes : {m, n} \\in Edges}\n\nTypeOK == /\\ mom \\in [Nodes -> Nodes]\n          /\\ dist \\in [Nodes -> Nat]\n\nInit == /\\ mom = [n \\in Nodes |-> n]\n        /\\ dist = [n \\in Nodes |-> IF n = Root THEN 0 ELSE MaxCardinality]\n\nNext == \\E n \\in Nodes :\n          \\E m \\in Nbrs(n) :\n            /\\ dist[m] + 1 < dist[n]\n            /\\ \\E d \\in (dist[m] + 1) .. (dist[n] - 1) :\n                 /\\ dist' = [dist EXCEPT ![n] = d]\n                 /\\ mom'  = [mom EXCEPT ![n] = m]\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nPostCondition ==\n  \\A n \\in Nodes :\n    \\/ /\\ n = Root\n       /\\ dist[n] = 0\n       /\\ mom[n] = n\n    \\/ /\\ dist[n] = MaxCardinality\n       /\\ mom[n] = n\n       /\\ \\A m \\in Nbrs(n) : dist[m] = MaxCardinality\n    \\/ /\\ dist[n] \\in 1 .. (MaxCardinality - 1)\n       /\\ mom[n] \\in Nbrs(n)\n       /\\ dist[n] = dist[mom[n]] + 1\n\nSafety == []((~ ENABLED Next) => PostCondition)\n\nLiveness == <>PostCondition\n\n====\n"
+}

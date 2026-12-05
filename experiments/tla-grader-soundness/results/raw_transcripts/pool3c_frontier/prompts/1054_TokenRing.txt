@@ -1,0 +1,33 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: TokenRing
+TLC configuration file (TokenRing.cfg):
+```
+CONSTANTS
+    N = 6
+    M = 6
+
+CHECK_DEADLOCK
+    FALSE
+
+SPECIFICATION 
+    Spec
+
+INVARIANT
+    TypeOK
+
+PROPERTIES 
+    Stab
+
+ALIAS
+    Alias
+```
+
+System description:
+The module specifies Dijkstra's self-stabilizing token ring algorithm (EWD426). The system models a ring of N nodes, numbered 0 through N−1, each holding a counter variable `c` drawn from the value domain 0 to M−1. The constants N and M must be positive naturals satisfying N ≤ M + 1. A token is not represented explicitly but is instead defined implicitly by relationships among neighboring counters: a unique token exists at position i when all counters before i equal c[0] and all counters from i onward equal (c[0]−1) mod M.
+
+The initial state allows any assignment of counter values in the valid domain, modeling an arbitrary (possibly illegitimate) starting configuration. Two actions drive the system: `CreateToken`, enabled when node 0's counter equals its predecessor's (node N−1), increments c[0] modulo M, injecting a fresh token; and `PassToken(i)`, enabled for any non-zero node i whose counter differs from its predecessor's, copies the predecessor's value, propagating the token around the ring. The overall next-state relation is the disjunction of these two actions, and the temporal specification adds weak fairness over the entire next-state relation. The model checks the invariant `TypeOK`, asserting counters remain in range, and the liveness property `Stab`, which asserts that the system eventually reaches and stays in a state where exactly one token exists in the ring — the classical self-stabilization guarantee. The configuration runs with N = 6 and M = 6 with deadlock checking disabled.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

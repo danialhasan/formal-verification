@@ -1,0 +1,37 @@
+{
+  "spec_id": 1011,
+  "module": "kvstore",
+  "protocol_family": "storage_kv_replication_deployments",
+  "timestamp_utc": "2026-12-05T09:41:05.766719+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 17.98,
+  "usage": {
+    "input_tokens": 20826,
+    "cached_input_tokens": 17280,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 701,
+    "reasoning_output_tokens": 31
+  },
+  "prompt_sha256": "2d7ec0fc2f6f05ad60f1bdd6315844c3fa676f53d3dbc88df1a42434c0c879a6",
+  "stdout_sha256": "2680fc90cf9de3488e4381fb66b07d105e1d3f1cac0793e9da644794daf3b2d0",
+  "raw_text_sha256": "8778f75b8ad3dec8b96b28f45895fb6fadfc8231c09cdfe9723e646ee1f93e56",
+  "raw_text": "---- MODULE kvstore ----\nCONSTANTS Keys, Vals, NIL, MISSING\n\nOps == {\"get\", \"insert\", \"update\", \"delete\"}\n\nASSUME /\\ NIL # MISSING\n       /\\ {NIL, MISSING} \\cap (Vals \\cup Ops) = {}\n\nVARIABLES op, args, ret, dict, state\n\nvars == <<op, args, ret, dict, state>>\n\nKeyArgs == {<<k>> : k \\in Keys}\nKeyValArgs == Keys \\X Vals\n\nTypeOK ==\n    /\\ op \\in Ops \\cup {NIL}\n    /\\ args \\in KeyArgs \\cup KeyValArgs \\cup {NIL}\n    /\\ ret \\in Vals \\cup {NIL, MISSING, \"ok\", \"error\"}\n    /\\ dict \\in [Keys -> Vals \\cup {MISSING}]\n    /\\ state \\in {\"ready\", \"working\"}\n\nInit ==\n    /\\ op = NIL\n    /\\ args = NIL\n    /\\ ret = NIL\n    /\\ dict = [k \\in Keys |-> MISSING]\n    /\\ state = \"ready\"\n\nRequest(operation, arguments) ==\n    /\\ state = \"ready\"\n    /\\ state' = \"working\"\n    /\\ op' = operation\n    /\\ args' = arguments\n    /\\ UNCHANGED <<ret, dict>>\n\nGetRequest ==\n    \\E k \\in Keys : Request(\"get\", <<k>>)\n\nInsertRequest ==\n    \\E k \\in Keys, v \\in Vals : Request(\"insert\", <<k, v>>)\n\nUpdateRequest ==\n    \\E k \\in Keys, v \\in Vals : Request(\"update\", <<k, v>>)\n\nDeleteRequest ==\n    \\E k \\in Keys : Request(\"delete\", <<k>>)\n\nRespond(operation) ==\n    /\\ state = \"working\"\n    /\\ op = operation\n    /\\ state' = \"ready\"\n    /\\ UNCHANGED <<op, args>>\n\nGetResponse ==\n    /\\ Respond(\"get\")\n    /\\ ret' = dict[args[1]]\n    /\\ UNCHANGED dict\n\nInsertResponse ==\n    /\\ Respond(\"insert\")\n    /\\ IF dict[args[1]] = MISSING\n          THEN /\\ dict' = [dict EXCEPT ![args[1]] = args[2]]\n               /\\ ret' = \"ok\"\n          ELSE /\\ UNCHANGED dict\n               /\\ ret' = \"error\"\n\nUpdateResponse ==\n    /\\ Respond(\"update\")\n    /\\ IF dict[args[1]] # MISSING\n          THEN /\\ dict' = [dict EXCEPT ![args[1]] = args[2]]\n               /\\ ret' = \"ok\"\n          ELSE /\\ UNCHANGED dict\n               /\\ ret' = \"error\"\n\nDeleteResponse ==\n    /\\ Respond(\"delete\")\n    /\\ dict' = [dict EXCEPT ![args[1]] = MISSING]\n    /\\ ret' = \"ok\"\n\nNext ==\n    \\/ GetRequest\n    \\/ InsertRequest\n    \\/ UpdateRequest\n    \\/ DeleteRequest\n    \\/ GetResponse\n    \\/ InsertResponse\n    \\/ UpdateResponse\n    \\/ DeleteResponse\n\nSpec ==\n    /\\ Init\n    /\\ [][Next]_vars\n    /\\ WF_vars(DeleteRequest)\n\n====",
+  "extracted_tla": "---- MODULE kvstore ----\nCONSTANTS Keys, Vals, NIL, MISSING\n\nOps == {\"get\", \"insert\", \"update\", \"delete\"}\n\nASSUME /\\ NIL # MISSING\n       /\\ {NIL, MISSING} \\cap (Vals \\cup Ops) = {}\n\nVARIABLES op, args, ret, dict, state\n\nvars == <<op, args, ret, dict, state>>\n\nKeyArgs == {<<k>> : k \\in Keys}\nKeyValArgs == Keys \\X Vals\n\nTypeOK ==\n    /\\ op \\in Ops \\cup {NIL}\n    /\\ args \\in KeyArgs \\cup KeyValArgs \\cup {NIL}\n    /\\ ret \\in Vals \\cup {NIL, MISSING, \"ok\", \"error\"}\n    /\\ dict \\in [Keys -> Vals \\cup {MISSING}]\n    /\\ state \\in {\"ready\", \"working\"}\n\nInit ==\n    /\\ op = NIL\n    /\\ args = NIL\n    /\\ ret = NIL\n    /\\ dict = [k \\in Keys |-> MISSING]\n    /\\ state = \"ready\"\n\nRequest(operation, arguments) ==\n    /\\ state = \"ready\"\n    /\\ state' = \"working\"\n    /\\ op' = operation\n    /\\ args' = arguments\n    /\\ UNCHANGED <<ret, dict>>\n\nGetRequest ==\n    \\E k \\in Keys : Request(\"get\", <<k>>)\n\nInsertRequest ==\n    \\E k \\in Keys, v \\in Vals : Request(\"insert\", <<k, v>>)\n\nUpdateRequest ==\n    \\E k \\in Keys, v \\in Vals : Request(\"update\", <<k, v>>)\n\nDeleteRequest ==\n    \\E k \\in Keys : Request(\"delete\", <<k>>)\n\nRespond(operation) ==\n    /\\ state = \"working\"\n    /\\ op = operation\n    /\\ state' = \"ready\"\n    /\\ UNCHANGED <<op, args>>\n\nGetResponse ==\n    /\\ Respond(\"get\")\n    /\\ ret' = dict[args[1]]\n    /\\ UNCHANGED dict\n\nInsertResponse ==\n    /\\ Respond(\"insert\")\n    /\\ IF dict[args[1]] = MISSING\n          THEN /\\ dict' = [dict EXCEPT ![args[1]] = args[2]]\n               /\\ ret' = \"ok\"\n          ELSE /\\ UNCHANGED dict\n               /\\ ret' = \"error\"\n\nUpdateResponse ==\n    /\\ Respond(\"update\")\n    /\\ IF dict[args[1]] # MISSING\n          THEN /\\ dict' = [dict EXCEPT ![args[1]] = args[2]]\n               /\\ ret' = \"ok\"\n          ELSE /\\ UNCHANGED dict\n               /\\ ret' = \"error\"\n\nDeleteResponse ==\n    /\\ Respond(\"delete\")\n    /\\ dict' = [dict EXCEPT ![args[1]] = MISSING]\n    /\\ ret' = \"ok\"\n\nNext ==\n    \\/ GetRequest\n    \\/ InsertRequest\n    \\/ UpdateRequest\n    \\/ DeleteRequest\n    \\/ GetResponse\n    \\/ InsertResponse\n    \\/ UpdateResponse\n    \\/ DeleteResponse\n\nSpec ==\n    /\\ Init\n    /\\ [][Next]_vars\n    /\\ WF_vars(DeleteRequest)\n\n====\n"
+}

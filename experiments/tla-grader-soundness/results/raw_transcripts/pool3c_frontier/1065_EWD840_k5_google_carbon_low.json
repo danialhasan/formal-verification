@@ -1,0 +1,38 @@
+{
+  "spec_id": 1065,
+  "module": "EWD840",
+  "protocol_family": "termination_detection",
+  "timestamp_utc": "2026-12-05T09:58:07.297577+00:00",
+  "provider": "google",
+  "slot": "google_carbon_low",
+  "k_idx": 5,
+  "requested_model": "gemini-4-carbon-low",
+  "returned_model": "gemini-4-carbon-low",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 23.25,
+  "usage": {
+    "input_tokens": 26488,
+    "output_tokens": 934,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 27422
+  },
+  "prompt_sha256": "28aefe03fab6b6a3af2eb6580c72abc68aff67b316f0a04f6f45dd2efe2d83d9",
+  "stdout_sha256": "15662d3572c803bf31360c82a531596954a73da7670f30ba59adc015376b0fde",
+  "raw_text_sha256": "f5bb293965f8883d33bf49069aeaaab8b1fd20434a4f0d4721660e1a663eb3b3",
+  "raw_text": "---- MODULE EWD840 ----\nEXTENDS Naturals\n\nCONSTANT N\nASSUME NAssumption == N \\in Nat \\ {0}\n\nVARIABLES active, color, tpos, tcolor\n\nvars == <<active, color, tpos, tcolor>>\n\nNodes == 0 .. N - 1\nColor == {\"white\", \"black\"}\n\nTypeOK ==\n  /\\ active \\in [Nodes -> BOOLEAN]\n  /\\ color \\in [Nodes -> Color]\n  /\\ tpos \\in Nodes\n  /\\ tcolor \\in Color\n\nInit ==\n  /\\ active \\in [Nodes -> BOOLEAN]\n  /\\ color \\in [Nodes -> Color]\n  /\\ tpos \\in Nodes\n  /\\ tcolor = \"black\"\n\nInitiateProbe ==\n  /\\ tpos = 0\n  /\\ tcolor = \"black\" \\/ color[0] = \"black\"\n  /\\ tpos' = N - 1\n  /\\ tcolor' = \"white\"\n  /\\ active' = active\n  /\\ color' = [color EXCEPT ![0] = \"white\"]\n\nPassToken(i) ==\n  /\\ tpos = i\n  /\\ ~active[i] \\/ color[i] = \"black\" \\/ tcolor = \"black\"\n  /\\ tpos' = i - 1\n  /\\ tcolor' = IF color[i] = \"black\" THEN \"black\" ELSE tcolor\n  /\\ active' = active\n  /\\ color' = [color EXCEPT ![i] = \"white\"]\n\nSystem ==\n  \\/ InitiateProbe\n  \\/ \\E i \\in Nodes \\ {0} : PassToken(i)\n\nSendMsg(i) ==\n  /\\ active[i]\n  /\\ \\E j \\in Nodes \\ {i} :\n       /\\ active' = [active EXCEPT ![j] = TRUE]\n       /\\ color' = [color EXCEPT ![i] = IF j > i THEN \"black\" ELSE @]\n  /\\ UNCHANGED <<tpos, tcolor>>\n\nDeactivate(i) ==\n  /\\ active[i]\n  /\\ active' = [active EXCEPT ![i] = FALSE]\n  /\\ UNCHANGED <<color, tpos, tcolor>>\n\nEnvironment == \\E i \\in Nodes : SendMsg(i) \\/ Deactivate(i)\n\nNext == System \\/ Environment\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(System)\n\n-----------------------------------------------------------------------------\n\nterminationDetected ==\n  /\\ tpos = 0\n  /\\ tcolor = \"white\"\n  /\\ color[0] = \"white\"\n  /\\ ~active[0]\n\nTerminated == \\A i \\in Nodes : ~active[i]\n\nTerminationDetection == terminationDetected => Terminated\n\nLiveness == Terminated ~> terminationDetected\n\nInv ==\n  \\/ \\A i \\in Nodes : tpos < i => ~active[i]\n  \\/ \\E j \\in 0 .. tpos : color[j] = \"black\"\n  \\/ tcolor = \"black\"\n\nCheckInductiveSpec == TypeOK /\\ Inv /\\ [][Next]_vars\n\n-----------------------------------------------------------------------------\n\nTD_Terminated == \\A i \\in Nodes : ~active[i]\n\nTD_Init ==\n  /\\ active \\in [Nodes -> BOOLEAN]\n  /\\ terminationDetected \\in BOOLEAN\n  /\\ terminationDetected => TD_Terminated\n\nTD_Terminate(i) ==\n  /\\ active[i]\n  /\\ active' = [active EXCEPT ![i] = FALSE]\n  /\\ terminationDetected' = terminationDetected\n\nTD_Wakeup(i, j) ==\n  /\\ active[i]\n  /\\ active' = [active EXCEPT ![j] = TRUE]\n  /\\ terminationDetected' = terminationDetected\n\nTD_DetectTermination ==\n  /\\ TD_Terminated\n  /\\ ~terminationDetected\n  /\\ terminationDetected' = TRUE\n  /\\ active' = active\n\nTD_Next ==\n  \\/ \\E i \\in Nodes : TD_Terminate(i)\n  \\/ \\E i, j \\in Nodes : TD_Wakeup(i, j)\n  \\/ TD_DetectTermination\n\nTD_vars == <<active, terminationDetected>>\n\nTDSpec == TD_Init /\\ [][TD_Next]_TD_vars /\\ WF_TD_vars(TD_DetectTermination)\n\n====\n",
+  "extracted_tla": "---- MODULE EWD840 ----\nEXTENDS Naturals\n\nCONSTANT N\nASSUME NAssumption == N \\in Nat \\ {0}\n\nVARIABLES active, color, tpos, tcolor\n\nvars == <<active, color, tpos, tcolor>>\n\nNodes == 0 .. N - 1\nColor == {\"white\", \"black\"}\n\nTypeOK ==\n  /\\ active \\in [Nodes -> BOOLEAN]\n  /\\ color \\in [Nodes -> Color]\n  /\\ tpos \\in Nodes\n  /\\ tcolor \\in Color\n\nInit ==\n  /\\ active \\in [Nodes -> BOOLEAN]\n  /\\ color \\in [Nodes -> Color]\n  /\\ tpos \\in Nodes\n  /\\ tcolor = \"black\"\n\nInitiateProbe ==\n  /\\ tpos = 0\n  /\\ tcolor = \"black\" \\/ color[0] = \"black\"\n  /\\ tpos' = N - 1\n  /\\ tcolor' = \"white\"\n  /\\ active' = active\n  /\\ color' = [color EXCEPT ![0] = \"white\"]\n\nPassToken(i) ==\n  /\\ tpos = i\n  /\\ ~active[i] \\/ color[i] = \"black\" \\/ tcolor = \"black\"\n  /\\ tpos' = i - 1\n  /\\ tcolor' = IF color[i] = \"black\" THEN \"black\" ELSE tcolor\n  /\\ active' = active\n  /\\ color' = [color EXCEPT ![i] = \"white\"]\n\nSystem ==\n  \\/ InitiateProbe\n  \\/ \\E i \\in Nodes \\ {0} : PassToken(i)\n\nSendMsg(i) ==\n  /\\ active[i]\n  /\\ \\E j \\in Nodes \\ {i} :\n       /\\ active' = [active EXCEPT ![j] = TRUE]\n       /\\ color' = [color EXCEPT ![i] = IF j > i THEN \"black\" ELSE @]\n  /\\ UNCHANGED <<tpos, tcolor>>\n\nDeactivate(i) ==\n  /\\ active[i]\n  /\\ active' = [active EXCEPT ![i] = FALSE]\n  /\\ UNCHANGED <<color, tpos, tcolor>>\n\nEnvironment == \\E i \\in Nodes : SendMsg(i) \\/ Deactivate(i)\n\nNext == System \\/ Environment\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(System)\n\n-----------------------------------------------------------------------------\n\nterminationDetected ==\n  /\\ tpos = 0\n  /\\ tcolor = \"white\"\n  /\\ color[0] = \"white\"\n  /\\ ~active[0]\n\nTerminated == \\A i \\in Nodes : ~active[i]\n\nTerminationDetection == terminationDetected => Terminated\n\nLiveness == Terminated ~> terminationDetected\n\nInv ==\n  \\/ \\A i \\in Nodes : tpos < i => ~active[i]\n  \\/ \\E j \\in 0 .. tpos : color[j] = \"black\"\n  \\/ tcolor = \"black\"\n\nCheckInductiveSpec == TypeOK /\\ Inv /\\ [][Next]_vars\n\n-----------------------------------------------------------------------------\n\nTD_Terminated == \\A i \\in Nodes : ~active[i]\n\nTD_Init ==\n  /\\ active \\in [Nodes -> BOOLEAN]\n  /\\ terminationDetected \\in BOOLEAN\n  /\\ terminationDetected => TD_Terminated\n\nTD_Terminate(i) ==\n  /\\ active[i]\n  /\\ active' = [active EXCEPT ![i] = FALSE]\n  /\\ terminationDetected' = terminationDetected\n\nTD_Wakeup(i, j) ==\n  /\\ active[i]\n  /\\ active' = [active EXCEPT ![j] = TRUE]\n  /\\ terminationDetected' = terminationDetected\n\nTD_DetectTermination ==\n  /\\ TD_Terminated\n  /\\ ~terminationDetected\n  /\\ terminationDetected' = TRUE\n  /\\ active' = active\n\nTD_Next ==\n  \\/ \\E i \\in Nodes : TD_Terminate(i)\n  \\/ \\E i, j \\in Nodes : TD_Wakeup(i, j)\n  \\/ TD_DetectTermination\n\nTD_vars == <<active, terminationDetected>>\n\nTDSpec == TD_Init /\\ [][TD_Next]_TD_vars /\\ WF_TD_vars(TD_DetectTermination)\n\n====\n"
+}

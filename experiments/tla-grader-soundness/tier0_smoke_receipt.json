@@ -1,0 +1,212 @@
+{
+  "timestamp_utc": "2026-12-05T02:48:33.987344+00:00",
+  "tier": "Tier 0 local smoke check (<5s, Apple Silicon macOS)",
+  "tools": {
+    "fasttlc_version": "fasttlc 0.6.0",
+    "fasttlc_git_sha": "9c4ad7c802967ec717f83a83d183c252ae0abfc2",
+    "formal_verification_git_sha": "c5f1c9e2f49e096f88146e63a9ac99dafc416b67",
+    "java_tlc_version": "2026.11.19.180144"
+  },
+  "gold_smoke_summary": {
+    "tested": 5,
+    "fasttlc_pass": 5,
+    "exact_state_and_outcome_parity": 5,
+    "total_fasttlc_ms": 49.03,
+    "total_java_tlc_ms": 2359.47,
+    "end_to_end_speedup": 48.12
+  },
+  "gold_smoke_results": [
+    {
+      "spec_id": 930,
+      "module": "HourClock",
+      "tla": "930_HourClock.tla",
+      "cfg": "930_HourClock.cfg",
+      "repo": "tlaplus/Examples",
+      "split": "stage1_calibration_eval_only",
+      "family": "clocks_liveness_basics",
+      "fasttlc": {
+        "exit_code": 0,
+        "wall_ms": 7.95,
+        "status": "ok",
+        "violated_name": null,
+        "generated": 24,
+        "distinct": 12,
+        "depth": 1
+      },
+      "java_tlc": {
+        "exit_code": 0,
+        "wall_ms": 346.64,
+        "ok": true,
+        "violated_name": null,
+        "generated": 24,
+        "distinct": 12
+      },
+      "exact_parity": true,
+      "speedup_vs_java_tlc": 43.61
+    },
+    {
+      "spec_id": 1002,
+      "module": "Barrier",
+      "tla": "1002_Barrier.tla",
+      "cfg": "1002_Barrier.cfg",
+      "repo": "tlaplus/Examples",
+      "split": "stage1_calibration_eval_only",
+      "family": "resource_allocation_barriers_buffers",
+      "fasttlc": {
+        "exit_code": 0,
+        "wall_ms": 6.18,
+        "status": "ok",
+        "violated_name": null,
+        "generated": 194,
+        "distinct": 64,
+        "depth": 7
+      },
+      "java_tlc": {
+        "exit_code": 0,
+        "wall_ms": 336.38,
+        "ok": true,
+        "violated_name": null,
+        "generated": 194,
+        "distinct": 64
+      },
+      "exact_parity": true,
+      "speedup_vs_java_tlc": 54.42
+    },
+    {
+      "spec_id": 1000,
+      "module": "SimpleAllocator",
+      "tla": "1000_SimpleAllocator.tla",
+      "cfg": "1000_SimpleAllocator.cfg",
+      "repo": "tlaplus/Examples",
+      "split": "stage1_calibration_eval_only",
+      "family": "resource_allocation_barriers_buffers",
+      "fasttlc": {
+        "exit_code": 0,
+        "wall_ms": 21.62,
+        "status": "ok",
+        "violated_name": null,
+        "generated": 1633,
+        "distinct": 400,
+        "depth": 6
+      },
+      "java_tlc": {
+        "exit_code": 0,
+        "wall_ms": 916.13,
+        "ok": true,
+        "violated_name": null,
+        "generated": 1633,
+        "distinct": 400
+      },
+      "exact_parity": true,
+      "speedup_vs_java_tlc": 42.37
+    },
+    {
+      "spec_id": 498,
+      "module": "ConsensusMulti",
+      "tla": "498_ConsensusMulti.tla",
+      "cfg": "498_ConsensusMulti.cfg",
+      "repo": "josehu07/learn-tla",
+      "split": "stage1_heldout_eval_only",
+      "family": "consensus_paxos_failuredetector",
+      "fasttlc": {
+        "exit_code": 0,
+        "wall_ms": 5.64,
+        "status": "ok",
+        "violated_name": null,
+        "generated": 31,
+        "distinct": 18,
+        "depth": 5
+      },
+      "java_tlc": {
+        "exit_code": 0,
+        "wall_ms": 358.99,
+        "ok": true,
+        "violated_name": null,
+        "generated": 31,
+        "distinct": 18
+      },
+      "exact_parity": true,
+      "speedup_vs_java_tlc": 63.7
+    },
+    {
+      "spec_id": 1581,
+      "module": "DiningPhilosophers",
+      "tla": "1581_DiningPhilosophers.tla",
+      "cfg": "1581_DiningPhilosophers.cfg",
+      "repo": "tlaplus/tlaplus",
+      "split": "stage1_calibration_eval_only",
+      "family": "classic_concurrency_synchronization",
+      "fasttlc": {
+        "exit_code": 0,
+        "wall_ms": 7.64,
+        "status": "ok",
+        "violated_name": null,
+        "generated": 301,
+        "distinct": 118,
+        "depth": 14
+      },
+      "java_tlc": {
+        "exit_code": 0,
+        "wall_ms": 401.33,
+        "ok": true,
+        "violated_name": null,
+        "generated": 301,
+        "distinct": 118
+      },
+      "exact_parity": true,
+      "speedup_vs_java_tlc": 52.5
+    }
+  ],
+  "canaries": [
+    {
+      "spec_id": 930,
+      "module": "HourClock",
+      "fault_class": "M1_dropped_safety_guard",
+      "mutation": "Replace wrap guard `IF hr # 12 THEN hr + 1 ELSE 1` with `hr + 1`",
+      "fasttlc": {
+        "exit_code": 12,
+        "wall_ms": 5.46,
+        "status": "invariant",
+        "violated_name": "HCini",
+        "generated": 24,
+        "distinct": 13,
+        "depth": 2
+      },
+      "java_tlc": {
+        "exit_code": 12,
+        "wall_ms": 320.62,
+        "ok": false,
+        "violated_name": "HCini",
+        "generated": 24,
+        "distinct": 13
+      },
+      "exact_parity": true,
+      "speedup_vs_java_tlc": 58.72
+    },
+    {
+      "spec_id": 930,
+      "module": "HourClock",
+      "fault_class": "M4_vacuous_single_state_stutter",
+      "mutation": "Pin initial state to hr=1 and replace HCnxt with stuttering hr'=hr; naive TLC exits 0 while distinct==1 exposes vacuity",
+      "fasttlc": {
+        "exit_code": 0,
+        "wall_ms": 4.21,
+        "status": "ok",
+        "violated_name": null,
+        "generated": 2,
+        "distinct": 1,
+        "depth": 1
+      },
+      "java_tlc": {
+        "exit_code": 0,
+        "wall_ms": 314.29,
+        "ok": true,
+        "violated_name": null,
+        "generated": 2,
+        "distinct": 1
+      },
+      "exact_parity": true,
+      "speedup_vs_java_tlc": 74.7
+    }
+  ]
+}

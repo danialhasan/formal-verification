@@ -1,0 +1,62 @@
+{
+  "spec_id": 1105,
+  "module": "nbacg_guer01",
+  "protocol_family": "atomic_commit_transactions",
+  "timestamp_utc": "2026-12-05T09:36:01.948011+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_opus",
+  "k_idx": 2,
+  "requested_model": "opus",
+  "returned_model": "claude-opus-5-5",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model opus --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 38.47,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1439,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4907,
+    "output_tokens_details": {
+      "thinking_tokens": 2391
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1439,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4907,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1439,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1439
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "c96fe5d296e6e5bf1215f738f8774853edf975571f8971da8681704203fb7799",
+  "stdout_sha256": "940378ae6b57a52b6288a6a6fe317380d7c062125325f342e80ddf5b63a88441",
+  "raw_text_sha256": "3f52f831d86b6771b954d6c063a5b7b8f3bb7988608dd110bcd455867dbfb2e9",
+  "raw_text": "---- MODULE nbacg_guer01 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANT N\n\nVARIABLES pc, nSntYes, nSntNo, nSntYesF, nSntNoF, nRcvdYes, nRcvdNo, someFail\n\nASSUME N \\in Nat /\\ N >= 1\n\nProc == 1 .. N\nStatus == { \"YES\", \"NO\", \"SENT\", \"ABORT\", \"COMMIT\", \"BYZ\" }\n\nvars == << pc, nSntYes, nSntNo, nSntYesF, nSntNoF, nRcvdYes, nRcvdNo, someFail >>\n\nCommonInit ==\n  /\\ nSntYes = 0\n  /\\ nSntNo = 0\n  /\\ nSntYesF = 0\n  /\\ nSntNoF = 0\n  /\\ nRcvdYes = [ i \\in Proc |-> 0 ]\n  /\\ nRcvdNo = [ i \\in Proc |-> 0 ]\n  /\\ someFail = [ i \\in Proc |-> FALSE ]\n\nInit ==\n  /\\ CommonInit\n  /\\ pc \\in [ Proc -> { \"YES\", \"NO\" } ]\n\nInitYes ==\n  /\\ CommonInit\n  /\\ pc = [ i \\in Proc |-> \"YES\" ]\n\nInitNo ==\n  /\\ CommonInit\n  /\\ pc = [ i \\in Proc |-> \"NO\" ]\n\nSendYes(i) ==\n  /\\ pc[i] = \"YES\"\n  /\\ someFail[i] = FALSE\n  /\\ pc' = [ pc EXCEPT ![i] = \"SENT\" ]\n  /\\ nSntYes' = nSntYes + 1\n  /\\ UNCHANGED << nSntNo, nSntYesF, nSntNoF, nRcvdYes, nRcvdNo, someFail >>\n\nSendNo(i) ==\n  /\\ pc[i] = \"NO\"\n  /\\ someFail[i] = FALSE\n  /\\ pc' = [ pc EXCEPT ![i] = \"SENT\" ]\n  /\\ nSntNo' = nSntNo + 1\n  /\\ UNCHANGED << nSntYes, nSntYesF, nSntNoF, nRcvdYes, nRcvdNo, someFail >>\n\nReceive(i) ==\n  /\\ pc[i] = \"SENT\"\n  /\\ \\/ /\\ nRcvdYes[i] < nSntYes + nSntYesF\n        /\\ nRcvdYes' = [ nRcvdYes EXCEPT ![i] = nRcvdYes[i] + 1 ]\n        /\\ UNCHANGED nRcvdNo\n     \\/ /\\ nRcvdNo[i] < nSntNo + nSntNoF\n        /\\ nRcvdNo' = [ nRcvdNo EXCEPT ![i] = nRcvdNo[i] + 1 ]\n        /\\ UNCHANGED nRcvdYes\n  /\\ UNCHANGED << pc, nSntYes, nSntNo, nSntYesF, nSntNoF, someFail >>\n\nCommit(i) ==\n  /\\ pc[i] = \"SENT\"\n  /\\ nRcvdYes[i] = N\n  /\\ nRcvdNo[i] = 0\n  /\\ pc' = [ pc EXCEPT ![i] = \"COMMIT\" ]\n  /\\ UNCHANGED << nSntYes, nSntNo, nSntYesF, nSntNoF, nRcvdYes, nRcvdNo, someFail >>\n\nAbortSent(i) ==\n  /\\ pc[i] = \"SENT\"\n  /\\ nRcvdNo[i] > 0\n  /\\ pc' = [ pc EXCEPT ![i] = \"ABORT\" ]\n  /\\ UNCHANGED << nSntYes, nSntNo, nSntYesF, nSntNoF, nRcvdYes, nRcvdNo, someFail >>\n\nAbortNoYes(i) ==\n  /\\ pc[i] \\in { \"YES\", \"NO\" }\n  /\\ someFail[i] = TRUE\n  /\\ pc' = [ pc EXCEPT ![i] = \"ABORT\" ]\n  /\\ UNCHANGED << nSntYes, nSntNo, nSntYesF, nSntNoF, nRcvdYes, nRcvdNo, someFail >>\n\nCrash(i) ==\n  /\\ pc[i] # \"BYZ\"\n  /\\ pc' = [ pc EXCEPT ![i] = \"BYZ\" ]\n  /\\ someFail' = [ j \\in Proc |-> TRUE ]\n  /\\ IF pc[i] = \"YES\"\n       THEN nSntYesF' = nSntYesF + 1 /\\ UNCHANGED nSntNoF\n       ELSE IF pc[i] = \"NO\"\n              THEN nSntNoF' = nSntNoF + 1 /\\ UNCHANGED nSntYesF\n              ELSE UNCHANGED << nSntYesF, nSntNoF >>\n  /\\ UNCHANGED << nSntYes, nSntNo, nRcvdYes, nRcvdNo >>\n\nProc_i_Step(i) ==\n  \\/ SendYes(i)\n  \\/ SendNo(i)\n  \\/ Receive(i)\n  \\/ Commit(i)\n  \\/ AbortSent(i)\n  \\/ AbortNoYes(i)\n\nNext ==\n  \\/ \\E i \\in Proc : Proc_i_Step(i)\n  \\/ \\E i \\in Proc : Crash(i)\n  \\/ UNCHANGED vars\n\nFairness == \\A i \\in Proc : WF_vars(Proc_i_Step(i))\n\nSpec == Init /\\ [][Next]_vars /\\ Fairness\nSpecYes == InitYes /\\ [][Next]_vars /\\ Fairness\nSpecNo == InitNo /\\ [][Next]_vars /\\ Fairness\n\nTypeOK ==\n  /\\ pc \\in [ Proc -> Status ]\n  /\\ nSntYes \\in 0 .. N\n  /\\ nSntNo \\in 0 .. N\n  /\\ nSntYesF \\in 0 .. N\n  /\\ nSntNoF \\in 0 .. N\n  /\\ nRcvdYes \\in [ Proc -> 0 .. N ]\n  /\\ nRcvdNo \\in [ Proc -> 0 .. N ]\n  /\\ someFail \\in [ Proc -> BOOLEAN ]\n\nAgrrLtl ==\n  [](~(\\E i \\in Proc, j \\in Proc : pc[i] = \"ABORT\" /\\ pc[j] = \"COMMIT\"))\n\nAbortValidityLtl ==\n  (\\E i \\in Proc : pc[i] = \"NO\") => [](\\A i \\in Proc : pc[i] # \"COMMIT\")\n\nCommitValidityLtl ==\n  ((\\A i \\in Proc : pc[i] = \"YES\") /\\ [](\\A i \\in Proc : someFail[i] = FALSE))\n    => [](\\A i \\in Proc : pc[i] # \"ABORT\")\n\nTerminationLtl ==\n  ([](\\A i \\in Proc : someFail[i] = FALSE /\\ pc[i] # \"BYZ\"))\n    => <>(\\A i \\in Proc : pc[i] \\in { \"ABORT\", \"COMMIT\" })\n\n====",
+  "extracted_tla": "---- MODULE nbacg_guer01 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANT N\n\nVARIABLES pc, nSntYes, nSntNo, nSntYesF, nSntNoF, nRcvdYes, nRcvdNo, someFail\n\nASSUME N \\in Nat /\\ N >= 1\n\nProc == 1 .. N\nStatus == { \"YES\", \"NO\", \"SENT\", \"ABORT\", \"COMMIT\", \"BYZ\" }\n\nvars == << pc, nSntYes, nSntNo, nSntYesF, nSntNoF, nRcvdYes, nRcvdNo, someFail >>\n\nCommonInit ==\n  /\\ nSntYes = 0\n  /\\ nSntNo = 0\n  /\\ nSntYesF = 0\n  /\\ nSntNoF = 0\n  /\\ nRcvdYes = [ i \\in Proc |-> 0 ]\n  /\\ nRcvdNo = [ i \\in Proc |-> 0 ]\n  /\\ someFail = [ i \\in Proc |-> FALSE ]\n\nInit ==\n  /\\ CommonInit\n  /\\ pc \\in [ Proc -> { \"YES\", \"NO\" } ]\n\nInitYes ==\n  /\\ CommonInit\n  /\\ pc = [ i \\in Proc |-> \"YES\" ]\n\nInitNo ==\n  /\\ CommonInit\n  /\\ pc = [ i \\in Proc |-> \"NO\" ]\n\nSendYes(i) ==\n  /\\ pc[i] = \"YES\"\n  /\\ someFail[i] = FALSE\n  /\\ pc' = [ pc EXCEPT ![i] = \"SENT\" ]\n  /\\ nSntYes' = nSntYes + 1\n  /\\ UNCHANGED << nSntNo, nSntYesF, nSntNoF, nRcvdYes, nRcvdNo, someFail >>\n\nSendNo(i) ==\n  /\\ pc[i] = \"NO\"\n  /\\ someFail[i] = FALSE\n  /\\ pc' = [ pc EXCEPT ![i] = \"SENT\" ]\n  /\\ nSntNo' = nSntNo + 1\n  /\\ UNCHANGED << nSntYes, nSntYesF, nSntNoF, nRcvdYes, nRcvdNo, someFail >>\n\nReceive(i) ==\n  /\\ pc[i] = \"SENT\"\n  /\\ \\/ /\\ nRcvdYes[i] < nSntYes + nSntYesF\n        /\\ nRcvdYes' = [ nRcvdYes EXCEPT ![i] = nRcvdYes[i] + 1 ]\n        /\\ UNCHANGED nRcvdNo\n     \\/ /\\ nRcvdNo[i] < nSntNo + nSntNoF\n        /\\ nRcvdNo' = [ nRcvdNo EXCEPT ![i] = nRcvdNo[i] + 1 ]\n        /\\ UNCHANGED nRcvdYes\n  /\\ UNCHANGED << pc, nSntYes, nSntNo, nSntYesF, nSntNoF, someFail >>\n\nCommit(i) ==\n  /\\ pc[i] = \"SENT\"\n  /\\ nRcvdYes[i] = N\n  /\\ nRcvdNo[i] = 0\n  /\\ pc' = [ pc EXCEPT ![i] = \"COMMIT\" ]\n  /\\ UNCHANGED << nSntYes, nSntNo, nSntYesF, nSntNoF, nRcvdYes, nRcvdNo, someFail >>\n\nAbortSent(i) ==\n  /\\ pc[i] = \"SENT\"\n  /\\ nRcvdNo[i] > 0\n  /\\ pc' = [ pc EXCEPT ![i] = \"ABORT\" ]\n  /\\ UNCHANGED << nSntYes, nSntNo, nSntYesF, nSntNoF, nRcvdYes, nRcvdNo, someFail >>\n\nAbortNoYes(i) ==\n  /\\ pc[i] \\in { \"YES\", \"NO\" }\n  /\\ someFail[i] = TRUE\n  /\\ pc' = [ pc EXCEPT ![i] = \"ABORT\" ]\n  /\\ UNCHANGED << nSntYes, nSntNo, nSntYesF, nSntNoF, nRcvdYes, nRcvdNo, someFail >>\n\nCrash(i) ==\n  /\\ pc[i] # \"BYZ\"\n  /\\ pc' = [ pc EXCEPT ![i] = \"BYZ\" ]\n  /\\ someFail' = [ j \\in Proc |-> TRUE ]\n  /\\ IF pc[i] = \"YES\"\n       THEN nSntYesF' = nSntYesF + 1 /\\ UNCHANGED nSntNoF\n       ELSE IF pc[i] = \"NO\"\n              THEN nSntNoF' = nSntNoF + 1 /\\ UNCHANGED nSntYesF\n              ELSE UNCHANGED << nSntYesF, nSntNoF >>\n  /\\ UNCHANGED << nSntYes, nSntNo, nRcvdYes, nRcvdNo >>\n\nProc_i_Step(i) ==\n  \\/ SendYes(i)\n  \\/ SendNo(i)\n  \\/ Receive(i)\n  \\/ Commit(i)\n  \\/ AbortSent(i)\n  \\/ AbortNoYes(i)\n\nNext ==\n  \\/ \\E i \\in Proc : Proc_i_Step(i)\n  \\/ \\E i \\in Proc : Crash(i)\n  \\/ UNCHANGED vars\n\nFairness == \\A i \\in Proc : WF_vars(Proc_i_Step(i))\n\nSpec == Init /\\ [][Next]_vars /\\ Fairness\nSpecYes == InitYes /\\ [][Next]_vars /\\ Fairness\nSpecNo == InitNo /\\ [][Next]_vars /\\ Fairness\n\nTypeOK ==\n  /\\ pc \\in [ Proc -> Status ]\n  /\\ nSntYes \\in 0 .. N\n  /\\ nSntNo \\in 0 .. N\n  /\\ nSntYesF \\in 0 .. N\n  /\\ nSntNoF \\in 0 .. N\n  /\\ nRcvdYes \\in [ Proc -> 0 .. N ]\n  /\\ nRcvdNo \\in [ Proc -> 0 .. N ]\n  /\\ someFail \\in [ Proc -> BOOLEAN ]\n\nAgrrLtl ==\n  [](~(\\E i \\in Proc, j \\in Proc : pc[i] = \"ABORT\" /\\ pc[j] = \"COMMIT\"))\n\nAbortValidityLtl ==\n  (\\E i \\in Proc : pc[i] = \"NO\") => [](\\A i \\in Proc : pc[i] # \"COMMIT\")\n\nCommitValidityLtl ==\n  ((\\A i \\in Proc : pc[i] = \"YES\") /\\ [](\\A i \\in Proc : someFail[i] = FALSE))\n    => [](\\A i \\in Proc : pc[i] # \"ABORT\")\n\nTerminationLtl ==\n  ([](\\A i \\in Proc : someFail[i] = FALSE /\\ pc[i] # \"BYZ\"))\n    => <>(\\A i \\in Proc : pc[i] \\in { \"ABORT\", \"COMMIT\" })\n\n====\n"
+}

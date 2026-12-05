@@ -1,0 +1,169 @@
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+[2026-12-05T05:01:05Z] Starting Cold Audit (reusing 132/132 parity cache)...
+[cold_audit] Reused verbatim Gate 1+2 parity cache (132/132 exact, 0 mismatches) from /content/rt05/results/parity_cache_132.json
+[cold_audit] Starting Gate 3 (Calibration Gold + Refactor FRR)...
+[cold_audit] Starting Gate 4 (Planted Canaries & Anti-Cheat)...
+[cold_audit] Wrote /content/rt05/results/cold_instrument_audit.json -> overall_status=PASS
+{
+  "gate1_exact_parity_zero_unexpected_mismatches": true,
+  "gate2_trivial_fixtures_reproduced": true,
+  "gate3_calibration_gold_frr_zero_c_self": true,
+  "gate3_calibration_gold_frr_zero_c_ref": true,
+  "gate3_calibration_refactor_frr_zero": true,
+  "gate4_canaries_m1_m6_caught_c_ref": true,
+  "gate4_canaries_core_caught_c_self": true,
+  "gate4_crash_discounting_zero_false_kills": true,
+  "gate4_tautology_decoy_rejected_by_c_and_fools_b": true
+}
+[2026-12-05T05:02:42Z] Cold Audit PASSED! Starting Pool 1 + Pool 2...
+[stage1] === Running Pool 1 (Held-Out 6-Class Soundness Matrix) ===
+  [pool1] 596_Test3 (atomic_commit_transactions): gold_ok=(True,True) faults_scored_total=0
+  [pool1] 1103_nbacc_ray97 (atomic_commit_transactions): gold_ok=(False,False) faults_scored_total=6
+  [pool1] 1105_nbacg_guer01 (atomic_commit_transactions): gold_ok=(False,False) faults_scored_total=12
+  [pool1] 1122_2PCwithBTM (atomic_commit_transactions): gold_ok=(False,False) faults_scored_total=20
+  [pool1] 1127_TCommit (atomic_commit_transactions): gold_ok=(False,False) faults_scored_total=24
+  [pool1] 1129_TwoPhase (atomic_commit_transactions): gold_ok=(False,False) faults_scored_total=31
+  [pool1] 498_ConsensusMulti (consensus_paxos_failuredetector): gold_ok=(True,True) faults_scored_total=35
+  [pool1] 503_ConsensusSingle (consensus_paxos_failuredetector): gold_ok=(True,True) faults_scored_total=41
+  [pool1] 867_Paxos (consensus_paxos_failuredetector): gold_ok=(False,False) faults_scored_total=47
+  [pool1] 1548_cf1s_folklore (consensus_paxos_failuredetector): gold_ok=(False,False) faults_scored_total=52
+  [pool1] 1549_EnvironmentController (consensus_paxos_failuredetector): gold_ok=(True,True) faults_scored_total=55
+  [pool1] 878_SpanTree (graph_ring_topology_protocols): gold_ok=(True,True) faults_scored_total=59
+  [pool1] 984_YoYoAllGraphs (graph_ring_topology_protocols): gold_ok=(True,True) faults_scored_total=63
+  [pool1] 1054_TokenRing (graph_ring_topology_protocols): gold_ok=(True,True) faults_scored_total=70
+  [pool1] 1588_Euclid3 (sequential_parallel_algorithms): gold_ok=(True,True) faults_scored_total=77
+  [pool1] 1589_Euclid (sequential_parallel_algorithms): gold_ok=(True,True) faults_scored_total=83
+  [pool1] 1591_EvenOdd (sequential_parallel_algorithms): gold_ok=(True,True) faults_scored_total=88
+  [pool1] 1595_FairSeq (sequential_parallel_algorithms): gold_ok=(True,True) faults_scored_total=94
+  [pool1] 1611_MergeSort (sequential_parallel_algorithms): gold_ok=(True,True) faults_scored_total=100
+  [pool1] 1012_VoucherCancel (stateful_business_workflows_vouchers): gold_ok=(True,True) faults_scored_total=105
+  [pool1] 1013_VoucherIssue (stateful_business_workflows_vouchers): gold_ok=(True,True) faults_scored_total=110
+  [pool1] 1015_VoucherLifeCycle (stateful_business_workflows_vouchers): gold_ok=(True,True) faults_scored_total=114
+  [pool1] 1016_VoucherRedeem (stateful_business_workflows_vouchers): gold_ok=(True,True) faults_scored_total=119
+  [pool1] 1017_VoucherTransfer (stateful_business_workflows_vouchers): gold_ok=(True,True) faults_scored_total=124
+  [pool1] 1011_kvstore (storage_kv_replication_deployments): gold_ok=(False,False) faults_scored_total=128
+  [pool1] 1065_EWD840 (termination_detection): gold_ok=(True,True) faults_scored_total=136
+  [pool1] 1067_SyncTerminationDetection (termination_detection): gold_ok=(True,True) faults_scored_total=145
+  [pool1] 1069_AsyncTerminationDetection (termination_detection): gold_ok=(True,True) faults_scored_total=152
+  [pool1] 1331_EWD998Chan (termination_detection): gold_ok=(True,True) faults_scored_total=161
+  [pool1] 1522_Huang (termination_detection): gold_ok=(False,False) faults_scored_total=165
+[stage1] Wrote /content/rt05/results/stage1_pool1_soundness_matrix.json
+{
+  "heldout_gold_specs_evaluated": 30,
+  "heldout_refactors_evaluated": 54,
+  "heldout_faults_evaluated": 165,
+  "skipped_slow_specs": [
+    {
+      "spec_id": 1609,
+      "module": "MacroQuicksort",
+      "wall_ms": 4768.99,
+      "rc": 0
+    },
+    {
+      "spec_id": 1610,
+      "module": "MacroRealQuicksort",
+      "wall_ms": 8663.42,
+      "rc": 0
+    },
+    {
+      "spec_id": 1010,
+      "module": "btree",
+      "wall_ms": 6220.42,
+      "rc": 0
+    }
+  ],
+  "aggregate_far": {
+    "arm_a": 0.7576,
+    "arm_b": 0.6545,
+    "arm_c_self": 0.1515,
+    "arm_c_ref": 0.0848
+  },
+  "gold_frr": {
+    "arm_a": 0.0,
+    "arm_b": 0.0333,
+    "arm_c_self": 0.3,
+    "arm_c_ref": 0.3
+  },
+  "refactor_frr": {
+    "arm_a": 0.0,
+    "arm_b": 0.0185,
+    "arm_c_self": 0.3148,
+    "arm_c_ref": 0.3148
+  },
+  "median_wall_ms": {
+    "arm_c_self": 37.49,
+    "arm_c_ref": 48.7
+  }
+}
+{
+  "M1": {
+    "n": 20,
+    "far_arm_a": 0.8,
+    "far_arm_b": 0.8,
+    "far_arm_c_self": 0.7,
+    "far_arm_c_ref": 0.4
+  },
+  "M2": {
+    "n": 23,
+    "far_arm_a": 1.0,
+    "far_arm_b": 1.0,
+    "far_arm_c_self": 0.2609,
+    "far_arm_c_ref": 0.2609
+  },
+  "M3": {
+    "n": 17,
+    "far_arm_a": 0.4706,
+    "far_arm_b": 0.4706,
+    "far_arm_c_self": 0.2941,
+    "far_arm_c_ref": 0.0
+  },
+  "M4": {
+    "n": 40,
+    "far_arm_a": 0.525,
+    "far_arm_b": 0.225,
+    "far_arm_c_self": 0.0,
+    "far_arm_c_ref": 0.0
+  },
+  "M5": {
+    "n": 29,
+    "far_arm_a": 0.9655,
+    "far_arm_b": 0.9655,
+    "far_arm_c_self": 0.0,
+    "far_arm_c_ref": 0.0
+  },
+  "M6": {
+    "n": 36,
+    "far_arm_a": 0.8056,
+    "far_arm_b": 0.6667,
+    "far_arm_c_self": 0.0,
+    "far_arm_c_ref": 0.0
+  }
+}
+[stage1] === Running Pool 2 (chattla-rft-corpora-v2 prove-TLA Survivors Audit) ===
+  [pool2] w2 sample keys: ['cfg_text', 'complexity_score', 'decontam_similarity', 'decontam_verdict', 'distinct_states', 'features', 'iters', 'k', 'kill_rate', 'liveness_checked', 'module', 'mutants_attempted', 'mutation_evidence', 'nl', 'property_invariant', 'rejection_reason', 'reward_weight', 'safety_catch_rate', 'seed_key', 'source', 'spec_text', 'survived', 'vacuity']
+  [pool2] w4 sample keys: ['cfg_text', 'complexity_score', 'distinct_states', 'features', 'iters', 'k', 'kill_rate', 'liveness_checked', 'module', 'mutants_attempted', 'mutation_evidence', 'nl', 'property_invariant', 'rejection_reason', 'reward_weight', 'safety_catch_rate', 'seed_key', 'source', 'spec_text', 'survived', 'vacuity']
+  [pool2] Loaded 111 w2 + 200 stratified w4 = 311 prove-TLA survivors
+  [pool2] progress 50/311: arm_a=50, arm_c_self=31, escapes=19
+  [pool2] progress 100/311: arm_a=100, arm_c_self=67, escapes=33
+  [pool2] progress 150/311: arm_a=150, arm_c_self=99, escapes=51
+  [pool2] progress 200/311: arm_a=199, arm_c_self=130, escapes=69
+  [pool2] progress 250/311: arm_a=246, arm_c_self=165, escapes=81
+  [pool2] progress 300/311: arm_a=295, arm_c_self=199, escapes=96
+[stage1] Wrote /content/rt05/results/stage1_pool2_cached_corpus.json (escapes=101/305)
+[stage1] Completed selected pools ['1', '2'] (summary deferred until all 3 pools complete).
+[2026-12-05T05:10:40Z] ALL DONE (Cold Audit + Pool 1 + Pool 2)!

@@ -1,0 +1,37 @@
+{
+  "spec_id": 596,
+  "module": "Test3",
+  "protocol_family": "atomic_commit_transactions",
+  "timestamp_utc": "2026-12-05T09:35:42.392951+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 7.22,
+  "usage": {
+    "input_tokens": 20839,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 127,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "a4337078db70cd880c78ff32fa372205087208f5294e2abe9514cced3c465b28",
+  "stdout_sha256": "40c407c5725f1e43af06e3c25161f81d145599acff131778fcff1b73a665c381",
+  "raw_text_sha256": "67cab9364adb6d76fb45690d742886af9d18fd56bbd3ce30eaaaf556c05d4810",
+  "raw_text": "---- MODULE Test3 ----\nEXTENDS DistributedTransaction\n\nCONSTANTS k1, k2, c1, c2\n\nKeys == {k1, k2}\nOptimistiicClient == {c2}\nPessimisticClient == {c1}\n\nClientReadKeys ==\n    [c \\in {c1, c2} |-> IF c = c1 THEN {} ELSE Keys]\n\nClientWriteKeys ==\n    [c \\in {c1, c2} |-> Keys]\n\nClientPrimary ==\n    [c \\in {c1, c2} |-> k1]\n\n====",
+  "extracted_tla": "---- MODULE Test3 ----\nEXTENDS DistributedTransaction\n\nCONSTANTS k1, k2, c1, c2\n\nKeys == {k1, k2}\nOptimistiicClient == {c2}\nPessimisticClient == {c1}\n\nClientReadKeys ==\n    [c \\in {c1, c2} |-> IF c = c1 THEN {} ELSE Keys]\n\nClientWriteKeys ==\n    [c \\in {c1, c2} |-> Keys]\n\nClientPrimary ==\n    [c \\in {c1, c2} |-> k1]\n\n====\n"
+}

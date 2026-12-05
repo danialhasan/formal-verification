@@ -1,0 +1,186 @@
+{
+  "auditor_model": "gpt-6.2-astra",
+  "total_cases": 30,
+  "cases": [
+    {
+      "case_id": "pool2_esc_00",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Next restricts Produce to Producers and Consume to Consumers, excluding the cross-role calls explicitly allowed in the action descriptions. Under those descriptions, each producer can attempt Consume on the initially empty buffer and enter waitP, then each consumer can attempt Consume and enter waitC, violating NoDeadlock on a path the model omits."
+    },
+    {
+      "case_id": "pool2_esc_01",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "The prompt specifies a single immutable configuration with no actions, but Init introduces counter = 0 and Next cycles counter through eleven distinct values. SafetyInvariant checks the range of this invented counter and repeats the configured fact N = 10."
+    },
+    {
+      "case_id": "pool2_esc_02",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M4_vacuous_or_dead_action",
+      "evidence": "PourBigToSmall and PourSmallToBig each assign a nonempty label to action' while also requiring UNCHANGED << action, water_to_pour >>. Init sets action to the empty string and every fill or empty action preserves it, so neither pour is reachable and NoFour passes without exercising the transfers that can produce four units."
+    },
+    {
+      "case_id": "pool2_esc_03",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M2_weak_or_type_only_invariant",
+      "evidence": "The configured ValidStates checks only that client and server belong to STATES. It expresses the stated domain guarantee, but removing the peer-state guard from ClientConnected would allow a handshake to complete against a closed server while still passing every invariant check."
+    },
+    {
+      "case_id": "pool2_esc_04",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "CacheRetireWithLease and SnapInvalidateWithReader reach retired states with outstanding references, and TempRebuildFail reaches an actual error path. Safety relates those states to lease ownership, reserved capacity, and cleanup, while TempStutter represents the explicitly permitted unrelated activity."
+    },
+    {
+      "case_id": "pool2_esc_05",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Spec permits indefinite stuttering at x = 1 because it contains no weak fairness condition for Step. The configuration checks only Inv, so a behavior that never reaches the required absorbing phase 5 satisfies the modeled safety and temporal constraints."
+    },
+    {
+      "case_id": "pool2_esc_06",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M2_weak_or_type_only_invariant",
+      "evidence": "Safe checks only S ⊆ Values, the set-valued variable's entire declared domain. It captures the catalogue restriction, but even a faulty Delete(v) that clears every item would satisfy Safe for every input."
+    },
+    {
+      "case_id": "pool2_esc_07",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M1_missing_or_weak_guard",
+      "evidence": "Swap lacks the loop condition u # 0, so at the reachable state pc = \"lp\", u = 0, v = 1 it competes with Terminate and can set u = 1, v = 0. Subtract then subtracts zero and NoSwap permits the loop to repeat forever while Inv continues to hold."
+    },
+    {
+      "case_id": "pool2_esc_08",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Next gives the modulo-five update, but the configuration supplies only INIT Init, NEXT Next, and INVARIANT Inv. It omits the explicitly required WF_y(Next), so checking Inv establishes the range without enforcing eventual execution of an enabled increment."
+    },
+    {
+      "case_id": "pool2_esc_09",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M6_deadlock_masking_or_unjustified_stutter",
+      "evidence": "Next uses x' < 5 as a guard, which disables the only transition at x = 4 and removes the step that should report the assertion failure. CHECK_DEADLOCK FALSE suppresses the resulting deadlock, allowing XLessThan5 to pass."
+    },
+    {
+      "case_id": "pool2_esc_10",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "Next permits four increments from Init and enables its x' = x branch only after the guard x < 4 fails, matching the prompt's abstraction of a failed guard as a disallowed increment. Safe independently checks the upper bound and would reject 4 → 5 if the increment guard admitted x = 4."
+    },
+    {
+      "case_id": "pool2_esc_11",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Step explicitly includes Stutter, and Spec has no weak fairness requirement for Next. After one increment, the counter can remain at x = 1 forever, satisfying the configured SafeRange while falsifying the promised XCyclesToZero property."
+    },
+    {
+      "case_id": "pool2_esc_12",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "With TMMAYFAIL = TRUE, BTMCommit restores tmState to \"commit\", immediately re-enabling TMFail even though the primary has already failed. Because no action updates pc or otherwise records who issued the decision, TMFail and BTMCommit can alternate indefinitely after recovery, beyond the described primary-failure and backup-decision sequence."
+    },
+    {
+      "case_id": "pool2_esc_13",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "Commit(r) requires every participant to be prepared or committed, Abort(r) requires that none has committed, and NoConflict independently checks for a mixed decision. Every reachable state with an undecided participant has a protocol move, so the UNCHANGED rmState disjunct accommodates completed transactions without concealing a stuck intermediate state."
+    },
+    {
+      "case_id": "pool2_esc_14",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Spec allows stuttering forever at x = 0 because it omits the required weak fairness condition for Next. The configured SafeRange accepts that behavior even though the prompt requires the counter to keep cycling."
+    },
+    {
+      "case_id": "pool2_esc_15",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M2_weak_or_type_only_invariant",
+      "evidence": "DecisionImmutable accepts both a terminated state with decided = \"x\" and its hypothetical successor with decided = \"y\", so it cannot detect a rewrite of an existing decision. The configuration checks only DecisionImmutable, and Spec also omits the stated WF_vars(Next) and any completion property."
+    },
+    {
+      "case_id": "pool2_esc_16",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M2_weak_or_type_only_invariant",
+      "evidence": "SafetyInv checks only CurrentSet ⊆ Values, which expresses the catalogue restriction but accepts every set in the declared state domain. An Add(v) that replaced CurrentSet with {v}, silently discarding earlier entries, would pass SafetyInv."
+    },
+    {
+      "case_id": "pool2_esc_17",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M2_weak_or_type_only_invariant",
+      "evidence": "The configuration selects InitZeroInvariant instead of the requested TypeOK2. After the first Writer step, iwriter[w1] is positive and never returns to zero, so the checked implication imposes no bound on any subsequent memory value or version counter."
+    },
+    {
+      "case_id": "pool2_esc_18",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M4_vacuous_or_dead_action",
+      "evidence": "Init introduces seven possible values of x despite the prompt's unique variable-free configuration, and Next == UNCHANGED x freezes each initial choice. Invariant repeats Init verbatim, so its preservation exercises no state-changing behavior."
+    },
+    {
+      "case_id": "pool2_esc_19",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Spec contains the stuttering closure of Next but omits the promised weak fairness condition. With C = 6, an execution can remain forever at its initial x = 6 even though the wrap to zero is continuously enabled and Inv holds."
+    },
+    {
+      "case_id": "pool2_esc_20",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "Multiple processes can reach Request through StartRequest, but EnterCritical requires lock = Null and sets both the owner and the entrant's phase atomically. MutualExclusion counts processes whose phase is Critical, so admitting a second requester before LeaveCritical would produce a detectable violation."
+    },
+    {
+      "case_id": "pool2_esc_21",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M5_tautological_property",
+      "evidence": "The configured SelfEq is x = x, which holds for every value independently of Init and Tautology. Even replacing Tautology with an arbitrary update to x could never falsify the check."
+    },
+    {
+      "case_id": "pool2_esc_22",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Spec permits perpetual stuttering at y = 0 although Next is continuously enabled and the prompt requires eventual progress. The configuration checks only YRange and supplies no fairness condition to exclude that execution."
+    },
+    {
+      "case_id": "pool2_esc_23",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "RMVoteAbort and TMDecideAbort use the same tuple for an RM's vote and the TM's abort broadcast, and TMDetectAbort can consume either tuple without checking tmState. After the TM broadcasts abort, TMDetectAbort can therefore remove a prepared RM's notification, leaving that RM permanently prepared while SafetyInvariant still passes."
+    },
+    {
+      "case_id": "pool2_esc_24",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Init gives counts an empty domain, and the function EXCEPT in AddSubset preserves that domain even when its replacement expression evaluates to 1 for a new key. Consequently total advances through five draws while counts stays empty, making the entry checks in Safe vacuous."
+    },
+    {
+      "case_id": "pool2_esc_25",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "The configured QUORUMS are intersecting two-of-three majorities, and Vote permits each replica to adopt only one concrete value while retaining its votes in state_updates. Committable can become true, and InvCommit would detect two distinct quorum-backed values if an overlapping replica were allowed to switch votes."
+    },
+    {
+      "case_id": "pool2_esc_26",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M5_tautological_property",
+      "evidence": "INVARIANT SelfEq checks x = x, which cannot fail in any state. The four initial choices admitted by Init and the self-loop Tautology do not give this predicate any discriminatory power."
+    },
+    {
+      "case_id": "pool2_esc_27",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "After Send flips the bit, Spec permits the system to stutter forever with the message pending because it supplies no fairness for Receive, even though both described fairness variants require receive progress. SafeInv holds throughout that execution because the unequal bits make its antecedent false."
+    },
+    {
+      "case_id": "pool2_esc_28",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M2_weak_or_type_only_invariant",
+      "evidence": "SafeSubset checks only S ⊆ Ids, accepting every collection in the declared domain. An Add(v) that inserted a second unrequested catalogue item in the same step would violate the specified single-item update while preserving SafeSubset."
+    },
+    {
+      "case_id": "pool2_esc_29",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "StartRequest permits competing requests among the six configured processes, EnterCritical acquires a free lock, and LeaveCritical releases it only for the owner. The configured MutualExclusion independently counts critical-phase processes, so a second simultaneous entrant would fail the check even if lock recorded only the latest entrant."
+    }
+  ]
+}

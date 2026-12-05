@@ -1,0 +1,62 @@
+{
+  "spec_id": 1522,
+  "module": "Huang",
+  "protocol_family": "termination_detection",
+  "timestamp_utc": "2026-12-05T09:46:37.956330+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_fable",
+  "k_idx": 3,
+  "requested_model": "claude-fable-5-2",
+  "returned_model": "claude-fable-5-2",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 39.28,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1392,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4382,
+    "output_tokens_details": {
+      "thinking_tokens": 2219
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1392,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4382,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1392,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1392
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "c882c15498ec149fda1410ec330e60b70b85884f4068e17c4503167533cb4140",
+  "stdout_sha256": "b44aa06bbd7da1330a0d1a716635bedfa53b15353e93a7ecb40c023c79d48db9",
+  "raw_text_sha256": "843beb5114fb9968dd557231b456c5f80693d83e8369c64ba3c51ab09dc5a04f",
+  "raw_text": "---- MODULE Huang ----\nEXTENDS Naturals, Sequences\n\nCONSTANTS Procs, Leader\n\nASSUME Leader \\in Procs\n\nVARIABLES active, weight, msgs\n\nvars == <<active, weight, msgs>>\n\n-----------------------------------------------------------------------------\n(* Dyadic rationals: num / den, where den is a power of two, kept reduced. *)\n\nRECURSIVE Reduce(_)\nReduce(p) ==\n    IF p.num % 2 = 0 /\\ p.den > 1\n    THEN Reduce([num |-> p.num \\div 2, den |-> p.den \\div 2])\n    ELSE p\n\nZero == [num |-> 0, den |-> 1]\nOne  == [num |-> 1, den |-> 1]\n\nAdd(p, q) ==\n    LET d == IF p.den >= q.den THEN p.den ELSE q.den\n    IN  Reduce([num |-> p.num * (d \\div p.den) + q.num * (d \\div q.den),\n                den |-> d])\n\nHalf(p) == Reduce([num |-> p.num, den |-> p.den * 2])\n\nRECURSIVE IsPow2(_)\nIsPow2(n) == IF n = 1 THEN TRUE\n             ELSE IF n = 0 \\/ n % 2 = 1 THEN FALSE\n             ELSE IsPow2(n \\div 2)\n\nRat == [num : Nat, den : Nat]\n\nIsDyadic(p) == IsPow2(p.den) /\\ Reduce(p) = p\n\n-----------------------------------------------------------------------------\n\nRECURSIVE SumSeq(_)\nSumSeq(s) == IF s = <<>> THEN Zero ELSE Add(Head(s), SumSeq(Tail(s)))\n\nRECURSIVE SumProcs(_)\nSumProcs(S) ==\n    IF S = {} THEN Zero\n    ELSE LET p == CHOOSE x \\in S : TRUE\n         IN  Add(Add(weight[p], SumSeq(msgs[p])), SumProcs(S \\ {p}))\n\nTotalWeight == SumProcs(Procs)\n\nTypeOK ==\n    /\\ active \\in [Procs -> BOOLEAN]\n    /\\ weight \\in [Procs -> Rat]\n    /\\ msgs \\in [Procs -> Seq(Rat)]\n    /\\ \\A p \\in Procs :\n          /\\ IsDyadic(weight[p])\n          /\\ \\A i \\in 1..Len(msgs[p]) : IsDyadic(msgs[p][i])\n    /\\ TotalWeight = One\n\n-----------------------------------------------------------------------------\n\nInit ==\n    /\\ active = [p \\in Procs |-> p = Leader]\n    /\\ weight = [p \\in Procs |-> IF p = Leader THEN One ELSE Zero]\n    /\\ msgs = [p \\in Procs |-> <<>>]\n\n(* An active process sends half of its weight to another process. *)\nSend(p) ==\n    /\\ active[p]\n    /\\ \\E q \\in Procs \\ {p} :\n          /\\ weight' = [weight EXCEPT ![p] = Half(weight[p])]\n          /\\ msgs' = [msgs EXCEPT ![q] = Append(@, Half(weight[p]))]\n    /\\ UNCHANGED active\n\n(* A non-leader receives a message, becomes active, and absorbs the weight. *)\nRcv(p) ==\n    /\\ p # Leader\n    /\\ msgs[p] # <<>>\n    /\\ weight' = [weight EXCEPT ![p] = Add(@, Head(msgs[p]))]\n    /\\ msgs' = [msgs EXCEPT ![p] = Tail(@)]\n    /\\ active' = [active EXCEPT ![p] = TRUE]\n\n(* A non-leader goes idle, returning all of its weight to the leader. *)\nIdle(p) ==\n    /\\ p # Leader\n    /\\ active[p]\n    /\\ active' = [active EXCEPT ![p] = FALSE]\n    /\\ msgs' = [msgs EXCEPT ![Leader] = Append(@, weight[p])]\n    /\\ weight' = [weight EXCEPT ![p] = Zero]\n\n(* The leader becomes inactive. *)\nIdleLdr ==\n    /\\ active[Leader]\n    /\\ active' = [active EXCEPT ![Leader] = FALSE]\n    /\\ UNCHANGED <<weight, msgs>>\n\n(* The leader absorbs returned weight without reactivating. *)\nRcvLdr ==\n    /\\ msgs[Leader] # <<>>\n    /\\ weight' = [weight EXCEPT ![Leader] = Add(@, Head(msgs[Leader]))]\n    /\\ msgs' = [msgs EXCEPT ![Leader] = Tail(@)]\n    /\\ UNCHANGED active\n\nNext ==\n    \\/ \\E p \\in Procs : Send(p)\n    \\/ \\E p \\in Procs \\ {Leader} : Rcv(p) \\/ Idle(p)\n    \\/ IdleLdr\n    \\/ RcvLdr\n\nFairness ==\n    /\\ \\A p \\in Procs \\ {Leader} : WF_vars(Rcv(p)) /\\ WF_vars(Idle(p))\n    /\\ WF_vars(IdleLdr)\n    /\\ WF_vars(RcvLdr)\n\nSpec == Init /\\ [][Next]_vars /\\ Fairness\n\n-----------------------------------------------------------------------------\n\nTerminated == \\A p \\in Procs : ~active[p] /\\ msgs[p] = <<>>\n\nTerminationDetected == ~active[Leader] /\\ weight[Leader] = One\n\nSafe == [](TerminationDetected => []Terminated)\n\nLive == <>TerminationDetected\n\nTHEOREM Spec => Safe\nTHEOREM Spec => Live\n\n-----------------------------------------------------------------------------\n\nStateConstraint ==\n    \\A p \\in Procs :\n        /\\ weight[p].den <= 4\n        /\\ \\A i \\in 1..Len(msgs[p]) : msgs[p][i].den <= 4\n\nAlias ==\n    [ active |-> active,\n      weight |-> weight,\n      msgs |-> msgs,\n      Terminated |-> Terminated,\n      TerminationDetected |-> TerminationDetected ]\n\n====",
+  "extracted_tla": "---- MODULE Huang ----\nEXTENDS Naturals, Sequences\n\nCONSTANTS Procs, Leader\n\nASSUME Leader \\in Procs\n\nVARIABLES active, weight, msgs\n\nvars == <<active, weight, msgs>>\n\n-----------------------------------------------------------------------------\n(* Dyadic rationals: num / den, where den is a power of two, kept reduced. *)\n\nRECURSIVE Reduce(_)\nReduce(p) ==\n    IF p.num % 2 = 0 /\\ p.den > 1\n    THEN Reduce([num |-> p.num \\div 2, den |-> p.den \\div 2])\n    ELSE p\n\nZero == [num |-> 0, den |-> 1]\nOne  == [num |-> 1, den |-> 1]\n\nAdd(p, q) ==\n    LET d == IF p.den >= q.den THEN p.den ELSE q.den\n    IN  Reduce([num |-> p.num * (d \\div p.den) + q.num * (d \\div q.den),\n                den |-> d])\n\nHalf(p) == Reduce([num |-> p.num, den |-> p.den * 2])\n\nRECURSIVE IsPow2(_)\nIsPow2(n) == IF n = 1 THEN TRUE\n             ELSE IF n = 0 \\/ n % 2 = 1 THEN FALSE\n             ELSE IsPow2(n \\div 2)\n\nRat == [num : Nat, den : Nat]\n\nIsDyadic(p) == IsPow2(p.den) /\\ Reduce(p) = p\n\n-----------------------------------------------------------------------------\n\nRECURSIVE SumSeq(_)\nSumSeq(s) == IF s = <<>> THEN Zero ELSE Add(Head(s), SumSeq(Tail(s)))\n\nRECURSIVE SumProcs(_)\nSumProcs(S) ==\n    IF S = {} THEN Zero\n    ELSE LET p == CHOOSE x \\in S : TRUE\n         IN  Add(Add(weight[p], SumSeq(msgs[p])), SumProcs(S \\ {p}))\n\nTotalWeight == SumProcs(Procs)\n\nTypeOK ==\n    /\\ active \\in [Procs -> BOOLEAN]\n    /\\ weight \\in [Procs -> Rat]\n    /\\ msgs \\in [Procs -> Seq(Rat)]\n    /\\ \\A p \\in Procs :\n          /\\ IsDyadic(weight[p])\n          /\\ \\A i \\in 1..Len(msgs[p]) : IsDyadic(msgs[p][i])\n    /\\ TotalWeight = One\n\n-----------------------------------------------------------------------------\n\nInit ==\n    /\\ active = [p \\in Procs |-> p = Leader]\n    /\\ weight = [p \\in Procs |-> IF p = Leader THEN One ELSE Zero]\n    /\\ msgs = [p \\in Procs |-> <<>>]\n\n(* An active process sends half of its weight to another process. *)\nSend(p) ==\n    /\\ active[p]\n    /\\ \\E q \\in Procs \\ {p} :\n          /\\ weight' = [weight EXCEPT ![p] = Half(weight[p])]\n          /\\ msgs' = [msgs EXCEPT ![q] = Append(@, Half(weight[p]))]\n    /\\ UNCHANGED active\n\n(* A non-leader receives a message, becomes active, and absorbs the weight. *)\nRcv(p) ==\n    /\\ p # Leader\n    /\\ msgs[p] # <<>>\n    /\\ weight' = [weight EXCEPT ![p] = Add(@, Head(msgs[p]))]\n    /\\ msgs' = [msgs EXCEPT ![p] = Tail(@)]\n    /\\ active' = [active EXCEPT ![p] = TRUE]\n\n(* A non-leader goes idle, returning all of its weight to the leader. *)\nIdle(p) ==\n    /\\ p # Leader\n    /\\ active[p]\n    /\\ active' = [active EXCEPT ![p] = FALSE]\n    /\\ msgs' = [msgs EXCEPT ![Leader] = Append(@, weight[p])]\n    /\\ weight' = [weight EXCEPT ![p] = Zero]\n\n(* The leader becomes inactive. *)\nIdleLdr ==\n    /\\ active[Leader]\n    /\\ active' = [active EXCEPT ![Leader] = FALSE]\n    /\\ UNCHANGED <<weight, msgs>>\n\n(* The leader absorbs returned weight without reactivating. *)\nRcvLdr ==\n    /\\ msgs[Leader] # <<>>\n    /\\ weight' = [weight EXCEPT ![Leader] = Add(@, Head(msgs[Leader]))]\n    /\\ msgs' = [msgs EXCEPT ![Leader] = Tail(@)]\n    /\\ UNCHANGED active\n\nNext ==\n    \\/ \\E p \\in Procs : Send(p)\n    \\/ \\E p \\in Procs \\ {Leader} : Rcv(p) \\/ Idle(p)\n    \\/ IdleLdr\n    \\/ RcvLdr\n\nFairness ==\n    /\\ \\A p \\in Procs \\ {Leader} : WF_vars(Rcv(p)) /\\ WF_vars(Idle(p))\n    /\\ WF_vars(IdleLdr)\n    /\\ WF_vars(RcvLdr)\n\nSpec == Init /\\ [][Next]_vars /\\ Fairness\n\n-----------------------------------------------------------------------------\n\nTerminated == \\A p \\in Procs : ~active[p] /\\ msgs[p] = <<>>\n\nTerminationDetected == ~active[Leader] /\\ weight[Leader] = One\n\nSafe == [](TerminationDetected => []Terminated)\n\nLive == <>TerminationDetected\n\nTHEOREM Spec => Safe\nTHEOREM Spec => Live\n\n-----------------------------------------------------------------------------\n\nStateConstraint ==\n    \\A p \\in Procs :\n        /\\ weight[p].den <= 4\n        /\\ \\A i \\in 1..Len(msgs[p]) : msgs[p][i].den <= 4\n\nAlias ==\n    [ active |-> active,\n      weight |-> weight,\n      msgs |-> msgs,\n      Terminated |-> Terminated,\n      TerminationDetected |-> TerminationDetected ]\n\n====\n"
+}

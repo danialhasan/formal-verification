@@ -1,0 +1,186 @@
+{
+  "auditor_model": "claude-fable-5-2",
+  "total_cases": 30,
+  "cases": [
+    {
+      "case_id": "pool2_esc_00",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "The prompt lets any thread invoke either action (a consumer calling Produce on a full buffer joins waitC; a producer calling Consume on an empty buffer joins waitP), but Produce(p) is restricted to `p \\in Producers` and Consume(c) to `c \\in Consumers`. Those cross-role branches are the only way to reach waitP = Producers /\\ waitC = Consumers, so NoDeadlock passes only because the violating behaviours were removed."
+    },
+    {
+      "case_id": "pool2_esc_01",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M5_tautological_property",
+      "evidence": "SafetyInvariant is `counter \\in 0..N /\\ N = 10`: the second conjunct is a constant fixed by the cfg, and the first is guaranteed by `counter' = (counter + 1) % (N + 1)`. The `counter` variable is invented (the prompt has no variables), so the check constrains nothing."
+    },
+    {
+      "case_id": "pool2_esc_02",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M4_vacuous_or_dead_action",
+      "evidence": "PourBigToSmall and PourSmallToBig conjoin `action' = \"pour ...\"` and `water_to_pour' = amount` with `UNCHANGED << action, water_to_pour >>`; since action stays \"\" forever, both pours are never enabled. Only fills and empties are reachable (bigBucket in {0,5}), so NoFour holds vacuously, whereas with working pours bigBucket = 4 is reachable."
+    },
+    {
+      "case_id": "pool2_esc_03",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "All eight client/server actions carry exactly the guards the prompt gives (e.g. ClientConnect needs both closed, ServerConnect needs client = \"connecting\"), and ValidStates is the invariant the prompt asks for. The state space is non-trivial and no stutter or deadlock masking is present."
+    },
+    {
+      "case_id": "pool2_esc_04",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "The cache, snapshot and temp-segment actions match the prompt's transitions and guards, and Safety encodes all nine listed implications (lease/retire-capacity/reader coupling, tempState # \"Leaked\", failFlag => \"Freed\") over reachable multi-step behaviour. TempStutter and the open-fail no-ops are explicitly called for by the prompt."
+    },
+    {
+      "case_id": "pool2_esc_05",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "Step increments x while x # 5 and is absorbing at 5; Inv (`x \\in 1..5 /\\ prev <= x`) uses the history variable prev to check both the range and non-decrease, and would catch an off-by-one or a decrementing step. Fairness and the liveness goal are omitted, but the stated safety property is checked."
+    },
+    {
+      "case_id": "pool2_esc_06",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "Add(v) is guarded by `v \\in Values \\ S`, Delete(v) by `v \\in S`, and Init is `S = {}`, as specified. `Safe == S \\subseteq Values` is exactly the requested invariant, checked over all 2^9 reachable subsets with no stutter."
+    },
+    {
+      "case_id": "pool2_esc_07",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M1_missing_or_weak_guard",
+      "evidence": "Swap and NoSwap omit the loop guard `u # 0`, so at pc = \"lp\" with u = 0 < v, Swap is enabled alongside Terminate and yields u = gcd, v = 0, after which Subtract (u' = u - 0) and NoSwap loop forever. Inv cannot detect this because GCD(g, 0) = g, so the claim that v holds the GCD is silently broken on that path."
+    },
+    {
+      "case_id": "pool2_esc_08",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "`Next == y' = ((xplus1(y + 1) - 1) % 5)` follows the described update, with the unseen test59a operator inlined as xplus1(x) == x + 1. `Inv == y \\in 0..4` is the requested range invariant over a live 5-state cycle and would catch a wrong modulus."
+    },
+    {
+      "case_id": "pool2_esc_09",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M6_deadlock_masking_or_unjustified_stutter",
+      "evidence": "The prompt's post-step assertion `x < 5` is turned into the enabling conjunct `x' < 5` in Next, so the step is simply disabled at x = 4 instead of failing. `CHECK_DEADLOCK FALSE` in the cfg then hides the resulting deadlock, making XLessThan5 true by construction although the prompt says the step is always enabled."
+    },
+    {
+      "case_id": "pool2_esc_10",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "The increment is guarded by `x < 4` as specified, and `Safe == x <= 4` is a real bound that an off-by-one guard would violate. The second disjunct (`x >= 4 /\\ x' = x`) is a guarded terminal stutter, not a bare one, and matches the prompt's statement that no further increments are possible."
+    },
+    {
+      "case_id": "pool2_esc_11",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "`Next == x' = (x + 1) % 5` with Init x = 0 matches the prompt, and the explicit Stutter disjunct in Step mirrors the prompt's \"either stays in the same state or executes Next\". SafeRange (`x \\in 0..4`) is the stated safety property; fairness and the liveness properties are omitted but do not affect it."
+    },
+    {
+      "case_id": "pool2_esc_12",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "RMPrepare/RMCommit/RMAbort, TMCommitDecision/TMAbortDecision, TMFail and BTMCommit/BTMAbort carry the guards the prompt describes (AllPreparedOrCommitted, AnyAborted, tmState = \"unknown\"). Consistency is the core atomicity invariant and depends on those guards; there is no stutter and no CHECK_DEADLOCK override."
+    },
+    {
+      "case_id": "pool2_esc_13",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "Prepare, Commit (all RMs prepared or committed) and Abort (no RM committed) match the prompt, and NoConflict is the requested invariant, which would fail if either guard were weakened. The `UNCHANGED rmState` disjunct only covers the legitimate terminal states (all committed or all aborted) and hides no broken transition."
+    },
+    {
+      "case_id": "pool2_esc_14",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "Init x = 0 and `Next == x' = (x + 1) % 5` are exactly the specified counter. `SafeRange == x \\in 0..4` is the stated safety property over a live 5-state cycle, with no stutter or deadlock masking."
+    },
+    {
+      "case_id": "pool2_esc_15",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M2_weak_or_type_only_invariant",
+      "evidence": "DecisionImmutable (`decided = \"none\" \\/ (decided \\in {\"x\",\"y\"} /\\ terminated = TRUE)`) only ties decided to the terminated flag; it cannot express that a decided value never changes, so a Decide that overwrote x with y after termination would still pass. Propose also lets a consenter overwrite its own proposal in the current round, there is no Collect/acknowledge step, and TypeOK is not in the cfg."
+    },
+    {
+      "case_id": "pool2_esc_16",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "Add(v) requires `v \\in Values /\\ v \\notin CurrentSet` and Del(v) requires `v \\in CurrentSet`, starting from the empty set, as specified. `SafetyInv == CurrentSet \\subseteq Values` is exactly the requested invariant and no stutter is present."
+    },
+    {
+      "case_id": "pool2_esc_17",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M2_weak_or_type_only_invariant",
+      "evidence": "The cfg checks InitZeroInvariant (`iwriter[w1] = 0 => Memory[w1] = 0`), which is trivially true after the first write, instead of the prompt's TypeOK2, which is defined but never checked. `Reader == UNCHANGED <<Memory, iwriter>>` models no snapshot or double-collect at all and also masks the deadlock once Writer's `iwriter[w1] + 1 < MaxNat` guard goes false."
+    },
+    {
+      "case_id": "pool2_esc_18",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M4_vacuous_or_dead_action",
+      "evidence": "`Next == UNCHANGED x` is the only transition, so no state ever changes. `Invariant == x \\in 1..N` merely restates `Init == x \\in 1..N` for an invented variable, so the check is vacuous."
+    },
+    {
+      "case_id": "pool2_esc_19",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "`Init == x \\in 0..C` and `Next == x' = (x + 1) % (C + 1)` match the prompt. `Inv == x \\in 0..C` is the requested range invariant over a live 7-state cycle and would catch a wrong modulus; Inv2 is an equivalent variant left unchecked."
+    },
+    {
+      "case_id": "pool2_esc_20",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "StartRequest, EnterCritical (guard `lock = Null`) and LeaveCritical (guard `lock = p`) follow the prompt. MutualExclusion checks both that at most one process is Critical and that the lock holder is the Critical process; it would fail if the lock guard were dropped, and Next has no stutter."
+    },
+    {
+      "case_id": "pool2_esc_21",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M5_tautological_property",
+      "evidence": "The checked invariant `SelfEq == x = x` is a tautology that no behaviour can violate. `Next == Tautology == UNCHANGED x` gives a state space with no transitions, so nothing is verified."
+    },
+    {
+      "case_id": "pool2_esc_22",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "`Next == y' = (F(y + 1) - 1) % 5` with F(x) == x + 1 implements the described update. `YRange == y \\in 0..4` is the stated invariant over a live 5-state cycle with no stutter or masking."
+    },
+    {
+      "case_id": "pool2_esc_23",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "The message-passing actions follow the prompt's eleven steps, with TMDecideCommit guarded by `tmPrepared = RMsSet /\\ ~abortSeen` and TMDecideAbort by abortSeen. SafetyInvariant (NoMixed /\\ ConsistentDecision) checks the core atomicity property and depends on those guards; NoNewMsgsAfterDone is the post-decision idle step the prompt describes."
+    },
+    {
+      "case_id": "pool2_esc_24",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M4_vacuous_or_dead_action",
+      "evidence": "AddSubset updates with `[counts EXCEPT ![ss] = IF ss \\in DOMAIN counts THEN @ + 1 ELSE 1]`, but EXCEPT cannot extend a function's domain, so counts stays the empty function from Init forever. The `\\A ss \\in DOMAIN counts` conjunct of Safe is therefore vacuous and no subset count is ever recorded."
+    },
+    {
+      "case_id": "pool2_esc_25",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "Vote(r, p) enforces `replica_states[r] = Null \\/ replica_states[r] = p` and logs to state_updates; Committable quantifies over the intersecting QUORUMS. InvCommit is the requested at-most-one-committable-value invariant and would fail if the vote guard were removed."
+    },
+    {
+      "case_id": "pool2_esc_26",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M5_tautological_property",
+      "evidence": "The checked invariant `SelfEq == x = x` is a tautology that no behaviour can violate. `Next == Tautology == UNCHANGED x` gives a state space with no transitions, so nothing is verified."
+    },
+    {
+      "case_id": "pool2_esc_27",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "Send is guarded by `AVar = BVar` and flips the bit via `1 - AVar[2]`; Receive is guarded by disagreement and copies AVar into BVar. `SafeInv == (AVar[2] = BVar[2]) => (AVar = BVar)` is the stated invariant and would be violated if Send failed to flip the bit."
+    },
+    {
+      "case_id": "pool2_esc_28",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "Add(v) (`v \\in Ids /\\ v \\notin S`) and Delete(v) (`v \\in S`) from `S = {}` match the prompt, with the 20-element catalogue modelled as `Ids == 0..19`. `SafeSubset == S \\subseteq Ids` is the requested invariant, checked through `SPECIFICATION Spec` with no added stutter."
+    },
+    {
+      "case_id": "pool2_esc_29",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "Same text as pool2_esc_20: EnterCritical is guarded by `lock = Null` and LeaveCritical by `lock = p`. MutualExclusion (at most one Critical process, and the lock holder is that process) is a meaningful invariant over a live state space with no stutter."
+    }
+  ]
+}

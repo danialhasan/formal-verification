@@ -1,0 +1,30 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: EnvironmentController
+TLC configuration file (EnvironmentController.cfg):
+```
+CONSTANTS
+  N = 2
+  T = 1
+  d0 = 2
+  SendPoint = 2
+  PredictPoint = 3
+  DELTA = 1
+  PHI = 1
+INVARIANT TypeOK
+PROPERTIES StrongCompleteness EventuallyStrongAccuracy
+PROPERTY NeverPermanentlySuspected
+SPECIFICATION Spec
+CONSTRAINT StateConstraint
+```
+
+System description:
+The module specifies a partially synchronous distributed system implementing an **eventually perfect failure detector (◇P)**, following the model of Chandra and Toueg (1996). It composes two sub-specifications — `Age_Channel` for message transport and `EPFailureDetector` for correct-process behavior — within an environment controller that governs global timing, crashes, and partial-synchrony constraints.
+
+Constants include the number of processes `N`, maximum failures `T`, a default timeout `d0`, scheduling parameters `SendPoint` and `PredictPoint` (determining when each process sends "alive" messages or updates suspicion lists), and partial-synchrony bounds `DELTA` (message delay bound) and `PHI` (relative process speed bound). Variables track in-transit and in-delivery message boxes with ages, per-process suspicion sets, timeout intervals `delta[i][j]`, time-since-last-heard counters `fromLastHeard[i][j]`, local clocks, outgoing messages, per-process pause counters `procPause`, last-action indicators `moved`, crash flags `failed`, and a global failure count `F`.
+
+The three principal actions are `Crash` (marking a process failed if the failure quota permits), `EnvTick` (advancing all message ages and pause counters by one global tick, requiring that at least one correct process acted since the last tick), and `ProcTick` (allowing a correct process that has not yet acted in the current tick to Send, Predict, or Receive, or draining messages addressed to an already-crashed process). The `DELTAConstraint` and `PHIConstraint` filter next states to enforce partial-synchrony bounds. The temporal specification uses weak fairness on environment and process ticks subject to these constraints. Checked properties include the `TypeOK` invariant and the two defining liveness properties of ◇P: **Strong Completeness** (every crashed process is eventually permanently suspected by all correct processes) and **Eventually Strong Accuracy** (after some point, no correct process suspects any correct process). The model-checking configuration fixes `N=2`, `T=1`, and a state-depth bound of 20 levels.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

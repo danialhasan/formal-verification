@@ -1,0 +1,62 @@
+{
+  "spec_id": 867,
+  "module": "Paxos",
+  "protocol_family": "consensus_paxos_failuredetector",
+  "timestamp_utc": "2026-12-05T09:38:12.502175+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_fable",
+  "k_idx": 3,
+  "requested_model": "claude-fable-5-2",
+  "returned_model": "claude-fable-5-2",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 34.18,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1540,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3803,
+    "output_tokens_details": {
+      "thinking_tokens": 1681
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1540,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3803,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1540,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1540
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "1edbdd4cf791bfe44d4734292204fa904d361ea36e7019f91ec0cc46865e0350",
+  "stdout_sha256": "330adf22fcbdd36bea41998bd29c8955e3e512501d98128d03f1fff9d289f8bc",
+  "raw_text_sha256": "70a1fa3d5a35efcd9e4193c793eb1871adc8759fe0776d0dcaa939d85ef4ebdc",
+  "raw_text": "---- MODULE Paxos ----\nEXTENDS Integers, FiniteSets, TLC\n\nCONSTANTS any, none,\n          r1, r2, r3, r4,\n          v1, v2, v3,\n          Replicas, Values, Ballots, Quorums\n\nVARIABLES messages, maxBallot, maxVBallot, maxValue, decision\n\nvars == <<messages, maxBallot, maxVBallot, maxValue, decision>>\n\nPaxosSymmetry == Permutations(Replicas) \\cup Permutations(Values)\n\n----------------------------------------------------------------------------\n(* Messages *)\n\nMessage ==\n         [type : {\"1a\"}, bal : Ballots]\n    \\cup [type : {\"1b\"}, bal : Ballots, from : Replicas,\n          vbal : Ballots \\cup {-1}, value : Values \\cup {none}]\n    \\cup [type : {\"2a\"}, bal : Ballots, value : Values]\n    \\cup [type : {\"2b\"}, bal : Ballots, from : Replicas, value : Values]\n\nSend(m) == messages' = messages \\cup {m}\n\nPaxosTypeOK ==\n    /\\ messages \\subseteq Message\n    /\\ maxBallot \\in [Replicas -> Ballots]\n    /\\ maxVBallot \\in [Replicas -> Ballots \\cup {-1}]\n    /\\ maxValue \\in [Replicas -> Values \\cup {none}]\n    /\\ decision \\in Values \\cup {none}\n\nPaxosInit ==\n    /\\ messages = {}\n    /\\ maxBallot = [r \\in Replicas |-> 0]\n    /\\ maxVBallot = [r \\in Replicas |-> -1]\n    /\\ maxValue = [r \\in Replicas |-> none]\n    /\\ decision = none\n\n----------------------------------------------------------------------------\n(* Phase 1a: a proposer broadcasts a prepare for a nonzero ballot *)\nPaxosPrepare ==\n    \\E b \\in Ballots \\ {0} :\n        /\\ Send([type |-> \"1a\", bal |-> b])\n        /\\ UNCHANGED <<maxBallot, maxVBallot, maxValue, decision>>\n\n(* Phase 1b: an acceptor promises if the ballot exceeds its maximum *)\nPaxosPromise ==\n    \\E a \\in Replicas :\n        \\E m \\in messages :\n            /\\ m.type = \"1a\"\n            /\\ m.bal > maxBallot[a]\n            /\\ maxBallot' = [maxBallot EXCEPT ![a] = m.bal]\n            /\\ Send([type |-> \"1b\", bal |-> m.bal, from |-> a,\n                     vbal |-> maxVBallot[a], value |-> maxValue[a]])\n            /\\ UNCHANGED <<maxVBallot, maxValue, decision>>\n\n(* The value forced by a set of 1b responses, or any if unconstrained *)\nForcedValue(M) ==\n    LET voted == {m \\in M : m.vbal # -1}\n    IN  IF voted = {}\n        THEN any\n        ELSE (CHOOSE m \\in voted : \\A n \\in voted : m.vbal >= n.vbal).value\n\n(* Phase 2a: a proposer with a quorum of promises sends an accept *)\nPaxosAccept ==\n    \\E b \\in Ballots, Q \\in Quorums :\n        /\\ ~ \\E m \\in messages : m.type = \"2a\" /\\ m.bal = b\n        /\\ LET M == {m \\in messages :\n                        m.type = \"1b\" /\\ m.bal = b /\\ m.from \\in Q}\n               fv == ForcedValue(M)\n           IN  /\\ \\A a \\in Q : \\E m \\in M : m.from = a\n               /\\ \\E v \\in Values :\n                    /\\ (fv # any) => (v = fv)\n                    /\\ Send([type |-> \"2a\", bal |-> b, value |-> v])\n        /\\ UNCHANGED <<maxBallot, maxVBallot, maxValue, decision>>\n\n(* Phase 2b: an acceptor accepts if the ballot is at least its maximum *)\nPaxosAccepted ==\n    \\E a \\in Replicas :\n        \\E m \\in messages :\n            /\\ m.type = \"2a\"\n            /\\ m.bal >= maxBallot[a]\n            /\\ maxBallot' = [maxBallot EXCEPT ![a] = m.bal]\n            /\\ maxVBallot' = [maxVBallot EXCEPT ![a] = m.bal]\n            /\\ maxValue' = [maxValue EXCEPT ![a] = m.value]\n            /\\ Send([type |-> \"2b\", bal |-> m.bal, from |-> a,\n                     value |-> m.value])\n            /\\ UNCHANGED decision\n\n(* Learning: a quorum has sent matching 2b messages *)\nPaxosDecide ==\n    \\E b \\in Ballots, v \\in Values, Q \\in Quorums :\n        /\\ \\A a \\in Q :\n              [type |-> \"2b\", bal |-> b, from |-> a, value |-> v] \\in messages\n        /\\ decision' = v\n        /\\ UNCHANGED <<messages, maxBallot, maxVBallot, maxValue>>\n\nPaxosNext ==\n    \\/ PaxosPrepare\n    \\/ PaxosPromise\n    \\/ PaxosAccept\n    \\/ PaxosAccepted\n    \\/ PaxosDecide\n\nPaxosSpec == PaxosInit /\\ [][PaxosNext]_vars /\\ SF_vars(PaxosDecide)\n\n----------------------------------------------------------------------------\n(* Only proposed values can be learnt *)\nPaxosNontriviality ==\n    /\\ \\/ decision = none\n       \\/ \\E m \\in messages : m.type = \"2a\" /\\ m.value = decision\n    /\\ \\A m \\in messages :\n          m.type = \"2b\" =>\n              \\E n \\in messages :\n                  n.type = \"2a\" /\\ n.bal = m.bal /\\ n.value = m.value\n\n(* Once set, the decision never changes *)\nPaxosConsistency ==\n    [][decision # none => decision' = decision]_vars\n\n(* Liveness cannot be guaranteed (FLP impossibility) *)\nPaxosLiveness == FALSE\n\n====",
+  "extracted_tla": "---- MODULE Paxos ----\nEXTENDS Integers, FiniteSets, TLC\n\nCONSTANTS any, none,\n          r1, r2, r3, r4,\n          v1, v2, v3,\n          Replicas, Values, Ballots, Quorums\n\nVARIABLES messages, maxBallot, maxVBallot, maxValue, decision\n\nvars == <<messages, maxBallot, maxVBallot, maxValue, decision>>\n\nPaxosSymmetry == Permutations(Replicas) \\cup Permutations(Values)\n\n----------------------------------------------------------------------------\n(* Messages *)\n\nMessage ==\n         [type : {\"1a\"}, bal : Ballots]\n    \\cup [type : {\"1b\"}, bal : Ballots, from : Replicas,\n          vbal : Ballots \\cup {-1}, value : Values \\cup {none}]\n    \\cup [type : {\"2a\"}, bal : Ballots, value : Values]\n    \\cup [type : {\"2b\"}, bal : Ballots, from : Replicas, value : Values]\n\nSend(m) == messages' = messages \\cup {m}\n\nPaxosTypeOK ==\n    /\\ messages \\subseteq Message\n    /\\ maxBallot \\in [Replicas -> Ballots]\n    /\\ maxVBallot \\in [Replicas -> Ballots \\cup {-1}]\n    /\\ maxValue \\in [Replicas -> Values \\cup {none}]\n    /\\ decision \\in Values \\cup {none}\n\nPaxosInit ==\n    /\\ messages = {}\n    /\\ maxBallot = [r \\in Replicas |-> 0]\n    /\\ maxVBallot = [r \\in Replicas |-> -1]\n    /\\ maxValue = [r \\in Replicas |-> none]\n    /\\ decision = none\n\n----------------------------------------------------------------------------\n(* Phase 1a: a proposer broadcasts a prepare for a nonzero ballot *)\nPaxosPrepare ==\n    \\E b \\in Ballots \\ {0} :\n        /\\ Send([type |-> \"1a\", bal |-> b])\n        /\\ UNCHANGED <<maxBallot, maxVBallot, maxValue, decision>>\n\n(* Phase 1b: an acceptor promises if the ballot exceeds its maximum *)\nPaxosPromise ==\n    \\E a \\in Replicas :\n        \\E m \\in messages :\n            /\\ m.type = \"1a\"\n            /\\ m.bal > maxBallot[a]\n            /\\ maxBallot' = [maxBallot EXCEPT ![a] = m.bal]\n            /\\ Send([type |-> \"1b\", bal |-> m.bal, from |-> a,\n                     vbal |-> maxVBallot[a], value |-> maxValue[a]])\n            /\\ UNCHANGED <<maxVBallot, maxValue, decision>>\n\n(* The value forced by a set of 1b responses, or any if unconstrained *)\nForcedValue(M) ==\n    LET voted == {m \\in M : m.vbal # -1}\n    IN  IF voted = {}\n        THEN any\n        ELSE (CHOOSE m \\in voted : \\A n \\in voted : m.vbal >= n.vbal).value\n\n(* Phase 2a: a proposer with a quorum of promises sends an accept *)\nPaxosAccept ==\n    \\E b \\in Ballots, Q \\in Quorums :\n        /\\ ~ \\E m \\in messages : m.type = \"2a\" /\\ m.bal = b\n        /\\ LET M == {m \\in messages :\n                        m.type = \"1b\" /\\ m.bal = b /\\ m.from \\in Q}\n               fv == ForcedValue(M)\n           IN  /\\ \\A a \\in Q : \\E m \\in M : m.from = a\n               /\\ \\E v \\in Values :\n                    /\\ (fv # any) => (v = fv)\n                    /\\ Send([type |-> \"2a\", bal |-> b, value |-> v])\n        /\\ UNCHANGED <<maxBallot, maxVBallot, maxValue, decision>>\n\n(* Phase 2b: an acceptor accepts if the ballot is at least its maximum *)\nPaxosAccepted ==\n    \\E a \\in Replicas :\n        \\E m \\in messages :\n            /\\ m.type = \"2a\"\n            /\\ m.bal >= maxBallot[a]\n            /\\ maxBallot' = [maxBallot EXCEPT ![a] = m.bal]\n            /\\ maxVBallot' = [maxVBallot EXCEPT ![a] = m.bal]\n            /\\ maxValue' = [maxValue EXCEPT ![a] = m.value]\n            /\\ Send([type |-> \"2b\", bal |-> m.bal, from |-> a,\n                     value |-> m.value])\n            /\\ UNCHANGED decision\n\n(* Learning: a quorum has sent matching 2b messages *)\nPaxosDecide ==\n    \\E b \\in Ballots, v \\in Values, Q \\in Quorums :\n        /\\ \\A a \\in Q :\n              [type |-> \"2b\", bal |-> b, from |-> a, value |-> v] \\in messages\n        /\\ decision' = v\n        /\\ UNCHANGED <<messages, maxBallot, maxVBallot, maxValue>>\n\nPaxosNext ==\n    \\/ PaxosPrepare\n    \\/ PaxosPromise\n    \\/ PaxosAccept\n    \\/ PaxosAccepted\n    \\/ PaxosDecide\n\nPaxosSpec == PaxosInit /\\ [][PaxosNext]_vars /\\ SF_vars(PaxosDecide)\n\n----------------------------------------------------------------------------\n(* Only proposed values can be learnt *)\nPaxosNontriviality ==\n    /\\ \\/ decision = none\n       \\/ \\E m \\in messages : m.type = \"2a\" /\\ m.value = decision\n    /\\ \\A m \\in messages :\n          m.type = \"2b\" =>\n              \\E n \\in messages :\n                  n.type = \"2a\" /\\ n.bal = m.bal /\\ n.value = m.value\n\n(* Once set, the decision never changes *)\nPaxosConsistency ==\n    [][decision # none => decision' = decision]_vars\n\n(* Liveness cannot be guaranteed (FLP impossibility) *)\nPaxosLiveness == FALSE\n\n====\n"
+}

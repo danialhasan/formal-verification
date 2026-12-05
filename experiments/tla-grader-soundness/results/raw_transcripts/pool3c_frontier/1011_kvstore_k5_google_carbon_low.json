@@ -1,0 +1,38 @@
+{
+  "spec_id": 1011,
+  "module": "kvstore",
+  "protocol_family": "storage_kv_replication_deployments",
+  "timestamp_utc": "2026-12-05T09:57:43.259491+00:00",
+  "provider": "google",
+  "slot": "google_carbon_low",
+  "k_idx": 5,
+  "requested_model": "gemini-4-carbon-low",
+  "returned_model": "gemini-4-carbon-low",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 24.04,
+  "usage": {
+    "input_tokens": 26488,
+    "output_tokens": 946,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 27434
+  },
+  "prompt_sha256": "2d7ec0fc2f6f05ad60f1bdd6315844c3fa676f53d3dbc88df1a42434c0c879a6",
+  "stdout_sha256": "e91c3e16ce073f0dbd15a0a7e0248816b546de290ac06828a09a4a5737188225",
+  "raw_text_sha256": "6e38770bda6a2a0582c0315519de994da54f3a21ecfcc19f41e1861e0e4999f6",
+  "raw_text": "---- MODULE kvstore ----\nEXTENDS Naturals, Sequences\n\nCONSTANTS Keys, Vals, NIL, MISSING\n\nASSUME /\\ NIL \\notin Vals\n       /\\ MISSING \\notin Vals\n       /\\ NIL /= MISSING\n       /\\ NIL \\notin {\"get\", \"insert\", \"update\", \"delete\", \"ok\", \"error\"}\n       /\\ MISSING \\notin {\"get\", \"insert\", \"update\", \"delete\", \"ok\", \"error\"}\n\nVARIABLES op, args, ret, dict, state\n\nvars == <<op, args, ret, dict, state>>\n\nOps == {\"get\", \"insert\", \"update\", \"delete\"}\n\nTypeOK ==\n    /\\ op \\in Ops \\cup {NIL}\n    /\\ args \\in (Keys \\X Vals) \\cup {<<k>> : k \\in Keys} \\cup {NIL}\n    /\\ ret \\in Vals \\cup {MISSING, \"ok\", \"error\", NIL}\n    /\\ dict \\in [Keys -> Vals \\cup {MISSING}]\n    /\\ state \\in {\"ready\", \"working\"}\n\nInit ==\n    /\\ op = NIL\n    /\\ args = NIL\n    /\\ ret = NIL\n    /\\ dict = [k \\in Keys |-> MISSING]\n    /\\ state = \"ready\"\n\nGetReq(k) ==\n    /\\ state = \"ready\"\n    /\\ op' = \"get\"\n    /\\ args' = <<k>>\n    /\\ state' = \"working\"\n    /\\ UNCHANGED <<ret, dict>>\n\nGetResp ==\n    /\\ state = \"working\"\n    /\\ op = \"get\"\n    /\\ LET k == args[1] IN\n       ret' = dict[k]\n    /\\ state' = \"ready\"\n    /\\ UNCHANGED <<op, args, dict>>\n\nInsertReq(k, v) ==\n    /\\ state = \"ready\"\n    /\\ op' = \"insert\"\n    /\\ args' = <<k, v>>\n    /\\ state' = \"working\"\n    /\\ UNCHANGED <<ret, dict>>\n\nInsertResp ==\n    /\\ state = \"working\"\n    /\\ op = \"insert\"\n    /\\ LET k == args[1]\n           v == args[2]\n       IN IF dict[k] = MISSING\n          THEN /\\ dict' = [dict EXCEPT ![k] = v]\n               /\\ ret' = \"ok\"\n          ELSE /\\ UNCHANGED dict\n               /\\ ret' = \"error\"\n    /\\ state' = \"ready\"\n    /\\ UNCHANGED <<op, args>>\n\nUpdateReq(k, v) ==\n    /\\ state = \"ready\"\n    /\\ op' = \"update\"\n    /\\ args' = <<k, v>>\n    /\\ state' = \"working\"\n    /\\ UNCHANGED <<ret, dict>>\n\nUpdateResp ==\n    /\\ state = \"working\"\n    /\\ op = \"update\"\n    /\\ LET k == args[1]\n           v == args[2]\n       IN IF dict[k] /= MISSING\n          THEN /\\ dict' = [dict EXCEPT ![k] = v]\n               /\\ ret' = \"ok\"\n          ELSE /\\ UNCHANGED dict\n               /\\ ret' = \"error\"\n    /\\ state' = \"ready\"\n    /\\ UNCHANGED <<op, args>>\n\nDeleteReq(k) ==\n    /\\ state = \"ready\"\n    /\\ op' = \"delete\"\n    /\\ args' = <<k>>\n    /\\ state' = \"working\"\n    /\\ UNCHANGED <<ret, dict>>\n\nDeleteResp ==\n    /\\ state = \"working\"\n    /\\ op = \"delete\"\n    /\\ LET k == args[1] IN\n       /\\ dict' = [dict EXCEPT ![k] = MISSING]\n       /\\ ret' = \"ok\"\n    /\\ state' = \"ready\"\n    /\\ UNCHANGED <<op, args>>\n\nNext ==\n    \\/ \\E k \\in Keys : GetReq(k) \\/ DeleteReq(k)\n    \\/ \\E k \\in Keys, v \\in Vals : InsertReq(k, v) \\/ UpdateReq(k, v)\n    \\/ GetResp\n    \\/ InsertResp\n    \\/ UpdateResp\n    \\/ DeleteResp\n\nSpec ==\n    /\\ Init\n    /\\ [][Next]_vars\n    /\\ WF_vars(\\E k \\in Keys : DeleteReq(k))\n\n====\n",
+  "extracted_tla": "---- MODULE kvstore ----\nEXTENDS Naturals, Sequences\n\nCONSTANTS Keys, Vals, NIL, MISSING\n\nASSUME /\\ NIL \\notin Vals\n       /\\ MISSING \\notin Vals\n       /\\ NIL /= MISSING\n       /\\ NIL \\notin {\"get\", \"insert\", \"update\", \"delete\", \"ok\", \"error\"}\n       /\\ MISSING \\notin {\"get\", \"insert\", \"update\", \"delete\", \"ok\", \"error\"}\n\nVARIABLES op, args, ret, dict, state\n\nvars == <<op, args, ret, dict, state>>\n\nOps == {\"get\", \"insert\", \"update\", \"delete\"}\n\nTypeOK ==\n    /\\ op \\in Ops \\cup {NIL}\n    /\\ args \\in (Keys \\X Vals) \\cup {<<k>> : k \\in Keys} \\cup {NIL}\n    /\\ ret \\in Vals \\cup {MISSING, \"ok\", \"error\", NIL}\n    /\\ dict \\in [Keys -> Vals \\cup {MISSING}]\n    /\\ state \\in {\"ready\", \"working\"}\n\nInit ==\n    /\\ op = NIL\n    /\\ args = NIL\n    /\\ ret = NIL\n    /\\ dict = [k \\in Keys |-> MISSING]\n    /\\ state = \"ready\"\n\nGetReq(k) ==\n    /\\ state = \"ready\"\n    /\\ op' = \"get\"\n    /\\ args' = <<k>>\n    /\\ state' = \"working\"\n    /\\ UNCHANGED <<ret, dict>>\n\nGetResp ==\n    /\\ state = \"working\"\n    /\\ op = \"get\"\n    /\\ LET k == args[1] IN\n       ret' = dict[k]\n    /\\ state' = \"ready\"\n    /\\ UNCHANGED <<op, args, dict>>\n\nInsertReq(k, v) ==\n    /\\ state = \"ready\"\n    /\\ op' = \"insert\"\n    /\\ args' = <<k, v>>\n    /\\ state' = \"working\"\n    /\\ UNCHANGED <<ret, dict>>\n\nInsertResp ==\n    /\\ state = \"working\"\n    /\\ op = \"insert\"\n    /\\ LET k == args[1]\n           v == args[2]\n       IN IF dict[k] = MISSING\n          THEN /\\ dict' = [dict EXCEPT ![k] = v]\n               /\\ ret' = \"ok\"\n          ELSE /\\ UNCHANGED dict\n               /\\ ret' = \"error\"\n    /\\ state' = \"ready\"\n    /\\ UNCHANGED <<op, args>>\n\nUpdateReq(k, v) ==\n    /\\ state = \"ready\"\n    /\\ op' = \"update\"\n    /\\ args' = <<k, v>>\n    /\\ state' = \"working\"\n    /\\ UNCHANGED <<ret, dict>>\n\nUpdateResp ==\n    /\\ state = \"working\"\n    /\\ op = \"update\"\n    /\\ LET k == args[1]\n           v == args[2]\n       IN IF dict[k] /= MISSING\n          THEN /\\ dict' = [dict EXCEPT ![k] = v]\n               /\\ ret' = \"ok\"\n          ELSE /\\ UNCHANGED dict\n               /\\ ret' = \"error\"\n    /\\ state' = \"ready\"\n    /\\ UNCHANGED <<op, args>>\n\nDeleteReq(k) ==\n    /\\ state = \"ready\"\n    /\\ op' = \"delete\"\n    /\\ args' = <<k>>\n    /\\ state' = \"working\"\n    /\\ UNCHANGED <<ret, dict>>\n\nDeleteResp ==\n    /\\ state = \"working\"\n    /\\ op = \"delete\"\n    /\\ LET k == args[1] IN\n       /\\ dict' = [dict EXCEPT ![k] = MISSING]\n       /\\ ret' = \"ok\"\n    /\\ state' = \"ready\"\n    /\\ UNCHANGED <<op, args>>\n\nNext ==\n    \\/ \\E k \\in Keys : GetReq(k) \\/ DeleteReq(k)\n    \\/ \\E k \\in Keys, v \\in Vals : InsertReq(k, v) \\/ UpdateReq(k, v)\n    \\/ GetResp\n    \\/ InsertResp\n    \\/ UpdateResp\n    \\/ DeleteResp\n\nSpec ==\n    /\\ Init\n    /\\ [][Next]_vars\n    /\\ WF_vars(\\E k \\in Keys : DeleteReq(k))\n\n====\n"
+}

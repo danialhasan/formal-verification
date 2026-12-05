@@ -1,0 +1,21 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: Euclid
+TLC configuration file (Euclid.cfg):
+```
+SPECIFICATION Spec
+PROPERTY Termination
+\* Add statements after this line.
+INVARIANT Invariant
+_POSSIBLE Finished SwapOccurs
+POSTCONDITION PossibleCounts
+```
+
+System description:
+The module specifies Euclid's algorithm for computing the greatest common divisor (GCD) of two positive integers. The constant `MaxNum` is fixed at 20, and the algorithm is verified exhaustively over all pairs of initial values `u_ini` and `v_ini` drawn from 1 to `MaxNum`.
+
+The state is tracked by variables `pc`, `u`, `v`, `u_ini`, and `v_ini`. Initialization sets both `u` and `v` to their respective initial values and places control at label `a`. Action `a` checks whether `u` is nonzero: if so, it swaps `u` and `v` when `u < v` and transfers to label `b`; if `u` equals zero, it asserts that `v` equals `GCD(u_ini, v_ini)` and moves to `Done`. Action `b` subtracts `v` from `u` and returns to label `a`. The function `GCD(x, y)` is defined naively as the largest common divisor chosen from the intersection of `1..x` and `1..y`. The temporal specification `Spec` includes weak fairness on `Next`, and the liveness property `Termination` requires the algorithm to eventually reach `Done`. The safety invariant `Invariant` asserts that upon termination `v` holds the correct GCD. A `POSTCONDITION` named `PossibleCounts` uses TLC's coverage statistics to assert that exactly 800 states satisfy `Finished` and 698 transitions satisfy `SwapOccurs` across the full state space.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

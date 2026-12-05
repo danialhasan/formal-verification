@@ -1,0 +1,62 @@
+{
+  "spec_id": 1122,
+  "module": "2PCwithBTM",
+  "protocol_family": "atomic_commit_transactions",
+  "timestamp_utc": "2026-12-05T09:37:07.054156+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_fable",
+  "k_idx": 3,
+  "requested_model": "claude-fable-5-2",
+  "returned_model": "claude-fable-5-2",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 40.04,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1346,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4320,
+    "output_tokens_details": {
+      "thinking_tokens": 2247
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1346,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4320,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1346,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1346
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "e7f64ad05cd21c0dbd81feda89d56efd03dd6bd17a3987c2d8a389f727df69ad",
+  "stdout_sha256": "9ab7477306068dac58b93d2ec3ba3f61c6bb6c4b6bf0ee703d4b1c519ed044c9",
+  "raw_text_sha256": "577b80ed3736087132cb4f582382dddae9f619b251acb08470f8b7707c1c408e",
+  "raw_text": "---- MODULE 2PCwithBTM ----\nEXTENDS Integers, FiniteSets, TLC\n\nCONSTANTS RM,         \\* the set of resource managers\n          RMMAYFAIL,  \\* whether an RM may fail\n          TMMAYFAIL   \\* whether the TM may fail\n\nVARIABLES rmState, tmState, pc\n\nvars == << rmState, tmState, pc >>\n\nProcSet == RM \\cup {0} \\cup {10}\n\ncanCommit == \\/ \\A rm \\in RM : rmState[rm] \\in {\"prepared\"}\n             \\/ \\E rmc \\in RM : rmState[rmc] \\in {\"committed\"}\n\ncanAbort == /\\ \\E rm \\in RM : rmState[rm] \\in {\"aborted\", \"failed\"}\n            /\\ ~ \\E rmc \\in RM : rmState[rmc] = \"committed\"\n\nInit == /\\ rmState = [rm \\in RM |-> \"working\"]\n        /\\ tmState = \"init\"\n        /\\ pc = [self \\in ProcSet |-> CASE self \\in RM -> \"RS\"\n                                        [] self = 0 -> \"TS\"\n                                        [] self = 10 -> \"BTS\"]\n\n\\* Resource manager: prepare, decide, or fail\nRS(self) ==\n    /\\ pc[self] = \"RS\"\n    /\\ IF rmState[self] \\in {\"working\", \"prepared\"}\n          THEN /\\ \\/ /\\ rmState[self] = \"working\"\n                     /\\ rmState' = [rmState EXCEPT ![self] = \"prepared\"]\n                  \\/ /\\ tmState = \"commit\"\n                     /\\ rmState' = [rmState EXCEPT ![self] = \"committed\"]\n                  \\/ /\\ rmState[self] = \"working\" \\/ tmState = \"abort\"\n                     /\\ rmState' = [rmState EXCEPT ![self] = \"aborted\"]\n                  \\/ /\\ IF RMMAYFAIL /\\ ~ \\E rm \\in RM : rmState[rm] = \"failed\"\n                           THEN rmState' = [rmState EXCEPT ![self] = \"failed\"]\n                           ELSE rmState' = rmState\n               /\\ pc' = [pc EXCEPT ![self] = \"RS\"]\n          ELSE /\\ pc' = [pc EXCEPT ![self] = \"Done\"]\n               /\\ rmState' = rmState\n    /\\ tmState' = tmState\n\nRManager(self) == RS(self)\n\n\\* Primary transaction manager\nTS == /\\ pc[0] = \"TS\"\n      /\\ \\/ /\\ canCommit\n            /\\ pc' = [pc EXCEPT ![0] = \"TC\"]\n         \\/ /\\ canAbort\n            /\\ pc' = [pc EXCEPT ![0] = \"TA\"]\n      /\\ UNCHANGED << rmState, tmState >>\n\nTC == /\\ pc[0] = \"TC\"\n      /\\ tmState' = \"commit\"\n      /\\ pc' = [pc EXCEPT ![0] = \"F1\"]\n      /\\ UNCHANGED rmState\n\nF1 == /\\ pc[0] = \"F1\"\n      /\\ IF TMMAYFAIL\n            THEN tmState' = \"hidden\"\n            ELSE tmState' = tmState\n      /\\ pc' = [pc EXCEPT ![0] = \"Done\"]\n      /\\ UNCHANGED rmState\n\nTA == /\\ pc[0] = \"TA\"\n      /\\ tmState' = \"abort\"\n      /\\ pc' = [pc EXCEPT ![0] = \"F2\"]\n      /\\ UNCHANGED rmState\n\nF2 == /\\ pc[0] = \"F2\"\n      /\\ IF TMMAYFAIL\n            THEN tmState' = \"hidden\"\n            ELSE tmState' = tmState\n      /\\ pc' = [pc EXCEPT ![0] = \"Done\"]\n      /\\ UNCHANGED rmState\n\nTManager == TS \\/ TC \\/ F1 \\/ TA \\/ F2\n\n\\* Backup transaction manager\nBTS == /\\ pc[10] = \"BTS\"\n       /\\ \\/ /\\ canCommit /\\ tmState = \"hidden\"\n             /\\ pc' = [pc EXCEPT ![10] = \"BTC\"]\n          \\/ /\\ canAbort /\\ tmState = \"hidden\"\n             /\\ pc' = [pc EXCEPT ![10] = \"BTA\"]\n       /\\ UNCHANGED << rmState, tmState >>\n\nBTC == /\\ pc[10] = \"BTC\"\n       /\\ tmState' = \"commit\"\n       /\\ pc' = [pc EXCEPT ![10] = \"Done\"]\n       /\\ UNCHANGED rmState\n\nBTA == /\\ pc[10] = \"BTA\"\n       /\\ tmState' = \"abort\"\n       /\\ pc' = [pc EXCEPT ![10] = \"Done\"]\n       /\\ UNCHANGED rmState\n\nBTManager == BTS \\/ BTC \\/ BTA\n\n\\* Allow infinite stuttering to prevent deadlock on termination\nTerminating == /\\ \\A self \\in ProcSet : pc[self] = \"Done\"\n               /\\ UNCHANGED vars\n\nNext == \\/ TManager\n        \\/ BTManager\n        \\/ (\\E self \\in RM : RManager(self))\n        \\/ Terminating\n\nSpec == /\\ Init /\\ [][Next]_vars\n        /\\ \\A self \\in RM : WF_vars(RManager(self))\n        /\\ WF_vars(TManager)\n        /\\ WF_vars(BTManager)\n\nTermination == <>(\\A self \\in ProcSet : pc[self] = \"Done\")\n\nTypeOK ==\n    /\\ rmState \\in [RM -> {\"working\", \"prepared\", \"committed\", \"aborted\", \"failed\"}]\n    /\\ tmState \\in {\"init\", \"commit\", \"abort\", \"hidden\"}\n\nConsistency ==\n    \\A rm1, rm2 \\in RM : ~ /\\ rmState[rm1] = \"aborted\"\n                           /\\ rmState[rm2] = \"committed\"\n\nNotCommitted == \\A rm \\in RM : rmState[rm] # \"committed\"\n\n====",
+  "extracted_tla": "---- MODULE 2PCwithBTM ----\nEXTENDS Integers, FiniteSets, TLC\n\nCONSTANTS RM,         \\* the set of resource managers\n          RMMAYFAIL,  \\* whether an RM may fail\n          TMMAYFAIL   \\* whether the TM may fail\n\nVARIABLES rmState, tmState, pc\n\nvars == << rmState, tmState, pc >>\n\nProcSet == RM \\cup {0} \\cup {10}\n\ncanCommit == \\/ \\A rm \\in RM : rmState[rm] \\in {\"prepared\"}\n             \\/ \\E rmc \\in RM : rmState[rmc] \\in {\"committed\"}\n\ncanAbort == /\\ \\E rm \\in RM : rmState[rm] \\in {\"aborted\", \"failed\"}\n            /\\ ~ \\E rmc \\in RM : rmState[rmc] = \"committed\"\n\nInit == /\\ rmState = [rm \\in RM |-> \"working\"]\n        /\\ tmState = \"init\"\n        /\\ pc = [self \\in ProcSet |-> CASE self \\in RM -> \"RS\"\n                                        [] self = 0 -> \"TS\"\n                                        [] self = 10 -> \"BTS\"]\n\n\\* Resource manager: prepare, decide, or fail\nRS(self) ==\n    /\\ pc[self] = \"RS\"\n    /\\ IF rmState[self] \\in {\"working\", \"prepared\"}\n          THEN /\\ \\/ /\\ rmState[self] = \"working\"\n                     /\\ rmState' = [rmState EXCEPT ![self] = \"prepared\"]\n                  \\/ /\\ tmState = \"commit\"\n                     /\\ rmState' = [rmState EXCEPT ![self] = \"committed\"]\n                  \\/ /\\ rmState[self] = \"working\" \\/ tmState = \"abort\"\n                     /\\ rmState' = [rmState EXCEPT ![self] = \"aborted\"]\n                  \\/ /\\ IF RMMAYFAIL /\\ ~ \\E rm \\in RM : rmState[rm] = \"failed\"\n                           THEN rmState' = [rmState EXCEPT ![self] = \"failed\"]\n                           ELSE rmState' = rmState\n               /\\ pc' = [pc EXCEPT ![self] = \"RS\"]\n          ELSE /\\ pc' = [pc EXCEPT ![self] = \"Done\"]\n               /\\ rmState' = rmState\n    /\\ tmState' = tmState\n\nRManager(self) == RS(self)\n\n\\* Primary transaction manager\nTS == /\\ pc[0] = \"TS\"\n      /\\ \\/ /\\ canCommit\n            /\\ pc' = [pc EXCEPT ![0] = \"TC\"]\n         \\/ /\\ canAbort\n            /\\ pc' = [pc EXCEPT ![0] = \"TA\"]\n      /\\ UNCHANGED << rmState, tmState >>\n\nTC == /\\ pc[0] = \"TC\"\n      /\\ tmState' = \"commit\"\n      /\\ pc' = [pc EXCEPT ![0] = \"F1\"]\n      /\\ UNCHANGED rmState\n\nF1 == /\\ pc[0] = \"F1\"\n      /\\ IF TMMAYFAIL\n            THEN tmState' = \"hidden\"\n            ELSE tmState' = tmState\n      /\\ pc' = [pc EXCEPT ![0] = \"Done\"]\n      /\\ UNCHANGED rmState\n\nTA == /\\ pc[0] = \"TA\"\n      /\\ tmState' = \"abort\"\n      /\\ pc' = [pc EXCEPT ![0] = \"F2\"]\n      /\\ UNCHANGED rmState\n\nF2 == /\\ pc[0] = \"F2\"\n      /\\ IF TMMAYFAIL\n            THEN tmState' = \"hidden\"\n            ELSE tmState' = tmState\n      /\\ pc' = [pc EXCEPT ![0] = \"Done\"]\n      /\\ UNCHANGED rmState\n\nTManager == TS \\/ TC \\/ F1 \\/ TA \\/ F2\n\n\\* Backup transaction manager\nBTS == /\\ pc[10] = \"BTS\"\n       /\\ \\/ /\\ canCommit /\\ tmState = \"hidden\"\n             /\\ pc' = [pc EXCEPT ![10] = \"BTC\"]\n          \\/ /\\ canAbort /\\ tmState = \"hidden\"\n             /\\ pc' = [pc EXCEPT ![10] = \"BTA\"]\n       /\\ UNCHANGED << rmState, tmState >>\n\nBTC == /\\ pc[10] = \"BTC\"\n       /\\ tmState' = \"commit\"\n       /\\ pc' = [pc EXCEPT ![10] = \"Done\"]\n       /\\ UNCHANGED rmState\n\nBTA == /\\ pc[10] = \"BTA\"\n       /\\ tmState' = \"abort\"\n       /\\ pc' = [pc EXCEPT ![10] = \"Done\"]\n       /\\ UNCHANGED rmState\n\nBTManager == BTS \\/ BTC \\/ BTA\n\n\\* Allow infinite stuttering to prevent deadlock on termination\nTerminating == /\\ \\A self \\in ProcSet : pc[self] = \"Done\"\n               /\\ UNCHANGED vars\n\nNext == \\/ TManager\n        \\/ BTManager\n        \\/ (\\E self \\in RM : RManager(self))\n        \\/ Terminating\n\nSpec == /\\ Init /\\ [][Next]_vars\n        /\\ \\A self \\in RM : WF_vars(RManager(self))\n        /\\ WF_vars(TManager)\n        /\\ WF_vars(BTManager)\n\nTermination == <>(\\A self \\in ProcSet : pc[self] = \"Done\")\n\nTypeOK ==\n    /\\ rmState \\in [RM -> {\"working\", \"prepared\", \"committed\", \"aborted\", \"failed\"}]\n    /\\ tmState \\in {\"init\", \"commit\", \"abort\", \"hidden\"}\n\nConsistency ==\n    \\A rm1, rm2 \\in RM : ~ /\\ rmState[rm1] = \"aborted\"\n                           /\\ rmState[rm2] = \"committed\"\n\nNotCommitted == \\A rm \\in RM : rmState[rm] # \"committed\"\n\n====\n"
+}

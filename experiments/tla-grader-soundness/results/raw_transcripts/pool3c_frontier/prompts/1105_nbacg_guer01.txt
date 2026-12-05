@@ -1,0 +1,21 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: nbacg_guer01
+TLC configuration file (nbacg_guer01.cfg):
+```
+CONSTANT N = 3
+INVARIANT TypeOK
+PROPERTIES AgrrLtl AbortValidityLtl CommitValidityLtl TerminationLtl
+SPECIFICATION Spec
+```
+
+System description:
+The module specifies a parameterized, counter-abstraction model of the Non-Blocking Atomic Commitment (NBAC) algorithm with failure detectors, based on Guerraoui (2001). It models N processes (instantiated at 3) that each begin by voting YES or NO, then send their vote to all others, receive votes, and eventually decide to either COMMIT or ABORT.
+
+Rather than tracking individual messages, the spec uses integer counters: `nSntYes` and `nSntNo` count votes sent by correct processes, while `nSntYesF` and `nSntNoF` bound votes that faulty (crashed) processes may have sent. Each process maintains per-process receive counters `nRcvdYes` and `nRcvdNo`. The `pc` array tracks each process's local state through the statuses YES, NO, SENT, ABORT, COMMIT, or BYZ (crashed). The `someFail` array represents a perfect failure detector: a process is suspected only if it truly crashes.
+
+Key actions include `SendYes`/`SendNo` (a non-suspected process broadcasts its vote), `Receive` (a SENT process incrementally receives messages), `Commit` (a SENT process commits having received N YES votes and no NO votes), `AbortSent` (abort upon receiving any NO), `AbortNoYes` (a suspected process aborts before sending), and `Crash` (marking a process as BYZ and adjusting faulty-message bounds). Three specifications—`Spec`, `SpecYes`, and `SpecNo`—combine different initial conditions with weak fairness over all non-crash actions. The model checks a `TypeOK` invariant and four temporal properties: agreement (no two processes decide differently), abort validity (a NO vote prevents any commit), commit validity (unanimous YES with no suspicions prevents aborts), and termination (crash-free and suspicion-free runs eventually reach a decision).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

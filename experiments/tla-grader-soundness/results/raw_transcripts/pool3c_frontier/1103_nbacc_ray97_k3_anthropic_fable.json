@@ -1,0 +1,62 @@
+{
+  "spec_id": 1103,
+  "module": "nbacc_ray97",
+  "protocol_family": "atomic_commit_transactions",
+  "timestamp_utc": "2026-12-05T09:35:52.545988+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_fable",
+  "k_idx": 3,
+  "requested_model": "claude-fable-5-2",
+  "returned_model": "claude-fable-5-2",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 31.39,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1311,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3553,
+    "output_tokens_details": {
+      "thinking_tokens": 1924
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1311,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3553,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1311,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1311
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "db6e116052aab74030b9379b9186a34077c2425b21564b70696f069d15c99fcd",
+  "stdout_sha256": "31414b54742c75a0da4531a270664b643da90545faccbde2472e3d50897f8c74",
+  "raw_text_sha256": "eaf726ce90b28bdd45df5440a2aa039cf554748878ffefcef4c55fba60cb4beb",
+  "raw_text": "---- MODULE nbacc_ray97 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS N\n\nASSUME N \\in Nat /\\ N >= 1\n\nVARIABLES pc, rcvd, sent, fd\n\nProc == 1 .. N\nM == { \"YES\", \"NO\" }\nPC == { \"YES\", \"NO\", \"SENT\", \"ABORT\", \"COMMIT\", \"CRASH\" }\n\nvars == << pc, rcvd, sent, fd >>\n\nTypeOK ==\n  /\\ pc \\in [ Proc -> PC ]\n  /\\ sent \\subseteq (Proc \\times M)\n  /\\ rcvd \\in [ Proc -> SUBSET (Proc \\times M) ]\n  /\\ fd \\in [ Proc -> BOOLEAN ]\n\nInit ==\n  /\\ pc \\in [ Proc -> { \"YES\", \"NO\" } ]\n  /\\ sent = {}\n  /\\ rcvd = [ i \\in Proc |-> {} ]\n  /\\ fd = [ i \\in Proc |-> FALSE ]\n\nInitAllYes ==\n  /\\ pc = [ i \\in Proc |-> \"YES\" ]\n  /\\ sent = {}\n  /\\ rcvd = [ i \\in Proc |-> {} ]\n  /\\ fd = [ i \\in Proc |-> FALSE ]\n\n(* A process receives a subset of the sent messages (monotonically). *)\nReceive(self) ==\n  \\E r \\in SUBSET sent :\n     /\\ rcvd[self] \\subseteq r\n     /\\ rcvd' = [ rcvd EXCEPT ![self] = r ]\n\n(* The failure detector may report TRUE only if some process has crashed. *)\n(* This must be conjoined after pc' has been determined.                  *)\nUpdateFailureDetector(self) ==\n  \\/ fd' = [ fd EXCEPT ![self] = FALSE ]\n  \\/ /\\ \\E p \\in Proc : pc'[p] = \"CRASH\"\n     /\\ fd' = [ fd EXCEPT ![self] = TRUE ]\n\nUponCrash(self) ==\n  /\\ pc[self] # \"CRASH\"\n  /\\ pc' = [ pc EXCEPT ![self] = \"CRASH\" ]\n  /\\ sent' = sent\n  /\\ UpdateFailureDetector(self)\n\nUponYes(self) ==\n  /\\ pc[self] = \"YES\"\n  /\\ pc' = [ pc EXCEPT ![self] = \"SENT\" ]\n  /\\ sent' = sent \\cup { << self, \"YES\" >> }\n  /\\ UpdateFailureDetector(self)\n\nUponNo(self) ==\n  /\\ pc[self] = \"NO\"\n  /\\ pc' = [ pc EXCEPT ![self] = \"SENT\" ]\n  /\\ sent' = sent \\cup { << self, \"NO\" >> }\n  /\\ UpdateFailureDetector(self)\n\n(* Decision step.  UponSent never changes which processes are crashed,    *)\n(* so the detector reading b can be chosen against the current pc.        *)\nUponSent(self) ==\n  /\\ pc[self] = \"SENT\"\n  /\\ sent' = sent\n  /\\ \\E b \\in BOOLEAN :\n       /\\ b => (\\E p \\in Proc : pc[p] = \"CRASH\")\n       /\\ fd' = [ fd EXCEPT ![self] = b ]\n       /\\ IF /\\ b = FALSE\n             /\\ rcvd[self] = { << p, \"YES\" >> : p \\in Proc }\n          THEN pc' = [ pc EXCEPT ![self] = \"COMMIT\" ]\n          ELSE pc' = [ pc EXCEPT ![self] = \"ABORT\" ]\n\nIdle(self) ==\n  /\\ pc' = pc\n  /\\ sent' = sent\n  /\\ UpdateFailureDetector(self)\n\nStep(self) ==\n  /\\ Receive(self)\n  /\\ \\/ UponYes(self)\n     \\/ UponNo(self)\n     \\/ UponSent(self)\n     \\/ UponCrash(self)\n     \\/ Idle(self)\n\nNext == \\E self \\in Proc : Step(self)\n\n(* Non-crashed processes eventually send their votes and try to decide. *)\nProgress ==\n  \\E self \\in Proc :\n     /\\ Receive(self)\n     /\\ \\/ UponYes(self)\n        \\/ UponNo(self)\n        \\/ UponSent(self)\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Progress)\n\n(* A commit decision is possible only if all processes initially voted YES. *)\nValidity ==\n  (\\A i \\in Proc : pc[i] = \"YES\") \\/ [](\\A i \\in Proc : pc[i] # \"COMMIT\")\n\n====",
+  "extracted_tla": "---- MODULE nbacc_ray97 ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS N\n\nASSUME N \\in Nat /\\ N >= 1\n\nVARIABLES pc, rcvd, sent, fd\n\nProc == 1 .. N\nM == { \"YES\", \"NO\" }\nPC == { \"YES\", \"NO\", \"SENT\", \"ABORT\", \"COMMIT\", \"CRASH\" }\n\nvars == << pc, rcvd, sent, fd >>\n\nTypeOK ==\n  /\\ pc \\in [ Proc -> PC ]\n  /\\ sent \\subseteq (Proc \\times M)\n  /\\ rcvd \\in [ Proc -> SUBSET (Proc \\times M) ]\n  /\\ fd \\in [ Proc -> BOOLEAN ]\n\nInit ==\n  /\\ pc \\in [ Proc -> { \"YES\", \"NO\" } ]\n  /\\ sent = {}\n  /\\ rcvd = [ i \\in Proc |-> {} ]\n  /\\ fd = [ i \\in Proc |-> FALSE ]\n\nInitAllYes ==\n  /\\ pc = [ i \\in Proc |-> \"YES\" ]\n  /\\ sent = {}\n  /\\ rcvd = [ i \\in Proc |-> {} ]\n  /\\ fd = [ i \\in Proc |-> FALSE ]\n\n(* A process receives a subset of the sent messages (monotonically). *)\nReceive(self) ==\n  \\E r \\in SUBSET sent :\n     /\\ rcvd[self] \\subseteq r\n     /\\ rcvd' = [ rcvd EXCEPT ![self] = r ]\n\n(* The failure detector may report TRUE only if some process has crashed. *)\n(* This must be conjoined after pc' has been determined.                  *)\nUpdateFailureDetector(self) ==\n  \\/ fd' = [ fd EXCEPT ![self] = FALSE ]\n  \\/ /\\ \\E p \\in Proc : pc'[p] = \"CRASH\"\n     /\\ fd' = [ fd EXCEPT ![self] = TRUE ]\n\nUponCrash(self) ==\n  /\\ pc[self] # \"CRASH\"\n  /\\ pc' = [ pc EXCEPT ![self] = \"CRASH\" ]\n  /\\ sent' = sent\n  /\\ UpdateFailureDetector(self)\n\nUponYes(self) ==\n  /\\ pc[self] = \"YES\"\n  /\\ pc' = [ pc EXCEPT ![self] = \"SENT\" ]\n  /\\ sent' = sent \\cup { << self, \"YES\" >> }\n  /\\ UpdateFailureDetector(self)\n\nUponNo(self) ==\n  /\\ pc[self] = \"NO\"\n  /\\ pc' = [ pc EXCEPT ![self] = \"SENT\" ]\n  /\\ sent' = sent \\cup { << self, \"NO\" >> }\n  /\\ UpdateFailureDetector(self)\n\n(* Decision step.  UponSent never changes which processes are crashed,    *)\n(* so the detector reading b can be chosen against the current pc.        *)\nUponSent(self) ==\n  /\\ pc[self] = \"SENT\"\n  /\\ sent' = sent\n  /\\ \\E b \\in BOOLEAN :\n       /\\ b => (\\E p \\in Proc : pc[p] = \"CRASH\")\n       /\\ fd' = [ fd EXCEPT ![self] = b ]\n       /\\ IF /\\ b = FALSE\n             /\\ rcvd[self] = { << p, \"YES\" >> : p \\in Proc }\n          THEN pc' = [ pc EXCEPT ![self] = \"COMMIT\" ]\n          ELSE pc' = [ pc EXCEPT ![self] = \"ABORT\" ]\n\nIdle(self) ==\n  /\\ pc' = pc\n  /\\ sent' = sent\n  /\\ UpdateFailureDetector(self)\n\nStep(self) ==\n  /\\ Receive(self)\n  /\\ \\/ UponYes(self)\n     \\/ UponNo(self)\n     \\/ UponSent(self)\n     \\/ UponCrash(self)\n     \\/ Idle(self)\n\nNext == \\E self \\in Proc : Step(self)\n\n(* Non-crashed processes eventually send their votes and try to decide. *)\nProgress ==\n  \\E self \\in Proc :\n     /\\ Receive(self)\n     /\\ \\/ UponYes(self)\n        \\/ UponNo(self)\n        \\/ UponSent(self)\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Progress)\n\n(* A commit decision is possible only if all processes initially voted YES. *)\nValidity ==\n  (\\A i \\in Proc : pc[i] = \"YES\") \\/ [](\\A i \\in Proc : pc[i] # \"COMMIT\")\n\n====\n"
+}

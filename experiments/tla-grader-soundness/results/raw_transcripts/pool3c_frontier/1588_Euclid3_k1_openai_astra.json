@@ -1,0 +1,37 @@
+{
+  "spec_id": 1588,
+  "module": "Euclid3",
+  "protocol_family": "sequential_parallel_algorithms",
+  "timestamp_utc": "2026-12-05T09:38:24.155148+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 9.98,
+  "usage": {
+    "input_tokens": 20239,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 350,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "5ccd637be3dd4533bbdf014bfa459608cd000cf4fcc0418b88163f91de596a85",
+  "stdout_sha256": "bee78ae2293fe2f77b625b312bed503295df19b3ffb94151cbedf3eb917d9a65",
+  "raw_text_sha256": "fe18b7801a3ae3e2961c9040034f7dc17d8fb7661a30f36ae12af78de68e0920",
+  "raw_text": "---- MODULE Euclid3 ----\nEXTENDS Naturals, TLC\n\nCONSTANT N\nVARIABLES pc, u, v, v_ini\n\nvars == <<pc, u, v, v_ini>>\n\nGCD(x, y) ==\n    IF x = 0 THEN y\n    ELSE IF y = 0 THEN x\n    ELSE LET common == {d \\in 1..x : x % d = 0 /\\ y % d = 0}\n         IN CHOOSE g \\in common : \\A d \\in common : d <= g\n\nInit ==\n    /\\ pc = \"lp\"\n    /\\ u = 24\n    /\\ v \\in 1..N\n    /\\ v_ini = v\n\nlp ==\n    /\\ pc = \"lp\"\n    /\\ IF u # 0\n          THEN /\\ IF u < v\n                     THEN /\\ u' = v\n                          /\\ v' = u\n                     ELSE UNCHANGED <<u, v>>\n               /\\ pc' = \"a\"\n          ELSE /\\ PrintT(<<\"GCD of\", 24, \"and\", v_ini, \"is\", v>>)\n               /\\ UNCHANGED <<u, v>>\n               /\\ pc' = \"Done\"\n    /\\ UNCHANGED v_ini\n\na ==\n    /\\ pc = \"a\"\n    /\\ u' = u - v\n    /\\ pc' = \"lp\"\n    /\\ UNCHANGED <<v, v_ini>>\n\nTerminating ==\n    /\\ pc = \"Done\"\n    /\\ UNCHANGED vars\n\nNext == lp \\/ a \\/ Terminating\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\n====",
+  "extracted_tla": "---- MODULE Euclid3 ----\nEXTENDS Naturals, TLC\n\nCONSTANT N\nVARIABLES pc, u, v, v_ini\n\nvars == <<pc, u, v, v_ini>>\n\nGCD(x, y) ==\n    IF x = 0 THEN y\n    ELSE IF y = 0 THEN x\n    ELSE LET common == {d \\in 1..x : x % d = 0 /\\ y % d = 0}\n         IN CHOOSE g \\in common : \\A d \\in common : d <= g\n\nInit ==\n    /\\ pc = \"lp\"\n    /\\ u = 24\n    /\\ v \\in 1..N\n    /\\ v_ini = v\n\nlp ==\n    /\\ pc = \"lp\"\n    /\\ IF u # 0\n          THEN /\\ IF u < v\n                     THEN /\\ u' = v\n                          /\\ v' = u\n                     ELSE UNCHANGED <<u, v>>\n               /\\ pc' = \"a\"\n          ELSE /\\ PrintT(<<\"GCD of\", 24, \"and\", v_ini, \"is\", v>>)\n               /\\ UNCHANGED <<u, v>>\n               /\\ pc' = \"Done\"\n    /\\ UNCHANGED v_ini\n\na ==\n    /\\ pc = \"a\"\n    /\\ u' = u - v\n    /\\ pc' = \"lp\"\n    /\\ UNCHANGED <<v, v_ini>>\n\nTerminating ==\n    /\\ pc = \"Done\"\n    /\\ UNCHANGED vars\n\nNext == lp \\/ a \\/ Terminating\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\n====\n"
+}

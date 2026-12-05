@@ -1,0 +1,21 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: VoucherLifeCycle
+TLC configuration file (VoucherLifeCycle.cfg):
+```
+CONSTANT V = {v1, v2, v3}
+INVARIANTS VTypeOK VConsistent
+SPECIFICATION VSpec
+CHECK_DEADLOCK FALSE
+```
+
+System description:
+The module specifies the life cycle of vouchers as defined by RFC 3506. It models a fixed set of vouchers `V`, each tracked by two state variables: `vState`, recording the voucher's current status, and `vlcState`, recording the state of the corresponding life-cycle machine per voucher.
+
+Initially, every voucher is in the `phantom` state with its life-cycle machine in `init`. The four actions — `Issue`, `Transfer`, `Redeem`, and `Cancel` — govern transitions. `Issue` moves a voucher from `phantom` to `valid` and advances the machine from `init` to `working`; this transition is explicitly one-way and irreversible. `Transfer` is a no-op action that leaves both state variables unchanged but requires the voucher to be `valid`. `Redeem` and `Cancel` both require the voucher to be `valid` with the machine in `working`, and each moves the voucher to its respective terminal state (`redeemed` or `cancelled`) while setting the machine to `done`. The next-state relation is the existential choice over all vouchers of any of these four actions.
+
+The safety invariant `VConsistent` asserts a strict correspondence between the two state variables: `phantom` pairs only with `init`, `valid` pairs only with `working`, and `redeemed` or `cancelled` pair only with `done`. The temporal specification `VSpec` combines the initial condition with a stuttering-tolerant always-`VNext` formula, and the module states a theorem that `VSpec` implies `VTypeOK` and `VConsistent` hold invariantly. The model-checking configuration instantiates `V` as three concrete vouchers and checks both invariants with deadlock checking disabled.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

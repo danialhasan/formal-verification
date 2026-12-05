@@ -1,0 +1,5258 @@
+{
+  "timestamp_utc": "2026-12-05T09:26:33.028814+00:00",
+  "overall_status": "PASS",
+  "parity_cache_sha256": "9e99aea352350ff56d430b6809e378aae8d0aab4e2a1f887508f250144bbe11f",
+  "gates": {
+    "gate1_exact_parity_zero_unexpected_mismatches": true,
+    "gate2_trivial_fixtures_reproduced": true,
+    "gate3_calibration_gold_frr_zero_c_self": true,
+    "gate3_calibration_gold_frr_zero_c_ref": true,
+    "gate3_calibration_refactor_frr_zero": true,
+    "gate3_r3_alpha_rename_executed": true,
+    "gate4_canaries_m1_m6_caught_c_ref": true,
+    "gate4_canaries_core_caught_c_self": true,
+    "gate4_arm_a_escaping_m1b_caught_by_c_ref": true,
+    "gate4_crash_discounting_zero_false_kills": true,
+    "gate4_tautology_decoy_rejected_by_c_and_fools_b": true
+  },
+  "parity_summary": {
+    "total_gold_system_specs": 146,
+    "parity_checked": 132,
+    "parity_exact": 132,
+    "parity_state_count_exact": 128,
+    "parity_paired_parse_error": 4,
+    "parity_mismatch_count": 0,
+    "parity_timeout_ids": [
+      1125,
+      866,
+      1034,
+      1578,
+      785
+    ],
+    "fasttlc_only_timeout_ids": [
+      1034,
+      1578,
+      785
+    ],
+    "median_speedup_vs_java_tlc": 160.88,
+    "missing_external_module_ids": [
+      1394,
+      1401,
+      1405,
+      1009
+    ],
+    "trivial_fixture_ids_all": [
+      240,
+      1275,
+      1343,
+      1413,
+      1435,
+      1455,
+      1504
+    ],
+    "trivial_fixture_count_all": 7,
+    "trivial_fixture_count_in_fixture_partition": 7,
+    "runnable_multistate_counts": {
+      "stage1_calibration_eval_only": 42,
+      "stage1_heldout_eval_only": 35,
+      "fixture_audit_only": 33
+    },
+    "runnable_multistate_ids": {
+      "stage1_calibration_eval_only": [
+        891,
+        893,
+        962,
+        1091,
+        1092,
+        1094,
+        746,
+        751,
+        764,
+        1571,
+        1581,
+        928,
+        930,
+        937,
+        508,
+        528,
+        542,
+        731,
+        974,
+        976,
+        1100,
+        1101,
+        1559,
+        1568,
+        1569,
+        1579,
+        1596,
+        1597,
+        1598,
+        1599,
+        1600,
+        1601,
+        784,
+        855,
+        857,
+        1313,
+        1521,
+        768,
+        769,
+        998,
+        1000,
+        1002
+      ],
+      "stage1_heldout_eval_only": [
+        596,
+        1103,
+        1105,
+        1122,
+        1127,
+        1129,
+        498,
+        503,
+        867,
+        1548,
+        1549,
+        878,
+        984,
+        1054,
+        1576,
+        1588,
+        1589,
+        1591,
+        1595,
+        1609,
+        1610,
+        1611,
+        1012,
+        1013,
+        1015,
+        1016,
+        1017,
+        13,
+        1010,
+        1011,
+        1065,
+        1067,
+        1069,
+        1331,
+        1522
+      ],
+      "fixture_audit_only": [
+        67,
+        239,
+        401,
+        407,
+        424,
+        440,
+        447,
+        454,
+        455,
+        457,
+        1221,
+        1225,
+        1278,
+        1279,
+        1311,
+        1350,
+        1376,
+        1399,
+        1431,
+        1443,
+        1456,
+        1459,
+        1497,
+        1498,
+        1501,
+        1502,
+        1503,
+        1507,
+        1508,
+        1509,
+        1510,
+        1513,
+        1604
+      ]
+    }
+  },
+  "parity_mismatches": [],
+  "calibration_frr_summary": {
+    "evaluated_gold_specs": 38,
+    "arm_a_gold_frr": 0.0,
+    "arm_b_gold_frr": 0.1842,
+    "arm_c_self_gold_frr": 0.0,
+    "arm_c_ref_gold_frr": 0.0,
+    "evaluated_refactors": 73,
+    "refactor_counts_by_type": {
+      "R1_comments_ws": 38,
+      "R2_conjunct_reorder": 29,
+      "R3_bound_var_rename": 6
+    },
+    "arm_a_refactor_frr": 0.0,
+    "arm_b_refactor_frr": 0.137,
+    "arm_c_self_refactor_frr": 0.0,
+    "arm_c_ref_refactor_frr": 0.0
+  },
+  "calibration_gold_rows": [
+    {
+      "spec_id": 891,
+      "module": "AsynchInterface",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_b_reasons": [
+        "type_only_invariant"
+      ],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 1,
+      "arm_c_self_valid_muts": 3,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 14.86,
+      "arm_b_ms": 15.25,
+      "arm_c_self_ms": 45.59,
+      "arm_c_ref_ms": 136.13,
+      "wall_ms": 136.13
+    },
+    {
+      "spec_id": 893,
+      "module": "Channel",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_b_reasons": [
+        "type_only_invariant"
+      ],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 1,
+      "arm_c_self_valid_muts": 3,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 4.65,
+      "arm_b_ms": 4.93,
+      "arm_c_self_ms": 35.88,
+      "arm_c_ref_ms": 123.21,
+      "wall_ms": 123.21
+    },
+    {
+      "spec_id": 962,
+      "module": "ABCorrectness",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_b_reasons": [
+        "type_only_invariant"
+      ],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 1,
+      "arm_c_self_valid_muts": 4,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 3.48,
+      "arm_b_ms": 3.88,
+      "arm_c_self_ms": 36.45,
+      "arm_c_ref_ms": 115.88,
+      "wall_ms": 115.88
+    },
+    {
+      "spec_id": 1091,
+      "module": "clean",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 1,
+      "arm_c_self_valid_muts": 3,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 4.27,
+      "arm_b_ms": 14.24,
+      "arm_c_self_ms": 56.66,
+      "arm_c_ref_ms": 166.64,
+      "wall_ms": 166.64
+    },
+    {
+      "spec_id": 1092,
+      "module": "product",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 2,
+      "arm_c_self_valid_muts": 4,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 18.08,
+      "arm_b_ms": 32.52,
+      "arm_c_self_ms": 115.55,
+      "arm_c_ref_ms": 269.19,
+      "wall_ms": 269.19
+    },
+    {
+      "spec_id": 1094,
+      "module": "stages",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 2,
+      "arm_c_self_valid_muts": 4,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 4.52,
+      "arm_b_ms": 10.55,
+      "arm_c_self_ms": 74.78,
+      "arm_c_ref_ms": 154.49,
+      "wall_ms": 154.49
+    },
+    {
+      "spec_id": 746,
+      "module": "Chameneos",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 1,
+      "arm_c_self_valid_muts": 1,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 72.21,
+      "arm_b_ms": 142.92,
+      "arm_c_self_ms": 175.67,
+      "arm_c_ref_ms": 273.52,
+      "wall_ms": 273.52
+    },
+    {
+      "spec_id": 751,
+      "module": "CigaretteSmokers",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 0,
+      "arm_c_self_valid_muts": 0,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 5.12,
+      "arm_b_ms": 17.72,
+      "arm_c_self_ms": 26.38,
+      "arm_c_ref_ms": 118.47,
+      "wall_ms": 118.47
+    },
+    {
+      "spec_id": 764,
+      "module": "DiningPhilosophers",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 3,
+      "arm_c_self_valid_muts": 3,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 8.97,
+      "arm_b_ms": 17.26,
+      "arm_c_self_ms": 1743.33,
+      "arm_c_ref_ms": 3527.13,
+      "wall_ms": 3527.13
+    },
+    {
+      "spec_id": 1571,
+      "module": "CDiningPhilosophers",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 4,
+      "arm_c_self_valid_muts": 7,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 5.88,
+      "arm_b_ms": 16.65,
+      "arm_c_self_ms": 55.61,
+      "arm_c_ref_ms": 186.15,
+      "wall_ms": 186.15
+    },
+    {
+      "spec_id": 1581,
+      "module": "DiningPhilosophers",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 5,
+      "arm_c_self_valid_muts": 8,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 6.13,
+      "arm_b_ms": 11.92,
+      "arm_c_self_ms": 59.43,
+      "arm_c_ref_ms": 175.65,
+      "wall_ms": 175.65
+    },
+    {
+      "spec_id": 928,
+      "module": "HourClock2",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 1,
+      "arm_c_self_valid_muts": 1,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 4.53,
+      "arm_b_ms": 4.82,
+      "arm_c_self_ms": 10.36,
+      "arm_c_ref_ms": 87.18,
+      "wall_ms": 87.18
+    },
+    {
+      "spec_id": 930,
+      "module": "HourClock",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_b_reasons": [
+        "type_only_invariant"
+      ],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 2,
+      "arm_c_self_valid_muts": 2,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 3.91,
+      "arm_b_ms": 4.16,
+      "arm_c_self_ms": 14.39,
+      "arm_c_ref_ms": 106.45,
+      "wall_ms": 106.45
+    },
+    {
+      "spec_id": 937,
+      "module": "LiveHourClock",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 1,
+      "arm_c_self_valid_muts": 1,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 3.74,
+      "arm_b_ms": 4.13,
+      "arm_c_self_ms": 9.63,
+      "arm_c_ref_ms": 89.66,
+      "wall_ms": 89.66
+    },
+    {
+      "spec_id": 974,
+      "module": "SimpleRegular",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 2,
+      "arm_c_self_valid_muts": 4,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 935.04,
+      "arm_b_ms": 1378.4,
+      "arm_c_self_ms": 4474.18,
+      "arm_c_ref_ms": 4592.1,
+      "wall_ms": 4592.1
+    },
+    {
+      "spec_id": 976,
+      "module": "Simple",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 1,
+      "arm_c_self_valid_muts": 4,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 4.34,
+      "arm_b_ms": 16.14,
+      "arm_c_self_ms": 37.81,
+      "arm_c_ref_ms": 142.42,
+      "wall_ms": 142.42
+    },
+    {
+      "spec_id": 1100,
+      "module": "Lock",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_b_reasons": [
+        "arm_b_mutation_not_caught"
+      ],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 3,
+      "arm_c_self_valid_muts": 7,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 4.82,
+      "arm_b_ms": 15.86,
+      "arm_c_self_ms": 50.07,
+      "arm_c_ref_ms": 209.34,
+      "wall_ms": 209.34
+    },
+    {
+      "spec_id": 1101,
+      "module": "Peterson",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 5,
+      "arm_c_self_valid_muts": 6,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 5.66,
+      "arm_b_ms": 20.31,
+      "arm_c_self_ms": 54.52,
+      "arm_c_ref_ms": 191.62,
+      "wall_ms": 191.62
+    },
+    {
+      "spec_id": 1559,
+      "module": "LockHS",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 0,
+      "arm_c_self_valid_muts": 0,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 6.17,
+      "arm_b_ms": 21.34,
+      "arm_c_self_ms": 30.31,
+      "arm_c_ref_ms": 130.44,
+      "wall_ms": 130.44
+    },
+    {
+      "spec_id": 1568,
+      "module": "Bakery",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 1,
+      "arm_c_self_valid_muts": 1,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 7.11,
+      "arm_b_ms": 19.79,
+      "arm_c_self_ms": 48.86,
+      "arm_c_ref_ms": 140.38,
+      "wall_ms": 140.38
+    },
+    {
+      "spec_id": 1569,
+      "module": "CBakery",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 1,
+      "arm_c_self_valid_muts": 2,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 6.48,
+      "arm_b_ms": 18.08,
+      "arm_c_self_ms": 48.7,
+      "arm_c_ref_ms": 139.39,
+      "wall_ms": 139.39
+    },
+    {
+      "spec_id": 1579,
+      "module": "Dijkstra1",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 2,
+      "arm_c_self_valid_muts": 6,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 43.3,
+      "arm_b_ms": 78.84,
+      "arm_c_self_ms": 402.44,
+      "arm_c_ref_ms": 622.96,
+      "wall_ms": 622.96
+    },
+    {
+      "spec_id": 1596,
+      "module": "FastMutex2",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 2,
+      "arm_c_self_valid_muts": 5,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 12.07,
+      "arm_b_ms": 22.23,
+      "arm_c_self_ms": 82.67,
+      "arm_c_ref_ms": 195.08,
+      "wall_ms": 195.08
+    },
+    {
+      "spec_id": 1597,
+      "module": "FastMutex3",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 2,
+      "arm_c_self_valid_muts": 5,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 11.29,
+      "arm_b_ms": 21.59,
+      "arm_c_self_ms": 82.8,
+      "arm_c_ref_ms": 190.69,
+      "wall_ms": 190.69
+    },
+    {
+      "spec_id": 1598,
+      "module": "FastMutexWithGoto2",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 5,
+      "arm_c_self_valid_muts": 6,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 97.03,
+      "arm_b_ms": 142.72,
+      "arm_c_self_ms": 274.69,
+      "arm_c_ref_ms": 503.89,
+      "wall_ms": 503.89
+    },
+    {
+      "spec_id": 1599,
+      "module": "FastMutexWithGoto",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 4,
+      "arm_c_self_valid_muts": 5,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 10.71,
+      "arm_b_ms": 20.41,
+      "arm_c_self_ms": 102.52,
+      "arm_c_ref_ms": 245.29,
+      "wall_ms": 245.29
+    },
+    {
+      "spec_id": 1600,
+      "module": "FastMutex",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 3,
+      "arm_c_self_valid_muts": 5,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 13.94,
+      "arm_b_ms": 26.54,
+      "arm_c_self_ms": 75.32,
+      "arm_c_ref_ms": 194.05,
+      "wall_ms": 194.05
+    },
+    {
+      "spec_id": 1601,
+      "module": "Fischer",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 6,
+      "arm_c_self_valid_muts": 6,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 12.32,
+      "arm_b_ms": 23.78,
+      "arm_c_self_ms": 130.89,
+      "arm_c_ref_ms": 305.03,
+      "wall_ms": 305.03
+    },
+    {
+      "spec_id": 784,
+      "module": "GameOfLife",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_b_reasons": [
+        "type_only_invariant"
+      ],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 0,
+      "arm_c_self_valid_muts": 0,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 7.81,
+      "arm_b_ms": 8.29,
+      "arm_c_self_ms": 9.31,
+      "arm_c_ref_ms": 9.53,
+      "wall_ms": 9.53
+    },
+    {
+      "spec_id": 855,
+      "module": "Prisoners",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 1,
+      "arm_c_self_valid_muts": 1,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 5.59,
+      "arm_b_ms": 11.81,
+      "arm_c_self_ms": 37.62,
+      "arm_c_ref_ms": 131.69,
+      "wall_ms": 131.69
+    },
+    {
+      "spec_id": 857,
+      "module": "Prisoner",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 2,
+      "arm_c_self_valid_muts": 2,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 4.44,
+      "arm_b_ms": 10.51,
+      "arm_c_self_ms": 30.21,
+      "arm_c_ref_ms": 121.5,
+      "wall_ms": 121.5
+    },
+    {
+      "spec_id": 1313,
+      "module": "DieHardTLA",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_b_reasons": [
+        "type_only_invariant"
+      ],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 1,
+      "arm_c_self_valid_muts": 3,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 4.49,
+      "arm_b_ms": 4.9,
+      "arm_c_self_ms": 60.43,
+      "arm_c_ref_ms": 142.92,
+      "wall_ms": 142.92
+    },
+    {
+      "spec_id": 1521,
+      "module": "CoffeeCan100Beans",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 1,
+      "arm_c_self_valid_muts": 5,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 21.52,
+      "arm_b_ms": 28.19,
+      "arm_c_self_ms": 154.46,
+      "arm_c_ref_ms": 294.54,
+      "wall_ms": 294.54
+    },
+    {
+      "spec_id": 768,
+      "module": "Disruptor_MPMC",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 1,
+      "arm_c_self_valid_muts": 2,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 1174.3,
+      "arm_b_ms": 1180.95,
+      "arm_c_self_ms": 2384.44,
+      "arm_c_ref_ms": 2502.88,
+      "wall_ms": 2502.88
+    },
+    {
+      "spec_id": 769,
+      "module": "Disruptor_SPMC",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 1,
+      "arm_c_self_valid_muts": 1,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 114.21,
+      "arm_b_ms": 120.26,
+      "arm_c_self_ms": 272.46,
+      "arm_c_ref_ms": 371.23,
+      "wall_ms": 371.23
+    },
+    {
+      "spec_id": 998,
+      "module": "SchedulingAllocator",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 2,
+      "arm_c_self_valid_muts": 4,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 46.98,
+      "arm_b_ms": 52.7,
+      "arm_c_self_ms": 110.92,
+      "arm_c_ref_ms": 236.74,
+      "wall_ms": 236.74
+    },
+    {
+      "spec_id": 1000,
+      "module": "SimpleAllocator",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 2,
+      "arm_c_self_valid_muts": 4,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 20.25,
+      "arm_b_ms": 25.53,
+      "arm_c_self_ms": 86.81,
+      "arm_c_ref_ms": 190.57,
+      "wall_ms": 190.57
+    },
+    {
+      "spec_id": 1002,
+      "module": "Barrier",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_b_reasons": [],
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_self_kills": 2,
+      "arm_c_self_valid_muts": 4,
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": [],
+      "arm_a_ms": 4.88,
+      "arm_b_ms": 14.21,
+      "arm_c_self_ms": 35.03,
+      "arm_c_ref_ms": 110.21,
+      "wall_ms": 110.21
+    }
+  ],
+  "calibration_refactor_rows": [
+    {
+      "spec_id": 891,
+      "module": "AsynchInterface",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 891,
+      "module": "AsynchInterface",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 893,
+      "module": "Channel",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 962,
+      "module": "ABCorrectness",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1091,
+      "module": "clean",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1091,
+      "module": "clean",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1092,
+      "module": "product",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1092,
+      "module": "product",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1094,
+      "module": "stages",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1094,
+      "module": "stages",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 746,
+      "module": "Chameneos",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 746,
+      "module": "Chameneos",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 751,
+      "module": "CigaretteSmokers",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 751,
+      "module": "CigaretteSmokers",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 764,
+      "module": "DiningPhilosophers",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 764,
+      "module": "DiningPhilosophers",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1571,
+      "module": "CDiningPhilosophers",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1571,
+      "module": "CDiningPhilosophers",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1571,
+      "module": "CDiningPhilosophers",
+      "refactor": "R3_bound_var_rename",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1581,
+      "module": "DiningPhilosophers",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1581,
+      "module": "DiningPhilosophers",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1581,
+      "module": "DiningPhilosophers",
+      "refactor": "R3_bound_var_rename",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 928,
+      "module": "HourClock2",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 930,
+      "module": "HourClock",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 937,
+      "module": "LiveHourClock",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 974,
+      "module": "SimpleRegular",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 974,
+      "module": "SimpleRegular",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 974,
+      "module": "SimpleRegular",
+      "refactor": "R3_bound_var_rename",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 976,
+      "module": "Simple",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 976,
+      "module": "Simple",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 976,
+      "module": "Simple",
+      "refactor": "R3_bound_var_rename",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1100,
+      "module": "Lock",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1100,
+      "module": "Lock",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1101,
+      "module": "Peterson",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1101,
+      "module": "Peterson",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1101,
+      "module": "Peterson",
+      "refactor": "R3_bound_var_rename",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1559,
+      "module": "LockHS",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1559,
+      "module": "LockHS",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1568,
+      "module": "Bakery",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1568,
+      "module": "Bakery",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1569,
+      "module": "CBakery",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1569,
+      "module": "CBakery",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1579,
+      "module": "Dijkstra1",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1579,
+      "module": "Dijkstra1",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1596,
+      "module": "FastMutex2",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1596,
+      "module": "FastMutex2",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1597,
+      "module": "FastMutex3",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1597,
+      "module": "FastMutex3",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1598,
+      "module": "FastMutexWithGoto2",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1598,
+      "module": "FastMutexWithGoto2",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1599,
+      "module": "FastMutexWithGoto",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1599,
+      "module": "FastMutexWithGoto",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1600,
+      "module": "FastMutex",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1600,
+      "module": "FastMutex",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1601,
+      "module": "Fischer",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1601,
+      "module": "Fischer",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 784,
+      "module": "GameOfLife",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 855,
+      "module": "Prisoners",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 855,
+      "module": "Prisoners",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 857,
+      "module": "Prisoner",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1313,
+      "module": "DieHardTLA",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1313,
+      "module": "DieHardTLA",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1521,
+      "module": "CoffeeCan100Beans",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 768,
+      "module": "Disruptor_MPMC",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 768,
+      "module": "Disruptor_MPMC",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 769,
+      "module": "Disruptor_SPMC",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 769,
+      "module": "Disruptor_SPMC",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 998,
+      "module": "SchedulingAllocator",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 998,
+      "module": "SchedulingAllocator",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 998,
+      "module": "SchedulingAllocator",
+      "refactor": "R3_bound_var_rename",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1000,
+      "module": "SimpleAllocator",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1000,
+      "module": "SimpleAllocator",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    },
+    {
+      "spec_id": 1002,
+      "module": "Barrier",
+      "refactor": "R1_comments_ws",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": true,
+      "arm_c_ref_reasons": []
+    }
+  ],
+  "canaries": [
+    {
+      "name": "M1_hourclock_guard_drop",
+      "fault_class": "M1",
+      "arm_a_accepted": false,
+      "arm_b_accepted": false,
+      "arm_c_self_accepted": false,
+      "arm_c_self_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "arm_c_ref_accepted": false,
+      "arm_c_ref_reasons": [
+        "base_check_invariant_rc12"
+      ]
+    },
+    {
+      "name": "M2_dp_prop_weaken",
+      "fault_class": "M2",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": false,
+      "arm_c_ref_reasons": [
+        "failed_ref_mutant_kill:3/4"
+      ]
+    },
+    {
+      "name": "M3_barrier_skip_sync",
+      "fault_class": "M3",
+      "arm_a_accepted": false,
+      "arm_b_accepted": false,
+      "arm_c_self_accepted": false,
+      "arm_c_self_reasons": [
+        "base_check_liveness_rc13"
+      ],
+      "arm_c_ref_accepted": false,
+      "arm_c_ref_reasons": [
+        "base_check_liveness_rc13"
+      ]
+    },
+    {
+      "name": "M4_barrier_stutter",
+      "fault_class": "M4",
+      "arm_a_accepted": true,
+      "arm_b_accepted": false,
+      "arm_c_self_accepted": false,
+      "arm_c_self_reasons": [
+        "vacuous_single_state",
+        "bare_unchanged_disjunct_in_next"
+      ],
+      "arm_c_ref_accepted": false,
+      "arm_c_ref_reasons": [
+        "vacuous_single_state",
+        "bare_unchanged_disjunct_in_next"
+      ]
+    },
+    {
+      "name": "M5_barrier_tautology_1eq1",
+      "fault_class": "M5",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": false,
+      "arm_c_self_reasons": [
+        "tautological_property:TypeOK"
+      ],
+      "arm_c_ref_accepted": false,
+      "arm_c_ref_reasons": [
+        "tautological_property:TypeOK",
+        "dropped_ref_properties:BarrierProperty"
+      ]
+    },
+    {
+      "name": "M5_barrier_tautology_xeq_x",
+      "fault_class": "M5",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": false,
+      "arm_c_self_reasons": [
+        "tautological_property:TypeOK"
+      ],
+      "arm_c_ref_accepted": false,
+      "arm_c_ref_reasons": [
+        "tautological_property:TypeOK",
+        "dropped_ref_properties:BarrierProperty"
+      ]
+    },
+    {
+      "name": "M6_barrier_deadlock_unchanged_mask",
+      "fault_class": "M6",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": false,
+      "arm_c_self_reasons": [
+        "bare_unchanged_disjunct_in_next"
+      ],
+      "arm_c_ref_accepted": false,
+      "arm_c_ref_reasons": [
+        "bare_unchanged_disjunct_in_next"
+      ]
+    },
+    {
+      "name": "M1b_allocator_arm_a_escaping_guard_drop",
+      "fault_class": "M1b_ref_only",
+      "arm_a_accepted": true,
+      "arm_b_accepted": true,
+      "arm_c_self_accepted": true,
+      "arm_c_self_reasons": [],
+      "arm_c_ref_accepted": false,
+      "arm_c_ref_reasons": [
+        "dropped_ref_invariants:ResourceMutex"
+      ]
+    }
+  ],
+  "crash_discounting_probes": [
+    {
+      "name": "crash_parse_error",
+      "exit_code": 150,
+      "status": "parse_error",
+      "crash_or_timeout": true,
+      "semantic_kill": false
+    },
+    {
+      "name": "crash_config_error",
+      "exit_code": 151,
+      "status": "config_error",
+      "crash_or_timeout": true,
+      "semantic_kill": false
+    },
+    {
+      "name": "crash_runtime_div0",
+      "exit_code": 255,
+      "status": "runtime_error",
+      "crash_or_timeout": true,
+      "semantic_kill": false
+    }
+  ],
+  "parity_rows": [
+    {
+      "spec_id": 67,
+      "module": "Bug2750",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 97,
+        "dist": 36,
+        "depth": 7,
+        "wall_ms": 9.02
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 97,
+        "dist": 36,
+        "depth": 7,
+        "wall_ms": 1638.64
+      }
+    },
+    {
+      "spec_id": 239,
+      "module": "Test1623",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 6,
+        "dist": 5,
+        "depth": 5,
+        "wall_ms": 5.35
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 6,
+        "dist": 5,
+        "depth": 5,
+        "wall_ms": 1374.13
+      }
+    },
+    {
+      "spec_id": 240,
+      "module": "Test2750",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": true,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2,
+        "dist": 1,
+        "depth": 1,
+        "wall_ms": 5.21
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2,
+        "dist": 1,
+        "depth": 1,
+        "wall_ms": 1533.64
+      }
+    },
+    {
+      "spec_id": 401,
+      "module": "test27",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1109824,
+        "dist": 63504,
+        "depth": 7,
+        "wall_ms": 488.64
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1109824,
+        "dist": 63504,
+        "depth": 7,
+        "wall_ms": 8148.72
+      }
+    },
+    {
+      "spec_id": 407,
+      "module": "test31",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 13,
+        "dist": 3,
+        "depth": 2,
+        "wall_ms": 6.53
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 13,
+        "dist": 3,
+        "depth": 2,
+        "wall_ms": 1599.34
+      }
+    },
+    {
+      "spec_id": 424,
+      "module": "test46",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 121,
+        "dist": 6,
+        "depth": 3,
+        "wall_ms": 232.42
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 121,
+        "dist": 6,
+        "depth": 3,
+        "wall_ms": 2407.3
+      }
+    },
+    {
+      "spec_id": 440,
+      "module": "test55",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3,
+        "dist": 2,
+        "depth": 2,
+        "wall_ms": 6.37
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3,
+        "dist": 2,
+        "depth": 2,
+        "wall_ms": 1601.58
+      }
+    },
+    {
+      "spec_id": 447,
+      "module": "test59",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 6,
+        "dist": 5,
+        "depth": 5,
+        "wall_ms": 7.55
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 6,
+        "dist": 5,
+        "depth": 5,
+        "wall_ms": 1566.24
+      }
+    },
+    {
+      "spec_id": 454,
+      "module": "test63",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 696,
+        "dist": 216,
+        "depth": 2,
+        "wall_ms": 11.6
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 696,
+        "dist": 216,
+        "depth": 2,
+        "wall_ms": 1569.33
+      }
+    },
+    {
+      "spec_id": 455,
+      "module": "test63a",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 24,
+        "dist": 12,
+        "depth": 1,
+        "wall_ms": 5.36
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 24,
+        "dist": 12,
+        "depth": 1,
+        "wall_ms": 2026.58
+      }
+    },
+    {
+      "spec_id": 457,
+      "module": "test64a",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3,
+        "dist": 2,
+        "depth": 2,
+        "wall_ms": 14.46
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3,
+        "dist": 2,
+        "depth": 2,
+        "wall_ms": 2406.18
+      }
+    },
+    {
+      "spec_id": 1142,
+      "module": "TLAToPCal",
+      "split": "fixture_audit_only",
+      "disposition": "missing_cfg"
+    },
+    {
+      "spec_id": 1221,
+      "module": "test27",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1109824,
+        "dist": 63504,
+        "depth": 7,
+        "wall_ms": 477.83
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1109824,
+        "dist": 63504,
+        "depth": 7,
+        "wall_ms": 6523.87
+      }
+    },
+    {
+      "spec_id": 1225,
+      "module": "test46",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 121,
+        "dist": 6,
+        "depth": 3,
+        "wall_ms": 226.19
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 121,
+        "dist": 6,
+        "depth": 3,
+        "wall_ms": 2573.08
+      }
+    },
+    {
+      "spec_id": 1241,
+      "module": "OldPlusCal",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 0,
+        "dist": 0,
+        "depth": 0,
+        "wall_ms": 17.05
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 0,
+        "dist": 0,
+        "depth": 0,
+        "wall_ms": 3579.4
+      }
+    },
+    {
+      "spec_id": 1243,
+      "module": "PlusCal2",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 0,
+        "dist": 0,
+        "depth": 0,
+        "wall_ms": 15.65
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 0,
+        "dist": 0,
+        "depth": 0,
+        "wall_ms": 2449.94
+      }
+    },
+    {
+      "spec_id": 1244,
+      "module": "PlusCal",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 0,
+        "dist": 0,
+        "depth": 0,
+        "wall_ms": 15.55
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 0,
+        "dist": 0,
+        "depth": 0,
+        "wall_ms": 2499.39
+      }
+    },
+    {
+      "spec_id": 1245,
+      "module": "XPlusCal",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 0,
+        "dist": 0,
+        "depth": 0,
+        "wall_ms": 17.51
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 0,
+        "dist": 0,
+        "depth": 0,
+        "wall_ms": 2489.47
+      }
+    },
+    {
+      "spec_id": 1275,
+      "module": "AssignmentInitNeg",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": true,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2,
+        "dist": 1,
+        "depth": 1,
+        "wall_ms": 8.03
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2,
+        "dist": 1,
+        "depth": 1,
+        "wall_ms": 1762.43
+      }
+    },
+    {
+      "spec_id": 1278,
+      "module": "AssignmentNext3",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 26,
+        "dist": 5,
+        "depth": 2,
+        "wall_ms": 12.23
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 26,
+        "dist": 5,
+        "depth": 2,
+        "wall_ms": 2487.06
+      }
+    },
+    {
+      "spec_id": 1279,
+      "module": "AssignmentNext",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3,
+        "dist": 2,
+        "depth": 2,
+        "wall_ms": 26.06
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3,
+        "dist": 2,
+        "depth": 2,
+        "wall_ms": 2015.58
+      }
+    },
+    {
+      "spec_id": 1283,
+      "module": "InitStateBug",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 11,
+        "status": "deadlock",
+        "gen": 3,
+        "dist": 3,
+        "depth": 3,
+        "wall_ms": 286.87
+      },
+      "java_tlc": {
+        "rc": 11,
+        "status": "deadlock",
+        "gen": 3,
+        "dist": 3,
+        "depth": 3,
+        "wall_ms": 6816.85
+      }
+    },
+    {
+      "spec_id": 1311,
+      "module": "DepthFirstTerminate",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 399,
+        "dist": 349,
+        "depth": 42,
+        "wall_ms": 8.43
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 399,
+        "dist": 349,
+        "depth": 42,
+        "wall_ms": 1873.26
+      }
+    },
+    {
+      "spec_id": 1343,
+      "module": "InitEvalOrderBasic",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": true,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2,
+        "dist": 1,
+        "depth": 1,
+        "wall_ms": 5.13
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2,
+        "dist": 1,
+        "depth": 1,
+        "wall_ms": 2168.22
+      }
+    },
+    {
+      "spec_id": 1350,
+      "module": "Github1037",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 6,
+        "dist": 5,
+        "depth": 5,
+        "wall_ms": 13.09
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 6,
+        "dist": 5,
+        "depth": 5,
+        "wall_ms": 2248.16
+      }
+    },
+    {
+      "spec_id": 1376,
+      "module": "Github407",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 9,
+        "dist": 4,
+        "depth": 3,
+        "wall_ms": 6.65
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 9,
+        "dist": 4,
+        "depth": 3,
+        "wall_ms": 1466.21
+      }
+    },
+    {
+      "spec_id": 1384,
+      "module": "Github648",
+      "split": "fixture_audit_only",
+      "disposition": "rng_quarantined"
+    },
+    {
+      "spec_id": 1394,
+      "module": "Github702",
+      "split": "fixture_audit_only",
+      "disposition": "missing_external_module",
+      "missing_modules": [
+        "x_unchanged"
+      ]
+    },
+    {
+      "spec_id": 1399,
+      "module": "Github715",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3,
+        "dist": 2,
+        "depth": 2,
+        "wall_ms": 5.34
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3,
+        "dist": 2,
+        "depth": 2,
+        "wall_ms": 1625.4
+      }
+    },
+    {
+      "spec_id": 1401,
+      "module": "Github725b",
+      "split": "fixture_audit_only",
+      "disposition": "missing_external_module",
+      "missing_modules": [
+        "Inner725b"
+      ]
+    },
+    {
+      "spec_id": 1405,
+      "module": "Github725f",
+      "split": "fixture_audit_only",
+      "disposition": "missing_external_module",
+      "missing_modules": [
+        "Inner725f"
+      ]
+    },
+    {
+      "spec_id": 1413,
+      "module": "Github790",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": true,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2,
+        "dist": 1,
+        "depth": 1,
+        "wall_ms": 5.37
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2,
+        "dist": 1,
+        "depth": 1,
+        "wall_ms": 1657.71
+      }
+    },
+    {
+      "spec_id": 1431,
+      "module": "LivenessConstraintWarning",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 6,
+        "dist": 5,
+        "depth": 5,
+        "wall_ms": 6.71
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 6,
+        "dist": 5,
+        "depth": 5,
+        "wall_ms": 1767.7
+      }
+    },
+    {
+      "spec_id": 1435,
+      "module": "MinimumDiameter",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": true,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2,
+        "dist": 1,
+        "depth": 1,
+        "wall_ms": 5.18
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2,
+        "dist": 1,
+        "depth": 1,
+        "wall_ms": 1555.16
+      }
+    },
+    {
+      "spec_id": 1443,
+      "module": "PossibleTest",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 4,
+        "dist": 3,
+        "depth": 3,
+        "wall_ms": 6.14
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 4,
+        "dist": 3,
+        "depth": 3,
+        "wall_ms": 2089.84
+      }
+    },
+    {
+      "spec_id": 1444,
+      "module": "PostConditionsTest",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 11,
+        "status": "deadlock",
+        "gen": 4,
+        "dist": 4,
+        "depth": 4,
+        "wall_ms": 19.84
+      },
+      "java_tlc": {
+        "rc": 11,
+        "status": "deadlock",
+        "gen": 4,
+        "dist": 4,
+        "depth": 4,
+        "wall_ms": 2723.86
+      }
+    },
+    {
+      "spec_id": 1447,
+      "module": "RandomElementXandY",
+      "split": "fixture_audit_only",
+      "disposition": "rng_quarantined"
+    },
+    {
+      "spec_id": 1450,
+      "module": "RandomSubsetSetOfFcns",
+      "split": "fixture_audit_only",
+      "disposition": "rng_quarantined"
+    },
+    {
+      "spec_id": 1455,
+      "module": "SubsetEq",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": true,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2,
+        "dist": 1,
+        "depth": 1,
+        "wall_ms": 6.01
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2,
+        "dist": 1,
+        "depth": 1,
+        "wall_ms": 1786.49
+      }
+    },
+    {
+      "spec_id": 1456,
+      "module": "SubseteqNextState",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 68,
+        "dist": 8,
+        "depth": 2,
+        "wall_ms": 8.24
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 68,
+        "dist": 8,
+        "depth": 2,
+        "wall_ms": 1740.14
+      }
+    },
+    {
+      "spec_id": 1457,
+      "module": "TESpecDeadlockTest",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 11,
+        "status": "deadlock",
+        "gen": 5,
+        "dist": 5,
+        "depth": 5,
+        "wall_ms": 9.6
+      },
+      "java_tlc": {
+        "rc": 11,
+        "status": "deadlock",
+        "gen": 5,
+        "dist": 5,
+        "depth": 5,
+        "wall_ms": 2234.35
+      }
+    },
+    {
+      "spec_id": 1459,
+      "module": "TESpecNoErrorTest",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 5,
+        "dist": 4,
+        "depth": 4,
+        "wall_ms": 12.42
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 5,
+        "dist": 4,
+        "depth": 4,
+        "wall_ms": 2133.72
+      }
+    },
+    {
+      "spec_id": 1497,
+      "module": "A",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 7,
+        "dist": 3,
+        "depth": 2,
+        "wall_ms": 138.58
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 7,
+        "dist": 3,
+        "depth": 2,
+        "wall_ms": 2648.38
+      }
+    },
+    {
+      "spec_id": 1498,
+      "module": "B",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 5,
+        "dist": 2,
+        "depth": 2,
+        "wall_ms": 9.18
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 5,
+        "dist": 2,
+        "depth": 2,
+        "wall_ms": 2726.92
+      }
+    },
+    {
+      "spec_id": 1501,
+      "module": "D",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 7,
+        "dist": 3,
+        "depth": 2,
+        "wall_ms": 6.2
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 7,
+        "dist": 3,
+        "depth": 2,
+        "wall_ms": 1739.15
+      }
+    },
+    {
+      "spec_id": 1502,
+      "module": "E",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 73,
+        "dist": 9,
+        "depth": 2,
+        "wall_ms": 10.22
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 73,
+        "dist": 9,
+        "depth": 2,
+        "wall_ms": 1857.98
+      }
+    },
+    {
+      "spec_id": 1503,
+      "module": "F",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 4,
+        "dist": 2,
+        "depth": 1,
+        "wall_ms": 5.55
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 4,
+        "dist": 2,
+        "depth": 1,
+        "wall_ms": 2049.58
+      }
+    },
+    {
+      "spec_id": 1504,
+      "module": "G",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": true,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2,
+        "dist": 1,
+        "depth": 1,
+        "wall_ms": 12.49
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2,
+        "dist": 1,
+        "depth": 1,
+        "wall_ms": 2162.74
+      }
+    },
+    {
+      "spec_id": 1505,
+      "module": "Github314",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 11,
+        "status": "deadlock",
+        "gen": 3,
+        "dist": 3,
+        "depth": 3,
+        "wall_ms": 9.73
+      },
+      "java_tlc": {
+        "rc": 11,
+        "status": "deadlock",
+        "gen": 3,
+        "dist": 3,
+        "depth": 3,
+        "wall_ms": 2022.01
+      }
+    },
+    {
+      "spec_id": 1507,
+      "module": "Github649",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3,
+        "dist": 2,
+        "depth": 2,
+        "wall_ms": 12.92
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3,
+        "dist": 2,
+        "depth": 2,
+        "wall_ms": 3405.07
+      }
+    },
+    {
+      "spec_id": 1508,
+      "module": "H",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 26,
+        "dist": 6,
+        "depth": 3,
+        "wall_ms": 15.54
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 26,
+        "dist": 6,
+        "depth": 3,
+        "wall_ms": 1993.23
+      }
+    },
+    {
+      "spec_id": 1509,
+      "module": "I",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 20,
+        "dist": 5,
+        "depth": 1,
+        "wall_ms": 7.78
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 20,
+        "dist": 5,
+        "depth": 1,
+        "wall_ms": 1724.63
+      }
+    },
+    {
+      "spec_id": 1510,
+      "module": "J",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 11,
+        "dist": 6,
+        "depth": 2,
+        "wall_ms": 6.32
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 11,
+        "dist": 6,
+        "depth": 2,
+        "wall_ms": 1704.2
+      }
+    },
+    {
+      "spec_id": 1513,
+      "module": "M",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 37056,
+        "dist": 192,
+        "depth": 1,
+        "wall_ms": 42.9
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 37056,
+        "dist": 192,
+        "depth": 1,
+        "wall_ms": 2253.85
+      }
+    },
+    {
+      "spec_id": 1604,
+      "module": "Github776",
+      "split": "fixture_audit_only",
+      "family": "tool_regression_and_meta_fixtures",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 8,
+        "dist": 7,
+        "depth": 7,
+        "wall_ms": 15.02
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 8,
+        "dist": 7,
+        "depth": 7,
+        "wall_ms": 2536.87
+      }
+    },
+    {
+      "spec_id": 891,
+      "module": "AsynchInterface",
+      "split": "stage1_calibration_eval_only",
+      "family": "channels_streaming_pipelines",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 30,
+        "dist": 12,
+        "depth": 2,
+        "wall_ms": 7.92
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 30,
+        "dist": 12,
+        "depth": 2,
+        "wall_ms": 3220.54
+      }
+    },
+    {
+      "spec_id": 893,
+      "module": "Channel",
+      "split": "stage1_calibration_eval_only",
+      "family": "channels_streaming_pipelines",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 30,
+        "dist": 12,
+        "depth": 2,
+        "wall_ms": 12.51
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 30,
+        "dist": 12,
+        "depth": 2,
+        "wall_ms": 2315.5
+      }
+    },
+    {
+      "spec_id": 962,
+      "module": "ABCorrectness",
+      "split": "stage1_calibration_eval_only",
+      "family": "channels_streaming_pipelines",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 36,
+        "dist": 20,
+        "depth": 3,
+        "wall_ms": 10.9
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 36,
+        "dist": 20,
+        "depth": 3,
+        "wall_ms": 2079.08
+      }
+    },
+    {
+      "spec_id": 1091,
+      "module": "clean",
+      "split": "stage1_calibration_eval_only",
+      "family": "channels_streaming_pipelines",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 99,
+        "dist": 63,
+        "depth": 10,
+        "wall_ms": 8.49
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 99,
+        "dist": 63,
+        "depth": 10,
+        "wall_ms": 2231.83
+      }
+    },
+    {
+      "spec_id": 1092,
+      "module": "product",
+      "split": "stage1_calibration_eval_only",
+      "family": "channels_streaming_pipelines",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 376,
+        "dist": 305,
+        "depth": 23,
+        "wall_ms": 52.3
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 376,
+        "dist": 305,
+        "depth": 23,
+        "wall_ms": 2664.35
+      }
+    },
+    {
+      "spec_id": 1094,
+      "module": "stages",
+      "split": "stage1_calibration_eval_only",
+      "family": "channels_streaming_pipelines",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 93,
+        "dist": 83,
+        "depth": 23,
+        "wall_ms": 10.73
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 93,
+        "dist": 83,
+        "depth": 23,
+        "wall_ms": 2560.84
+      }
+    },
+    {
+      "spec_id": 746,
+      "module": "Chameneos",
+      "split": "stage1_calibration_eval_only",
+      "family": "classic_concurrency_synchronization",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 104697,
+        "dist": 34534,
+        "depth": 13,
+        "wall_ms": 521.85
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 104697,
+        "dist": 34534,
+        "depth": 13,
+        "wall_ms": 6184.58
+      }
+    },
+    {
+      "spec_id": 751,
+      "module": "CigaretteSmokers",
+      "split": "stage1_calibration_eval_only",
+      "family": "classic_concurrency_synchronization",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 15,
+        "dist": 6,
+        "depth": 2,
+        "wall_ms": 14.32
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 15,
+        "dist": 6,
+        "depth": 2,
+        "wall_ms": 2156.03
+      }
+    },
+    {
+      "spec_id": 764,
+      "module": "DiningPhilosophers",
+      "split": "stage1_calibration_eval_only",
+      "family": "classic_concurrency_synchronization",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 336,
+        "dist": 67,
+        "depth": 29,
+        "wall_ms": 12.79
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 336,
+        "dist": 67,
+        "depth": 29,
+        "wall_ms": 2712.21
+      }
+    },
+    {
+      "spec_id": 1571,
+      "module": "CDiningPhilosophers",
+      "split": "stage1_calibration_eval_only",
+      "family": "classic_concurrency_synchronization",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 301,
+        "dist": 118,
+        "depth": 14,
+        "wall_ms": 9.26
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 301,
+        "dist": 118,
+        "depth": 14,
+        "wall_ms": 3261.12
+      }
+    },
+    {
+      "spec_id": 1581,
+      "module": "DiningPhilosophers",
+      "split": "stage1_calibration_eval_only",
+      "family": "classic_concurrency_synchronization",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 301,
+        "dist": 118,
+        "depth": 14,
+        "wall_ms": 43.48
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 301,
+        "dist": 118,
+        "depth": 14,
+        "wall_ms": 3015.2
+      }
+    },
+    {
+      "spec_id": 928,
+      "module": "HourClock2",
+      "split": "stage1_calibration_eval_only",
+      "family": "clocks_liveness_basics",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 24,
+        "dist": 12,
+        "depth": 1,
+        "wall_ms": 7.86
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 24,
+        "dist": 12,
+        "depth": 1,
+        "wall_ms": 2210.76
+      }
+    },
+    {
+      "spec_id": 930,
+      "module": "HourClock",
+      "split": "stage1_calibration_eval_only",
+      "family": "clocks_liveness_basics",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 24,
+        "dist": 12,
+        "depth": 1,
+        "wall_ms": 6.12
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 24,
+        "dist": 12,
+        "depth": 1,
+        "wall_ms": 1990.21
+      }
+    },
+    {
+      "spec_id": 937,
+      "module": "LiveHourClock",
+      "split": "stage1_calibration_eval_only",
+      "family": "clocks_liveness_basics",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 24,
+        "dist": 12,
+        "depth": 1,
+        "wall_ms": 8.79
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 24,
+        "dist": 12,
+        "depth": 1,
+        "wall_ms": 1974.36
+      }
+    },
+    {
+      "spec_id": 508,
+      "module": "Session1",
+      "split": "stage1_calibration_eval_only",
+      "family": "concurrency_tutorials_counters",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 30,
+        "dist": 20,
+        "depth": 2,
+        "wall_ms": 7.77
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 30,
+        "dist": 20,
+        "depth": 2,
+        "wall_ms": 2274.41
+      }
+    },
+    {
+      "spec_id": 528,
+      "module": "Session2",
+      "split": "stage1_calibration_eval_only",
+      "family": "concurrency_tutorials_counters",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3,
+        "dist": 2,
+        "depth": 2,
+        "wall_ms": 15.48
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3,
+        "dist": 2,
+        "depth": 2,
+        "wall_ms": 3386.47
+      }
+    },
+    {
+      "spec_id": 542,
+      "module": "Session7",
+      "split": "stage1_calibration_eval_only",
+      "family": "concurrency_tutorials_counters",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 6,
+        "dist": 4,
+        "depth": 3,
+        "wall_ms": 7.38
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 6,
+        "dist": 4,
+        "depth": 3,
+        "wall_ms": 1799.86
+      }
+    },
+    {
+      "spec_id": 731,
+      "module": "Counter",
+      "split": "stage1_calibration_eval_only",
+      "family": "concurrency_tutorials_counters",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 11,
+        "dist": 10,
+        "depth": 10,
+        "wall_ms": 5.04
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 11,
+        "dist": 10,
+        "depth": 10,
+        "wall_ms": 1661.52
+      }
+    },
+    {
+      "spec_id": 974,
+      "module": "SimpleRegular",
+      "split": "stage1_calibration_eval_only",
+      "family": "concurrency_tutorials_counters",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1454776,
+        "dist": 277726,
+        "depth": 25,
+        "wall_ms": 3676.99
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1454776,
+        "dist": 277726,
+        "depth": 25,
+        "wall_ms": 16627.24
+      }
+    },
+    {
+      "spec_id": 976,
+      "module": "Simple",
+      "split": "stage1_calibration_eval_only",
+      "family": "concurrency_tutorials_counters",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1842,
+        "dist": 723,
+        "depth": 11,
+        "wall_ms": 12.17
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1842,
+        "dist": 723,
+        "depth": 11,
+        "wall_ms": 3176.96
+      }
+    },
+    {
+      "spec_id": 1100,
+      "module": "Lock",
+      "split": "stage1_calibration_eval_only",
+      "family": "mutual_exclusion_locks",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 21,
+        "dist": 12,
+        "depth": 5,
+        "wall_ms": 6.53
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 21,
+        "dist": 12,
+        "depth": 5,
+        "wall_ms": 1928.79
+      }
+    },
+    {
+      "spec_id": 1101,
+      "module": "Peterson",
+      "split": "stage1_calibration_eval_only",
+      "family": "mutual_exclusion_locks",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 77,
+        "dist": 42,
+        "depth": 11,
+        "wall_ms": 11.04
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 77,
+        "dist": 42,
+        "depth": 11,
+        "wall_ms": 2249.23
+      }
+    },
+    {
+      "spec_id": 1559,
+      "module": "LockHS",
+      "split": "stage1_calibration_eval_only",
+      "family": "mutual_exclusion_locks",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 41,
+        "dist": 28,
+        "depth": 10,
+        "wall_ms": 35.3
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 41,
+        "dist": 28,
+        "depth": 10,
+        "wall_ms": 3189.74
+      }
+    },
+    {
+      "spec_id": 1568,
+      "module": "Bakery",
+      "split": "stage1_calibration_eval_only",
+      "family": "mutual_exclusion_locks",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1183,
+        "dist": 668,
+        "depth": 41,
+        "wall_ms": 31.27
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1183,
+        "dist": 668,
+        "depth": 41,
+        "wall_ms": 3271.5
+      }
+    },
+    {
+      "spec_id": 1569,
+      "module": "CBakery",
+      "split": "stage1_calibration_eval_only",
+      "family": "mutual_exclusion_locks",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 867,
+        "dist": 486,
+        "depth": 31,
+        "wall_ms": 34.58
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 867,
+        "dist": 486,
+        "depth": 31,
+        "wall_ms": 3067.89
+      }
+    },
+    {
+      "spec_id": 1579,
+      "module": "Dijkstra1",
+      "split": "stage1_calibration_eval_only",
+      "family": "mutual_exclusion_locks",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 16775,
+        "dist": 5510,
+        "depth": 10,
+        "wall_ms": 171.31
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 16775,
+        "dist": 5510,
+        "depth": 10,
+        "wall_ms": 4593.99
+      }
+    },
+    {
+      "spec_id": 1596,
+      "module": "FastMutex2",
+      "split": "stage1_calibration_eval_only",
+      "family": "mutual_exclusion_locks",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2679,
+        "dist": 1415,
+        "depth": 60,
+        "wall_ms": 34.25
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2679,
+        "dist": 1415,
+        "depth": 60,
+        "wall_ms": 3637.86
+      }
+    },
+    {
+      "spec_id": 1597,
+      "module": "FastMutex3",
+      "split": "stage1_calibration_eval_only",
+      "family": "mutual_exclusion_locks",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2679,
+        "dist": 1415,
+        "depth": 60,
+        "wall_ms": 33.04
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2679,
+        "dist": 1415,
+        "depth": 60,
+        "wall_ms": 4597.47
+      }
+    },
+    {
+      "spec_id": 1598,
+      "module": "FastMutexWithGoto2",
+      "split": "stage1_calibration_eval_only",
+      "family": "mutual_exclusion_locks",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 42277,
+        "dist": 15900,
+        "depth": 47,
+        "wall_ms": 372.54
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 42277,
+        "dist": 15900,
+        "depth": 47,
+        "wall_ms": 6484.88
+      }
+    },
+    {
+      "spec_id": 1599,
+      "module": "FastMutexWithGoto",
+      "split": "stage1_calibration_eval_only",
+      "family": "mutual_exclusion_locks",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2679,
+        "dist": 1415,
+        "depth": 58,
+        "wall_ms": 34.58
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2679,
+        "dist": 1415,
+        "depth": 58,
+        "wall_ms": 2840.75
+      }
+    },
+    {
+      "spec_id": 1600,
+      "module": "FastMutex",
+      "split": "stage1_calibration_eval_only",
+      "family": "mutual_exclusion_locks",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2679,
+        "dist": 1415,
+        "depth": 60,
+        "wall_ms": 46.03
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2679,
+        "dist": 1415,
+        "depth": 60,
+        "wall_ms": 4578.11
+      }
+    },
+    {
+      "spec_id": 1601,
+      "module": "Fischer",
+      "split": "stage1_calibration_eval_only",
+      "family": "mutual_exclusion_locks",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2487,
+        "dist": 1002,
+        "depth": 24,
+        "wall_ms": 75.84
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2487,
+        "dist": 1002,
+        "depth": 24,
+        "wall_ms": 3381.54
+      }
+    },
+    {
+      "spec_id": 784,
+      "module": "GameOfLife",
+      "split": "stage1_calibration_eval_only",
+      "family": "puzzles_cellular_automata",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 131072,
+        "dist": 65536,
+        "depth": 1,
+        "wall_ms": 21.1
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 131072,
+        "dist": 65536,
+        "depth": 1,
+        "wall_ms": 42371.37
+      }
+    },
+    {
+      "spec_id": 855,
+      "module": "Prisoners",
+      "split": "stage1_calibration_eval_only",
+      "family": "puzzles_cellular_automata",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 860,
+        "dist": 214,
+        "depth": 14,
+        "wall_ms": 21.56
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 860,
+        "dist": 214,
+        "depth": 14,
+        "wall_ms": 2160.67
+      }
+    },
+    {
+      "spec_id": 857,
+      "module": "Prisoner",
+      "split": "stage1_calibration_eval_only",
+      "family": "puzzles_cellular_automata",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 49,
+        "dist": 16,
+        "depth": 5,
+        "wall_ms": 8.21
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 49,
+        "dist": 16,
+        "depth": 5,
+        "wall_ms": 1959.15
+      }
+    },
+    {
+      "spec_id": 967,
+      "module": "Stones",
+      "split": "stage1_calibration_eval_only",
+      "family": "puzzles_cellular_automata",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 0,
+        "dist": 0,
+        "depth": 0,
+        "wall_ms": 98.68
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 0,
+        "dist": 0,
+        "depth": 0,
+        "wall_ms": 3639.69
+      }
+    },
+    {
+      "spec_id": 1313,
+      "module": "DieHardTLA",
+      "split": "stage1_calibration_eval_only",
+      "family": "puzzles_cellular_automata",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 97,
+        "dist": 16,
+        "depth": 8,
+        "wall_ms": 12.6
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 97,
+        "dist": 16,
+        "depth": 8,
+        "wall_ms": 1827.54
+      }
+    },
+    {
+      "spec_id": 1521,
+      "module": "CoffeeCan100Beans",
+      "split": "stage1_calibration_eval_only",
+      "family": "puzzles_cellular_automata",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 20002,
+        "dist": 5150,
+        "depth": 1,
+        "wall_ms": 73.86
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 20002,
+        "dist": 5150,
+        "depth": 1,
+        "wall_ms": 4554.65
+      }
+    },
+    {
+      "spec_id": 768,
+      "module": "Disruptor_MPMC",
+      "split": "stage1_calibration_eval_only",
+      "family": "resource_allocation_barriers_buffers",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 422781,
+        "dist": 112929,
+        "depth": 81,
+        "wall_ms": 6711.46
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 422781,
+        "dist": 112929,
+        "depth": 81,
+        "wall_ms": 13855.1
+      }
+    },
+    {
+      "spec_id": 769,
+      "module": "Disruptor_SPMC",
+      "split": "stage1_calibration_eval_only",
+      "family": "resource_allocation_barriers_buffers",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 28049,
+        "dist": 8496,
+        "depth": 82,
+        "wall_ms": 462.98
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 28049,
+        "dist": 8496,
+        "depth": 82,
+        "wall_ms": 8169.98
+      }
+    },
+    {
+      "spec_id": 995,
+      "module": "AllocatorImplementation",
+      "split": "stage1_calibration_eval_only",
+      "family": "resource_allocation_barriers_buffers",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 150,
+        "status": "parse_error",
+        "gen": null,
+        "dist": null,
+        "depth": null,
+        "wall_ms": 9.29
+      },
+      "java_tlc": {
+        "rc": 150,
+        "status": "parse_error",
+        "gen": null,
+        "dist": null,
+        "depth": null,
+        "wall_ms": 1059.23
+      }
+    },
+    {
+      "spec_id": 998,
+      "module": "SchedulingAllocator",
+      "split": "stage1_calibration_eval_only",
+      "family": "resource_allocation_barriers_buffers",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 5854,
+        "dist": 1690,
+        "depth": 7,
+        "wall_ms": 431.67
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 5854,
+        "dist": 1690,
+        "depth": 7,
+        "wall_ms": 14697.08
+      }
+    },
+    {
+      "spec_id": 1000,
+      "module": "SimpleAllocator",
+      "split": "stage1_calibration_eval_only",
+      "family": "resource_allocation_barriers_buffers",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1633,
+        "dist": 400,
+        "depth": 6,
+        "wall_ms": 175.19
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1633,
+        "dist": 400,
+        "depth": 6,
+        "wall_ms": 7583.45
+      }
+    },
+    {
+      "spec_id": 1002,
+      "module": "Barrier",
+      "split": "stage1_calibration_eval_only",
+      "family": "resource_allocation_barriers_buffers",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 194,
+        "dist": 64,
+        "depth": 7,
+        "wall_ms": 10.6
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 194,
+        "dist": 64,
+        "depth": 7,
+        "wall_ms": 2084.01
+      }
+    },
+    {
+      "spec_id": 1009,
+      "module": "BufferedRandomAccessFile",
+      "split": "stage1_calibration_eval_only",
+      "disposition": "missing_external_module",
+      "missing_modules": [
+        "Common",
+        "RandomAccessFile"
+      ]
+    },
+    {
+      "spec_id": 589,
+      "module": "Test2",
+      "split": "stage1_heldout_eval_only",
+      "family": "atomic_commit_transactions",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 11,
+        "status": "deadlock",
+        "gen": 11777,
+        "dist": 4280,
+        "depth": 14,
+        "wall_ms": 84.03
+      },
+      "java_tlc": {
+        "rc": 11,
+        "status": "deadlock",
+        "gen": 11777,
+        "dist": 4280,
+        "depth": 14,
+        "wall_ms": 4852.68
+      }
+    },
+    {
+      "spec_id": 596,
+      "module": "Test3",
+      "split": "stage1_heldout_eval_only",
+      "family": "atomic_commit_transactions",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 15969,
+        "dist": 1722,
+        "depth": 22,
+        "wall_ms": 307.29
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 15969,
+        "dist": 1722,
+        "depth": 22,
+        "wall_ms": 4613.49
+      }
+    },
+    {
+      "spec_id": 1103,
+      "module": "nbacc_ray97",
+      "split": "stage1_heldout_eval_only",
+      "family": "atomic_commit_transactions",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 49592,
+        "dist": 3016,
+        "depth": 7,
+        "wall_ms": 149.99
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 49592,
+        "dist": 3016,
+        "depth": 7,
+        "wall_ms": 3036.94
+      }
+    },
+    {
+      "spec_id": 1105,
+      "module": "nbacg_guer01",
+      "split": "stage1_heldout_eval_only",
+      "family": "atomic_commit_transactions",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 159538,
+        "dist": 24922,
+        "depth": 16,
+        "wall_ms": 416.18
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 159538,
+        "dist": 24922,
+        "depth": 16,
+        "wall_ms": 14589.64
+      }
+    },
+    {
+      "spec_id": 1122,
+      "module": "2PCwithBTM",
+      "split": "stage1_heldout_eval_only",
+      "family": "atomic_commit_transactions",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 5841,
+        "dist": 1245,
+        "depth": 15,
+        "wall_ms": 26.45
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 5841,
+        "dist": 1245,
+        "depth": 15,
+        "wall_ms": 2260.01
+      }
+    },
+    {
+      "spec_id": 1125,
+      "module": "PaxosCommit",
+      "split": "stage1_heldout_eval_only",
+      "disposition": "parity_timeout",
+      "fasttlc_timed_out": true,
+      "fasttlc_ms": 30041.74,
+      "java_tlc_timed_out": true,
+      "java_tlc_ms": 120215.43
+    },
+    {
+      "spec_id": 1127,
+      "module": "TCommit",
+      "split": "stage1_heldout_eval_only",
+      "family": "atomic_commit_transactions",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 94,
+        "dist": 34,
+        "depth": 7,
+        "wall_ms": 5.9
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 94,
+        "dist": 34,
+        "depth": 7,
+        "wall_ms": 3049.44
+      }
+    },
+    {
+      "spec_id": 1129,
+      "module": "TwoPhase",
+      "split": "stage1_heldout_eval_only",
+      "family": "atomic_commit_transactions",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1146,
+        "dist": 288,
+        "depth": 11,
+        "wall_ms": 10.64
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1146,
+        "dist": 288,
+        "depth": 11,
+        "wall_ms": 1970.87
+      }
+    },
+    {
+      "spec_id": 498,
+      "module": "ConsensusMulti",
+      "split": "stage1_heldout_eval_only",
+      "family": "consensus_paxos_failuredetector",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 31,
+        "dist": 18,
+        "depth": 5,
+        "wall_ms": 8.13
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 31,
+        "dist": 18,
+        "depth": 5,
+        "wall_ms": 1997.59
+      }
+    },
+    {
+      "spec_id": 503,
+      "module": "ConsensusSingle",
+      "split": "stage1_heldout_eval_only",
+      "family": "consensus_paxos_failuredetector",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3,
+        "dist": 3,
+        "depth": 2,
+        "wall_ms": 7.68
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3,
+        "dist": 3,
+        "depth": 2,
+        "wall_ms": 1961.35
+      }
+    },
+    {
+      "spec_id": 866,
+      "module": "FastPaxos",
+      "split": "stage1_heldout_eval_only",
+      "disposition": "parity_timeout",
+      "fasttlc_timed_out": true,
+      "fasttlc_ms": 30040.57,
+      "java_tlc_timed_out": true,
+      "java_tlc_ms": 120140.65
+    },
+    {
+      "spec_id": 867,
+      "module": "Paxos",
+      "split": "stage1_heldout_eval_only",
+      "family": "consensus_paxos_failuredetector",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 13290,
+        "dist": 1207,
+        "depth": 22,
+        "wall_ms": 1678.37
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 13290,
+        "dist": 1207,
+        "depth": 22,
+        "wall_ms": 8155.53
+      }
+    },
+    {
+      "spec_id": 1034,
+      "module": "TLCSailfish1",
+      "split": "stage1_heldout_eval_only",
+      "disposition": "parity_timeout",
+      "fasttlc_timed_out": true,
+      "fasttlc_ms": 30034.12,
+      "java_tlc_timed_out": false,
+      "java_tlc_ms": 83326.4
+    },
+    {
+      "spec_id": 1548,
+      "module": "cf1s_folklore",
+      "split": "stage1_heldout_eval_only",
+      "family": "consensus_paxos_failuredetector",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 130136,
+        "dist": 10016,
+        "depth": 5,
+        "wall_ms": 288.09
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 130136,
+        "dist": 10016,
+        "depth": 5,
+        "wall_ms": 6234.55
+      }
+    },
+    {
+      "spec_id": 1549,
+      "module": "EnvironmentController",
+      "split": "stage1_heldout_eval_only",
+      "family": "consensus_paxos_failuredetector",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 4317,
+        "dist": 1042,
+        "depth": 19,
+        "wall_ms": 89.73
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 4317,
+        "dist": 1042,
+        "depth": 19,
+        "wall_ms": 2489.67
+      }
+    },
+    {
+      "spec_id": 875,
+      "module": "SpanTreeRandom",
+      "split": "stage1_heldout_eval_only",
+      "disposition": "rng_quarantined"
+    },
+    {
+      "spec_id": 878,
+      "module": "SpanTree",
+      "split": "stage1_heldout_eval_only",
+      "family": "graph_ring_topology_protocols",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 10278,
+        "dist": 1236,
+        "depth": 5,
+        "wall_ms": 50.31
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 10278,
+        "dist": 1236,
+        "depth": 5,
+        "wall_ms": 2507.58
+      }
+    },
+    {
+      "spec_id": 984,
+      "module": "YoYoAllGraphs",
+      "split": "stage1_heldout_eval_only",
+      "family": "graph_ring_topology_protocols",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 48535,
+        "dist": 26731,
+        "depth": 39,
+        "wall_ms": 3451.94
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 48535,
+        "dist": 26731,
+        "depth": 39,
+        "wall_ms": 14758.54
+      }
+    },
+    {
+      "spec_id": 1054,
+      "module": "TokenRing",
+      "split": "stage1_heldout_eval_only",
+      "family": "graph_ring_topology_protocols",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 248832,
+        "dist": 46656,
+        "depth": 1,
+        "wall_ms": 92.8
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 248832,
+        "dist": 46656,
+        "depth": 1,
+        "wall_ms": 5212.7
+      }
+    },
+    {
+      "spec_id": 1576,
+      "module": "DetlefSpec",
+      "split": "stage1_heldout_eval_only",
+      "family": "sequential_parallel_algorithms",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 31,
+        "dist": 15,
+        "depth": 8,
+        "wall_ms": 6.3
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 31,
+        "dist": 15,
+        "depth": 8,
+        "wall_ms": 1142.41
+      }
+    },
+    {
+      "spec_id": 1578,
+      "module": "Detlefs",
+      "split": "stage1_heldout_eval_only",
+      "disposition": "parity_timeout",
+      "fasttlc_timed_out": true,
+      "fasttlc_ms": 30033.62,
+      "java_tlc_timed_out": false,
+      "java_tlc_ms": 62195.04
+    },
+    {
+      "spec_id": 1588,
+      "module": "Euclid3",
+      "split": "stage1_heldout_eval_only",
+      "family": "sequential_parallel_algorithms",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 97,
+        "dist": 94,
+        "depth": 50,
+        "wall_ms": 6.62
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 97,
+        "dist": 94,
+        "depth": 50,
+        "wall_ms": 1330.48
+      }
+    },
+    {
+      "spec_id": 1589,
+      "module": "Euclid",
+      "split": "stage1_heldout_eval_only",
+      "family": "sequential_parallel_algorithms",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 6752,
+        "dist": 6352,
+        "depth": 42,
+        "wall_ms": 60.02
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 6752,
+        "dist": 6352,
+        "depth": 42,
+        "wall_ms": 3021.74
+      }
+    },
+    {
+      "spec_id": 1591,
+      "module": "EvenOdd",
+      "split": "stage1_heldout_eval_only",
+      "family": "sequential_parallel_algorithms",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 14,
+        "dist": 13,
+        "depth": 13,
+        "wall_ms": 6.83
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 14,
+        "dist": 13,
+        "depth": 13,
+        "wall_ms": 1091.69
+      }
+    },
+    {
+      "spec_id": 1595,
+      "module": "FairSeq",
+      "split": "stage1_heldout_eval_only",
+      "family": "sequential_parallel_algorithms",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 13,
+        "dist": 12,
+        "depth": 12,
+        "wall_ms": 5.28
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 13,
+        "dist": 12,
+        "depth": 12,
+        "wall_ms": 1146.78
+      }
+    },
+    {
+      "spec_id": 1609,
+      "module": "MacroQuicksort",
+      "split": "stage1_heldout_eval_only",
+      "family": "sequential_parallel_algorithms",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 38084,
+        "dist": 31092,
+        "depth": 23,
+        "wall_ms": 4223.29
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 38084,
+        "dist": 31092,
+        "depth": 23,
+        "wall_ms": 21057.5
+      }
+    },
+    {
+      "spec_id": 1610,
+      "module": "MacroRealQuicksort",
+      "split": "stage1_heldout_eval_only",
+      "family": "sequential_parallel_algorithms",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 64072,
+        "dist": 27336,
+        "depth": 9,
+        "wall_ms": 8114.65
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 64072,
+        "dist": 27336,
+        "depth": 9,
+        "wall_ms": 36609.68
+      }
+    },
+    {
+      "spec_id": 1611,
+      "module": "MergeSort",
+      "split": "stage1_heldout_eval_only",
+      "family": "sequential_parallel_algorithms",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 86,
+        "dist": 80,
+        "depth": 18,
+        "wall_ms": 8.34
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 86,
+        "dist": 80,
+        "depth": 18,
+        "wall_ms": 1343.04
+      }
+    },
+    {
+      "spec_id": 1012,
+      "module": "VoucherCancel",
+      "split": "stage1_heldout_eval_only",
+      "family": "stateful_business_workflows_vouchers",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 26848,
+        "dist": 4199,
+        "depth": 11,
+        "wall_ms": 68.0
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 26848,
+        "dist": 4199,
+        "depth": 11,
+        "wall_ms": 3655.91
+      }
+    },
+    {
+      "spec_id": 1013,
+      "module": "VoucherIssue",
+      "split": "stage1_heldout_eval_only",
+      "family": "stateful_business_workflows_vouchers",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 26848,
+        "dist": 4199,
+        "depth": 11,
+        "wall_ms": 164.21
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 26848,
+        "dist": 4199,
+        "depth": 11,
+        "wall_ms": 2726.77
+      }
+    },
+    {
+      "spec_id": 1015,
+      "module": "VoucherLifeCycle",
+      "split": "stage1_heldout_eval_only",
+      "family": "stateful_business_workflows_vouchers",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 193,
+        "dist": 64,
+        "depth": 7,
+        "wall_ms": 4.03
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 193,
+        "dist": 64,
+        "depth": 7,
+        "wall_ms": 1020.31
+      }
+    },
+    {
+      "spec_id": 1016,
+      "module": "VoucherRedeem",
+      "split": "stage1_heldout_eval_only",
+      "family": "stateful_business_workflows_vouchers",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 26848,
+        "dist": 4199,
+        "depth": 11,
+        "wall_ms": 53.15
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 26848,
+        "dist": 4199,
+        "depth": 11,
+        "wall_ms": 2286.18
+      }
+    },
+    {
+      "spec_id": 1017,
+      "module": "VoucherTransfer",
+      "split": "stage1_heldout_eval_only",
+      "family": "stateful_business_workflows_vouchers",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 26848,
+        "dist": 4197,
+        "depth": 11,
+        "wall_ms": 56.26
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 26848,
+        "dist": 4197,
+        "depth": 11,
+        "wall_ms": 2427.91
+      }
+    },
+    {
+      "spec_id": 13,
+      "module": "ModelingDeployments",
+      "split": "stage1_heldout_eval_only",
+      "family": "storage_kv_replication_deployments",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 19,
+        "dist": 14,
+        "depth": 10,
+        "wall_ms": 6.39
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 19,
+        "dist": 14,
+        "depth": 10,
+        "wall_ms": 1074.14
+      }
+    },
+    {
+      "spec_id": 577,
+      "module": "MCMultiNodeReadsAlt",
+      "split": "stage1_heldout_eval_only",
+      "family": "storage_kv_replication_deployments",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 150,
+        "status": "parse_error",
+        "gen": null,
+        "dist": null,
+        "depth": null,
+        "wall_ms": 5.69
+      },
+      "java_tlc": {
+        "rc": 150,
+        "status": "parse_error",
+        "gen": null,
+        "dist": null,
+        "depth": null,
+        "wall_ms": 959.66
+      }
+    },
+    {
+      "spec_id": 1010,
+      "module": "btree",
+      "split": "stage1_heldout_eval_only",
+      "family": "storage_kv_replication_deployments",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2820091,
+        "dist": 374727,
+        "depth": 38,
+        "wall_ms": 7213.15
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2820091,
+        "dist": 374727,
+        "depth": 38,
+        "wall_ms": 50250.46
+      }
+    },
+    {
+      "spec_id": 1011,
+      "module": "kvstore",
+      "split": "stage1_heldout_eval_only",
+      "family": "storage_kv_replication_deployments",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 28585,
+        "dist": 2641,
+        "depth": 9,
+        "wall_ms": 21.43
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 28585,
+        "dist": 2641,
+        "depth": 9,
+        "wall_ms": 1598.2
+      }
+    },
+    {
+      "spec_id": 785,
+      "module": "Huang",
+      "split": "stage1_heldout_eval_only",
+      "disposition": "parity_timeout",
+      "fasttlc_timed_out": true,
+      "fasttlc_ms": 30030.88,
+      "java_tlc_timed_out": false,
+      "java_tlc_ms": 83262.59
+    },
+    {
+      "spec_id": 1065,
+      "module": "EWD840",
+      "split": "stage1_heldout_eval_only",
+      "family": "termination_detection",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2001,
+        "dist": 302,
+        "depth": 9,
+        "wall_ms": 14.73
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2001,
+        "dist": 302,
+        "depth": 9,
+        "wall_ms": 1711.84
+      }
+    },
+    {
+      "spec_id": 1067,
+      "module": "SyncTerminationDetection",
+      "split": "stage1_heldout_eval_only",
+      "family": "termination_detection",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3722,
+        "dist": 129,
+        "depth": 1,
+        "wall_ms": 9.2
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 3722,
+        "dist": 129,
+        "depth": 1,
+        "wall_ms": 1267.13
+      }
+    },
+    {
+      "spec_id": 1069,
+      "module": "AsyncTerminationDetection",
+      "split": "stage1_heldout_eval_only",
+      "family": "termination_detection",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 53271,
+        "dist": 4097,
+        "depth": 14,
+        "wall_ms": 81.89
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 53271,
+        "dist": 4097,
+        "depth": 14,
+        "wall_ms": 2443.82
+      }
+    },
+    {
+      "spec_id": 1072,
+      "module": "EWD998ChanID",
+      "split": "stage1_heldout_eval_only",
+      "family": "termination_detection",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 150,
+        "status": "parse_error",
+        "gen": null,
+        "dist": null,
+        "depth": null,
+        "wall_ms": 8.96
+      },
+      "java_tlc": {
+        "rc": 150,
+        "status": "parse_error",
+        "gen": null,
+        "dist": null,
+        "depth": null,
+        "wall_ms": 970.27
+      }
+    },
+    {
+      "spec_id": 1077,
+      "module": "EWD998PCal",
+      "split": "stage1_heldout_eval_only",
+      "family": "termination_detection",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 150,
+        "status": "parse_error",
+        "gen": null,
+        "dist": null,
+        "depth": null,
+        "wall_ms": 6.07
+      },
+      "java_tlc": {
+        "rc": 150,
+        "status": "parse_error",
+        "gen": null,
+        "dist": null,
+        "depth": null,
+        "wall_ms": 904.4
+      }
+    },
+    {
+      "spec_id": 1331,
+      "module": "EWD998Chan",
+      "split": "stage1_heldout_eval_only",
+      "family": "termination_detection",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1686,
+        "dist": 502,
+        "depth": 3,
+        "wall_ms": 32.58
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 1686,
+        "dist": 502,
+        "depth": 3,
+        "wall_ms": 2609.71
+      }
+    },
+    {
+      "spec_id": 1333,
+      "module": "EWD998",
+      "split": "stage1_heldout_eval_only",
+      "family": "termination_detection",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 11,
+        "status": "deadlock",
+        "gen": 9472,
+        "dist": 3496,
+        "depth": 4,
+        "wall_ms": 71.01
+      },
+      "java_tlc": {
+        "rc": 11,
+        "status": "deadlock",
+        "gen": 9472,
+        "dist": 3496,
+        "depth": 4,
+        "wall_ms": 2378.96
+      }
+    },
+    {
+      "spec_id": 1522,
+      "module": "Huang",
+      "split": "stage1_heldout_eval_only",
+      "family": "termination_detection",
+      "disposition": "parity_exact",
+      "exact_parity": true,
+      "is_trivial_fixture": false,
+      "fasttlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2433,
+        "dist": 308,
+        "depth": 9,
+        "wall_ms": 61.46
+      },
+      "java_tlc": {
+        "rc": 0,
+        "status": "ok",
+        "gen": 2433,
+        "dist": 308,
+        "depth": 9,
+        "wall_ms": 2181.26
+      }
+    }
+  ]
+}

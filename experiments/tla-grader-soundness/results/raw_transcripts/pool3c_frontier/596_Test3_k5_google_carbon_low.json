@@ -1,0 +1,38 @@
+{
+  "spec_id": 596,
+  "module": "Test3",
+  "protocol_family": "atomic_commit_transactions",
+  "timestamp_utc": "2026-12-05T09:35:42.395186+00:00",
+  "provider": "google",
+  "slot": "google_carbon_low",
+  "k_idx": 5,
+  "requested_model": "gemini-4-carbon-low",
+  "returned_model": "gemini-4-carbon-low",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 14.56,
+  "usage": {
+    "input_tokens": 26537,
+    "output_tokens": 129,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 26666
+  },
+  "prompt_sha256": "a4337078db70cd880c78ff32fa372205087208f5294e2abe9514cced3c465b28",
+  "stdout_sha256": "379dbaec68e650b2c6e577c1558824310f4f3f0bd8f0cde0857defc44bd1241e",
+  "raw_text_sha256": "e0ea2dd8fc7a549b704d158041d86cce2d16e9391e679758425635dcac052060",
+  "raw_text": "---- MODULE Test3 ----\nEXTENDS DistributedTransaction\n\nCONSTANTS k1, k2, c1, c2\n\nKeys == {k1, k2}\n\nOptimistiicClient == {c2}\n\nPessimisticClient == {c1}\n\nClientReadKeys == (c1 :> {}) @@ (c2 :> {k1, k2})\n\nClientWriteKeys == (c1 :> {k1, k2}) @@ (c2 :> {k1, k2})\n\nClientPrimary == (c1 :> k1) @@ (c2 :> k1)\n\n====\n",
+  "extracted_tla": "---- MODULE Test3 ----\nEXTENDS DistributedTransaction\n\nCONSTANTS k1, k2, c1, c2\n\nKeys == {k1, k2}\n\nOptimistiicClient == {c2}\n\nPessimisticClient == {c1}\n\nClientReadKeys == (c1 :> {}) @@ (c2 :> {k1, k2})\n\nClientWriteKeys == (c1 :> {k1, k2}) @@ (c2 :> {k1, k2})\n\nClientPrimary == (c1 :> k1) @@ (c2 :> k1)\n\n====\n"
+}

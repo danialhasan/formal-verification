@@ -1,0 +1,38 @@
+{
+  "spec_id": 878,
+  "module": "SpanTree",
+  "protocol_family": "graph_ring_topology_protocols",
+  "timestamp_utc": "2026-12-05T09:42:20.822967+00:00",
+  "provider": "google",
+  "slot": "google_carbon_low",
+  "k_idx": 5,
+  "requested_model": "gemini-4-carbon-low",
+  "returned_model": "gemini-4-carbon-low",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 16.04,
+  "usage": {
+    "input_tokens": 26618,
+    "output_tokens": 449,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 27067
+  },
+  "prompt_sha256": "d4d0f80572c2e28231f95b22c2384e15dfa9211d5bcc5550847333cf450c5867",
+  "stdout_sha256": "945fa79ce10a8e2a9e1fb02004ea4672aa25f64aae47b5fafa231bcdce00210b",
+  "raw_text_sha256": "82a69772745da1d580753fbe520a03488b79405e6bc2b5be1e0aca3f37a55ae9",
+  "raw_text": "---- MODULE SpanTree ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Nodes, Edges, Root, MaxCardinality\n\nASSUME /\\ Root \\in Nodes\n       /\\ \\A e \\in Edges : (e \\subseteq Nodes) /\\ (Cardinality(e) = 2)\n       /\\ (MaxCardinality \\in Nat) /\\ (MaxCardinality >= Cardinality(Nodes))\n\nVARIABLES mom, dist\n\nvars == <<mom, dist>>\n\nNbrs(n) == {m \\in Nodes : {m, n} \\in Edges}\n\nTypeOK == /\\ mom \\in [Nodes -> Nodes]\n          /\\ dist \\in [Nodes -> 0..MaxCardinality]\n\nInit == /\\ mom = [n \\in Nodes |-> n]\n        /\\ dist = [n \\in Nodes |-> IF n = Root THEN 0 ELSE MaxCardinality]\n\nNext == \\E n \\in Nodes :\n          \\E m \\in Nbrs(n) :\n            /\\ dist[m] + 1 < dist[n]\n            /\\ \\E d \\in (dist[m] + 1) .. (dist[n] - 1) :\n                 /\\ dist' = [dist EXCEPT ![n] = d]\n                 /\\ mom' = [mom EXCEPT ![n] = m]\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nPostcondition ==\n  \\A n \\in Nodes :\n    \\/ /\\ n = Root\n       /\\ dist[n] = 0\n       /\\ mom[n] = n\n    \\/ /\\ dist[n] = MaxCardinality\n       /\\ mom[n] = n\n       /\\ \\A m \\in Nbrs(n) : dist[m] = MaxCardinality\n    \\/ /\\ dist[n] \\in 1..(MaxCardinality - 1)\n       /\\ mom[n] \\in Nbrs(n)\n       /\\ dist[n] = dist[mom[n]] + 1\n\nSafety == [](~ENABLED Next => Postcondition)\n\nLiveness == <>Postcondition\n====\n",
+  "extracted_tla": "---- MODULE SpanTree ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Nodes, Edges, Root, MaxCardinality\n\nASSUME /\\ Root \\in Nodes\n       /\\ \\A e \\in Edges : (e \\subseteq Nodes) /\\ (Cardinality(e) = 2)\n       /\\ (MaxCardinality \\in Nat) /\\ (MaxCardinality >= Cardinality(Nodes))\n\nVARIABLES mom, dist\n\nvars == <<mom, dist>>\n\nNbrs(n) == {m \\in Nodes : {m, n} \\in Edges}\n\nTypeOK == /\\ mom \\in [Nodes -> Nodes]\n          /\\ dist \\in [Nodes -> 0..MaxCardinality]\n\nInit == /\\ mom = [n \\in Nodes |-> n]\n        /\\ dist = [n \\in Nodes |-> IF n = Root THEN 0 ELSE MaxCardinality]\n\nNext == \\E n \\in Nodes :\n          \\E m \\in Nbrs(n) :\n            /\\ dist[m] + 1 < dist[n]\n            /\\ \\E d \\in (dist[m] + 1) .. (dist[n] - 1) :\n                 /\\ dist' = [dist EXCEPT ![n] = d]\n                 /\\ mom' = [mom EXCEPT ![n] = m]\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nPostcondition ==\n  \\A n \\in Nodes :\n    \\/ /\\ n = Root\n       /\\ dist[n] = 0\n       /\\ mom[n] = n\n    \\/ /\\ dist[n] = MaxCardinality\n       /\\ mom[n] = n\n       /\\ \\A m \\in Nbrs(n) : dist[m] = MaxCardinality\n    \\/ /\\ dist[n] \\in 1..(MaxCardinality - 1)\n       /\\ mom[n] \\in Nbrs(n)\n       /\\ dist[n] = dist[mom[n]] + 1\n\nSafety == [](~ENABLED Next => Postcondition)\n\nLiveness == <>Postcondition\n====\n"
+}

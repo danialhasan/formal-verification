@@ -1,0 +1,3623 @@
+{
+  "schema_version": "1.0",
+  "source_dataset": {
+    "name": "TLA+-Bench (arXiv:2607.23425v1)",
+    "zenodo_doi": "10.5281/zenodo.21310317",
+    "archive": "tla-plus-bench.zip",
+    "archive_md5": "f73710d3820ce645d5fd506f28ff6fe9",
+    "archive_bytes": 8632711,
+    "training_policy": "STRICTLY_EVALUATION_ONLY_ZERO_WEIGHT_UPDATES"
+  },
+  "summary": {
+    "total_gold_system_specs": 146,
+    "gold_system_with_cfg": 145,
+    "gold_system_missing_cfg_ids": [
+      1142
+    ],
+    "rng_quarantined_ids": [
+      875,
+      1384,
+      1447,
+      1450
+    ],
+    "deterministic_gold_system_specs": 142,
+    "deterministic_gold_system_with_cfg": 141,
+    "split_counts": {
+      "stage1_calibration_eval_only": 45,
+      "stage1_heldout_eval_only": 46,
+      "fixture_audit_only": 55
+    },
+    "deterministic_split_counts": {
+      "stage1_calibration_eval_only": 45,
+      "stage1_heldout_eval_only": 45,
+      "fixture_audit_only": 52,
+      "fixture_audit_only_with_cfg": 51
+    },
+    "calibration_with_named_property": 40,
+    "calibration_deterministic_with_named_property": 40,
+    "calibration_self_contained_named_prop": 26,
+    "calibration_deterministic_self_contained_named_prop": 26,
+    "heldout_with_named_property": 43,
+    "heldout_deterministic_with_named_property": 42,
+    "heldout_self_contained_named_prop": 22,
+    "heldout_deterministic_self_contained_named_prop": 21,
+    "cross_split_family_overlap": 0,
+    "cross_split_module_overlap": 0
+  },
+  "families": [
+    {
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "count": 55,
+      "deterministic_count": 52,
+      "rng_quarantined_count": 3,
+      "with_named_property": 26,
+      "deterministic_with_named_property": 23,
+      "self_contained_named_property": 19,
+      "deterministic_self_contained_named_property": 17,
+      "source_repos": [
+        "apalache-mc/apalache",
+        "tlaplus/tlaplus"
+      ]
+    },
+    {
+      "protocol_family": "channels_streaming_pipelines",
+      "split": "stage1_calibration_eval_only",
+      "count": 6,
+      "deterministic_count": 6,
+      "rng_quarantined_count": 0,
+      "with_named_property": 6,
+      "deterministic_with_named_property": 6,
+      "self_contained_named_property": 4,
+      "deterministic_self_contained_named_property": 4,
+      "source_repos": [
+        "tlaplus/Examples"
+      ]
+    },
+    {
+      "protocol_family": "classic_concurrency_synchronization",
+      "split": "stage1_calibration_eval_only",
+      "count": 5,
+      "deterministic_count": 5,
+      "rng_quarantined_count": 0,
+      "with_named_property": 5,
+      "deterministic_with_named_property": 5,
+      "self_contained_named_property": 5,
+      "deterministic_self_contained_named_property": 5,
+      "source_repos": [
+        "tlaplus/Examples",
+        "tlaplus/tlaplus"
+      ]
+    },
+    {
+      "protocol_family": "clocks_liveness_basics",
+      "split": "stage1_calibration_eval_only",
+      "count": 3,
+      "deterministic_count": 3,
+      "rng_quarantined_count": 0,
+      "with_named_property": 3,
+      "deterministic_with_named_property": 3,
+      "self_contained_named_property": 1,
+      "deterministic_self_contained_named_property": 1,
+      "source_repos": [
+        "tlaplus/Examples"
+      ]
+    },
+    {
+      "protocol_family": "concurrency_tutorials_counters",
+      "split": "stage1_calibration_eval_only",
+      "count": 6,
+      "deterministic_count": 6,
+      "rng_quarantined_count": 0,
+      "with_named_property": 2,
+      "deterministic_with_named_property": 2,
+      "self_contained_named_property": 0,
+      "deterministic_self_contained_named_property": 0,
+      "source_repos": [
+        "josehu07/learn-tla",
+        "tlaplus/CommunityModules",
+        "tlaplus/Examples"
+      ]
+    },
+    {
+      "protocol_family": "mutual_exclusion_locks",
+      "split": "stage1_calibration_eval_only",
+      "count": 12,
+      "deterministic_count": 12,
+      "rng_quarantined_count": 0,
+      "with_named_property": 12,
+      "deterministic_with_named_property": 12,
+      "self_contained_named_property": 9,
+      "deterministic_self_contained_named_property": 9,
+      "source_repos": [
+        "tlaplus/Examples",
+        "tlaplus/tlaplus"
+      ]
+    },
+    {
+      "protocol_family": "puzzles_cellular_automata",
+      "split": "stage1_calibration_eval_only",
+      "count": 6,
+      "deterministic_count": 6,
+      "rng_quarantined_count": 0,
+      "with_named_property": 5,
+      "deterministic_with_named_property": 5,
+      "self_contained_named_property": 4,
+      "deterministic_self_contained_named_property": 4,
+      "source_repos": [
+        "tlaplus/Examples",
+        "tlaplus/tlaplus"
+      ]
+    },
+    {
+      "protocol_family": "resource_allocation_barriers_buffers",
+      "split": "stage1_calibration_eval_only",
+      "count": 7,
+      "deterministic_count": 7,
+      "rng_quarantined_count": 0,
+      "with_named_property": 7,
+      "deterministic_with_named_property": 7,
+      "self_contained_named_property": 3,
+      "deterministic_self_contained_named_property": 3,
+      "source_repos": [
+        "tlaplus/Examples"
+      ]
+    },
+    {
+      "protocol_family": "atomic_commit_transactions",
+      "split": "stage1_heldout_eval_only",
+      "count": 8,
+      "deterministic_count": 8,
+      "rng_quarantined_count": 0,
+      "with_named_property": 8,
+      "deterministic_with_named_property": 8,
+      "self_contained_named_property": 4,
+      "deterministic_self_contained_named_property": 4,
+      "source_repos": [
+        "pingcap/tla-plus",
+        "tlaplus/Examples"
+      ]
+    },
+    {
+      "protocol_family": "consensus_paxos_failuredetector",
+      "split": "stage1_heldout_eval_only",
+      "count": 7,
+      "deterministic_count": 7,
+      "rng_quarantined_count": 0,
+      "with_named_property": 7,
+      "deterministic_with_named_property": 7,
+      "self_contained_named_property": 4,
+      "deterministic_self_contained_named_property": 4,
+      "source_repos": [
+        "josehu07/learn-tla",
+        "tlaplus/Examples",
+        "tlaplus/tlaplus"
+      ]
+    },
+    {
+      "protocol_family": "graph_ring_topology_protocols",
+      "split": "stage1_heldout_eval_only",
+      "count": 4,
+      "deterministic_count": 3,
+      "rng_quarantined_count": 1,
+      "with_named_property": 4,
+      "deterministic_with_named_property": 3,
+      "self_contained_named_property": 3,
+      "deterministic_self_contained_named_property": 2,
+      "source_repos": [
+        "tlaplus/Examples"
+      ]
+    },
+    {
+      "protocol_family": "sequential_parallel_algorithms",
+      "split": "stage1_heldout_eval_only",
+      "count": 9,
+      "deterministic_count": 9,
+      "rng_quarantined_count": 0,
+      "with_named_property": 7,
+      "deterministic_with_named_property": 7,
+      "self_contained_named_property": 7,
+      "deterministic_self_contained_named_property": 7,
+      "source_repos": [
+        "tlaplus/tlaplus"
+      ]
+    },
+    {
+      "protocol_family": "stateful_business_workflows_vouchers",
+      "split": "stage1_heldout_eval_only",
+      "count": 5,
+      "deterministic_count": 5,
+      "rng_quarantined_count": 0,
+      "with_named_property": 5,
+      "deterministic_with_named_property": 5,
+      "self_contained_named_property": 1,
+      "deterministic_self_contained_named_property": 1,
+      "source_repos": [
+        "tlaplus/Examples"
+      ]
+    },
+    {
+      "protocol_family": "storage_kv_replication_deployments",
+      "split": "stage1_heldout_eval_only",
+      "count": 4,
+      "deterministic_count": 4,
+      "rng_quarantined_count": 0,
+      "with_named_property": 3,
+      "deterministic_with_named_property": 3,
+      "self_contained_named_property": 1,
+      "deterministic_self_contained_named_property": 1,
+      "source_repos": [
+        "TeamTilapia/vscode-tilapia",
+        "microsoft/CCF",
+        "tlaplus/Examples"
+      ]
+    },
+    {
+      "protocol_family": "termination_detection",
+      "split": "stage1_heldout_eval_only",
+      "count": 9,
+      "deterministic_count": 9,
+      "rng_quarantined_count": 0,
+      "with_named_property": 9,
+      "deterministic_with_named_property": 9,
+      "self_contained_named_property": 2,
+      "deterministic_self_contained_named_property": 2,
+      "source_repos": [
+        "tlaplus/Examples",
+        "tlaplus/tlaplus"
+      ]
+    }
+  ],
+  "specs": [
+    {
+      "spec_id": 67,
+      "module": "Bug2750",
+      "tla_file": "67_Bug2750.tla",
+      "cfg_file": "67_Bug2750.cfg",
+      "has_cfg": true,
+      "source_repo": "apalache-mc/apalache",
+      "source_path": "data/tla_files/apalache-mc/apalache/test/tla/Bug2750.tla",
+      "spec_sha256_prefix": "f339c2701c3b2d33",
+      "complexity": "intermediate",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 239,
+      "module": "Test1623",
+      "tla_file": "239_Test1623.tla",
+      "cfg_file": "239_Test1623.cfg",
+      "has_cfg": true,
+      "source_repo": "apalache-mc/apalache",
+      "source_path": "data/tla_files/apalache-mc/apalache/test/tla/Test1623.tla",
+      "spec_sha256_prefix": "93694792562881e8",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 240,
+      "module": "Test2750",
+      "tla_file": "240_Test2750.tla",
+      "cfg_file": "240_Test2750.cfg",
+      "has_cfg": true,
+      "source_repo": "apalache-mc/apalache",
+      "source_path": "data/tla_files/apalache-mc/apalache/test/tla/Test2750.tla",
+      "spec_sha256_prefix": "7d12b9e6fb74b7ed",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 401,
+      "module": "test27",
+      "tla_file": "401_test27.tla",
+      "cfg_file": "401_test27.cfg",
+      "has_cfg": true,
+      "source_repo": "apalache-mc/apalache",
+      "source_path": "data/tla_files/apalache-mc/apalache/test/tlaplus-suite/test27.tla",
+      "spec_sha256_prefix": "d7f5d787546aed69",
+      "complexity": "intermediate",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 407,
+      "module": "test31",
+      "tla_file": "407_test31.tla",
+      "cfg_file": "407_test31.cfg",
+      "has_cfg": true,
+      "source_repo": "apalache-mc/apalache",
+      "source_path": "data/tla_files/apalache-mc/apalache/test/tlaplus-suite/test31.tla",
+      "spec_sha256_prefix": "c41747cdbc4f2be0",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 424,
+      "module": "test46",
+      "tla_file": "424_test46.tla",
+      "cfg_file": "424_test46.cfg",
+      "has_cfg": true,
+      "source_repo": "apalache-mc/apalache",
+      "source_path": "data/tla_files/apalache-mc/apalache/test/tlaplus-suite/test46.tla",
+      "spec_sha256_prefix": "e9bdcbd19acf3075",
+      "complexity": "intermediate",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "TypeInvariant"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 440,
+      "module": "test55",
+      "tla_file": "440_test55.tla",
+      "cfg_file": "440_test55.cfg",
+      "has_cfg": true,
+      "source_repo": "apalache-mc/apalache",
+      "source_path": "data/tla_files/apalache-mc/apalache/test/tlaplus-suite/test55.tla",
+      "spec_sha256_prefix": "8c1f575c3f88f669",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "Invariant"
+      ],
+      "properties": [
+        "InitProperty"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 447,
+      "module": "test59",
+      "tla_file": "447_test59.tla",
+      "cfg_file": "447_test59.cfg",
+      "has_cfg": true,
+      "source_repo": "apalache-mc/apalache",
+      "source_path": "data/tla_files/apalache-mc/apalache/test/tlaplus-suite/test59.tla",
+      "spec_sha256_prefix": "a9b6d3a771981861",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [
+        "Liveness"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 454,
+      "module": "test63",
+      "tla_file": "454_test63.tla",
+      "cfg_file": "454_test63.cfg",
+      "has_cfg": true,
+      "source_repo": "apalache-mc/apalache",
+      "source_path": "data/tla_files/apalache-mc/apalache/test/tlaplus-suite/test63.tla",
+      "spec_sha256_prefix": "a0183f5e26c5a06d",
+      "complexity": "intermediate",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "Property"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [
+        "test63a"
+      ],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 455,
+      "module": "test63a",
+      "tla_file": "455_test63a.tla",
+      "cfg_file": "455_test63a.cfg",
+      "has_cfg": true,
+      "source_repo": "apalache-mc/apalache",
+      "source_path": "data/tla_files/apalache-mc/apalache/test/tlaplus-suite/test63a.tla",
+      "spec_sha256_prefix": "5c0d1dd3814c15d6",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 457,
+      "module": "test64a",
+      "tla_file": "457_test64a.tla",
+      "cfg_file": "457_test64a.cfg",
+      "has_cfg": true,
+      "source_repo": "apalache-mc/apalache",
+      "source_path": "data/tla_files/apalache-mc/apalache/test/tlaplus-suite/test64a.tla",
+      "spec_sha256_prefix": "5a1a32b7218eefcb",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1142,
+      "module": "TLAToPCal",
+      "tla_file": "1142_TLAToPCal.tla",
+      "cfg_file": null,
+      "has_cfg": false,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/general/docs/TLAToPCal.toolbox/Model_2/TLAToPCal.tla",
+      "spec_sha256_prefix": "8d8a717b1d9d96eb",
+      "complexity": "advanced",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1221,
+      "module": "test27",
+      "tla_file": "1221_test27.tla",
+      "cfg_file": "1221_test27.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/general/tests/test27.tla",
+      "spec_sha256_prefix": "00feb9539e2a0fb9",
+      "complexity": "intermediate",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1225,
+      "module": "test46",
+      "tla_file": "1225_test46.tla",
+      "cfg_file": "1225_test46.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/general/tests/test46.tla",
+      "spec_sha256_prefix": "0235d732dc8192d8",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "TypeInvariant"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1241,
+      "module": "OldPlusCal",
+      "tla_file": "1241_OldPlusCal.tla",
+      "cfg_file": "1241_OldPlusCal.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/src/pcal/OldPlusCal.tla",
+      "spec_sha256_prefix": "04abdafca3efe9d6",
+      "complexity": "advanced",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [
+        "AST"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1243,
+      "module": "PlusCal2",
+      "tla_file": "1243_PlusCal2.tla",
+      "cfg_file": "1243_PlusCal2.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/src/pcal/PlusCal2.tla",
+      "spec_sha256_prefix": "221cc74983569062",
+      "complexity": "advanced",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [
+        "AST"
+      ],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1244,
+      "module": "PlusCal",
+      "tla_file": "1244_PlusCal.tla",
+      "cfg_file": "1244_PlusCal.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/src/pcal/PlusCal.tla",
+      "spec_sha256_prefix": "7de444fb41bb667f",
+      "complexity": "advanced",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [
+        "AST"
+      ],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1245,
+      "module": "XPlusCal",
+      "tla_file": "1245_XPlusCal.tla",
+      "cfg_file": "1245_XPlusCal.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/src/pcal/XPlusCal.tla",
+      "spec_sha256_prefix": "c9762f57bed0befb",
+      "complexity": "advanced",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [
+        "AST"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1275,
+      "module": "AssignmentInitNeg",
+      "tla_file": "1275_AssignmentInitNeg.tla",
+      "cfg_file": "1275_AssignmentInitNeg.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/AssignmentInitNeg.tla",
+      "spec_sha256_prefix": "7e4f73b6c2726120",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1278,
+      "module": "AssignmentNext3",
+      "tla_file": "1278_AssignmentNext3.tla",
+      "cfg_file": "1278_AssignmentNext3.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/AssignmentNext3.tla",
+      "spec_sha256_prefix": "b68612b7ec23683a",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1279,
+      "module": "AssignmentNext",
+      "tla_file": "1279_AssignmentNext.tla",
+      "cfg_file": "1279_AssignmentNext.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/AssignmentNext.tla",
+      "spec_sha256_prefix": "830b145582c7c897",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1283,
+      "module": "InitStateBug",
+      "tla_file": "1283_InitStateBug.tla",
+      "cfg_file": "1283_InitStateBug.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Bug279/InitStateBug.tla",
+      "spec_sha256_prefix": "08ca1b922df8d99f",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1311,
+      "module": "DepthFirstTerminate",
+      "tla_file": "1311_DepthFirstTerminate.tla",
+      "cfg_file": "1311_DepthFirstTerminate.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/DepthFirstTerminate.tla",
+      "spec_sha256_prefix": "7d86b4300a70e76a",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1343,
+      "module": "InitEvalOrderBasic",
+      "tla_file": "1343_InitEvalOrderBasic.tla",
+      "cfg_file": "1343_InitEvalOrderBasic.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EvalOrder/InitEvalOrderBasic.tla",
+      "spec_sha256_prefix": "8ce405184434bb20",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1350,
+      "module": "Github1037",
+      "tla_file": "1350_Github1037.tla",
+      "cfg_file": "1350_Github1037.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Github1037.tla",
+      "spec_sha256_prefix": "64e2f722a4c97cdd",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [
+        "Liveness"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1376,
+      "module": "Github407",
+      "tla_file": "1376_Github407.tla",
+      "cfg_file": "1376_Github407.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Github407.tla",
+      "spec_sha256_prefix": "252486b4064e4b09",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1384,
+      "module": "Github648",
+      "tla_file": "1384_Github648.tla",
+      "cfg_file": "1384_Github648.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Github648.tla",
+      "spec_sha256_prefix": "ffd24f338d438040",
+      "complexity": "intermediate",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": true
+    },
+    {
+      "spec_id": 1394,
+      "module": "Github702",
+      "tla_file": "1394_Github702.tla",
+      "cfg_file": "1394_Github702.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Github702.tla",
+      "spec_sha256_prefix": "4fd731bddc9990f0",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1399,
+      "module": "Github715",
+      "tla_file": "1399_Github715.tla",
+      "cfg_file": "1399_Github715.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Github715.tla",
+      "spec_sha256_prefix": "94e2d03d18c29886",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [
+        "Prop"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1401,
+      "module": "Github725b",
+      "tla_file": "1401_Github725b.tla",
+      "cfg_file": "1401_Github725b.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Github725b.tla",
+      "spec_sha256_prefix": "e1652e0020fb4097",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [
+        "Prop"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1405,
+      "module": "Github725f",
+      "tla_file": "1405_Github725f.tla",
+      "cfg_file": "1405_Github725f.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Github725f.tla",
+      "spec_sha256_prefix": "5b51110c1fd417d5",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [
+        "SpecRunsToEnd"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1413,
+      "module": "Github790",
+      "tla_file": "1413_Github790.tla",
+      "cfg_file": "1413_Github790.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Github790.tla",
+      "spec_sha256_prefix": "2b147497f0d5c9cc",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [
+        "AlwaysTrue"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [
+        "Github790",
+        "TLAPS"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1431,
+      "module": "LivenessConstraintWarning",
+      "tla_file": "1431_LivenessConstraintWarning.tla",
+      "cfg_file": "1431_LivenessConstraintWarning.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/LivenessConstraintWarning.tla",
+      "spec_sha256_prefix": "4d321765038a638c",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [
+        "Prop"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1435,
+      "module": "MinimumDiameter",
+      "tla_file": "1435_MinimumDiameter.tla",
+      "cfg_file": "1435_MinimumDiameter.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/MinimumDiameter.tla",
+      "spec_sha256_prefix": "b59e4bcb7a4b53b1",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1443,
+      "module": "PossibleTest",
+      "tla_file": "1443_PossibleTest.tla",
+      "cfg_file": "1443_PossibleTest.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/PossibleTest.tla",
+      "spec_sha256_prefix": "7ec06507967cb661",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1444,
+      "module": "PostConditionsTest",
+      "tla_file": "1444_PostConditionsTest.tla",
+      "cfg_file": "1444_PostConditionsTest.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/PostConditionsTest.tla",
+      "spec_sha256_prefix": "48b2420d9fcd4c4f",
+      "complexity": "intermediate",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1447,
+      "module": "RandomElementXandY",
+      "tla_file": "1447_RandomElementXandY.tla",
+      "cfg_file": "1447_RandomElementXandY.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/RandomElementXandY.tla",
+      "spec_sha256_prefix": "b7f35417a5aab16c",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": true
+    },
+    {
+      "spec_id": 1450,
+      "module": "RandomSubsetSetOfFcns",
+      "tla_file": "1450_RandomSubsetSetOfFcns.tla",
+      "cfg_file": "1450_RandomSubsetSetOfFcns.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/RandomSubsetSetOfFcns.tla",
+      "spec_sha256_prefix": "dac2ef8a04bb511d",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [
+        "Randomization"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": true
+    },
+    {
+      "spec_id": 1455,
+      "module": "SubsetEq",
+      "tla_file": "1455_SubsetEq.tla",
+      "cfg_file": "1455_SubsetEq.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/SubsetEq.tla",
+      "spec_sha256_prefix": "2cfd7af016475913",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1456,
+      "module": "SubseteqNextState",
+      "tla_file": "1456_SubseteqNextState.tla",
+      "cfg_file": "1456_SubseteqNextState.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/SubseteqNextState.tla",
+      "spec_sha256_prefix": "5a61bd48965c77b9",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "TypeOK",
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1457,
+      "module": "TESpecDeadlockTest",
+      "tla_file": "1457_TESpecDeadlockTest.tla",
+      "cfg_file": "1457_TESpecDeadlockTest.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/TESpecTest/TESpecDeadlockTest.tla",
+      "spec_sha256_prefix": "568ca4cca6b8583a",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1459,
+      "module": "TESpecNoErrorTest",
+      "tla_file": "1459_TESpecNoErrorTest.tla",
+      "cfg_file": "1459_TESpecNoErrorTest.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/TESpecTest/TESpecNoErrorTest.tla",
+      "spec_sha256_prefix": "282c935bc2bed3fe",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1497,
+      "module": "A",
+      "tla_file": "1497_A.tla",
+      "cfg_file": "1497_A.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/coverage/A.tla",
+      "spec_sha256_prefix": "c3838d3e81c3abcf",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1498,
+      "module": "B",
+      "tla_file": "1498_B.tla",
+      "cfg_file": "1498_B.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/coverage/B.tla",
+      "spec_sha256_prefix": "b260cfebec6d4f5f",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1501,
+      "module": "D",
+      "tla_file": "1501_D.tla",
+      "cfg_file": "1501_D.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/coverage/D.tla",
+      "spec_sha256_prefix": "7c42f9450d273601",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1502,
+      "module": "E",
+      "tla_file": "1502_E.tla",
+      "cfg_file": "1502_E.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/coverage/E.tla",
+      "spec_sha256_prefix": "188be27df3ff6246",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1503,
+      "module": "F",
+      "tla_file": "1503_F.tla",
+      "cfg_file": "1503_F.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/coverage/F.tla",
+      "spec_sha256_prefix": "f31ad4da3e44fce6",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1504,
+      "module": "G",
+      "tla_file": "1504_G.tla",
+      "cfg_file": "1504_G.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/coverage/G.tla",
+      "spec_sha256_prefix": "90d6a1c1dbc5fcf8",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "Prop"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1505,
+      "module": "Github314",
+      "tla_file": "1505_Github314.tla",
+      "cfg_file": "1505_Github314.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/coverage/Github314.tla",
+      "spec_sha256_prefix": "c3fc03e594b1d4ca",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1507,
+      "module": "Github649",
+      "tla_file": "1507_Github649.tla",
+      "cfg_file": "1507_Github649.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/coverage/Github649.tla",
+      "spec_sha256_prefix": "d9f438832e776b79",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1508,
+      "module": "H",
+      "tla_file": "1508_H.tla",
+      "cfg_file": "1508_H.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/coverage/H.tla",
+      "spec_sha256_prefix": "fb9594f051662456",
+      "complexity": "intermediate",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1509,
+      "module": "I",
+      "tla_file": "1509_I.tla",
+      "cfg_file": "1509_I.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/coverage/I.tla",
+      "spec_sha256_prefix": "3b96b8e451835882",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1510,
+      "module": "J",
+      "tla_file": "1510_J.tla",
+      "cfg_file": "1510_J.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/coverage/J.tla",
+      "spec_sha256_prefix": "f2d541a7309f6990",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1513,
+      "module": "M",
+      "tla_file": "1513_M.tla",
+      "cfg_file": "1513_M.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/coverage/M.tla",
+      "spec_sha256_prefix": "0da7d83a90dd2912",
+      "complexity": "basic",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1604,
+      "module": "Github776",
+      "tla_file": "1604_Github776.tla",
+      "cfg_file": "1604_Github776.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/Github776.tla",
+      "spec_sha256_prefix": "28f3aeee13a950ce",
+      "complexity": "advanced",
+      "protocol_family": "tool_regression_and_meta_fixtures",
+      "split": "fixture_audit_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 891,
+      "module": "AsynchInterface",
+      "tla_file": "891_AsynchInterface.tla",
+      "cfg_file": "891_AsynchInterface.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/SpecifyingSystems/AsynchronousInterface/AsynchInterface.tla",
+      "spec_sha256_prefix": "86adf068c65219eb",
+      "complexity": "basic",
+      "protocol_family": "channels_streaming_pipelines",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeInvariant"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 893,
+      "module": "Channel",
+      "tla_file": "893_Channel.tla",
+      "cfg_file": "893_Channel.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/SpecifyingSystems/AsynchronousInterface/Channel.tla",
+      "spec_sha256_prefix": "8b2cbd4533a157ae",
+      "complexity": "basic",
+      "protocol_family": "channels_streaming_pipelines",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeInvariant"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 962,
+      "module": "ABCorrectness",
+      "tla_file": "962_ABCorrectness.tla",
+      "cfg_file": "962_ABCorrectness.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/SpecifyingSystems/TLC/ABCorrectness.tla",
+      "spec_sha256_prefix": "90c960c490f9fa66",
+      "complexity": "intermediate",
+      "protocol_family": "channels_streaming_pipelines",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeInv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1091,
+      "module": "clean",
+      "tla_file": "1091_clean.tla",
+      "cfg_file": "1091_clean.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/glowingRaccoon/clean.tla",
+      "spec_sha256_prefix": "48ba67d167d158f4",
+      "complexity": "intermediate",
+      "protocol_family": "channels_streaming_pipelines",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOK",
+        "primerPositive",
+        "preservationInvariant"
+      ],
+      "properties": [
+        "preservationProperty"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1092,
+      "module": "product",
+      "tla_file": "1092_product.tla",
+      "cfg_file": "1092_product.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/glowingRaccoon/product.tla",
+      "spec_sha256_prefix": "f6e7d141ed63230d",
+      "complexity": "intermediate",
+      "protocol_family": "channels_streaming_pipelines",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOK",
+        "thirdCycleProduct"
+      ],
+      "properties": [
+        "stagesSpec",
+        "primerDepleted"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1094,
+      "module": "stages",
+      "tla_file": "1094_stages.tla",
+      "cfg_file": "1094_stages.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/glowingRaccoon/stages.tla",
+      "spec_sha256_prefix": "dcd17e4a4d968f8c",
+      "complexity": "intermediate",
+      "protocol_family": "channels_streaming_pipelines",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "cleanSpec",
+        "primerDepleted"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 746,
+      "module": "Chameneos",
+      "tla_file": "746_Chameneos.tla",
+      "cfg_file": "746_Chameneos.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/Chameneos/Chameneos.tla",
+      "spec_sha256_prefix": "0e709f85c9fd764e",
+      "complexity": "intermediate",
+      "protocol_family": "classic_concurrency_synchronization",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOK",
+        "SumMet"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 751,
+      "module": "CigaretteSmokers",
+      "tla_file": "751_CigaretteSmokers.tla",
+      "cfg_file": "751_CigaretteSmokers.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/CigaretteSmokers/CigaretteSmokers.tla",
+      "spec_sha256_prefix": "c0dc0ebf3fef3e95",
+      "complexity": "intermediate",
+      "protocol_family": "classic_concurrency_synchronization",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOK",
+        "AtMostOne"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 764,
+      "module": "DiningPhilosophers",
+      "tla_file": "764_DiningPhilosophers.tla",
+      "cfg_file": "764_DiningPhilosophers.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/DiningPhilosophers/DiningPhilosophers.tla",
+      "spec_sha256_prefix": "2290c338922895e7",
+      "complexity": "advanced",
+      "protocol_family": "classic_concurrency_synchronization",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "NobodyStarves"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1571,
+      "module": "CDiningPhilosophers",
+      "tla_file": "1571_CDiningPhilosophers.tla",
+      "cfg_file": "1571_CDiningPhilosophers.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/CDiningPhilosophers.tla",
+      "spec_sha256_prefix": "a8c4f9bad00a2e7e",
+      "complexity": "advanced",
+      "protocol_family": "classic_concurrency_synchronization",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "Invariant"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1581,
+      "module": "DiningPhilosophers",
+      "tla_file": "1581_DiningPhilosophers.tla",
+      "cfg_file": "1581_DiningPhilosophers.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/DiningPhilosophers.tla",
+      "spec_sha256_prefix": "87754f72a329bb58",
+      "complexity": "intermediate",
+      "protocol_family": "classic_concurrency_synchronization",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "Invariant"
+      ],
+      "properties": [
+        "StarvationFree"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 928,
+      "module": "HourClock2",
+      "tla_file": "928_HourClock2.tla",
+      "cfg_file": "928_HourClock2.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/SpecifyingSystems/HourClock/HourClock2.tla",
+      "spec_sha256_prefix": "dfbb3e62e0ad33ed",
+      "complexity": "basic",
+      "protocol_family": "clocks_liveness_basics",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [],
+      "properties": [
+        "HC2"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [
+        "HourClock"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 930,
+      "module": "HourClock",
+      "tla_file": "930_HourClock.tla",
+      "cfg_file": "930_HourClock.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/SpecifyingSystems/HourClock/HourClock.tla",
+      "spec_sha256_prefix": "985903176db4725f",
+      "complexity": "basic",
+      "protocol_family": "clocks_liveness_basics",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "HCini"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 937,
+      "module": "LiveHourClock",
+      "tla_file": "937_LiveHourClock.tla",
+      "cfg_file": "937_LiveHourClock.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/SpecifyingSystems/Liveness/LiveHourClock.tla",
+      "spec_sha256_prefix": "44d1b10e8b617196",
+      "complexity": "intermediate",
+      "protocol_family": "clocks_liveness_basics",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [],
+      "properties": [
+        "AlwaysTick",
+        "AllTimes",
+        "TypeInvariance"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [
+        "HourClock"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 508,
+      "module": "Session1",
+      "tla_file": "508_Session1.tla",
+      "cfg_file": "508_Session1.cfg",
+      "has_cfg": true,
+      "source_repo": "josehu07/learn-tla",
+      "source_path": "data/tla_files/josehu07/learn-tla/PlusCal-tutorial/Session1/Session1.tla",
+      "spec_sha256_prefix": "dfc44ceeac9c6c69",
+      "complexity": "basic",
+      "protocol_family": "concurrency_tutorials_counters",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 528,
+      "module": "Session2",
+      "tla_file": "528_Session2.tla",
+      "cfg_file": "528_Session2.cfg",
+      "has_cfg": true,
+      "source_repo": "josehu07/learn-tla",
+      "source_path": "data/tla_files/josehu07/learn-tla/PlusCal-tutorial/Session2/Session2.tla",
+      "spec_sha256_prefix": "128464258f9b4207",
+      "complexity": "advanced",
+      "protocol_family": "concurrency_tutorials_counters",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 542,
+      "module": "Session7",
+      "tla_file": "542_Session7.tla",
+      "cfg_file": "542_Session7.cfg",
+      "has_cfg": true,
+      "source_repo": "josehu07/learn-tla",
+      "source_path": "data/tla_files/josehu07/learn-tla/PlusCal-tutorial/Session7/Session7.tla",
+      "spec_sha256_prefix": "8237afb0ab20129b",
+      "complexity": "intermediate",
+      "protocol_family": "concurrency_tutorials_counters",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 731,
+      "module": "Counter",
+      "tla_file": "731_Counter.tla",
+      "cfg_file": "731_Counter.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/CommunityModules",
+      "source_path": "data/tla_files/tlaplus/CommunityModules/tests/nested/Counter.tla",
+      "spec_sha256_prefix": "a39bf867be88ecb9",
+      "complexity": "basic",
+      "protocol_family": "concurrency_tutorials_counters",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 974,
+      "module": "SimpleRegular",
+      "tla_file": "974_SimpleRegular.tla",
+      "cfg_file": "974_SimpleRegular.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/TeachingConcurrency/SimpleRegular.tla",
+      "spec_sha256_prefix": "bf3872f04d71f7b8",
+      "complexity": "advanced",
+      "protocol_family": "concurrency_tutorials_counters",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "PCorrect",
+        "TypeOK",
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [
+        "TLAPS"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 976,
+      "module": "Simple",
+      "tla_file": "976_Simple.tla",
+      "cfg_file": "976_Simple.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/TeachingConcurrency/Simple.tla",
+      "spec_sha256_prefix": "dd859866e8be0ee3",
+      "complexity": "advanced",
+      "protocol_family": "concurrency_tutorials_counters",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "PCorrect",
+        "TypeOK",
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [
+        "TLAPS"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1100,
+      "module": "Lock",
+      "tla_file": "1100_Lock.tla",
+      "cfg_file": "1100_Lock.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/locks_auxiliary_vars/Lock.tla",
+      "spec_sha256_prefix": "f10562642cb5d9cb",
+      "complexity": "advanced",
+      "protocol_family": "mutual_exclusion_locks",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOK",
+        "LockInv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [
+        "TLAPS"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1101,
+      "module": "Peterson",
+      "tla_file": "1101_Peterson.tla",
+      "cfg_file": "1101_Peterson.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/locks_auxiliary_vars/Peterson.tla",
+      "spec_sha256_prefix": "0cad3a0a34bdf495",
+      "complexity": "advanced",
+      "protocol_family": "mutual_exclusion_locks",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOK",
+        "Inv"
+      ],
+      "properties": [
+        "LSpec"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [
+        "TLAPS"
+      ],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1559,
+      "module": "LockHS",
+      "tla_file": "1559_LockHS.tla",
+      "cfg_file": "1559_LockHS.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/examples/locks_auxiliary_vars/LockHS.tla",
+      "spec_sha256_prefix": "3d27c3e80bceee74",
+      "complexity": "intermediate",
+      "protocol_family": "mutual_exclusion_locks",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOKHS",
+        "InvHS",
+        "LockInv"
+      ],
+      "properties": [
+        "Spec",
+        "PSpec"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [
+        "Lock"
+      ],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1568,
+      "module": "Bakery",
+      "tla_file": "1568_Bakery.tla",
+      "cfg_file": "1568_Bakery.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/Bakery.tla",
+      "spec_sha256_prefix": "40086298e663e3da",
+      "complexity": "intermediate",
+      "protocol_family": "mutual_exclusion_locks",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "Invariant"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1569,
+      "module": "CBakery",
+      "tla_file": "1569_CBakery.tla",
+      "cfg_file": "1569_CBakery.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/CBakery.tla",
+      "spec_sha256_prefix": "f0c3122e900f04b6",
+      "complexity": "advanced",
+      "protocol_family": "mutual_exclusion_locks",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "Invariant"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1579,
+      "module": "Dijkstra1",
+      "tla_file": "1579_Dijkstra1.tla",
+      "cfg_file": "1579_Dijkstra1.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/Dijkstra1.tla",
+      "spec_sha256_prefix": "1eaf007bd2f00cef",
+      "complexity": "advanced",
+      "protocol_family": "mutual_exclusion_locks",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "SomeoneHoldsToken"
+      ],
+      "properties": [
+        "EventuallyJustOneHoldsToken"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1596,
+      "module": "FastMutex2",
+      "tla_file": "1596_FastMutex2.tla",
+      "cfg_file": "1596_FastMutex2.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/FastMutex2.tla",
+      "spec_sha256_prefix": "251b48f46defd863",
+      "complexity": "advanced",
+      "protocol_family": "mutual_exclusion_locks",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "Invariant"
+      ],
+      "properties": [
+        "Liveness"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1597,
+      "module": "FastMutex3",
+      "tla_file": "1597_FastMutex3.tla",
+      "cfg_file": "1597_FastMutex3.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/FastMutex3.tla",
+      "spec_sha256_prefix": "e0cc3093ad444039",
+      "complexity": "advanced",
+      "protocol_family": "mutual_exclusion_locks",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "Invariant"
+      ],
+      "properties": [
+        "Liveness"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1598,
+      "module": "FastMutexWithGoto2",
+      "tla_file": "1598_FastMutexWithGoto2.tla",
+      "cfg_file": "1598_FastMutexWithGoto2.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/FastMutexWithGoto2.tla",
+      "spec_sha256_prefix": "3ccfa20de158c4d3",
+      "complexity": "advanced",
+      "protocol_family": "mutual_exclusion_locks",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "Invariant"
+      ],
+      "properties": [
+        "Liveness"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1599,
+      "module": "FastMutexWithGoto",
+      "tla_file": "1599_FastMutexWithGoto.tla",
+      "cfg_file": "1599_FastMutexWithGoto.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/FastMutexWithGoto.tla",
+      "spec_sha256_prefix": "49fb6d1953ec0243",
+      "complexity": "advanced",
+      "protocol_family": "mutual_exclusion_locks",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "Invariant"
+      ],
+      "properties": [
+        "CondLiveness"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1600,
+      "module": "FastMutex",
+      "tla_file": "1600_FastMutex.tla",
+      "cfg_file": "1600_FastMutex.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/FastMutex.tla",
+      "spec_sha256_prefix": "d8172207878d5f84",
+      "complexity": "advanced",
+      "protocol_family": "mutual_exclusion_locks",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "Invariant"
+      ],
+      "properties": [
+        "Liveness"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1601,
+      "module": "Fischer",
+      "tla_file": "1601_Fischer.tla",
+      "cfg_file": "1601_Fischer.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/Fischer.tla",
+      "spec_sha256_prefix": "668ee4fc20926294",
+      "complexity": "advanced",
+      "protocol_family": "mutual_exclusion_locks",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "Invariant"
+      ],
+      "properties": [
+        "Liveness"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 784,
+      "module": "GameOfLife",
+      "tla_file": "784_GameOfLife.tla",
+      "cfg_file": "784_GameOfLife.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/GameOfLife/GameOfLife.tla",
+      "spec_sha256_prefix": "dcd6d626946faab3",
+      "complexity": "intermediate",
+      "protocol_family": "puzzles_cellular_automata",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 855,
+      "module": "Prisoners",
+      "tla_file": "855_Prisoners.tla",
+      "cfg_file": "855_Prisoners.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/Prisoners/Prisoners.tla",
+      "spec_sha256_prefix": "b6c5c267a7632089",
+      "complexity": "advanced",
+      "protocol_family": "puzzles_cellular_automata",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOK",
+        "CountInvariant"
+      ],
+      "properties": [
+        "Safety",
+        "Liveness"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 857,
+      "module": "Prisoner",
+      "tla_file": "857_Prisoner.tla",
+      "cfg_file": "857_Prisoner.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/Prisoners_Single_Switch/Prisoner.tla",
+      "spec_sha256_prefix": "00f8885e6cc56862",
+      "complexity": "intermediate",
+      "protocol_family": "puzzles_cellular_automata",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOK",
+        "VictoryOK"
+      ],
+      "properties": [
+        "Terminating"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 967,
+      "module": "Stones",
+      "tla_file": "967_Stones.tla",
+      "cfg_file": "967_Stones.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/Stones/Stones.tla",
+      "spec_sha256_prefix": "76099e8a5c9c8580",
+      "complexity": "intermediate",
+      "protocol_family": "puzzles_cellular_automata",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1313,
+      "module": "DieHardTLA",
+      "tla_file": "1313_DieHardTLA.tla",
+      "cfg_file": "1313_DieHardTLA.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/DieHardTLA.tla",
+      "spec_sha256_prefix": "cc2858fa2bdf82dc",
+      "complexity": "intermediate",
+      "protocol_family": "puzzles_cellular_automata",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [
+        "_Possible"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1521,
+      "module": "CoffeeCan100Beans",
+      "tla_file": "1521_CoffeeCan100Beans.tla",
+      "cfg_file": "1521_CoffeeCan100Beans.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/examples/CoffeeCan/CoffeeCan100Beans.tla",
+      "spec_sha256_prefix": "7703fb6d9798e3b7",
+      "complexity": "intermediate",
+      "protocol_family": "puzzles_cellular_automata",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeInvariant"
+      ],
+      "properties": [
+        "EventuallyTerminates"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 768,
+      "module": "Disruptor_MPMC",
+      "tla_file": "768_Disruptor_MPMC.tla",
+      "cfg_file": "768_Disruptor_MPMC.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/Disruptor/Disruptor_MPMC.tla",
+      "spec_sha256_prefix": "ebff2fba4a7abb11",
+      "complexity": "advanced",
+      "protocol_family": "resource_allocation_barriers_buffers",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOk"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 769,
+      "module": "Disruptor_SPMC",
+      "tla_file": "769_Disruptor_SPMC.tla",
+      "cfg_file": "769_Disruptor_SPMC.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/Disruptor/Disruptor_SPMC.tla",
+      "spec_sha256_prefix": "a739a1b027d1ffa3",
+      "complexity": "intermediate",
+      "protocol_family": "resource_allocation_barriers_buffers",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOk"
+      ],
+      "properties": [
+        "Liveliness"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 995,
+      "module": "AllocatorImplementation",
+      "tla_file": "995_AllocatorImplementation.tla",
+      "cfg_file": "995_AllocatorImplementation.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/allocator/AllocatorImplementation.tla",
+      "spec_sha256_prefix": "209c8953785972a1",
+      "complexity": "advanced",
+      "protocol_family": "resource_allocation_barriers_buffers",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeInvariant",
+        "ResourceMutex"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 998,
+      "module": "SchedulingAllocator",
+      "tla_file": "998_SchedulingAllocator.tla",
+      "cfg_file": "998_SchedulingAllocator.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/allocator/SchedulingAllocator.tla",
+      "spec_sha256_prefix": "2079cbb8770147ef",
+      "complexity": "advanced",
+      "protocol_family": "resource_allocation_barriers_buffers",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeInvariant",
+        "ResourceMutex"
+      ],
+      "properties": [
+        "ClientsWillReturn",
+        "InfOftenSatisfied",
+        "ClientsWillObtain"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1000,
+      "module": "SimpleAllocator",
+      "tla_file": "1000_SimpleAllocator.tla",
+      "cfg_file": "1000_SimpleAllocator.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/allocator/SimpleAllocator.tla",
+      "spec_sha256_prefix": "39180889fb44ea7c",
+      "complexity": "intermediate",
+      "protocol_family": "resource_allocation_barriers_buffers",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeInvariant",
+        "ResourceMutex"
+      ],
+      "properties": [
+        "ClientsWillReturn",
+        "ClientsWillObtain",
+        "InfOftenSatisfied"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1002,
+      "module": "Barrier",
+      "tla_file": "1002_Barrier.tla",
+      "cfg_file": "1002_Barrier.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/barriers/Barrier.tla",
+      "spec_sha256_prefix": "e4a28b2900e37696",
+      "complexity": "intermediate",
+      "protocol_family": "resource_allocation_barriers_buffers",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "BarrierProperty"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1009,
+      "module": "BufferedRandomAccessFile",
+      "tla_file": "1009_BufferedRandomAccessFile.tla",
+      "cfg_file": "1009_BufferedRandomAccessFile.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/braf/BufferedRandomAccessFile.tla",
+      "spec_sha256_prefix": "9fc2d7d7e2d73699",
+      "complexity": "advanced",
+      "protocol_family": "resource_allocation_barriers_buffers",
+      "split": "stage1_calibration_eval_only",
+      "invariants": [
+        "TypeOK",
+        "Inv1",
+        "Inv3",
+        "Inv4",
+        "Inv5"
+      ],
+      "properties": [
+        "Inv2CanAlwaysBeRestored",
+        "Safety",
+        "FlushBufferCorrect",
+        "SeekCorrect",
+        "SeekEstablishesInv2",
+        "Write1Correct",
+        "Read1Correct",
+        "WriteAtMostCorrect",
+        "ReadCorrect"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [
+        "Common",
+        "Common"
+      ],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 589,
+      "module": "Test2",
+      "tla_file": "589_Test2.tla",
+      "cfg_file": "589_Test2.cfg",
+      "has_cfg": true,
+      "source_repo": "pingcap/tla-plus",
+      "source_path": "data/tla_files/pingcap/tla-plus/CollapseRollbacks/Test2.tla",
+      "spec_sha256_prefix": "8f2e15224491bf44",
+      "complexity": "basic",
+      "protocol_family": "atomic_commit_transactions",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeInvariant"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [
+        "CollapseRollbacks"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 596,
+      "module": "Test3",
+      "tla_file": "596_Test3.tla",
+      "cfg_file": "596_Test3.cfg",
+      "has_cfg": true,
+      "source_repo": "pingcap/tla-plus",
+      "source_path": "data/tla_files/pingcap/tla-plus/DistributedTransaction/Test3.tla",
+      "spec_sha256_prefix": "0bd7c3ef73e86437",
+      "complexity": "intermediate",
+      "protocol_family": "atomic_commit_transactions",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [
+        "DistributedTransaction"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1103,
+      "module": "nbacc_ray97",
+      "tla_file": "1103_nbacc_ray97.tla",
+      "cfg_file": "1103_nbacc_ray97.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/nbacc_ray97/nbacc_ray97.tla",
+      "spec_sha256_prefix": "c763b946f4135a43",
+      "complexity": "intermediate",
+      "protocol_family": "atomic_commit_transactions",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1105,
+      "module": "nbacg_guer01",
+      "tla_file": "1105_nbacg_guer01.tla",
+      "cfg_file": "1105_nbacg_guer01.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/nbacg_guer01/nbacg_guer01.tla",
+      "spec_sha256_prefix": "01beedb7aa321e51",
+      "complexity": "advanced",
+      "protocol_family": "atomic_commit_transactions",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "AgrrLtl",
+        "AbortValidityLtl",
+        "CommitValidityLtl",
+        "TerminationLtl"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1122,
+      "module": "2PCwithBTM",
+      "tla_file": "1122_2PCwithBTM.tla",
+      "cfg_file": "1122_2PCwithBTM.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/transaction_commit/2PCwithBTM.tla",
+      "spec_sha256_prefix": "ea518313d91f4408",
+      "complexity": "advanced",
+      "protocol_family": "atomic_commit_transactions",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK",
+        "Consistency"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1125,
+      "module": "PaxosCommit",
+      "tla_file": "1125_PaxosCommit.tla",
+      "cfg_file": "1125_PaxosCommit.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/transaction_commit/PaxosCommit.tla",
+      "spec_sha256_prefix": "95ae4ea62bc1767f",
+      "complexity": "intermediate",
+      "protocol_family": "atomic_commit_transactions",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "PCTypeOK"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1127,
+      "module": "TCommit",
+      "tla_file": "1127_TCommit.tla",
+      "cfg_file": "1127_TCommit.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/transaction_commit/TCommit.tla",
+      "spec_sha256_prefix": "98974d8c5ee007f4",
+      "complexity": "basic",
+      "protocol_family": "atomic_commit_transactions",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TCTypeOK",
+        "TCConsistent"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1129,
+      "module": "TwoPhase",
+      "tla_file": "1129_TwoPhase.tla",
+      "cfg_file": "1129_TwoPhase.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/transaction_commit/TwoPhase.tla",
+      "spec_sha256_prefix": "e6e72ed0097cca55",
+      "complexity": "intermediate",
+      "protocol_family": "atomic_commit_transactions",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TPTypeOK"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 498,
+      "module": "ConsensusMulti",
+      "tla_file": "498_ConsensusMulti.tla",
+      "cfg_file": "498_ConsensusMulti.cfg",
+      "has_cfg": true,
+      "source_repo": "josehu07/learn-tla",
+      "source_path": "data/tla_files/josehu07/learn-tla/Dr.-TLA+-selected/multipaxos_canonical/ConsensusMulti.tla",
+      "spec_sha256_prefix": "d6e2f62ab7791ca9",
+      "complexity": "intermediate",
+      "protocol_family": "consensus_paxos_failuredetector",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "Nontriviality"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 503,
+      "module": "ConsensusSingle",
+      "tla_file": "503_ConsensusSingle.tla",
+      "cfg_file": "503_ConsensusSingle.cfg",
+      "has_cfg": true,
+      "source_repo": "josehu07/learn-tla",
+      "source_path": "data/tla_files/josehu07/learn-tla/Dr.-TLA+-selected/paxos/ConsensusSingle.tla",
+      "spec_sha256_prefix": "4bbe7100c49848d6",
+      "complexity": "intermediate",
+      "protocol_family": "consensus_paxos_failuredetector",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "Success"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 866,
+      "module": "FastPaxos",
+      "tla_file": "866_FastPaxos.tla",
+      "cfg_file": "866_FastPaxos.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/SimplifiedFastPaxos/FastPaxos.tla",
+      "spec_sha256_prefix": "a02b8b22a53640ad",
+      "complexity": "intermediate",
+      "protocol_family": "consensus_paxos_failuredetector",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "FastTypeOK",
+        "FastNontriviality"
+      ],
+      "properties": [
+        "PaxosConsistency"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [
+        "Paxos"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 867,
+      "module": "Paxos",
+      "tla_file": "867_Paxos.tla",
+      "cfg_file": "867_Paxos.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/SimplifiedFastPaxos/Paxos.tla",
+      "spec_sha256_prefix": "1f2a6d31e00be183",
+      "complexity": "advanced",
+      "protocol_family": "consensus_paxos_failuredetector",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "PaxosTypeOK",
+        "PaxosNontriviality"
+      ],
+      "properties": [
+        "PaxosConsistency"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1034,
+      "module": "TLCSailfish1",
+      "tla_file": "1034_TLCSailfish1.tla",
+      "cfg_file": "1034_TLCSailfish1.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/dag-consensus/TLCSailfish1.tla",
+      "spec_sha256_prefix": "d0548fa25e0ab147",
+      "complexity": "intermediate",
+      "protocol_family": "consensus_paxos_failuredetector",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK",
+        "Agreement",
+        "Liveness"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1548,
+      "module": "cf1s_folklore",
+      "tla_file": "1548_cf1s_folklore.tla",
+      "cfg_file": "1548_cf1s_folklore.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/examples/cf1s-folklore/cf1s_folklore.tla",
+      "spec_sha256_prefix": "4a6e0cda3ae49f63",
+      "complexity": "intermediate",
+      "protocol_family": "consensus_paxos_failuredetector",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "OneStep0_Ltl",
+        "OneStep1_Ltl",
+        "AllDecideOne"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1549,
+      "module": "EnvironmentController",
+      "tla_file": "1549_EnvironmentController.tla",
+      "cfg_file": "1549_EnvironmentController.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/examples/detector_chan96/EnvironmentController.tla",
+      "spec_sha256_prefix": "a111baffe118021f",
+      "complexity": "advanced",
+      "protocol_family": "consensus_paxos_failuredetector",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "StrongCompleteness",
+        "EventuallyStrongAccuracy",
+        "NeverPermanentlySuspected"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 875,
+      "module": "SpanTreeRandom",
+      "tla_file": "875_SpanTreeRandom.tla",
+      "cfg_file": "875_SpanTreeRandom.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/SpanningTree/SpanTreeRandom.tla",
+      "spec_sha256_prefix": "25b75ae2ccf13470",
+      "complexity": "intermediate",
+      "protocol_family": "graph_ring_topology_protocols",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "Liveness",
+        "Safety"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": true
+    },
+    {
+      "spec_id": 878,
+      "module": "SpanTree",
+      "tla_file": "878_SpanTree.tla",
+      "cfg_file": "878_SpanTree.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/SpanningTree/SpanTree.tla",
+      "spec_sha256_prefix": "528cbe07f16d42e7",
+      "complexity": "intermediate",
+      "protocol_family": "graph_ring_topology_protocols",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "Liveness",
+        "Safety"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 984,
+      "module": "YoYoAllGraphs",
+      "tla_file": "984_YoYoAllGraphs.tla",
+      "cfg_file": "984_YoYoAllGraphs.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/YoYo/YoYoAllGraphs.tla",
+      "spec_sha256_prefix": "20cd0e15e4644f7f",
+      "complexity": "advanced",
+      "protocol_family": "graph_ring_topology_protocols",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "Liveness"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [
+        "UndirectedGraphs"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1054,
+      "module": "TokenRing",
+      "tla_file": "1054_TokenRing.tla",
+      "cfg_file": "1054_TokenRing.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/ewd426/TokenRing.tla",
+      "spec_sha256_prefix": "e13841dfa43b3bd6",
+      "complexity": "intermediate",
+      "protocol_family": "graph_ring_topology_protocols",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "Stab"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1576,
+      "module": "DetlefSpec",
+      "tla_file": "1576_DetlefSpec.tla",
+      "cfg_file": "1576_DetlefSpec.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/DetlefSpec.tla",
+      "spec_sha256_prefix": "9e264a3d58afad10",
+      "complexity": "advanced",
+      "protocol_family": "sequential_parallel_algorithms",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1578,
+      "module": "Detlefs",
+      "tla_file": "1578_Detlefs.tla",
+      "cfg_file": "1578_Detlefs.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/Detlefs.tla",
+      "spec_sha256_prefix": "c09bf4025f08b133",
+      "complexity": "advanced",
+      "protocol_family": "sequential_parallel_algorithms",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1588,
+      "module": "Euclid3",
+      "tla_file": "1588_Euclid3.tla",
+      "cfg_file": "1588_Euclid3.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/Euclid3.tla",
+      "spec_sha256_prefix": "956527627aaef39d",
+      "complexity": "intermediate",
+      "protocol_family": "sequential_parallel_algorithms",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [],
+      "properties": [
+        "Termination"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1589,
+      "module": "Euclid",
+      "tla_file": "1589_Euclid.tla",
+      "cfg_file": "1589_Euclid.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/Euclid.tla",
+      "spec_sha256_prefix": "27b8e21f8375e3e7",
+      "complexity": "intermediate",
+      "protocol_family": "sequential_parallel_algorithms",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "Invariant"
+      ],
+      "properties": [
+        "Termination"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1591,
+      "module": "EvenOdd",
+      "tla_file": "1591_EvenOdd.tla",
+      "cfg_file": "1591_EvenOdd.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/EvenOdd.tla",
+      "spec_sha256_prefix": "00fe4419cd03901d",
+      "complexity": "advanced",
+      "protocol_family": "sequential_parallel_algorithms",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [],
+      "properties": [
+        "Termination"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1595,
+      "module": "FairSeq",
+      "tla_file": "1595_FairSeq.tla",
+      "cfg_file": "1595_FairSeq.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/FairSeq.tla",
+      "spec_sha256_prefix": "a9b7454d912a7194",
+      "complexity": "intermediate",
+      "protocol_family": "sequential_parallel_algorithms",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [],
+      "properties": [
+        "Termination",
+        "Termination"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1609,
+      "module": "MacroQuicksort",
+      "tla_file": "1609_MacroQuicksort.tla",
+      "cfg_file": "1609_MacroQuicksort.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/MacroQuicksort.tla",
+      "spec_sha256_prefix": "9014f0c3ba649032",
+      "complexity": "advanced",
+      "protocol_family": "sequential_parallel_algorithms",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [],
+      "properties": [
+        "Termination"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1610,
+      "module": "MacroRealQuicksort",
+      "tla_file": "1610_MacroRealQuicksort.tla",
+      "cfg_file": "1610_MacroRealQuicksort.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/MacroRealQuicksort.tla",
+      "spec_sha256_prefix": "f99d8fde86e5b8de",
+      "complexity": "advanced",
+      "protocol_family": "sequential_parallel_algorithms",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [],
+      "properties": [
+        "Termination"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1611,
+      "module": "MergeSort",
+      "tla_file": "1611_MergeSort.tla",
+      "cfg_file": "1611_MergeSort.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/MergeSort.tla",
+      "spec_sha256_prefix": "7201db6e59e6bbea",
+      "complexity": "advanced",
+      "protocol_family": "sequential_parallel_algorithms",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "Invariant"
+      ],
+      "properties": [
+        "Termination"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1012,
+      "module": "VoucherCancel",
+      "tla_file": "1012_VoucherCancel.tla",
+      "cfg_file": "1012_VoucherCancel.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/byihive/VoucherCancel.tla",
+      "spec_sha256_prefix": "8be98e04430febfd",
+      "complexity": "intermediate",
+      "protocol_family": "stateful_business_workflows_vouchers",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "VTPTypeOK",
+        "VTPConsistent"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1013,
+      "module": "VoucherIssue",
+      "tla_file": "1013_VoucherIssue.tla",
+      "cfg_file": "1013_VoucherIssue.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/byihive/VoucherIssue.tla",
+      "spec_sha256_prefix": "d399e0a3159de507",
+      "complexity": "intermediate",
+      "protocol_family": "stateful_business_workflows_vouchers",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "VTPTypeOK",
+        "VTPConsistent"
+      ],
+      "properties": [
+        "VSpec"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1015,
+      "module": "VoucherLifeCycle",
+      "tla_file": "1015_VoucherLifeCycle.tla",
+      "cfg_file": "1015_VoucherLifeCycle.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/byihive/VoucherLifeCycle.tla",
+      "spec_sha256_prefix": "6eadee511ab80cc3",
+      "complexity": "intermediate",
+      "protocol_family": "stateful_business_workflows_vouchers",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "VTypeOK",
+        "VConsistent"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1016,
+      "module": "VoucherRedeem",
+      "tla_file": "1016_VoucherRedeem.tla",
+      "cfg_file": "1016_VoucherRedeem.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/byihive/VoucherRedeem.tla",
+      "spec_sha256_prefix": "ddda749e9049f736",
+      "complexity": "advanced",
+      "protocol_family": "stateful_business_workflows_vouchers",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "VTPTypeOK",
+        "VTPConsistent"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1017,
+      "module": "VoucherTransfer",
+      "tla_file": "1017_VoucherTransfer.tla",
+      "cfg_file": "1017_VoucherTransfer.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/byihive/VoucherTransfer.tla",
+      "spec_sha256_prefix": "0a645d46eec0b818",
+      "complexity": "intermediate",
+      "protocol_family": "stateful_business_workflows_vouchers",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "VTPTypeOK",
+        "VTPConsistent"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 13,
+      "module": "ModelingDeployments",
+      "tla_file": "13_ModelingDeployments.tla",
+      "cfg_file": "13_ModelingDeployments.cfg",
+      "has_cfg": true,
+      "source_repo": "TeamTilapia/vscode-tilapia",
+      "source_path": "data/tla_files/TeamTilapia/vscode-tilapia/example-tla/ModelingDeployments.tla",
+      "spec_sha256_prefix": "a6da320b73377d88",
+      "complexity": "advanced",
+      "protocol_family": "storage_kv_replication_deployments",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [],
+      "properties": [],
+      "has_named_property": false,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 577,
+      "module": "MCMultiNodeReadsAlt",
+      "tla_file": "577_MCMultiNodeReadsAlt.tla",
+      "cfg_file": "577_MCMultiNodeReadsAlt.cfg",
+      "has_cfg": true,
+      "source_repo": "microsoft/CCF",
+      "source_path": "data/tla_files/microsoft/CCF/tla/consistency/MCMultiNodeReadsAlt.tla",
+      "spec_sha256_prefix": "60f96f7129a8fe80",
+      "complexity": "basic",
+      "protocol_family": "storage_kv_replication_deployments",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "AllReceivedIsFirstSentInv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [
+        "MCMultiNodeReads"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1010,
+      "module": "btree",
+      "tla_file": "1010_btree.tla",
+      "cfg_file": "1010_btree.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/btree/btree.tla",
+      "spec_sha256_prefix": "6f415db52020da4b",
+      "complexity": "advanced",
+      "protocol_family": "storage_kv_replication_deployments",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOk"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1011,
+      "module": "kvstore",
+      "tla_file": "1011_kvstore.tla",
+      "cfg_file": "1011_kvstore.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/btree/kvstore.tla",
+      "spec_sha256_prefix": "c1131a8591f91c11",
+      "complexity": "intermediate",
+      "protocol_family": "storage_kv_replication_deployments",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 785,
+      "module": "Huang",
+      "tla_file": "785_Huang.tla",
+      "cfg_file": "785_Huang.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/Huang/Huang.tla",
+      "spec_sha256_prefix": "4d42886bd6e5b423",
+      "complexity": "intermediate",
+      "protocol_family": "termination_detection",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "Safe"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [
+        "DyadicRationals",
+        "SequencesExt",
+        "Functions"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1065,
+      "module": "EWD840",
+      "tla_file": "1065_EWD840.tla",
+      "cfg_file": "1065_EWD840.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/ewd840/EWD840.tla",
+      "spec_sha256_prefix": "4a42e8a67c7ecb84",
+      "complexity": "advanced",
+      "protocol_family": "termination_detection",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "Liveness"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1067,
+      "module": "SyncTerminationDetection",
+      "tla_file": "1067_SyncTerminationDetection.tla",
+      "cfg_file": "1067_SyncTerminationDetection.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/ewd840/SyncTerminationDetection.tla",
+      "spec_sha256_prefix": "3626ab87e7431a7c",
+      "complexity": "intermediate",
+      "protocol_family": "termination_detection",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "Quiescence"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1069,
+      "module": "AsyncTerminationDetection",
+      "tla_file": "1069_AsyncTerminationDetection.tla",
+      "cfg_file": "1069_AsyncTerminationDetection.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/ewd998/AsyncTerminationDetection.tla",
+      "spec_sha256_prefix": "c1b15be68a73c6e5",
+      "complexity": "advanced",
+      "protocol_family": "termination_detection",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "Quiescence"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [],
+      "has_instance": false,
+      "self_contained_std": true,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1072,
+      "module": "EWD998ChanID",
+      "tla_file": "1072_EWD998ChanID.tla",
+      "cfg_file": "1072_EWD998ChanID.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/ewd998/EWD998ChanID.tla",
+      "spec_sha256_prefix": "c498e5e35a83d842",
+      "complexity": "advanced",
+      "protocol_family": "termination_detection",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "EWD998Safe"
+      ],
+      "properties": [
+        "EWD998ChanSpec"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [
+        "SequencesExt",
+        "Utils"
+      ],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1077,
+      "module": "EWD998PCal",
+      "tla_file": "1077_EWD998PCal.tla",
+      "cfg_file": "1077_EWD998PCal.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/Examples",
+      "source_path": "data/tla_files/tlaplus/Examples/specifications/ewd998/EWD998PCal.tla",
+      "spec_sha256_prefix": "d1622e16901edfa5",
+      "complexity": "advanced",
+      "protocol_family": "termination_detection",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [],
+      "properties": [
+        "EWD998Spec"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [
+        "BagsExt"
+      ],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1331,
+      "module": "EWD998Chan",
+      "tla_file": "1331_EWD998Chan.tla",
+      "cfg_file": "1331_EWD998Chan.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD998/EWD998Chan.tla",
+      "spec_sha256_prefix": "41ef9e4cad82df68",
+      "complexity": "advanced",
+      "protocol_family": "termination_detection",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "EWD998Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [
+        "Utils"
+      ],
+      "has_instance": true,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1333,
+      "module": "EWD998",
+      "tla_file": "1333_EWD998.tla",
+      "cfg_file": "1333_EWD998.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD998/EWD998.tla",
+      "spec_sha256_prefix": "e58622cb197e51d9",
+      "complexity": "intermediate",
+      "protocol_family": "termination_detection",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "Inv"
+      ],
+      "properties": [],
+      "has_named_property": true,
+      "non_std_extends": [
+        "Utils",
+        "TLCExt"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    },
+    {
+      "spec_id": 1522,
+      "module": "Huang",
+      "tla_file": "1522_Huang.tla",
+      "cfg_file": "1522_Huang.cfg",
+      "has_cfg": true,
+      "source_repo": "tlaplus/tlaplus",
+      "source_path": "data/tla_files/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/examples/Huang/Huang.tla",
+      "spec_sha256_prefix": "cdb49d35db6c7e45",
+      "complexity": "intermediate",
+      "protocol_family": "termination_detection",
+      "split": "stage1_heldout_eval_only",
+      "invariants": [
+        "TypeOK"
+      ],
+      "properties": [
+        "Safe"
+      ],
+      "has_named_property": true,
+      "non_std_extends": [
+        "DyadicRationals",
+        "SequencesExt",
+        "Functions"
+      ],
+      "has_instance": false,
+      "self_contained_std": false,
+      "rng_quarantined": false
+    }
+  ]
+}

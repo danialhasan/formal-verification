@@ -1,0 +1,37 @@
+{
+  "spec_id": 1054,
+  "module": "TokenRing",
+  "protocol_family": "graph_ring_topology_protocols",
+  "timestamp_utc": "2026-12-05T09:38:01.410669+00:00",
+  "provider": "openai",
+  "slot": "openai_sol",
+  "k_idx": 0,
+  "requested_model": "gpt-6.2-sol",
+  "returned_model": "gpt-6.2-sol",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 5.16,
+  "usage": {
+    "input_tokens": 24674,
+    "cached_input_tokens": 21120,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 473,
+    "reasoning_output_tokens": 99
+  },
+  "prompt_sha256": "3261704332df59575939d59fc98bf6b1a326fc1600102a2e82bc80b59dcd8b33",
+  "stdout_sha256": "9858d235fc2daa7d17d47be6cac3855f9c0339b5a8e5437bd3d8276fc69375a8",
+  "raw_text_sha256": "6a135d9c09eb916fa450b0efbaf969aeac0c3f02a7fafa759e0e1cf8ffe02e0c",
+  "raw_text": "---- MODULE TokenRing ----\nEXTENDS Naturals\n\nCONSTANTS N, M\n\nASSUME /\\ N \\in Nat\n       /\\ M \\in Nat\n       /\\ N > 0\n       /\\ M > 0\n       /\\ N <= M + 1\n\nVARIABLE c\n\nNodes == 0 .. (N - 1)\nValues == 0 .. (M - 1)\n\nTypeOK == c \\in [Nodes -> Values]\n\nInit == TypeOK\n\nCreateToken ==\n    /\\ c[0] = c[N - 1]\n    /\\ c' = [c EXCEPT ![0] = (c[0] + 1) % M]\n\nPassToken(i) ==\n    /\\ i \\in 1 .. (N - 1)\n    /\\ c[i] # c[i - 1]\n    /\\ c' = [c EXCEPT ![i] = c[i - 1]]\n\nNext ==\n    \\/ CreateToken\n    \\/ \\E i \\in 1 .. (N - 1) : PassToken(i)\n\nSpec == Init /\\ [][Next]_c /\\ WF_c(Next)\n\nHasToken(i) ==\n    IF i = 0\n    THEN \\A j \\in Nodes : c[j] = c[0]\n    ELSE /\\ c[i] # c[i - 1]\n         /\\ \\A j \\in Nodes :\n                c[j] = IF j < i THEN c[0] ELSE (c[0] + M - 1) % M\n\nTokenPositions == {i \\in Nodes : HasToken(i)}\n\nLegitimate == \\E i \\in Nodes : TokenPositions = {i}\n\nStab == <>([]Legitimate)\n\nAlias == [counters |-> c, tokenPositions |-> TokenPositions]\n\n====",
+  "extracted_tla": "---- MODULE TokenRing ----\nEXTENDS Naturals\n\nCONSTANTS N, M\n\nASSUME /\\ N \\in Nat\n       /\\ M \\in Nat\n       /\\ N > 0\n       /\\ M > 0\n       /\\ N <= M + 1\n\nVARIABLE c\n\nNodes == 0 .. (N - 1)\nValues == 0 .. (M - 1)\n\nTypeOK == c \\in [Nodes -> Values]\n\nInit == TypeOK\n\nCreateToken ==\n    /\\ c[0] = c[N - 1]\n    /\\ c' = [c EXCEPT ![0] = (c[0] + 1) % M]\n\nPassToken(i) ==\n    /\\ i \\in 1 .. (N - 1)\n    /\\ c[i] # c[i - 1]\n    /\\ c' = [c EXCEPT ![i] = c[i - 1]]\n\nNext ==\n    \\/ CreateToken\n    \\/ \\E i \\in 1 .. (N - 1) : PassToken(i)\n\nSpec == Init /\\ [][Next]_c /\\ WF_c(Next)\n\nHasToken(i) ==\n    IF i = 0\n    THEN \\A j \\in Nodes : c[j] = c[0]\n    ELSE /\\ c[i] # c[i - 1]\n         /\\ \\A j \\in Nodes :\n                c[j] = IF j < i THEN c[0] ELSE (c[0] + M - 1) % M\n\nTokenPositions == {i \\in Nodes : HasToken(i)}\n\nLegitimate == \\E i \\in Nodes : TokenPositions = {i}\n\nStab == <>([]Legitimate)\n\nAlias == [counters |-> c, tokenPositions |-> TokenPositions]\n\n====\n"
+}

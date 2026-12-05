@@ -1,0 +1,37 @@
+{
+  "spec_id": 1589,
+  "module": "Euclid",
+  "protocol_family": "sequential_parallel_algorithms",
+  "timestamp_utc": "2026-12-05T09:38:42.596485+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 66.75,
+  "usage": {
+    "input_tokens": 20759,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 2032,
+    "reasoning_output_tokens": 1327
+  },
+  "prompt_sha256": "227ae3cff9d1a0d3de91700e31c5913eec9bc11fa4145df15346a91f00662a90",
+  "stdout_sha256": "b3cb8e5d44d07f1b28b69f6fb86d81374ba2c6864637160562451f8aed55bb21",
+  "raw_text_sha256": "e5f06270925f0b073613243c026750f48e6b083c84ad6766cb1a931151de7e58",
+  "raw_text": "---- MODULE Euclid ----\nEXTENDS Naturals, FiniteSets, TLC\n\nMaxNum == 20\nInputs == 1..MaxNum\n\nVARIABLES pc, u, v, u_ini, v_ini\n\nvars == <<pc, u, v, u_ini, v_ini>>\n\nGCD(x, y) ==\n    LET common == {d \\in (1..x) \\cap (1..y) :\n                      (x % d = 0) /\\ (y % d = 0)}\n    IN CHOOSE g \\in common : \\A d \\in common : d <= g\n\nInit ==\n    /\\ u_ini \\in Inputs\n    /\\ v_ini \\in Inputs\n    /\\ u = u_ini\n    /\\ v = v_ini\n    /\\ pc = \"a\"\n\na ==\n    /\\ pc = \"a\"\n    /\\ IF u # 0\n          THEN /\\ pc' = \"b\"\n               /\\ IF u < v\n                     THEN /\\ u' = v\n                          /\\ v' = u\n                     ELSE UNCHANGED <<u, v>>\n          ELSE /\\ Assert(v = GCD(u_ini, v_ini),\n                         \"Euclid terminated with an incorrect GCD\")\n               /\\ pc' = \"Done\"\n               /\\ UNCHANGED <<u, v>>\n    /\\ UNCHANGED <<u_ini, v_ini>>\n\nb ==\n    /\\ pc = \"b\"\n    /\\ u' = u - v\n    /\\ pc' = \"a\"\n    /\\ UNCHANGED <<v, u_ini, v_ini>>\n\nNext ==\n    \\/ a\n    \\/ b\n    \\/ /\\ pc = \"Done\"\n       /\\ UNCHANGED vars\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\nInvariant == (pc = \"Done\") => (v = GCD(u_ini, v_ini))\n\nFinished == u = 0\n\nSwapOccurs ==\n    /\\ pc = \"a\"\n    /\\ pc' = \"b\"\n    /\\ 0 < u\n    /\\ u < v\n    /\\ <<u', v'>> = <<v, u>>\n\n\\* Enumerate the positive pairs seen at label a for one input.\n\\* Each subtraction strictly decreases the sum of the pair.\nRECURSIVE PositivePairs(_, _)\nPositivePairs(x, y) ==\n    IF x = 0 THEN {}\n    ELSE {<<x, y>>} \\cup\n         (IF x < y THEN PositivePairs(y - x, x)\n                   ELSE PositivePairs(x - y, y))\n\n\\* Retain the initial values because they distinguish TLC states.\nPositiveChecks ==\n    UNION { {<<i, j, p[1], p[2]>> : p \\in PositivePairs(i, j)}\n            : <<i, j>> \\in Inputs \\X Inputs }\n\nPossibleCounts ==\n    LET covered == TLCGet(\"stats\").distinct\n        checks == Cardinality(PositiveChecks)\n        ordered == Cardinality({s \\in PositiveChecks : s[3] >= s[4]})\n        \\* Each positive check has one distinct matching state at b.\n        finishedCount == covered - 2 * checks\n        \\* Each remaining source has exactly one swapping transition.\n        swapCount == covered - (finishedCount + checks + ordered)\n    IN /\\ finishedCount = 800\n       /\\ swapCount = 698\n\n====",
+  "extracted_tla": "---- MODULE Euclid ----\nEXTENDS Naturals, FiniteSets, TLC\n\nMaxNum == 20\nInputs == 1..MaxNum\n\nVARIABLES pc, u, v, u_ini, v_ini\n\nvars == <<pc, u, v, u_ini, v_ini>>\n\nGCD(x, y) ==\n    LET common == {d \\in (1..x) \\cap (1..y) :\n                      (x % d = 0) /\\ (y % d = 0)}\n    IN CHOOSE g \\in common : \\A d \\in common : d <= g\n\nInit ==\n    /\\ u_ini \\in Inputs\n    /\\ v_ini \\in Inputs\n    /\\ u = u_ini\n    /\\ v = v_ini\n    /\\ pc = \"a\"\n\na ==\n    /\\ pc = \"a\"\n    /\\ IF u # 0\n          THEN /\\ pc' = \"b\"\n               /\\ IF u < v\n                     THEN /\\ u' = v\n                          /\\ v' = u\n                     ELSE UNCHANGED <<u, v>>\n          ELSE /\\ Assert(v = GCD(u_ini, v_ini),\n                         \"Euclid terminated with an incorrect GCD\")\n               /\\ pc' = \"Done\"\n               /\\ UNCHANGED <<u, v>>\n    /\\ UNCHANGED <<u_ini, v_ini>>\n\nb ==\n    /\\ pc = \"b\"\n    /\\ u' = u - v\n    /\\ pc' = \"a\"\n    /\\ UNCHANGED <<v, u_ini, v_ini>>\n\nNext ==\n    \\/ a\n    \\/ b\n    \\/ /\\ pc = \"Done\"\n       /\\ UNCHANGED vars\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\nInvariant == (pc = \"Done\") => (v = GCD(u_ini, v_ini))\n\nFinished == u = 0\n\nSwapOccurs ==\n    /\\ pc = \"a\"\n    /\\ pc' = \"b\"\n    /\\ 0 < u\n    /\\ u < v\n    /\\ <<u', v'>> = <<v, u>>\n\n\\* Enumerate the positive pairs seen at label a for one input.\n\\* Each subtraction strictly decreases the sum of the pair.\nRECURSIVE PositivePairs(_, _)\nPositivePairs(x, y) ==\n    IF x = 0 THEN {}\n    ELSE {<<x, y>>} \\cup\n         (IF x < y THEN PositivePairs(y - x, x)\n                   ELSE PositivePairs(x - y, y))\n\n\\* Retain the initial values because they distinguish TLC states.\nPositiveChecks ==\n    UNION { {<<i, j, p[1], p[2]>> : p \\in PositivePairs(i, j)}\n            : <<i, j>> \\in Inputs \\X Inputs }\n\nPossibleCounts ==\n    LET covered == TLCGet(\"stats\").distinct\n        checks == Cardinality(PositiveChecks)\n        ordered == Cardinality({s \\in PositiveChecks : s[3] >= s[4]})\n        \\* Each positive check has one distinct matching state at b.\n        finishedCount == covered - 2 * checks\n        \\* Each remaining source has exactly one swapping transition.\n        swapCount == covered - (finishedCount + checks + ordered)\n    IN /\\ finishedCount = 800\n       /\\ swapCount = 698\n\n====\n"
+}

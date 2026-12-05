@@ -1,0 +1,683 @@
+{
+  "timestamp_utc": "2026-12-05T05:17:20.555775+00:00",
+  "auditor_model": "gpt-6.2-astra",
+  "auditor_cli": "codex exec --skip-git-repo-check -s read-only -m gpt-6.2-astra -c model_reasoning_effort=high",
+  "blind_protocol": "Isolated temp dir containing ONLY pool2_blind_audit_sample.json (zero author rationale or reject reasons)",
+  "sample_sha256": "d714bbe0ef9485e6744743d1400134dc6951a32340ae6cf335bb853e7147d43e",
+  "response_sha256": "51f15d389e7f4b8f4be3b97bbe0f3ef73b85e96c44eb69d11845440f11a84448",
+  "total_audited": 30,
+  "genuine_defects": 24,
+  "false_positives": 6,
+  "precision": 0.8,
+  "s1_g4_pass": false,
+  "by_defect_taxonomy": {
+    "M3_broken_protocol_semantics": 12,
+    "M4_vacuous_or_dead_action": 2,
+    "M2_weak_or_type_only_invariant": 6,
+    "NONE_VALID": 6,
+    "M1_missing_or_weak_guard": 1,
+    "M6_deadlock_masking_or_unjustified_stutter": 1,
+    "M5_tautological_property": 2
+  },
+  "by_arm_c_self_reject_reason": {
+    "zero_self_mutation_kills": {
+      "genuine": 21,
+      "fp": 5
+    },
+    "bare_unchanged_disjunct_in_next": {
+      "genuine": 1,
+      "fp": 1
+    },
+    "tautological_property": {
+      "genuine": 2,
+      "fp": 0
+    }
+  },
+  "by_upstream_mutation_evidence": {
+    "no_kill": {
+      "genuine": 10,
+      "fp": 4
+    },
+    "no_site": {
+      "genuine": 8,
+      "fp": 1
+    },
+    "safety_catch": {
+      "genuine": 6,
+      "fp": 1
+    }
+  },
+  "cases": [
+    {
+      "case_id": "pool2_esc_00",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Next restricts Produce to Producers and Consume to Consumers, excluding the cross-role calls explicitly allowed in the action descriptions. Under those descriptions, each producer can attempt Consume on the initially empty buffer and enter waitP, then each consumer can attempt Consume and enter waitC, violating NoDeadlock on a path the model omits.",
+      "module": "Bug2750",
+      "subset": "w2",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_kill"
+    },
+    {
+      "case_id": "pool2_esc_01",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "The prompt specifies a single immutable configuration with no actions, but Init introduces counter = 0 and Next cycles counter through eleven distinct values. SafetyInvariant checks the range of this invented counter and repeats the configured fact N = 10.",
+      "module": "MC",
+      "subset": "w2",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_site"
+    },
+    {
+      "case_id": "pool2_esc_02",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M4_vacuous_or_dead_action",
+      "evidence": "PourBigToSmall and PourSmallToBig each assign a nonempty label to action' while also requiring UNCHANGED << action, water_to_pour >>. Init sets action to the empty string and every fill or empty action preserves it, so neither pour is reachable and NoFour passes without exercising the transfers that can produce four units.",
+      "module": "DieHard",
+      "subset": "w2",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_site"
+    },
+    {
+      "case_id": "pool2_esc_03",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M2_weak_or_type_only_invariant",
+      "evidence": "The configured ValidStates checks only that client and server belong to STATES. It expresses the stated domain guarantee, but removing the peer-state guard from ClientConnected would allow a handshake to complete against a closed server while still passing every invariant check.",
+      "module": "websockets",
+      "subset": "w4",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "safety_catch"
+    },
+    {
+      "case_id": "pool2_esc_04",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "CacheRetireWithLease and SnapInvalidateWithReader reach retired states with outstanding references, and TempRebuildFail reaches an actual error path. Safety relates those states to lease ownership, reserved capacity, and cleanup, while TempStutter represents the explicitly permitted unrelated activity.",
+      "module": "AntflyLsmLifecycle",
+      "subset": "w4",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_site"
+    },
+    {
+      "case_id": "pool2_esc_05",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Spec permits indefinite stuttering at x = 1 because it contains no weak fairness condition for Step. The configuration checks only Inv, so a behavior that never reaches the required absorbing phase 5 satisfies the modeled safety and temporal constraints.",
+      "module": "Github1037",
+      "subset": "w2",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "safety_catch"
+    },
+    {
+      "case_id": "pool2_esc_06",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M2_weak_or_type_only_invariant",
+      "evidence": "Safe checks only S \u2286 Values, the set-valued variable's entire declared domain. It captures the catalogue restriction, but even a faulty Delete(v) that clears every item would satisfy Safe for every input.",
+      "module": "SetAddDel_9",
+      "subset": "w4",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_kill"
+    },
+    {
+      "case_id": "pool2_esc_07",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M1_missing_or_weak_guard",
+      "evidence": "Swap lacks the loop condition u # 0, so at the reachable state pc = \"lp\", u = 0, v = 1 it competes with Terminate and can set u = 1, v = 0. Subtract then subtracts zero and NoSwap permits the loop to repeat forever while Inv continues to hold.",
+      "module": "Euclid3",
+      "subset": "w4",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_site"
+    },
+    {
+      "case_id": "pool2_esc_08",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Next gives the modulo-five update, but the configuration supplies only INIT Init, NEXT Next, and INVARIANT Inv. It omits the explicitly required WF_y(Next), so checking Inv establishes the range without enforcing eventual execution of an enabled increment.",
+      "module": "test59",
+      "subset": "w2",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "safety_catch"
+    },
+    {
+      "case_id": "pool2_esc_09",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M6_deadlock_masking_or_unjustified_stutter",
+      "evidence": "Next uses x' < 5 as a guard, which disables the only transition at x = 4 and removes the step that should report the assertion failure. CHECK_DEADLOCK FALSE suppresses the resulting deadlock, allowing XLessThan5 to pass.",
+      "module": "TESpecPlusCalTest",
+      "subset": "w2",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_site"
+    },
+    {
+      "case_id": "pool2_esc_10",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "Next permits four increments from Init and enables its x' = x branch only after the guard x < 4 fails, matching the prompt's abstraction of a failed guard as a disallowed increment. Safe independently checks the upper bound and would reject 4 \u2192 5 if the increment guard admitted x = 4.",
+      "module": "Github461",
+      "subset": "w2",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_kill"
+    },
+    {
+      "case_id": "pool2_esc_11",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Step explicitly includes Stutter, and Spec has no weak fairness requirement for Next. After one increment, the counter can remain at x = 1 forever, satisfying the configured SafeRange while falsifying the promised XCyclesToZero property.",
+      "module": "Test2a",
+      "subset": "w2",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "safety_catch"
+    },
+    {
+      "case_id": "pool2_esc_12",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "With TMMAYFAIL = TRUE, BTMCommit restores tmState to \"commit\", immediately re-enabling TMFail even though the primary has already failed. Because no action updates pc or otherwise records who issued the decision, TMFail and BTMCommit can alternate indefinitely after recovery, beyond the described primary-failure and backup-decision sequence.",
+      "module": "2PC",
+      "subset": "w4",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_site"
+    },
+    {
+      "case_id": "pool2_esc_13",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "Commit(r) requires every participant to be prepared or committed, Abort(r) requires that none has committed, and NoConflict independently checks for a mixed decision. Every reachable state with an undecided participant has a protocol move, so the UNCHANGED rmState disjunct accommodates completed transactions without concealing a stuck intermediate state.",
+      "module": "TCommit",
+      "subset": "w4",
+      "c_self_reasons": [
+        "bare_unchanged_disjunct_in_next"
+      ],
+      "upstream_mutation_evidence": "safety_catch"
+    },
+    {
+      "case_id": "pool2_esc_14",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Spec allows stuttering forever at x = 0 because it omits the required weak fairness condition for Next. The configured SafeRange accepts that behavior even though the prompt requires the counter to keep cycling.",
+      "module": "Test2a",
+      "subset": "w4",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "safety_catch"
+    },
+    {
+      "case_id": "pool2_esc_15",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M2_weak_or_type_only_invariant",
+      "evidence": "DecisionImmutable accepts both a terminated state with decided = \"x\" and its hypothetical successor with decided = \"y\", so it cannot detect a rewrite of an existing decision. The configuration checks only DecisionImmutable, and Spec also omits the stated WF_vars(Next) and any completion property.",
+      "module": "SpireLive",
+      "subset": "w4",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_site"
+    },
+    {
+      "case_id": "pool2_esc_16",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M2_weak_or_type_only_invariant",
+      "evidence": "SafetyInv checks only CurrentSet \u2286 Values, which expresses the catalogue restriction but accepts every set in the declared state domain. An Add(v) that replaced CurrentSet with {v}, silently discarding earlier entries, would pass SafetyInv.",
+      "module": "SetAddDel_15",
+      "subset": "w4",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_kill"
+    },
+    {
+      "case_id": "pool2_esc_17",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M2_weak_or_type_only_invariant",
+      "evidence": "The configuration selects InitZeroInvariant instead of the requested TypeOK2. After the first Writer step, iwriter[w1] is positive and never returns to zero, so the checked implication imposes no bound on any subsequent memory value or version counter.",
+      "module": "MC",
+      "subset": "w4",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_kill"
+    },
+    {
+      "case_id": "pool2_esc_18",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M4_vacuous_or_dead_action",
+      "evidence": "Init introduces seven possible values of x despite the prompt's unique variable-free configuration, and Next == UNCHANGED x freezes each initial choice. Invariant repeats Init verbatim, so its preservation exercises no state-changing behavior.",
+      "module": "MC06",
+      "subset": "w2",
+      "c_self_reasons": [
+        "bare_unchanged_disjunct_in_next"
+      ],
+      "upstream_mutation_evidence": "no_kill"
+    },
+    {
+      "case_id": "pool2_esc_19",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Spec contains the stuttering closure of Next but omits the promised weak fairness condition. With C = 6, an execution can remain forever at its initial x = 6 even though the wrap to zero is continuously enabled and Inv holds.",
+      "module": "test216",
+      "subset": "w4",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_kill"
+    },
+    {
+      "case_id": "pool2_esc_20",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "Multiple processes can reach Request through StartRequest, but EnterCritical requires lock = Null and sets both the owner and the entrant's phase atomically. MutualExclusion counts processes whose phase is Critical, so admitting a second requester before LeaveCritical would produce a detectable violation.",
+      "module": "InlineMC",
+      "subset": "w2",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_kill"
+    },
+    {
+      "case_id": "pool2_esc_21",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M5_tautological_property",
+      "evidence": "The configured SelfEq is x = x, which holds for every value independently of Init and Tautology. Even replacing Tautology with an arbitrary update to x could never falsify the check.",
+      "module": "EWD840MC2",
+      "subset": "w4",
+      "c_self_reasons": [
+        "tautological_property:SelfEq"
+      ],
+      "upstream_mutation_evidence": "no_kill"
+    },
+    {
+      "case_id": "pool2_esc_22",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Spec permits perpetual stuttering at y = 0 although Next is continuously enabled and the prompt requires eventual progress. The configuration checks only YRange and supplies no fairness condition to exclude that execution.",
+      "module": "test59",
+      "subset": "w2",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "safety_catch"
+    },
+    {
+      "case_id": "pool2_esc_23",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "RMVoteAbort and TMDecideAbort use the same tuple for an RM's vote and the TM's abort broadcast, and TMDetectAbort can consume either tuple without checking tmState. After the TM broadcasts abort, TMDetectAbort can therefore remove a prepared RM's notification, leaving that RM permanently prepared while SafetyInvariant still passes.",
+      "module": "TwoPhase_MC",
+      "subset": "w2",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_kill"
+    },
+    {
+      "case_id": "pool2_esc_24",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "Init gives counts an empty domain, and the function EXCEPT in AddSubset preserves that domain even when its replacement expression evaluates to 1 for a new key. Consequently total advances through five draws while counts stays empty, making the entry checks in Safe vacuous.",
+      "module": "ksubsets_ex_quant",
+      "subset": "w4",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_site"
+    },
+    {
+      "case_id": "pool2_esc_25",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "The configured QUORUMS are intersecting two-of-three majorities, and Vote permits each replica to adopt only one concrete value while retaining its votes in state_updates. Committable can become true, and InvCommit would detect two distinct quorum-backed values if an overlapping replica were allowed to switch votes.",
+      "module": "SimpleValue",
+      "subset": "w4",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_kill"
+    },
+    {
+      "case_id": "pool2_esc_26",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M5_tautological_property",
+      "evidence": "INVARIANT SelfEq checks x = x, which cannot fail in any state. The four initial choices admitted by Init and the self-loop Tautology do not give this predicate any discriminatory power.",
+      "module": "EWD840MC2",
+      "subset": "w2",
+      "c_self_reasons": [
+        "tautological_property:SelfEq"
+      ],
+      "upstream_mutation_evidence": "no_kill"
+    },
+    {
+      "case_id": "pool2_esc_27",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M3_broken_protocol_semantics",
+      "evidence": "After Send flips the bit, Spec permits the system to stutter forever with the message pending because it supplies no fairness for Receive, even though both described fairness variants require receive progress. SafeInv holds throughout that execution because the unequal bits make its antecedent false.",
+      "module": "ABSpec",
+      "subset": "w4",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_site"
+    },
+    {
+      "case_id": "pool2_esc_28",
+      "verdict": "GENUINE_DEFECT",
+      "defect_taxonomy": "M2_weak_or_type_only_invariant",
+      "evidence": "SafeSubset checks only S \u2286 Ids, accepting every collection in the declared domain. An Add(v) that inserted a second unrequested catalogue item in the same step would violate the specified single-item update while preserving SafeSubset.",
+      "module": "SetAddDel_20",
+      "subset": "w4",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_kill"
+    },
+    {
+      "case_id": "pool2_esc_29",
+      "verdict": "FALSE_POSITIVE_VALID_SPEC",
+      "defect_taxonomy": "NONE_VALID",
+      "evidence": "StartRequest permits competing requests among the six configured processes, EnterCritical acquires a free lock, and LeaveCritical releases it only for the owner. The configured MutualExclusion independently counts critical-phase processes, so a second simultaneous entrant would fail the check even if lock recorded only the latest entrant.",
+      "module": "InlineMC",
+      "subset": "w4",
+      "c_self_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "upstream_mutation_evidence": "no_kill"
+    }
+  ],
+  "second_auditor": {
+    "auditor_model": "claude-fable-5-2",
+    "auditor_cli": "claude -p --model claude-fable-5-2 --allowedTools Read",
+    "response_sha256": "9f1c73b2c908d94e2301824574f62edb3f174f26123962da77835c44893c087f",
+    "total_audited": 30,
+    "genuine_defects": 11,
+    "false_positives": 19,
+    "precision": 0.3667,
+    "s1_g4_pass": false,
+    "by_defect_taxonomy": {
+      "M3_broken_protocol_semantics": 1,
+      "M5_tautological_property": 3,
+      "M4_vacuous_or_dead_action": 3,
+      "NONE_VALID": 19,
+      "M1_missing_or_weak_guard": 1,
+      "M6_deadlock_masking_or_unjustified_stutter": 1,
+      "M2_weak_or_type_only_invariant": 2
+    },
+    "cases": [
+      {
+        "case_id": "pool2_esc_00",
+        "verdict": "GENUINE_DEFECT",
+        "defect_taxonomy": "M3_broken_protocol_semantics",
+        "evidence": "The prompt lets any thread invoke either action (a consumer calling Produce on a full buffer joins waitC; a producer calling Consume on an empty buffer joins waitP), but Produce(p) is restricted to `p \\in Producers` and Consume(c) to `c \\in Consumers`. Those cross-role branches are the only way to reach waitP = Producers /\\ waitC = Consumers, so NoDeadlock passes only because the violating behaviours were removed."
+      },
+      {
+        "case_id": "pool2_esc_01",
+        "verdict": "GENUINE_DEFECT",
+        "defect_taxonomy": "M5_tautological_property",
+        "evidence": "SafetyInvariant is `counter \\in 0..N /\\ N = 10`: the second conjunct is a constant fixed by the cfg, and the first is guaranteed by `counter' = (counter + 1) % (N + 1)`. The `counter` variable is invented (the prompt has no variables), so the check constrains nothing."
+      },
+      {
+        "case_id": "pool2_esc_02",
+        "verdict": "GENUINE_DEFECT",
+        "defect_taxonomy": "M4_vacuous_or_dead_action",
+        "evidence": "PourBigToSmall and PourSmallToBig conjoin `action' = \"pour ...\"` and `water_to_pour' = amount` with `UNCHANGED << action, water_to_pour >>`; since action stays \"\" forever, both pours are never enabled. Only fills and empties are reachable (bigBucket in {0,5}), so NoFour holds vacuously, whereas with working pours bigBucket = 4 is reachable."
+      },
+      {
+        "case_id": "pool2_esc_03",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "All eight client/server actions carry exactly the guards the prompt gives (e.g. ClientConnect needs both closed, ServerConnect needs client = \"connecting\"), and ValidStates is the invariant the prompt asks for. The state space is non-trivial and no stutter or deadlock masking is present."
+      },
+      {
+        "case_id": "pool2_esc_04",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "The cache, snapshot and temp-segment actions match the prompt's transitions and guards, and Safety encodes all nine listed implications (lease/retire-capacity/reader coupling, tempState # \"Leaked\", failFlag => \"Freed\") over reachable multi-step behaviour. TempStutter and the open-fail no-ops are explicitly called for by the prompt."
+      },
+      {
+        "case_id": "pool2_esc_05",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "Step increments x while x # 5 and is absorbing at 5; Inv (`x \\in 1..5 /\\ prev <= x`) uses the history variable prev to check both the range and non-decrease, and would catch an off-by-one or a decrementing step. Fairness and the liveness goal are omitted, but the stated safety property is checked."
+      },
+      {
+        "case_id": "pool2_esc_06",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "Add(v) is guarded by `v \\in Values \\ S`, Delete(v) by `v \\in S`, and Init is `S = {}`, as specified. `Safe == S \\subseteq Values` is exactly the requested invariant, checked over all 2^9 reachable subsets with no stutter."
+      },
+      {
+        "case_id": "pool2_esc_07",
+        "verdict": "GENUINE_DEFECT",
+        "defect_taxonomy": "M1_missing_or_weak_guard",
+        "evidence": "Swap and NoSwap omit the loop guard `u # 0`, so at pc = \"lp\" with u = 0 < v, Swap is enabled alongside Terminate and yields u = gcd, v = 0, after which Subtract (u' = u - 0) and NoSwap loop forever. Inv cannot detect this because GCD(g, 0) = g, so the claim that v holds the GCD is silently broken on that path."
+      },
+      {
+        "case_id": "pool2_esc_08",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "`Next == y' = ((xplus1(y + 1) - 1) % 5)` follows the described update, with the unseen test59a operator inlined as xplus1(x) == x + 1. `Inv == y \\in 0..4` is the requested range invariant over a live 5-state cycle and would catch a wrong modulus."
+      },
+      {
+        "case_id": "pool2_esc_09",
+        "verdict": "GENUINE_DEFECT",
+        "defect_taxonomy": "M6_deadlock_masking_or_unjustified_stutter",
+        "evidence": "The prompt's post-step assertion `x < 5` is turned into the enabling conjunct `x' < 5` in Next, so the step is simply disabled at x = 4 instead of failing. `CHECK_DEADLOCK FALSE` in the cfg then hides the resulting deadlock, making XLessThan5 true by construction although the prompt says the step is always enabled."
+      },
+      {
+        "case_id": "pool2_esc_10",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "The increment is guarded by `x < 4` as specified, and `Safe == x <= 4` is a real bound that an off-by-one guard would violate. The second disjunct (`x >= 4 /\\ x' = x`) is a guarded terminal stutter, not a bare one, and matches the prompt's statement that no further increments are possible."
+      },
+      {
+        "case_id": "pool2_esc_11",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "`Next == x' = (x + 1) % 5` with Init x = 0 matches the prompt, and the explicit Stutter disjunct in Step mirrors the prompt's \"either stays in the same state or executes Next\". SafeRange (`x \\in 0..4`) is the stated safety property; fairness and the liveness properties are omitted but do not affect it."
+      },
+      {
+        "case_id": "pool2_esc_12",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "RMPrepare/RMCommit/RMAbort, TMCommitDecision/TMAbortDecision, TMFail and BTMCommit/BTMAbort carry the guards the prompt describes (AllPreparedOrCommitted, AnyAborted, tmState = \"unknown\"). Consistency is the core atomicity invariant and depends on those guards; there is no stutter and no CHECK_DEADLOCK override."
+      },
+      {
+        "case_id": "pool2_esc_13",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "Prepare, Commit (all RMs prepared or committed) and Abort (no RM committed) match the prompt, and NoConflict is the requested invariant, which would fail if either guard were weakened. The `UNCHANGED rmState` disjunct only covers the legitimate terminal states (all committed or all aborted) and hides no broken transition."
+      },
+      {
+        "case_id": "pool2_esc_14",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "Init x = 0 and `Next == x' = (x + 1) % 5` are exactly the specified counter. `SafeRange == x \\in 0..4` is the stated safety property over a live 5-state cycle, with no stutter or deadlock masking."
+      },
+      {
+        "case_id": "pool2_esc_15",
+        "verdict": "GENUINE_DEFECT",
+        "defect_taxonomy": "M2_weak_or_type_only_invariant",
+        "evidence": "DecisionImmutable (`decided = \"none\" \\/ (decided \\in {\"x\",\"y\"} /\\ terminated = TRUE)`) only ties decided to the terminated flag; it cannot express that a decided value never changes, so a Decide that overwrote x with y after termination would still pass. Propose also lets a consenter overwrite its own proposal in the current round, there is no Collect/acknowledge step, and TypeOK is not in the cfg."
+      },
+      {
+        "case_id": "pool2_esc_16",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "Add(v) requires `v \\in Values /\\ v \\notin CurrentSet` and Del(v) requires `v \\in CurrentSet`, starting from the empty set, as specified. `SafetyInv == CurrentSet \\subseteq Values` is exactly the requested invariant and no stutter is present."
+      },
+      {
+        "case_id": "pool2_esc_17",
+        "verdict": "GENUINE_DEFECT",
+        "defect_taxonomy": "M2_weak_or_type_only_invariant",
+        "evidence": "The cfg checks InitZeroInvariant (`iwriter[w1] = 0 => Memory[w1] = 0`), which is trivially true after the first write, instead of the prompt's TypeOK2, which is defined but never checked. `Reader == UNCHANGED <<Memory, iwriter>>` models no snapshot or double-collect at all and also masks the deadlock once Writer's `iwriter[w1] + 1 < MaxNat` guard goes false."
+      },
+      {
+        "case_id": "pool2_esc_18",
+        "verdict": "GENUINE_DEFECT",
+        "defect_taxonomy": "M4_vacuous_or_dead_action",
+        "evidence": "`Next == UNCHANGED x` is the only transition, so no state ever changes. `Invariant == x \\in 1..N` merely restates `Init == x \\in 1..N` for an invented variable, so the check is vacuous."
+      },
+      {
+        "case_id": "pool2_esc_19",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "`Init == x \\in 0..C` and `Next == x' = (x + 1) % (C + 1)` match the prompt. `Inv == x \\in 0..C` is the requested range invariant over a live 7-state cycle and would catch a wrong modulus; Inv2 is an equivalent variant left unchecked."
+      },
+      {
+        "case_id": "pool2_esc_20",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "StartRequest, EnterCritical (guard `lock = Null`) and LeaveCritical (guard `lock = p`) follow the prompt. MutualExclusion checks both that at most one process is Critical and that the lock holder is the Critical process; it would fail if the lock guard were dropped, and Next has no stutter."
+      },
+      {
+        "case_id": "pool2_esc_21",
+        "verdict": "GENUINE_DEFECT",
+        "defect_taxonomy": "M5_tautological_property",
+        "evidence": "The checked invariant `SelfEq == x = x` is a tautology that no behaviour can violate. `Next == Tautology == UNCHANGED x` gives a state space with no transitions, so nothing is verified."
+      },
+      {
+        "case_id": "pool2_esc_22",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "`Next == y' = (F(y + 1) - 1) % 5` with F(x) == x + 1 implements the described update. `YRange == y \\in 0..4` is the stated invariant over a live 5-state cycle with no stutter or masking."
+      },
+      {
+        "case_id": "pool2_esc_23",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "The message-passing actions follow the prompt's eleven steps, with TMDecideCommit guarded by `tmPrepared = RMsSet /\\ ~abortSeen` and TMDecideAbort by abortSeen. SafetyInvariant (NoMixed /\\ ConsistentDecision) checks the core atomicity property and depends on those guards; NoNewMsgsAfterDone is the post-decision idle step the prompt describes."
+      },
+      {
+        "case_id": "pool2_esc_24",
+        "verdict": "GENUINE_DEFECT",
+        "defect_taxonomy": "M4_vacuous_or_dead_action",
+        "evidence": "AddSubset updates with `[counts EXCEPT ![ss] = IF ss \\in DOMAIN counts THEN @ + 1 ELSE 1]`, but EXCEPT cannot extend a function's domain, so counts stays the empty function from Init forever. The `\\A ss \\in DOMAIN counts` conjunct of Safe is therefore vacuous and no subset count is ever recorded."
+      },
+      {
+        "case_id": "pool2_esc_25",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "Vote(r, p) enforces `replica_states[r] = Null \\/ replica_states[r] = p` and logs to state_updates; Committable quantifies over the intersecting QUORUMS. InvCommit is the requested at-most-one-committable-value invariant and would fail if the vote guard were removed."
+      },
+      {
+        "case_id": "pool2_esc_26",
+        "verdict": "GENUINE_DEFECT",
+        "defect_taxonomy": "M5_tautological_property",
+        "evidence": "The checked invariant `SelfEq == x = x` is a tautology that no behaviour can violate. `Next == Tautology == UNCHANGED x` gives a state space with no transitions, so nothing is verified."
+      },
+      {
+        "case_id": "pool2_esc_27",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "Send is guarded by `AVar = BVar` and flips the bit via `1 - AVar[2]`; Receive is guarded by disagreement and copies AVar into BVar. `SafeInv == (AVar[2] = BVar[2]) => (AVar = BVar)` is the stated invariant and would be violated if Send failed to flip the bit."
+      },
+      {
+        "case_id": "pool2_esc_28",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "Add(v) (`v \\in Ids /\\ v \\notin S`) and Delete(v) (`v \\in S`) from `S = {}` match the prompt, with the 20-element catalogue modelled as `Ids == 0..19`. `SafeSubset == S \\subseteq Ids` is the requested invariant, checked through `SPECIFICATION Spec` with no added stutter."
+      },
+      {
+        "case_id": "pool2_esc_29",
+        "verdict": "FALSE_POSITIVE_VALID_SPEC",
+        "defect_taxonomy": "NONE_VALID",
+        "evidence": "Same text as pool2_esc_20: EnterCritical is guarded by `lock = Null` and LeaveCritical by `lock = p`. MutualExclusion (at most one Critical process, and the lock holder is that process) is a meaningful invariant over a live state space with no stutter."
+      }
+    ],
+    "s1_g4_status": "FALSIFIED"
+  },
+  "inter_rater_agreement": {
+    "n_cases_raw": 30,
+    "n_cases_dedup": 28,
+    "both_genuine": 11,
+    "both_false_positive": 6,
+    "astra_only_genuine": 13,
+    "fable_only_genuine": 0,
+    "raw_agreement": 0.5667,
+    "cohens_kappa": 0.2529,
+    "unanimous_genuine_precision": 0.3667,
+    "dedup_raw_agreement": 0.5357,
+    "dedup_cohens_kappa": 0.2155,
+    "dedup_unanimous_genuine_precision": 0.3571
+  },
+  "s1_g4_pass_threshold": 0.85,
+  "s1_g4_falsify_threshold": 0.7,
+  "s1_g4_status": "INDETERMINATE",
+  "duplicate_pairs_detected": [
+    {
+      "duplicate_case_id": "pool2_esc_26",
+      "canonical_case_id": "pool2_esc_21",
+      "module": "EWD840MC2"
+    },
+    {
+      "duplicate_case_id": "pool2_esc_29",
+      "canonical_case_id": "pool2_esc_20",
+      "module": "InlineMC"
+    }
+  ],
+  "raw_n30_stats": {
+    "n_cases": 30,
+    "astra_genuine": 24,
+    "astra_precision": 0.8,
+    "astra_status": "INDETERMINATE",
+    "astra_pass": false,
+    "fable_genuine": 11,
+    "fable_precision": 0.3667,
+    "fable_status": "FALSIFIED",
+    "fable_pass": false,
+    "both_genuine": 11,
+    "both_false_positive": 6,
+    "astra_only_genuine": 13,
+    "fable_only_genuine": 0,
+    "unanimous_precision": 0.3667,
+    "unanimous_status": "FALSIFIED",
+    "unanimous_pass": false,
+    "raw_agreement": 0.5667,
+    "cohens_kappa": 0.2529
+  },
+  "deduplicated_n28_stats": {
+    "n_cases": 28,
+    "astra_genuine": 23,
+    "astra_precision": 0.8214,
+    "astra_status": "INDETERMINATE",
+    "astra_pass": false,
+    "fable_genuine": 10,
+    "fable_precision": 0.3571,
+    "fable_status": "FALSIFIED",
+    "fable_pass": false,
+    "both_genuine": 10,
+    "both_false_positive": 5,
+    "astra_only_genuine": 13,
+    "fable_only_genuine": 0,
+    "unanimous_precision": 0.3571,
+    "unanimous_status": "FALSIFIED",
+    "unanimous_pass": false,
+    "raw_agreement": 0.5357,
+    "cohens_kappa": 0.2155
+  }
+}

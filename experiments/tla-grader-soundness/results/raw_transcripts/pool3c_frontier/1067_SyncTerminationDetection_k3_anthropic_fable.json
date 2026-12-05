@@ -1,0 +1,62 @@
+{
+  "spec_id": 1067,
+  "module": "SyncTerminationDetection",
+  "protocol_family": "termination_detection",
+  "timestamp_utc": "2026-12-05T09:45:31.736439+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_fable",
+  "k_idx": 3,
+  "requested_model": "claude-fable-5-2",
+  "returned_model": "claude-fable-5-2",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 7.42,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1289,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 840,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1289,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 840,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1289,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1289
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "a6b1472bfd2067492de6d3031c64421e7d8e09e4c03a49c2c060113efaf9b796",
+  "stdout_sha256": "c0ace38210d2adba36aaea92a2eff716b650e79c027244357f23c09838f5de90",
+  "raw_text_sha256": "b35ce612c7b4d87b6cab1299f187d961dd878c91ef1f41821c09e83a307358ed",
+  "raw_text": "---- MODULE SyncTerminationDetection ----\n(***************************************************************************)\n(* Abstract specification of the termination detection problem in a ring   *)\n(* of N nodes with synchronous communication. Serves as a reference        *)\n(* specification for concrete algorithms such as EWD840.                   *)\n(***************************************************************************)\nEXTENDS Naturals\n\nCONSTANT N\nASSUME NAssumption == N \\in Nat \\ {0}\n\nNode == 0 .. N-1\n\nVARIABLES\n    active,               \\* activation status of nodes\n    terminationDetected   \\* has termination been detected?\n\nvars == <<active, terminationDetected>>\n\nterminated == \\A n \\in Node : ~ active[n]\n\nTypeOK ==\n    /\\ active \\in [Node -> BOOLEAN]\n    /\\ terminationDetected \\in BOOLEAN\n\nInit ==\n    /\\ active \\in [Node -> BOOLEAN]\n    /\\ terminationDetected \\in {FALSE, terminated}\n\nTerminate(i) ==\n    /\\ active[i]\n    /\\ active' = [active EXCEPT ![i] = FALSE]\n    \\* possibly (but not necessarily) detect termination if all nodes are inactive\n    /\\ terminationDetected' \\in {terminationDetected, terminated'}\n\nWakeup(i, j) ==\n    /\\ active[i]\n    /\\ active' = [active EXCEPT ![j] = TRUE]\n    /\\ UNCHANGED terminationDetected\n\nDetectTermination ==\n    /\\ terminated\n    /\\ terminationDetected' = TRUE\n    /\\ UNCHANGED active\n\nNext ==\n    \\/ \\E i \\in Node : Terminate(i)\n    \\/ \\E i \\in Node : \\E j \\in Node : Wakeup(i, j)\n    \\/ DetectTermination\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(DetectTermination)\n\n(***************************************************************************)\n(* Safety: termination is detected only if all nodes are inactive.         *)\n(***************************************************************************)\nTDCorrect == terminationDetected => terminated\n\n(***************************************************************************)\n(* Once all nodes are inactive, they remain inactive.                      *)\n(***************************************************************************)\nQuiescence == [](terminated => []terminated)\n\n(***************************************************************************)\n(* Global termination is eventually detected.                              *)\n(***************************************************************************)\nLiveness == terminated ~> terminationDetected\n\n====",
+  "extracted_tla": "---- MODULE SyncTerminationDetection ----\n(***************************************************************************)\n(* Abstract specification of the termination detection problem in a ring   *)\n(* of N nodes with synchronous communication. Serves as a reference        *)\n(* specification for concrete algorithms such as EWD840.                   *)\n(***************************************************************************)\nEXTENDS Naturals\n\nCONSTANT N\nASSUME NAssumption == N \\in Nat \\ {0}\n\nNode == 0 .. N-1\n\nVARIABLES\n    active,               \\* activation status of nodes\n    terminationDetected   \\* has termination been detected?\n\nvars == <<active, terminationDetected>>\n\nterminated == \\A n \\in Node : ~ active[n]\n\nTypeOK ==\n    /\\ active \\in [Node -> BOOLEAN]\n    /\\ terminationDetected \\in BOOLEAN\n\nInit ==\n    /\\ active \\in [Node -> BOOLEAN]\n    /\\ terminationDetected \\in {FALSE, terminated}\n\nTerminate(i) ==\n    /\\ active[i]\n    /\\ active' = [active EXCEPT ![i] = FALSE]\n    \\* possibly (but not necessarily) detect termination if all nodes are inactive\n    /\\ terminationDetected' \\in {terminationDetected, terminated'}\n\nWakeup(i, j) ==\n    /\\ active[i]\n    /\\ active' = [active EXCEPT ![j] = TRUE]\n    /\\ UNCHANGED terminationDetected\n\nDetectTermination ==\n    /\\ terminated\n    /\\ terminationDetected' = TRUE\n    /\\ UNCHANGED active\n\nNext ==\n    \\/ \\E i \\in Node : Terminate(i)\n    \\/ \\E i \\in Node : \\E j \\in Node : Wakeup(i, j)\n    \\/ DetectTermination\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(DetectTermination)\n\n(***************************************************************************)\n(* Safety: termination is detected only if all nodes are inactive.         *)\n(***************************************************************************)\nTDCorrect == terminationDetected => terminated\n\n(***************************************************************************)\n(* Once all nodes are inactive, they remain inactive.                      *)\n(***************************************************************************)\nQuiescence == [](terminated => []terminated)\n\n(***************************************************************************)\n(* Global termination is eventually detected.                              *)\n(***************************************************************************)\nLiveness == terminated ~> terminationDetected\n\n====\n"
+}

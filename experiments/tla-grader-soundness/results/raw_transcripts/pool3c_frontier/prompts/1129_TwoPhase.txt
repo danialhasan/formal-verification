@@ -1,0 +1,20 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: TwoPhase
+TLC configuration file (TwoPhase.cfg):
+```
+CONSTANT RM = {r1, r2, r3}
+INVARIANT TPTypeOK
+SPECIFICATION TPSpec
+```
+
+System description:
+The module specifies the Two-Phase Commit (2PC) protocol, in which a single transaction manager (TM) coordinates a set of resource managers (RM) to reach a consistent commit or abort decision. The constant RM is the set of participating resource managers, instantiated in the model as {r1, r2, r3}.
+
+The state is tracked by four variables: `rmState`, a function mapping each RM to one of `"working"`, `"prepared"`, `"committed"`, or `"aborted"`; `tmState`, the TM's state drawn from `{"init", "committed", "aborted"}`; `tmPrepared`, the set of RMs from which the TM has received Prepared messages; and `msgs`, the monotonically growing set of all messages ever sent. Messages are either per-RM `"Prepared"` messages sent from an RM to the TM, or broadcast `"Commit"` or `"Abort"` messages sent by the TM.
+
+The TM actions are: receiving a Prepared message from an RM (adding it to `tmPrepared`), committing once all RMs have prepared (broadcasting a Commit message), and spontaneously aborting (broadcasting an Abort message). The RM actions are: preparing (sending a Prepared message), spontaneously choosing to abort without messaging, receiving and acting on a Commit message, and receiving and acting on an Abort message. The specification `TPSpec` is the initial condition conjoined with the always-enabled stuttering-closed next-state relation. Only safety is specified; no fairness or liveness properties are included. The module asserts two theorems: that `TPTypeOK` is an invariant, and that `TPSpec` implements the abstract Transaction Commit specification from module `TCommit`.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

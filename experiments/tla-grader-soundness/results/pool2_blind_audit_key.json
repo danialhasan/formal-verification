@@ -1,0 +1,242 @@
+[
+  {
+    "case_id": "pool2_esc_00",
+    "row_idx": 5,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_kill"
+  },
+  {
+    "case_id": "pool2_esc_01",
+    "row_idx": 36,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_site"
+  },
+  {
+    "case_id": "pool2_esc_02",
+    "row_idx": 27,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_site"
+  },
+  {
+    "case_id": "pool2_esc_03",
+    "row_idx": 172,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "safety_catch"
+  },
+  {
+    "case_id": "pool2_esc_04",
+    "row_idx": 193,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_site"
+  },
+  {
+    "case_id": "pool2_esc_05",
+    "row_idx": 19,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "safety_catch"
+  },
+  {
+    "case_id": "pool2_esc_06",
+    "row_idx": 118,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_kill"
+  },
+  {
+    "case_id": "pool2_esc_07",
+    "row_idx": 144,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_site"
+  },
+  {
+    "case_id": "pool2_esc_08",
+    "row_idx": 82,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "safety_catch"
+  },
+  {
+    "case_id": "pool2_esc_09",
+    "row_idx": 70,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_site"
+  },
+  {
+    "case_id": "pool2_esc_10",
+    "row_idx": 12,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_kill"
+  },
+  {
+    "case_id": "pool2_esc_11",
+    "row_idx": 32,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "safety_catch"
+  },
+  {
+    "case_id": "pool2_esc_12",
+    "row_idx": 221,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_site"
+  },
+  {
+    "case_id": "pool2_esc_13",
+    "row_idx": 310,
+    "c_self_reasons": [
+      "bare_unchanged_disjunct_in_next"
+    ],
+    "upstream_mutation_evidence": "safety_catch"
+  },
+  {
+    "case_id": "pool2_esc_14",
+    "row_idx": 218,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "safety_catch"
+  },
+  {
+    "case_id": "pool2_esc_15",
+    "row_idx": 152,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_site"
+  },
+  {
+    "case_id": "pool2_esc_16",
+    "row_idx": 305,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_kill"
+  },
+  {
+    "case_id": "pool2_esc_17",
+    "row_idx": 231,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_kill"
+  },
+  {
+    "case_id": "pool2_esc_18",
+    "row_idx": 57,
+    "c_self_reasons": [
+      "bare_unchanged_disjunct_in_next"
+    ],
+    "upstream_mutation_evidence": "no_kill"
+  },
+  {
+    "case_id": "pool2_esc_19",
+    "row_idx": 267,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_kill"
+  },
+  {
+    "case_id": "pool2_esc_20",
+    "row_idx": 90,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_kill"
+  },
+  {
+    "case_id": "pool2_esc_21",
+    "row_idx": 142,
+    "c_self_reasons": [
+      "tautological_property:SelfEq"
+    ],
+    "upstream_mutation_evidence": "no_kill"
+  },
+  {
+    "case_id": "pool2_esc_22",
+    "row_idx": 54,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "safety_catch"
+  },
+  {
+    "case_id": "pool2_esc_23",
+    "row_idx": 34,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_kill"
+  },
+  {
+    "case_id": "pool2_esc_24",
+    "row_idx": 299,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_site"
+  },
+  {
+    "case_id": "pool2_esc_25",
+    "row_idx": 220,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_kill"
+  },
+  {
+    "case_id": "pool2_esc_26",
+    "row_idx": 89,
+    "c_self_reasons": [
+      "tautological_property:SelfEq"
+    ],
+    "upstream_mutation_evidence": "no_kill"
+  },
+  {
+    "case_id": "pool2_esc_27",
+    "row_idx": 289,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_site"
+  },
+  {
+    "case_id": "pool2_esc_28",
+    "row_idx": 255,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_kill"
+  },
+  {
+    "case_id": "pool2_esc_29",
+    "row_idx": 301,
+    "c_self_reasons": [
+      "zero_self_mutation_kills"
+    ],
+    "upstream_mutation_evidence": "no_kill"
+  }
+]

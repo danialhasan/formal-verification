@@ -1,0 +1,29 @@
+{
+  "spec_id": 1591,
+  "module": "EvenOdd",
+  "protocol_family": "sequential_parallel_algorithms",
+  "timestamp_utc": "2026-12-05T09:50:52.806326+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 4,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": -99,
+  "transport_status": "cli_timeout",
+  "timeout_s": 240.0,
+  "num_turns": null,
+  "num_tool_events": 0,
+  "event_trace": [
+    "transport_timeout_240s"
+  ],
+  "isolation_violations": [],
+  "wall_s": 240.05,
+  "usage": {},
+  "prompt_sha256": "5ece34f1da64aac9d5c10016b4b1dd53bfb6c757d81801af5e2be706cc1e7060",
+  "stdout_sha256": "2acc50d0eae30b17ea47f536a2cee14fbaae1010392b1a7d1e0db2c735b409c4",
+  "raw_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "raw_text": "",
+  "extracted_tla": ""
+}

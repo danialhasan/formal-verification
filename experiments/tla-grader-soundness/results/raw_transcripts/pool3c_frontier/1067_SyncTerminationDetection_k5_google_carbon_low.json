@@ -1,0 +1,38 @@
+{
+  "spec_id": 1067,
+  "module": "SyncTerminationDetection",
+  "protocol_family": "termination_detection",
+  "timestamp_utc": "2026-12-05T09:58:44.341647+00:00",
+  "provider": "google",
+  "slot": "google_carbon_low",
+  "k_idx": 5,
+  "requested_model": "gemini-4-carbon-low",
+  "returned_model": "gemini-4-carbon-low",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 15.44,
+  "usage": {
+    "input_tokens": 26420,
+    "output_tokens": 328,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 26748
+  },
+  "prompt_sha256": "a6b1472bfd2067492de6d3031c64421e7d8e09e4c03a49c2c060113efaf9b796",
+  "stdout_sha256": "6263e668013791f16f13806fcb3ae2eff52ee9f409163d23eb43f3607bcb2570",
+  "raw_text_sha256": "6e6c0577c20f0337f1e0c7e75272ae90fca886177fed2639ca0c19a85ff0a43c",
+  "raw_text": "---- MODULE SyncTerminationDetection ----\nEXTENDS Naturals\n\nCONSTANT N\nASSUME NAssump == N \\in Nat \\ {0}\n\nVARIABLES active, terminationDetected\n\nvars == <<active, terminationDetected>>\n\nNodes == 0 .. (N - 1)\n\nterminated == \\A i \\in Nodes : ~active[i]\n\nTypeOK ==\n    /\\ active \\in [Nodes -> BOOLEAN]\n    /\\ terminationDetected \\in BOOLEAN\n\nInit ==\n    /\\ active \\in [Nodes -> BOOLEAN]\n    /\\ terminationDetected \\in {FALSE, terminated}\n\nTerminate(i) ==\n    /\\ active[i]\n    /\\ active' = [active EXCEPT ![i] = FALSE]\n    /\\ terminationDetected' \\in {terminationDetected, \\A j \\in Nodes \\ {i} : ~active[j]}\n\nWakeup(i, j) ==\n    /\\ active[i]\n    /\\ active' = [active EXCEPT ![j] = TRUE]\n    /\\ UNCHANGED terminationDetected\n\nDetectTermination ==\n    /\\ terminated\n    /\\ terminationDetected' = TRUE\n    /\\ UNCHANGED active\n\nNext ==\n    \\/ \\E i \\in Nodes : Terminate(i)\n    \\/ \\E i, j \\in Nodes : Wakeup(i, j)\n    \\/ DetectTermination\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(DetectTermination)\n\nTDCorrect == terminationDetected => terminated\n\nQuiescence == [](terminated => []terminated)\n\nLiveness == terminated ~> terminationDetected\n====\n",
+  "extracted_tla": "---- MODULE SyncTerminationDetection ----\nEXTENDS Naturals\n\nCONSTANT N\nASSUME NAssump == N \\in Nat \\ {0}\n\nVARIABLES active, terminationDetected\n\nvars == <<active, terminationDetected>>\n\nNodes == 0 .. (N - 1)\n\nterminated == \\A i \\in Nodes : ~active[i]\n\nTypeOK ==\n    /\\ active \\in [Nodes -> BOOLEAN]\n    /\\ terminationDetected \\in BOOLEAN\n\nInit ==\n    /\\ active \\in [Nodes -> BOOLEAN]\n    /\\ terminationDetected \\in {FALSE, terminated}\n\nTerminate(i) ==\n    /\\ active[i]\n    /\\ active' = [active EXCEPT ![i] = FALSE]\n    /\\ terminationDetected' \\in {terminationDetected, \\A j \\in Nodes \\ {i} : ~active[j]}\n\nWakeup(i, j) ==\n    /\\ active[i]\n    /\\ active' = [active EXCEPT ![j] = TRUE]\n    /\\ UNCHANGED terminationDetected\n\nDetectTermination ==\n    /\\ terminated\n    /\\ terminationDetected' = TRUE\n    /\\ UNCHANGED active\n\nNext ==\n    \\/ \\E i \\in Nodes : Terminate(i)\n    \\/ \\E i, j \\in Nodes : Wakeup(i, j)\n    \\/ DetectTermination\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(DetectTermination)\n\nTDCorrect == terminationDetected => terminated\n\nQuiescence == [](terminated => []terminated)\n\nLiveness == terminated ~> terminationDetected\n====\n"
+}

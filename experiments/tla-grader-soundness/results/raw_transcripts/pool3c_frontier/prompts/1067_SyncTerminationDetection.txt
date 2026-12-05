@@ -1,0 +1,32 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: SyncTerminationDetection
+TLC configuration file (SyncTerminationDetection.cfg):
+```
+CONSTANTS
+    N = 7
+
+SPECIFICATION 
+    Spec
+
+INVARIANTS
+    TypeOK
+    TDCorrect
+
+PROPERTIES
+    Quiescence
+    Liveness
+```
+
+System description:
+The module provides an abstract specification of the termination detection problem for a ring of N nodes communicating synchronously. It is intended as a reference specification against which concrete algorithms, specifically EWD840, can be verified as refinements.
+
+The state consists of two variables: `active`, a function mapping each node in `0 .. N-1` to a boolean activation status, and `terminationDetected`, a boolean flag indicating whether termination has been detected. The initial state allows nodes to be arbitrarily active or inactive, and permits `terminationDetected` to be either false or already true if all nodes happen to be inactive from the start.
+
+Three actions define the next-state relation. `Terminate(i)` deactivates an active node and may optionally set `terminationDetected` to true if all nodes are now inactive. `Wakeup(i,j)` allows an active node to reactivate any node, leaving detection unchanged. `DetectTermination` sets `terminationDetected` to true whenever all nodes are inactive. The temporal specification `Spec` combines the initial condition with the always-enabled next-state relation and weak fairness on `DetectTermination`, ensuring that termination is eventually detected once all nodes are idle.
+
+The model checks two invariants and two temporal properties. `TDCorrect` is a safety property asserting that detection only occurs when termination is genuine. `Quiescence` asserts that once all nodes are inactive, they remain so. `Liveness` asserts that global termination eventually leads to its detection.
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

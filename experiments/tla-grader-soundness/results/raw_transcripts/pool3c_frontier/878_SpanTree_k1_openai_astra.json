@@ -1,0 +1,37 @@
+{
+  "spec_id": 878,
+  "module": "SpanTree",
+  "protocol_family": "graph_ring_topology_protocols",
+  "timestamp_utc": "2026-12-05T09:37:35.669731+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 11.56,
+  "usage": {
+    "input_tokens": 20944,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 422,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "d4d0f80572c2e28231f95b22c2384e15dfa9211d5bcc5550847333cf450c5867",
+  "stdout_sha256": "4dac95521327b517c096d44244226d33aaaaad52ab92288524c3157cdfacd27d",
+  "raw_text_sha256": "1803dfe534b8103bc0a480eb5036ba4de0317cd74ceefc088a93f0210dc9fae4",
+  "raw_text": "---- MODULE SpanTree ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Nodes, Edges, Root, MaxCardinality\nVARIABLES mom, dist\n\nASSUME /\\ IsFiniteSet(Nodes)\n       /\\ Root \\in Nodes\n       /\\ \\A e \\in Edges : e \\subseteq Nodes /\\ Cardinality(e) = 2\n       /\\ MaxCardinality \\in Nat\n       /\\ MaxCardinality >= Cardinality(Nodes)\n\nvars == <<mom, dist>>\n\nNeighbors(n) == {m \\in Nodes : {n, m} \\in Edges}\n\nTypeOK ==\n    /\\ mom \\in [Nodes -> Nodes]\n    /\\ dist \\in [Nodes -> 0..MaxCardinality]\n\nInit ==\n    /\\ mom = [n \\in Nodes |-> n]\n    /\\ dist = [n \\in Nodes |-> IF n = Root THEN 0 ELSE MaxCardinality]\n\nNext ==\n    \\E n \\in Nodes :\n        \\E m \\in Neighbors(n) :\n            /\\ dist[m] + 1 < dist[n]\n            /\\ \\E d \\in (dist[m] + 1)..(dist[n] - 1) :\n                   /\\ dist' = [dist EXCEPT ![n] = d]\n                   /\\ mom' = [mom EXCEPT ![n] = m]\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nPostcondition ==\n    /\\ dist[Root] = 0\n    /\\ mom[Root] = Root\n    /\\ \\A n \\in Nodes \\ {Root} :\n           IF dist[n] = MaxCardinality\n           THEN /\\ mom[n] = n\n                /\\ \\A m \\in Neighbors(n) : dist[m] = MaxCardinality\n           ELSE /\\ mom[n] \\in Neighbors(n)\n                /\\ dist[n] = dist[mom[n]] + 1\n\nSafety == [](~(ENABLED Next) => Postcondition)\n\nLiveness == <>(~(ENABLED Next))\n\n====",
+  "extracted_tla": "---- MODULE SpanTree ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Nodes, Edges, Root, MaxCardinality\nVARIABLES mom, dist\n\nASSUME /\\ IsFiniteSet(Nodes)\n       /\\ Root \\in Nodes\n       /\\ \\A e \\in Edges : e \\subseteq Nodes /\\ Cardinality(e) = 2\n       /\\ MaxCardinality \\in Nat\n       /\\ MaxCardinality >= Cardinality(Nodes)\n\nvars == <<mom, dist>>\n\nNeighbors(n) == {m \\in Nodes : {n, m} \\in Edges}\n\nTypeOK ==\n    /\\ mom \\in [Nodes -> Nodes]\n    /\\ dist \\in [Nodes -> 0..MaxCardinality]\n\nInit ==\n    /\\ mom = [n \\in Nodes |-> n]\n    /\\ dist = [n \\in Nodes |-> IF n = Root THEN 0 ELSE MaxCardinality]\n\nNext ==\n    \\E n \\in Nodes :\n        \\E m \\in Neighbors(n) :\n            /\\ dist[m] + 1 < dist[n]\n            /\\ \\E d \\in (dist[m] + 1)..(dist[n] - 1) :\n                   /\\ dist' = [dist EXCEPT ![n] = d]\n                   /\\ mom' = [mom EXCEPT ![n] = m]\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nPostcondition ==\n    /\\ dist[Root] = 0\n    /\\ mom[Root] = Root\n    /\\ \\A n \\in Nodes \\ {Root} :\n           IF dist[n] = MaxCardinality\n           THEN /\\ mom[n] = n\n                /\\ \\A m \\in Neighbors(n) : dist[m] = MaxCardinality\n           ELSE /\\ mom[n] \\in Neighbors(n)\n                /\\ dist[n] = dist[mom[n]] + 1\n\nSafety == [](~(ENABLED Next) => Postcondition)\n\nLiveness == <>(~(ENABLED Next))\n\n====\n"
+}

@@ -1,0 +1,37 @@
+{
+  "spec_id": 1103,
+  "module": "nbacc_ray97",
+  "protocol_family": "atomic_commit_transactions",
+  "timestamp_utc": "2026-12-05T09:35:47.444385+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 18.36,
+  "usage": {
+    "input_tokens": 20765,
+    "cached_input_tokens": 3968,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 735,
+    "reasoning_output_tokens": 57
+  },
+  "prompt_sha256": "db6e116052aab74030b9379b9186a34077c2425b21564b70696f069d15c99fcd",
+  "stdout_sha256": "7a0829ba0f2cd41767b373937510e6bc1fbf4424dcdaf3de18102729f9aa6b2b",
+  "raw_text_sha256": "a6c2b43b7a2c5698687aa9f28aab288a7b935f43ca265f1d056638a3384bc65c",
+  "raw_text": "---- MODULE nbacc_ray97 ----\nEXTENDS Naturals\n\nCONSTANT N\nASSUME N \\in Nat /\\ N > 0\n\nProc   == 1..N\nVotes  == {\"YES\", \"NO\"}\nStates == Votes \\cup {\"SENT\", \"ABORT\", \"COMMIT\", \"CRASH\"}\nMsg    == Proc \\X Votes\n\nVARIABLES pc, sent, rcvd, fd\nvars == <<pc, sent, rcvd, fd>>\n\nTypeOK ==\n    /\\ pc \\in [Proc -> States]\n    /\\ sent \\subseteq Msg\n    /\\ rcvd \\in [Proc -> SUBSET Msg]\n    /\\ fd \\in [Proc -> BOOLEAN]\n\nInit ==\n    /\\ pc \\in [Proc -> Votes]\n    /\\ sent = {}\n    /\\ rcvd = [p \\in Proc |-> {}]\n    /\\ fd = [p \\in Proc |-> FALSE]\n\nInitAllYes ==\n    /\\ Init\n    /\\ pc = [p \\in Proc |-> \"YES\"]\n\nCrashed == \\E q \\in Proc : pc[q] = \"CRASH\"\n\n\\* A live process can receive any subset of the messages still in transit\n\\* to it. Its detector can report a crash once some process has crashed.\nObserve(p) ==\n    /\\ pc[p] # \"CRASH\"\n    /\\ \\E incoming \\in SUBSET (sent \\ rcvd[p]) :\n           rcvd' = [rcvd EXCEPT ![p] = @ \\cup incoming]\n    /\\ \\E reading \\in BOOLEAN :\n           /\\ reading => Crashed\n           /\\ fd' = [fd EXCEPT ![p] = reading]\n\nBroadcast(p, vote) ==\n    /\\ pc[p] = vote\n    /\\ sent' = sent \\cup {<<p, vote>>}\n    /\\ pc' = [pc EXCEPT ![p] = \"SENT\"]\n\nUponYes(p) == Broadcast(p, \"YES\")\nUponNo(p)  == Broadcast(p, \"NO\")\n\nUponSent(p) ==\n    /\\ pc[p] = \"SENT\"\n    /\\ pc' = [pc EXCEPT ![p] =\n                  IF ~fd'[p] /\\ (Proc \\X {\"YES\"}) \\subseteq rcvd'[p]\n                  THEN \"COMMIT\"\n                  ELSE \"ABORT\"]\n    /\\ UNCHANGED sent\n\nUponCrash(p) ==\n    /\\ pc[p] # \"CRASH\"\n    /\\ pc' = [pc EXCEPT ![p] = \"CRASH\"]\n    /\\ UNCHANGED sent\n\nProgress(p) ==\n    /\\ Observe(p)\n    /\\ (UponYes(p) \\/ UponNo(p) \\/ UponSent(p))\n\nNext ==\n    \\E p \\in Proc :\n        \\/ Progress(p)\n        \\/ Observe(p) /\\ UponCrash(p)\n        \\/ Observe(p) /\\ UNCHANGED <<pc, sent>>\n\nSpec ==\n    /\\ Init\n    /\\ [][Next]_vars\n    /\\ \\A p \\in Proc : WF_vars(Progress(p))\n\n\\* Each broadcast records its sender's initial vote permanently.\nValidity ==\n    []((\\E p \\in Proc : pc[p] = \"COMMIT\") =>\n       (Proc \\X {\"YES\"}) \\subseteq sent)\n\n====",
+  "extracted_tla": "---- MODULE nbacc_ray97 ----\nEXTENDS Naturals\n\nCONSTANT N\nASSUME N \\in Nat /\\ N > 0\n\nProc   == 1..N\nVotes  == {\"YES\", \"NO\"}\nStates == Votes \\cup {\"SENT\", \"ABORT\", \"COMMIT\", \"CRASH\"}\nMsg    == Proc \\X Votes\n\nVARIABLES pc, sent, rcvd, fd\nvars == <<pc, sent, rcvd, fd>>\n\nTypeOK ==\n    /\\ pc \\in [Proc -> States]\n    /\\ sent \\subseteq Msg\n    /\\ rcvd \\in [Proc -> SUBSET Msg]\n    /\\ fd \\in [Proc -> BOOLEAN]\n\nInit ==\n    /\\ pc \\in [Proc -> Votes]\n    /\\ sent = {}\n    /\\ rcvd = [p \\in Proc |-> {}]\n    /\\ fd = [p \\in Proc |-> FALSE]\n\nInitAllYes ==\n    /\\ Init\n    /\\ pc = [p \\in Proc |-> \"YES\"]\n\nCrashed == \\E q \\in Proc : pc[q] = \"CRASH\"\n\n\\* A live process can receive any subset of the messages still in transit\n\\* to it. Its detector can report a crash once some process has crashed.\nObserve(p) ==\n    /\\ pc[p] # \"CRASH\"\n    /\\ \\E incoming \\in SUBSET (sent \\ rcvd[p]) :\n           rcvd' = [rcvd EXCEPT ![p] = @ \\cup incoming]\n    /\\ \\E reading \\in BOOLEAN :\n           /\\ reading => Crashed\n           /\\ fd' = [fd EXCEPT ![p] = reading]\n\nBroadcast(p, vote) ==\n    /\\ pc[p] = vote\n    /\\ sent' = sent \\cup {<<p, vote>>}\n    /\\ pc' = [pc EXCEPT ![p] = \"SENT\"]\n\nUponYes(p) == Broadcast(p, \"YES\")\nUponNo(p)  == Broadcast(p, \"NO\")\n\nUponSent(p) ==\n    /\\ pc[p] = \"SENT\"\n    /\\ pc' = [pc EXCEPT ![p] =\n                  IF ~fd'[p] /\\ (Proc \\X {\"YES\"}) \\subseteq rcvd'[p]\n                  THEN \"COMMIT\"\n                  ELSE \"ABORT\"]\n    /\\ UNCHANGED sent\n\nUponCrash(p) ==\n    /\\ pc[p] # \"CRASH\"\n    /\\ pc' = [pc EXCEPT ![p] = \"CRASH\"]\n    /\\ UNCHANGED sent\n\nProgress(p) ==\n    /\\ Observe(p)\n    /\\ (UponYes(p) \\/ UponNo(p) \\/ UponSent(p))\n\nNext ==\n    \\E p \\in Proc :\n        \\/ Progress(p)\n        \\/ Observe(p) /\\ UponCrash(p)\n        \\/ Observe(p) /\\ UNCHANGED <<pc, sent>>\n\nSpec ==\n    /\\ Init\n    /\\ [][Next]_vars\n    /\\ \\A p \\in Proc : WF_vars(Progress(p))\n\n\\* Each broadcast records its sender's initial vote permanently.\nValidity ==\n    []((\\E p \\in Proc : pc[p] = \"COMMIT\") =>\n       (Proc \\X {\"YES\"}) \\subseteq sent)\n\n====\n"
+}

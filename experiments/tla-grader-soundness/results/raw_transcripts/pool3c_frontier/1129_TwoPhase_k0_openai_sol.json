@@ -1,0 +1,37 @@
+{
+  "spec_id": 1129,
+  "module": "TwoPhase",
+  "protocol_family": "atomic_commit_transactions",
+  "timestamp_utc": "2026-12-05T09:36:26.948615+00:00",
+  "provider": "openai",
+  "slot": "openai_sol",
+  "k_idx": 0,
+  "requested_model": "gpt-6.2-sol",
+  "returned_model": "gpt-6.2-sol",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 4.67,
+  "usage": {
+    "input_tokens": 24676,
+    "cached_input_tokens": 21120,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 670,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "cb5e0578a4d271f96fb74a64a70ab7acd264fe836eeacb85b24b9a4e7118edb2",
+  "stdout_sha256": "30dffc8b71964029707e8088372b4970aac3c567c9ca716b92b51da94a8b73ec",
+  "raw_text_sha256": "9c88b0d8e0b6e37afa1de77dcc9cbb45b86ebe8eb336d3b40f10bc8e9c93bbc5",
+  "raw_text": "---- MODULE TwoPhase ----\nCONSTANT RM\nVARIABLES rmState, tmState, tmPrepared, msgs\n\nvars == <<rmState, tmState, tmPrepared, msgs>>\n\nMessage ==\n    [type : {\"Prepared\"}, rm : RM]\n    \\cup [type : {\"Commit\", \"Abort\"}]\n\nTPTypeOK ==\n    /\\ rmState \\in [RM -> {\"working\", \"prepared\", \"committed\", \"aborted\"}]\n    /\\ tmState \\in {\"init\", \"committed\", \"aborted\"}\n    /\\ tmPrepared \\subseteq RM\n    /\\ msgs \\subseteq Message\n\nTPInit ==\n    /\\ rmState = [r \\in RM |-> \"working\"]\n    /\\ tmState = \"init\"\n    /\\ tmPrepared = {}\n    /\\ msgs = {}\n\nTMRcvPrepared(r) ==\n    /\\ tmState = \"init\"\n    /\\ [type |-> \"Prepared\", rm |-> r] \\in msgs\n    /\\ tmPrepared' = tmPrepared \\cup {r}\n    /\\ UNCHANGED <<rmState, tmState, msgs>>\n\nTMCommit ==\n    /\\ tmState = \"init\"\n    /\\ tmPrepared = RM\n    /\\ tmState' = \"committed\"\n    /\\ msgs' = msgs \\cup {[type |-> \"Commit\"]}\n    /\\ UNCHANGED <<rmState, tmPrepared>>\n\nTMAbort ==\n    /\\ tmState = \"init\"\n    /\\ tmState' = \"aborted\"\n    /\\ msgs' = msgs \\cup {[type |-> \"Abort\"]}\n    /\\ UNCHANGED <<rmState, tmPrepared>>\n\nRMPrepare(r) ==\n    /\\ rmState[r] = \"working\"\n    /\\ rmState' = [rmState EXCEPT ![r] = \"prepared\"]\n    /\\ msgs' = msgs \\cup {[type |-> \"Prepared\", rm |-> r]}\n    /\\ UNCHANGED <<tmState, tmPrepared>>\n\nRMChooseToAbort(r) ==\n    /\\ rmState[r] = \"working\"\n    /\\ rmState' = [rmState EXCEPT ![r] = \"aborted\"]\n    /\\ UNCHANGED <<tmState, tmPrepared, msgs>>\n\nRMRcvCommitMsg(r) ==\n    /\\ [type |-> \"Commit\"] \\in msgs\n    /\\ rmState' = [rmState EXCEPT ![r] = \"committed\"]\n    /\\ UNCHANGED <<tmState, tmPrepared, msgs>>\n\nRMRcvAbortMsg(r) ==\n    /\\ [type |-> \"Abort\"] \\in msgs\n    /\\ rmState' = [rmState EXCEPT ![r] = \"aborted\"]\n    /\\ UNCHANGED <<tmState, tmPrepared, msgs>>\n\nTPNext ==\n    \\/ TMCommit\n    \\/ TMAbort\n    \\/ \\E r \\in RM :\n        \\/ TMRcvPrepared(r)\n        \\/ RMPrepare(r)\n        \\/ RMChooseToAbort(r)\n        \\/ RMRcvCommitMsg(r)\n        \\/ RMRcvAbortMsg(r)\n\nTPSpec == TPInit /\\ [][TPNext]_vars\n\nTHEOREM TPSpec => []TPTypeOK\n\nTC == INSTANCE TCommit WITH RM <- RM, rmState <- rmState\n\nTHEOREM TPSpec => TC!TCSpec\n====",
+  "extracted_tla": "---- MODULE TwoPhase ----\nCONSTANT RM\nVARIABLES rmState, tmState, tmPrepared, msgs\n\nvars == <<rmState, tmState, tmPrepared, msgs>>\n\nMessage ==\n    [type : {\"Prepared\"}, rm : RM]\n    \\cup [type : {\"Commit\", \"Abort\"}]\n\nTPTypeOK ==\n    /\\ rmState \\in [RM -> {\"working\", \"prepared\", \"committed\", \"aborted\"}]\n    /\\ tmState \\in {\"init\", \"committed\", \"aborted\"}\n    /\\ tmPrepared \\subseteq RM\n    /\\ msgs \\subseteq Message\n\nTPInit ==\n    /\\ rmState = [r \\in RM |-> \"working\"]\n    /\\ tmState = \"init\"\n    /\\ tmPrepared = {}\n    /\\ msgs = {}\n\nTMRcvPrepared(r) ==\n    /\\ tmState = \"init\"\n    /\\ [type |-> \"Prepared\", rm |-> r] \\in msgs\n    /\\ tmPrepared' = tmPrepared \\cup {r}\n    /\\ UNCHANGED <<rmState, tmState, msgs>>\n\nTMCommit ==\n    /\\ tmState = \"init\"\n    /\\ tmPrepared = RM\n    /\\ tmState' = \"committed\"\n    /\\ msgs' = msgs \\cup {[type |-> \"Commit\"]}\n    /\\ UNCHANGED <<rmState, tmPrepared>>\n\nTMAbort ==\n    /\\ tmState = \"init\"\n    /\\ tmState' = \"aborted\"\n    /\\ msgs' = msgs \\cup {[type |-> \"Abort\"]}\n    /\\ UNCHANGED <<rmState, tmPrepared>>\n\nRMPrepare(r) ==\n    /\\ rmState[r] = \"working\"\n    /\\ rmState' = [rmState EXCEPT ![r] = \"prepared\"]\n    /\\ msgs' = msgs \\cup {[type |-> \"Prepared\", rm |-> r]}\n    /\\ UNCHANGED <<tmState, tmPrepared>>\n\nRMChooseToAbort(r) ==\n    /\\ rmState[r] = \"working\"\n    /\\ rmState' = [rmState EXCEPT ![r] = \"aborted\"]\n    /\\ UNCHANGED <<tmState, tmPrepared, msgs>>\n\nRMRcvCommitMsg(r) ==\n    /\\ [type |-> \"Commit\"] \\in msgs\n    /\\ rmState' = [rmState EXCEPT ![r] = \"committed\"]\n    /\\ UNCHANGED <<tmState, tmPrepared, msgs>>\n\nRMRcvAbortMsg(r) ==\n    /\\ [type |-> \"Abort\"] \\in msgs\n    /\\ rmState' = [rmState EXCEPT ![r] = \"aborted\"]\n    /\\ UNCHANGED <<tmState, tmPrepared, msgs>>\n\nTPNext ==\n    \\/ TMCommit\n    \\/ TMAbort\n    \\/ \\E r \\in RM :\n        \\/ TMRcvPrepared(r)\n        \\/ RMPrepare(r)\n        \\/ RMChooseToAbort(r)\n        \\/ RMRcvCommitMsg(r)\n        \\/ RMRcvAbortMsg(r)\n\nTPSpec == TPInit /\\ [][TPNext]_vars\n\nTHEOREM TPSpec => []TPTypeOK\n\nTC == INSTANCE TCommit WITH RM <- RM, rmState <- rmState\n\nTHEOREM TPSpec => TC!TCSpec\n====\n"
+}

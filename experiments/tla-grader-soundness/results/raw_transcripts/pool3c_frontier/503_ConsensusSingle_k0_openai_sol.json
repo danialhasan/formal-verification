@@ -1,0 +1,37 @@
+{
+  "spec_id": 503,
+  "module": "ConsensusSingle",
+  "protocol_family": "consensus_paxos_failuredetector",
+  "timestamp_utc": "2026-12-05T09:36:38.954723+00:00",
+  "provider": "openai",
+  "slot": "openai_sol",
+  "k_idx": 0,
+  "requested_model": "gpt-6.2-sol",
+  "returned_model": "gpt-6.2-sol",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 3.34,
+  "usage": {
+    "input_tokens": 24654,
+    "cached_input_tokens": 21120,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 136,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "dfa6485be1905863b4c6495c1b66666ab1c724ff0ac918a960119411344cb36d",
+  "stdout_sha256": "1d579f5780b294a6385778f70742b0ad0a7af3a710d105adda35297033ded7c8",
+  "raw_text_sha256": "7cc7e3074a2b7f53b415fdf04536add9b762f6e886ba5ee2747e3ad24239984f",
+  "raw_text": "---- MODULE ConsensusSingle ----\nEXTENDS FiniteSets\n\nCONSTANT Values\nVARIABLE chosen\n\nvars == <<chosen>>\n\nInit == chosen = {}\n\nNext ==\n    /\\ chosen = {}\n    /\\ \\E v \\in Values : chosen' = {v}\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ chosen \\subseteq Values\n    /\\ IsFiniteSet(chosen)\n\nConsistencyInv == Cardinality(chosen) <= 1\n\nLiveSpec == Spec /\\ WF_vars(Next)\n\nSuccess == <>(chosen # {})\n\nTHEOREM Spec => [](TypeOK /\\ ConsistencyInv)\nTHEOREM LiveSpec => Success\n====",
+  "extracted_tla": "---- MODULE ConsensusSingle ----\nEXTENDS FiniteSets\n\nCONSTANT Values\nVARIABLE chosen\n\nvars == <<chosen>>\n\nInit == chosen = {}\n\nNext ==\n    /\\ chosen = {}\n    /\\ \\E v \\in Values : chosen' = {v}\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ chosen \\subseteq Values\n    /\\ IsFiniteSet(chosen)\n\nConsistencyInv == Cardinality(chosen) <= 1\n\nLiveSpec == Spec /\\ WF_vars(Next)\n\nSuccess == <>(chosen # {})\n\nTHEOREM Spec => [](TypeOK /\\ ConsistencyInv)\nTHEOREM LiveSpec => Success\n====\n"
+}

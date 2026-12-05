@@ -1,0 +1,38 @@
+{
+  "spec_id": 1589,
+  "module": "Euclid",
+  "protocol_family": "sequential_parallel_algorithms",
+  "timestamp_utc": "2026-12-05T09:46:34.910988+00:00",
+  "provider": "google",
+  "slot": "google_carbon_low",
+  "k_idx": 5,
+  "requested_model": "gemini-4-carbon-low",
+  "returned_model": "gemini-4-carbon-low",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 15.84,
+  "usage": {
+    "input_tokens": 26440,
+    "output_tokens": 528,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 26968
+  },
+  "prompt_sha256": "227ae3cff9d1a0d3de91700e31c5913eec9bc11fa4145df15346a91f00662a90",
+  "stdout_sha256": "1db370187ded0e9d492f5f7af2cc9716fe81ba77d986a1724d26f423d2c96ded",
+  "raw_text_sha256": "3a63cde3034fe205c6db185ceb72c25f44be86d931f769abae21ac0fd61b33f3",
+  "raw_text": "---- MODULE Euclid ----\nEXTENDS Naturals, TLC\n\nMaxNum == 20\n\nDivides(p, q) == \\E d \\in 1..q : q = p * d\n\nDivisorsOf(n) == {p \\in 1..n : Divides(p, n)}\n\nSetMax(S) == CHOOSE i \\in S : \\A j \\in S : i >= j\n\nGCD(x, y) == SetMax(DivisorsOf(x) \\cap DivisorsOf(y))\n\nVARIABLES u_ini, v_ini, u, v, pc\n\nvars == << u_ini, v_ini, u, v, pc >>\n\nInit == /\\ u_ini \\in 1..MaxNum\n        /\\ v_ini \\in 1..MaxNum\n        /\\ u = u_ini\n        /\\ v = v_ini\n        /\\ pc = \"a\"\n\na == /\\ pc = \"a\"\n     /\\ IF u /= 0\n           THEN /\\ IF u < v\n                      THEN /\\ u' = v\n                           /\\ v' = u\n                      ELSE /\\ TRUE\n                           /\\ UNCHANGED << u, v >>\n                /\\ pc' = \"b\"\n           ELSE /\\ Assert(v = GCD(u_ini, v_ini),\n                          \"Failure of assertion.\")\n                /\\ pc' = \"Done\"\n                /\\ UNCHANGED << u, v >>\n     /\\ UNCHANGED << u_ini, v_ini >>\n\nb == /\\ pc = \"b\"\n     /\\ u' = u - v\n     /\\ pc' = \"a\"\n     /\\ UNCHANGED << u_ini, v_ini, v >>\n\nTerminating == pc = \"Done\" /\\ UNCHANGED vars\n\nNext == a \\/ b\n           \\/ Terminating\n\nSpec == /\\ Init /\\ [][Next]_vars\n        /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\nInvariant == (pc = \"Done\") => (v = GCD(u_ini, v_ini))\n\nFinished == pc = \"Done\"\n\nSwapOccurs == pc = \"a\" /\\ u /= 0 /\\ u < v /\\ pc' = \"b\" /\\ u' = v /\\ v' = u\n\nPossibleCounts == /\\ TLCGet(\"stats\").behavior.possible.Finished = 800\n                  /\\ TLCGet(\"stats\").behavior.possible.SwapOccurs = 698\n\n====\n",
+  "extracted_tla": "---- MODULE Euclid ----\nEXTENDS Naturals, TLC\n\nMaxNum == 20\n\nDivides(p, q) == \\E d \\in 1..q : q = p * d\n\nDivisorsOf(n) == {p \\in 1..n : Divides(p, n)}\n\nSetMax(S) == CHOOSE i \\in S : \\A j \\in S : i >= j\n\nGCD(x, y) == SetMax(DivisorsOf(x) \\cap DivisorsOf(y))\n\nVARIABLES u_ini, v_ini, u, v, pc\n\nvars == << u_ini, v_ini, u, v, pc >>\n\nInit == /\\ u_ini \\in 1..MaxNum\n        /\\ v_ini \\in 1..MaxNum\n        /\\ u = u_ini\n        /\\ v = v_ini\n        /\\ pc = \"a\"\n\na == /\\ pc = \"a\"\n     /\\ IF u /= 0\n           THEN /\\ IF u < v\n                      THEN /\\ u' = v\n                           /\\ v' = u\n                      ELSE /\\ TRUE\n                           /\\ UNCHANGED << u, v >>\n                /\\ pc' = \"b\"\n           ELSE /\\ Assert(v = GCD(u_ini, v_ini),\n                          \"Failure of assertion.\")\n                /\\ pc' = \"Done\"\n                /\\ UNCHANGED << u, v >>\n     /\\ UNCHANGED << u_ini, v_ini >>\n\nb == /\\ pc = \"b\"\n     /\\ u' = u - v\n     /\\ pc' = \"a\"\n     /\\ UNCHANGED << u_ini, v_ini, v >>\n\nTerminating == pc = \"Done\" /\\ UNCHANGED vars\n\nNext == a \\/ b\n           \\/ Terminating\n\nSpec == /\\ Init /\\ [][Next]_vars\n        /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\nInvariant == (pc = \"Done\") => (v = GCD(u_ini, v_ini))\n\nFinished == pc = \"Done\"\n\nSwapOccurs == pc = \"a\" /\\ u /= 0 /\\ u < v /\\ pc' = \"b\" /\\ u' = v /\\ v' = u\n\nPossibleCounts == /\\ TLCGet(\"stats\").behavior.possible.Finished = 800\n                  /\\ TLCGet(\"stats\").behavior.possible.SwapOccurs = 698\n\n====\n"
+}

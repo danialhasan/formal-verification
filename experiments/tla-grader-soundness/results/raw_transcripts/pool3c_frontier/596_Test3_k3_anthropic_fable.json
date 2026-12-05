@@ -1,0 +1,62 @@
+{
+  "spec_id": 596,
+  "module": "Test3",
+  "protocol_family": "atomic_commit_transactions",
+  "timestamp_utc": "2026-12-05T09:35:42.396866+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_fable",
+  "k_idx": 3,
+  "requested_model": "claude-fable-5-2",
+  "returned_model": "claude-fable-5-2",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model claude-fable-5-2 --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 10.15,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1524,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 977,
+    "output_tokens_details": {
+      "thinking_tokens": 658
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1524,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 977,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1524,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1524
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "a4337078db70cd880c78ff32fa372205087208f5294e2abe9514cced3c465b28",
+  "stdout_sha256": "1098e349c23b65ff226cb196b53257f6894884c28df4d38546f3902ad255a97e",
+  "raw_text_sha256": "e0626fae38910649198b9a83368266bb8483d3a554aabeea501eb6127658ab4c",
+  "raw_text": "---- MODULE Test3 ----\nEXTENDS DistributedTransaction, TLC\n\nCONSTANTS k1, k2\nCONSTANTS c1, c2\n\n\\* The set of keys used in the model.\nKeys == {k1, k2}\n\n\\* c2 is the optimistic client, c1 is the pessimistic client.\n\\* (The spelling \"OptimistiicClient\" matches the name used in Test3.cfg.)\nOptimistiicClient == {c2}\nPessimisticClient == {c1}\n\n\\* c1 reads nothing; c2 reads both keys.\nClientReadKeys == c1 :> {} @@ c2 :> {k1, k2}\n\n\\* Both clients write both keys.\nClientWriteKeys == c1 :> {k1, k2} @@ c2 :> {k1, k2}\n\n\\* Both clients use k1 as their primary key.\nClientPrimary == c1 :> k1 @@ c2 :> k1\n\n====",
+  "extracted_tla": "---- MODULE Test3 ----\nEXTENDS DistributedTransaction, TLC\n\nCONSTANTS k1, k2\nCONSTANTS c1, c2\n\n\\* The set of keys used in the model.\nKeys == {k1, k2}\n\n\\* c2 is the optimistic client, c1 is the pessimistic client.\n\\* (The spelling \"OptimistiicClient\" matches the name used in Test3.cfg.)\nOptimistiicClient == {c2}\nPessimisticClient == {c1}\n\n\\* c1 reads nothing; c2 reads both keys.\nClientReadKeys == c1 :> {} @@ c2 :> {k1, k2}\n\n\\* Both clients write both keys.\nClientWriteKeys == c1 :> {k1, k2} @@ c2 :> {k1, k2}\n\n\\* Both clients use k1 as their primary key.\nClientPrimary == c1 :> k1 @@ c2 :> k1\n\n====\n"
+}

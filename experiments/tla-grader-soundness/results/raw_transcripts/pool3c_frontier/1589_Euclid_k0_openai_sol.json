@@ -1,0 +1,37 @@
+{
+  "spec_id": 1589,
+  "module": "Euclid",
+  "protocol_family": "sequential_parallel_algorithms",
+  "timestamp_utc": "2026-12-05T09:38:34.137025+00:00",
+  "provider": "openai",
+  "slot": "openai_sol",
+  "k_idx": 0,
+  "requested_model": "gpt-6.2-sol",
+  "returned_model": "gpt-6.2-sol",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 8.46,
+  "usage": {
+    "input_tokens": 24656,
+    "cached_input_tokens": 21120,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 838,
+    "reasoning_output_tokens": 404
+  },
+  "prompt_sha256": "227ae3cff9d1a0d3de91700e31c5913eec9bc11fa4145df15346a91f00662a90",
+  "stdout_sha256": "98f448330f49b5d1119d7015c4922f79ccf875094da6d7a751133e61e70e542f",
+  "raw_text_sha256": "43b8a862277fe0ed0247b495974ec4fd2fb761f9c42e075a138c44fae3f1fa41",
+  "raw_text": "---- MODULE Euclid ----\nEXTENDS Naturals, TLC\n\nMaxNum == 20\n\nVARIABLES pc, u, v, u_ini, v_ini\n\nvars == <<pc, u, v, u_ini, v_ini>>\n\nGCD(x, y) ==\n    LET divisors == {d \\in (1..x) \\cap (1..y) :\n                         /\\ x % d = 0\n                         /\\ y % d = 0}\n    IN CHOOSE d \\in divisors : \\A e \\in divisors : e <= d\n\nInit ==\n    /\\ u_ini \\in 1..MaxNum\n    /\\ v_ini \\in 1..MaxNum\n    /\\ u = u_ini\n    /\\ v = v_ini\n    /\\ pc = \"a\"\n\na ==\n    /\\ pc = \"a\"\n    /\\ IF u # 0\n          THEN /\\ IF u < v\n                     THEN /\\ u' = v\n                          /\\ v' = u\n                     ELSE UNCHANGED <<u, v>>\n               /\\ pc' = \"b\"\n          ELSE /\\ Assert(v = GCD(u_ini, v_ini), \"Incorrect GCD\")\n               /\\ UNCHANGED <<u, v>>\n               /\\ pc' = \"Done\"\n    /\\ UNCHANGED <<u_ini, v_ini>>\n\nb ==\n    /\\ pc = \"b\"\n    /\\ u' = u - v\n    /\\ pc' = \"a\"\n    /\\ UNCHANGED <<v, u_ini, v_ini>>\n\nNext ==\n    \\/ a\n    \\/ b\n    \\/ /\\ pc = \"Done\"\n       /\\ UNCHANGED vars\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nFinished == pc = \"Done\"\n\nSwapOccurs == a /\\ u # 0 /\\ u < v\n\nTermination == <>Finished\n\nInvariant == Finished => v = GCD(u_ini, v_ini)\n\nPossibleCounts ==\n    LET coverage == TLCGet(\"stats\").coverage\n    IN /\\ coverage[\"Finished\"] = 800\n       /\\ coverage[\"SwapOccurs\"] = 698\n\n====",
+  "extracted_tla": "---- MODULE Euclid ----\nEXTENDS Naturals, TLC\n\nMaxNum == 20\n\nVARIABLES pc, u, v, u_ini, v_ini\n\nvars == <<pc, u, v, u_ini, v_ini>>\n\nGCD(x, y) ==\n    LET divisors == {d \\in (1..x) \\cap (1..y) :\n                         /\\ x % d = 0\n                         /\\ y % d = 0}\n    IN CHOOSE d \\in divisors : \\A e \\in divisors : e <= d\n\nInit ==\n    /\\ u_ini \\in 1..MaxNum\n    /\\ v_ini \\in 1..MaxNum\n    /\\ u = u_ini\n    /\\ v = v_ini\n    /\\ pc = \"a\"\n\na ==\n    /\\ pc = \"a\"\n    /\\ IF u # 0\n          THEN /\\ IF u < v\n                     THEN /\\ u' = v\n                          /\\ v' = u\n                     ELSE UNCHANGED <<u, v>>\n               /\\ pc' = \"b\"\n          ELSE /\\ Assert(v = GCD(u_ini, v_ini), \"Incorrect GCD\")\n               /\\ UNCHANGED <<u, v>>\n               /\\ pc' = \"Done\"\n    /\\ UNCHANGED <<u_ini, v_ini>>\n\nb ==\n    /\\ pc = \"b\"\n    /\\ u' = u - v\n    /\\ pc' = \"a\"\n    /\\ UNCHANGED <<v, u_ini, v_ini>>\n\nNext ==\n    \\/ a\n    \\/ b\n    \\/ /\\ pc = \"Done\"\n       /\\ UNCHANGED vars\n\nSpec == Init /\\ [][Next]_vars /\\ WF_vars(Next)\n\nFinished == pc = \"Done\"\n\nSwapOccurs == a /\\ u # 0 /\\ u < v\n\nTermination == <>Finished\n\nInvariant == Finished => v = GCD(u_ini, v_ini)\n\nPossibleCounts ==\n    LET coverage == TLCGet(\"stats\").coverage\n    IN /\\ coverage[\"Finished\"] = 800\n       /\\ coverage[\"SwapOccurs\"] = 698\n\n====\n"
+}

@@ -1,0 +1,37 @@
+{
+  "spec_id": 1127,
+  "module": "TCommit",
+  "protocol_family": "atomic_commit_transactions",
+  "timestamp_utc": "2026-12-05T09:36:11.007950+00:00",
+  "provider": "openai",
+  "slot": "openai_sol",
+  "k_idx": 0,
+  "requested_model": "gpt-6.2-sol",
+  "returned_model": "gpt-6.2-sol",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 4.71,
+  "usage": {
+    "input_tokens": 24646,
+    "cached_input_tokens": 21120,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 274,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "3d9d61bab559c2530481997f11f571462f735ffb59e351ee439cfd770c618b78",
+  "stdout_sha256": "02b350cdbfe5d8a3c3deb60ca7e8429cdb67e29f8e49d112b2821df3b8df54a1",
+  "raw_text_sha256": "c70cab101daf51bf6b3cc68d2db172196f2112dbeafbe87709b8f68e7fbed54c",
+  "raw_text": "---- MODULE TCommit ----\nCONSTANT RM\nVARIABLE rmState\n\nTCTypeOK ==\n    rmState \\in [RM -> {\"working\", \"prepared\", \"committed\", \"aborted\"}]\n\nTCInit ==\n    rmState = [r \\in RM |-> \"working\"]\n\nPrepare(r) ==\n    /\\ rmState[r] = \"working\"\n    /\\ rmState' = [rmState EXCEPT ![r] = \"prepared\"]\n\nDecide(r) ==\n    \\/ /\\ rmState[r] = \"prepared\"\n       /\\ \\A s \\in RM : rmState[s] \\in {\"prepared\", \"committed\"}\n       /\\ rmState' = [rmState EXCEPT ![r] = \"committed\"]\n    \\/ /\\ rmState[r] \\in {\"working\", \"prepared\"}\n       /\\ \\A s \\in RM : rmState[s] # \"committed\"\n       /\\ rmState' = [rmState EXCEPT ![r] = \"aborted\"]\n\nTCNext ==\n    \\E r \\in RM : Prepare(r) \\/ Decide(r)\n\nTCSpec ==\n    TCInit /\\ [][TCNext]_rmState\n\nTCConsistent ==\n    \\A r, s \\in RM : ~(rmState[r] = \"aborted\" /\\ rmState[s] = \"committed\")\n====",
+  "extracted_tla": "---- MODULE TCommit ----\nCONSTANT RM\nVARIABLE rmState\n\nTCTypeOK ==\n    rmState \\in [RM -> {\"working\", \"prepared\", \"committed\", \"aborted\"}]\n\nTCInit ==\n    rmState = [r \\in RM |-> \"working\"]\n\nPrepare(r) ==\n    /\\ rmState[r] = \"working\"\n    /\\ rmState' = [rmState EXCEPT ![r] = \"prepared\"]\n\nDecide(r) ==\n    \\/ /\\ rmState[r] = \"prepared\"\n       /\\ \\A s \\in RM : rmState[s] \\in {\"prepared\", \"committed\"}\n       /\\ rmState' = [rmState EXCEPT ![r] = \"committed\"]\n    \\/ /\\ rmState[r] \\in {\"working\", \"prepared\"}\n       /\\ \\A s \\in RM : rmState[s] # \"committed\"\n       /\\ rmState' = [rmState EXCEPT ![r] = \"aborted\"]\n\nTCNext ==\n    \\E r \\in RM : Prepare(r) \\/ Decide(r)\n\nTCSpec ==\n    TCInit /\\ [][TCNext]_rmState\n\nTCConsistent ==\n    \\A r, s \\in RM : ~(rmState[r] = \"aborted\" /\\ rmState[s] = \"committed\")\n====\n"
+}

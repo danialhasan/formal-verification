@@ -1,0 +1,62 @@
+{
+  "spec_id": 1595,
+  "module": "FairSeq",
+  "protocol_family": "sequential_parallel_algorithms",
+  "timestamp_utc": "2026-12-05T09:42:45.359264+00:00",
+  "provider": "anthropic",
+  "slot": "anthropic_opus",
+  "k_idx": 2,
+  "requested_model": "opus",
+  "returned_model": "claude-opus-5-5",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "claude -p --model opus --output-format json --tools '' --strict-mcp-config --setting-sources '' --disable-slash-commands --system-prompt <neutral>",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "anthropic_result(turns=1,iters=1)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 16.33,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1229,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1690,
+    "output_tokens_details": {
+      "thinking_tokens": 1076
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1229,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1690,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1229,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1229
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "prompt_sha256": "53c87272149b5659ead72b539edfcb07ce72677b9030b711da964502975e9f07",
+  "stdout_sha256": "55141edf4c35a3389a155cb595788dab7ca4938ac568aaf409dca10156f38b08",
+  "raw_text_sha256": "446f1a895feb50d8ddeb9f3bfa6ccbefde4410cc4bbf41f9cb87c87aec28f215",
+  "raw_text": "---- MODULE FairSeq ----\nEXTENDS Integers, TLC\n\n(* --algorithm FairSeq\nvariable x = 0;\nbegin\n  Lbl_1:\n    while x < 10 do\n      x := x + 1;\n    end while;\nend algorithm; *)\n\n\\* BEGIN TRANSLATION\nVARIABLES x, pc\n\nvars == << x, pc >>\n\nInit == /\\ x = 0\n        /\\ pc = \"Lbl_1\"\n\nLbl_1 == /\\ pc = \"Lbl_1\"\n         /\\ IF x < 10\n               THEN /\\ x' = x + 1\n                    /\\ pc' = \"Lbl_1\"\n               ELSE /\\ pc' = \"Done\"\n                    /\\ x' = x\n\n(* Allow infinite stuttering to prevent deadlock on termination. *)\nTerminating == pc = \"Done\" /\\ UNCHANGED vars\n\nNext == Lbl_1\n           \\/ Terminating\n\nSpec == /\\ Init /\\ [][Next]_vars\n        /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\\* END TRANSLATION\n\n-----------------------------------------------------------------------------\n\n\\* State predicate: the counter is at five.\nAtFive == x = 5\n\n\\* Action predicate: the last iteration of the loop, x goes from 9 to 10.\nFinishLoop == x = 9 /\\ x' = 10\n\n\\* Postcondition: each _POSSIBLE property was witnessed exactly once.\nPossibleCounts ==\n    LET possibles == TLCGet(\"spec\").possibles\n    IN /\\ Cardinality(DOMAIN possibles) = 2\n       /\\ \\A i \\in DOMAIN possibles : possibles[i].count = 1\n\nCardinality(S) == 0  \\* placeholder removed below\n\n====",
+  "extracted_tla": "---- MODULE FairSeq ----\nEXTENDS Integers, TLC\n\n(* --algorithm FairSeq\nvariable x = 0;\nbegin\n  Lbl_1:\n    while x < 10 do\n      x := x + 1;\n    end while;\nend algorithm; *)\n\n\\* BEGIN TRANSLATION\nVARIABLES x, pc\n\nvars == << x, pc >>\n\nInit == /\\ x = 0\n        /\\ pc = \"Lbl_1\"\n\nLbl_1 == /\\ pc = \"Lbl_1\"\n         /\\ IF x < 10\n               THEN /\\ x' = x + 1\n                    /\\ pc' = \"Lbl_1\"\n               ELSE /\\ pc' = \"Done\"\n                    /\\ x' = x\n\n(* Allow infinite stuttering to prevent deadlock on termination. *)\nTerminating == pc = \"Done\" /\\ UNCHANGED vars\n\nNext == Lbl_1\n           \\/ Terminating\n\nSpec == /\\ Init /\\ [][Next]_vars\n        /\\ WF_vars(Next)\n\nTermination == <>(pc = \"Done\")\n\\* END TRANSLATION\n\n-----------------------------------------------------------------------------\n\n\\* State predicate: the counter is at five.\nAtFive == x = 5\n\n\\* Action predicate: the last iteration of the loop, x goes from 9 to 10.\nFinishLoop == x = 9 /\\ x' = 10\n\n\\* Postcondition: each _POSSIBLE property was witnessed exactly once.\nPossibleCounts ==\n    LET possibles == TLCGet(\"spec\").possibles\n    IN /\\ Cardinality(DOMAIN possibles) = 2\n       /\\ \\A i \\in DOMAIN possibles : possibles[i].count = 1\n\nCardinality(S) == 0  \\* placeholder removed below\n\n====\n"
+}
