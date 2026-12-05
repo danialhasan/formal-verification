@@ -1,0 +1,49 @@
+{
+  "spec_id": 9205,
+  "module": "TwoStageBoundedPipe",
+  "protocol_family": "staged_pipeline_handoff",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 24.55
+    }
+  ],
+  "timestamp_utc": "2026-12-05T21:12:48.671211+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 3,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 24.55,
+  "usage": {
+    "input_tokens": 26432,
+    "output_tokens": 1881,
+    "thinking_tokens": 1476,
+    "cache_read_tokens": 0,
+    "total_tokens": 28313
+  },
+  "prompt_sha256": "3d4ce5b824a1b0da5610f74852a103b20e56083e946a27ebc9ab3151a9bdb797",
+  "stdout_sha256": "aa27910d0b955c9163908f9e4fb85998e421804e385115c8b51ff8798d512b4b",
+  "raw_text_sha256": "2b5f9aa6bbeb894585e97d096a5410fdab277d63a83a2f09f3f7e1cf9ca61c3a",
+  "raw_text": "---- MODULE TwoStageBoundedPipe ----\nEXTENDS Naturals\n\nCONSTANTS StageCap, TotalItems\n\nVARIABLES stage1Buf, stage2Buf, inFlight, emitted\n\nvars == <<stage1Buf, stage2Buf, inFlight, emitted>>\n\nTypeOK ==\n    /\\ stage1Buf \\in 0..StageCap\n    /\\ stage2Buf \\in 0..StageCap\n    /\\ inFlight \\in 0..TotalItems\n    /\\ emitted \\in 0..TotalItems\n\nPipelineAccounting ==\n    /\\ inFlight = stage1Buf + stage2Buf\n    /\\ emitted + inFlight <= TotalItems\n\nInit ==\n    /\\ stage1Buf = 0\n    /\\ stage2Buf = 0\n    /\\ inFlight = 0\n    /\\ emitted = 0\n\nIngestItem ==\n    /\\ stage1Buf < StageCap\n    /\\ inFlight + emitted < TotalItems\n    /\\ stage1Buf' = stage1Buf + 1\n    /\\ inFlight' = inFlight + 1\n    /\\ UNCHANGED <<stage2Buf, emitted>>\n\nForwardStage ==\n    /\\ stage1Buf > 0\n    /\\ stage2Buf < StageCap\n    /\\ stage1Buf' = stage1Buf - 1\n    /\\ stage2Buf' = stage2Buf + 1\n    /\\ UNCHANGED <<inFlight, emitted>>\n\nDrainStage2 ==\n    /\\ stage2Buf > 0\n    /\\ stage2Buf' = stage2Buf - 1\n    /\\ inFlight' = inFlight - 1\n    /\\ emitted' = emitted + 1\n    /\\ UNCHANGED stage1Buf\n\nPipeFinished ==\n    /\\ emitted = TotalItems\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ IngestItem\n    \\/ ForwardStage\n    \\/ DrainStage2\n    \\/ PipeFinished\n\nSpec ==\n    Init /\\ [][Next]_vars\n\n====\n",
+  "extracted_tla": "---- MODULE TwoStageBoundedPipe ----\nEXTENDS Naturals\n\nCONSTANTS StageCap, TotalItems\n\nVARIABLES stage1Buf, stage2Buf, inFlight, emitted\n\nvars == <<stage1Buf, stage2Buf, inFlight, emitted>>\n\nTypeOK ==\n    /\\ stage1Buf \\in 0..StageCap\n    /\\ stage2Buf \\in 0..StageCap\n    /\\ inFlight \\in 0..TotalItems\n    /\\ emitted \\in 0..TotalItems\n\nPipelineAccounting ==\n    /\\ inFlight = stage1Buf + stage2Buf\n    /\\ emitted + inFlight <= TotalItems\n\nInit ==\n    /\\ stage1Buf = 0\n    /\\ stage2Buf = 0\n    /\\ inFlight = 0\n    /\\ emitted = 0\n\nIngestItem ==\n    /\\ stage1Buf < StageCap\n    /\\ inFlight + emitted < TotalItems\n    /\\ stage1Buf' = stage1Buf + 1\n    /\\ inFlight' = inFlight + 1\n    /\\ UNCHANGED <<stage2Buf, emitted>>\n\nForwardStage ==\n    /\\ stage1Buf > 0\n    /\\ stage2Buf < StageCap\n    /\\ stage1Buf' = stage1Buf - 1\n    /\\ stage2Buf' = stage2Buf + 1\n    /\\ UNCHANGED <<inFlight, emitted>>\n\nDrainStage2 ==\n    /\\ stage2Buf > 0\n    /\\ stage2Buf' = stage2Buf - 1\n    /\\ inFlight' = inFlight - 1\n    /\\ emitted' = emitted + 1\n    /\\ UNCHANGED stage1Buf\n\nPipeFinished ==\n    /\\ emitted = TotalItems\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ IngestItem\n    \\/ ForwardStage\n    \\/ DrainStage2\n    \\/ PipeFinished\n\nSpec ==\n    Init /\\ [][Next]_vars\n\n====\n"
+}

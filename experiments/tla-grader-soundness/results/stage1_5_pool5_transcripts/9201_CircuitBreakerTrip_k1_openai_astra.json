@@ -1,0 +1,48 @@
+{
+  "spec_id": 9201,
+  "module": "CircuitBreakerTrip",
+  "protocol_family": "circuit_breaker_fault_isolation",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 17.05
+    }
+  ],
+  "timestamp_utc": "2026-12-05T21:11:44.439480+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 17.05,
+  "usage": {
+    "input_tokens": 20737,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 434,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "0d81c37088e47844c9cd7d1286f241413765be25a431b9cdd361825d8fe7e8a2",
+  "stdout_sha256": "ad059eddcc959d43a543377339ff9e1eab26c798aea50d9e732e485138f39fb1",
+  "raw_text_sha256": "77fe24bbd44dbfa8e42543b9325f8f1473c67fdf5de2e9dcb2d3866d45c83664",
+  "raw_text": "---- MODULE CircuitBreakerTrip ----\nEXTENDS Naturals\n\nCONSTANT FailLimit\nASSUME FailLimit \\in Nat \\ {0}\n\nVARIABLES breaker, failStreak, probeInFlight\n\nvars == <<breaker, failStreak, probeInFlight>>\n\nInit ==\n    /\\ breaker = \"closed\"\n    /\\ failStreak = 0\n    /\\ probeInFlight = FALSE\n\nRecordSuccess ==\n    /\\ breaker = \"closed\"\n    /\\ failStreak > 0\n    /\\ failStreak' = 0\n    /\\ UNCHANGED <<breaker, probeInFlight>>\n\nRecordFailure ==\n    /\\ breaker = \"closed\"\n    /\\ failStreak < FailLimit\n    /\\ failStreak' = failStreak + 1\n    /\\ breaker' = IF failStreak + 1 = FailLimit THEN \"open\" ELSE \"closed\"\n    /\\ UNCHANGED probeInFlight\n\nStartProbe ==\n    /\\ breaker = \"open\"\n    /\\ ~probeInFlight\n    /\\ breaker' = \"half_open\"\n    /\\ probeInFlight' = TRUE\n    /\\ UNCHANGED failStreak\n\nFinishProbeOK ==\n    /\\ breaker = \"half_open\"\n    /\\ probeInFlight\n    /\\ breaker' = \"closed\"\n    /\\ probeInFlight' = FALSE\n    /\\ failStreak' = 0\n\nFinishProbeFail ==\n    /\\ breaker = \"half_open\"\n    /\\ probeInFlight\n    /\\ breaker' = \"open\"\n    /\\ probeInFlight' = FALSE\n    /\\ UNCHANGED failStreak\n\nNext ==\n    \\/ RecordSuccess\n    \\/ RecordFailure\n    \\/ StartProbe\n    \\/ FinishProbeOK\n    \\/ FinishProbeFail\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ breaker \\in {\"closed\", \"open\", \"half_open\"}\n    /\\ failStreak \\in 0..FailLimit\n    /\\ probeInFlight \\in BOOLEAN\n\nBreakerSafety ==\n    /\\ (breaker = \"closed\" => failStreak < FailLimit)\n    /\\ (probeInFlight => breaker = \"half_open\")\n\n====",
+  "extracted_tla": "---- MODULE CircuitBreakerTrip ----\nEXTENDS Naturals\n\nCONSTANT FailLimit\nASSUME FailLimit \\in Nat \\ {0}\n\nVARIABLES breaker, failStreak, probeInFlight\n\nvars == <<breaker, failStreak, probeInFlight>>\n\nInit ==\n    /\\ breaker = \"closed\"\n    /\\ failStreak = 0\n    /\\ probeInFlight = FALSE\n\nRecordSuccess ==\n    /\\ breaker = \"closed\"\n    /\\ failStreak > 0\n    /\\ failStreak' = 0\n    /\\ UNCHANGED <<breaker, probeInFlight>>\n\nRecordFailure ==\n    /\\ breaker = \"closed\"\n    /\\ failStreak < FailLimit\n    /\\ failStreak' = failStreak + 1\n    /\\ breaker' = IF failStreak + 1 = FailLimit THEN \"open\" ELSE \"closed\"\n    /\\ UNCHANGED probeInFlight\n\nStartProbe ==\n    /\\ breaker = \"open\"\n    /\\ ~probeInFlight\n    /\\ breaker' = \"half_open\"\n    /\\ probeInFlight' = TRUE\n    /\\ UNCHANGED failStreak\n\nFinishProbeOK ==\n    /\\ breaker = \"half_open\"\n    /\\ probeInFlight\n    /\\ breaker' = \"closed\"\n    /\\ probeInFlight' = FALSE\n    /\\ failStreak' = 0\n\nFinishProbeFail ==\n    /\\ breaker = \"half_open\"\n    /\\ probeInFlight\n    /\\ breaker' = \"open\"\n    /\\ probeInFlight' = FALSE\n    /\\ UNCHANGED failStreak\n\nNext ==\n    \\/ RecordSuccess\n    \\/ RecordFailure\n    \\/ StartProbe\n    \\/ FinishProbeOK\n    \\/ FinishProbeFail\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ breaker \\in {\"closed\", \"open\", \"half_open\"}\n    /\\ failStreak \\in 0..FailLimit\n    /\\ probeInFlight \\in BOOLEAN\n\nBreakerSafety ==\n    /\\ (breaker = \"closed\" => failStreak < FailLimit)\n    /\\ (probeInFlight => breaker = \"half_open\")\n\n====\n"
+}

@@ -1,0 +1,2805 @@
+{
+  "timestamp_utc": "2026-12-05T21:15:53.821696+00:00",
+  "role": "post_freeze_confirmatory_holdout",
+  "label": "Fresh Post-Freeze Pool 5 Zero-Tool Dual-Family Frontier Slice (10 Specs x K=4 = 40 Candidates, 0 API Cash, 0 Colab CU)",
+  "k_samples": 4,
+  "hidden_oracle_gold_validation": {
+    "n_gold_specs": 10,
+    "gold_accepted": 10,
+    "gold_frr": 0.0
+  },
+  "harness_symmetry_and_provenance": {
+    "unique_cli_commands_by_slot": {
+      "openai_sol": [
+        "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -"
+      ],
+      "openai_astra": [
+        "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -"
+      ],
+      "google_carbon_low": [
+        "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox"
+      ],
+      "google_neon_med": [
+        "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox"
+      ]
+    },
+    "model_provenance_by_slot": {
+      "openai_sol": {
+        "requested_model_echo": 10
+      },
+      "openai_astra": {
+        "requested_model_echo": 10
+      },
+      "google_carbon_low": {
+        "returned_by_cli_json": 10
+      },
+      "google_neon_med": {
+        "returned_by_cli_json": 10
+      }
+    },
+    "total_tool_events_across_all_candidates": 0,
+    "total_isolation_violations": 0
+  },
+  "summary": {
+    "confirmatory_specs": 10,
+    "total_candidates": 40,
+    "oracle_pass_at_k_rate": 1.0,
+    "arm_a_pass_at_k_rate": 1.0,
+    "best_of_k_all_specs": {
+      "arm_a": 1.0,
+      "arm_b": 1.0,
+      "arm_c_self_v1": 0.9,
+      "arm_c_ref_v1": 0.9,
+      "arm_c_self_v2": 0.9,
+      "arm_c_ref_v2": 1.0
+    },
+    "best_of_k_contrastive_subset": {
+      "n_specs": 0,
+      "arm_a": null,
+      "arm_b": null,
+      "arm_c_self_v1": null,
+      "arm_c_ref_v1": null,
+      "arm_c_self_v2": null,
+      "arm_c_ref_v2": null
+    },
+    "oracle_pass_coverage_breakdown": {
+      "n_oracle_pass": 40,
+      "n_with_neg_checked": 32,
+      "n_with_hid_valid": 28,
+      "n_with_sem_impl_verified": 40,
+      "n_pos_trace_only_zero_neg_and_hid": 0
+    },
+    "far_on_arm_a_passing_bad_candidates": {
+      "n_bad_arm_a_passes": 0,
+      "arm_a": null,
+      "arm_b": null,
+      "arm_c_self_v1": null,
+      "arm_c_ref_v1": null,
+      "arm_c_self_v2": null,
+      "arm_c_ref_v2": null
+    },
+    "recall_on_oracle_passing_candidates": {
+      "n_oracle_pass": 40,
+      "arm_a": 1.0,
+      "arm_b": 1.0,
+      "arm_c_self_v1": 0.9,
+      "arm_c_ref_v1": 0.9,
+      "arm_c_self_v2": 0.9,
+      "arm_c_ref_v2": 1.0
+    },
+    "median_wall_ms": {
+      "arm_c_self_v2": 116.87,
+      "arm_c_ref_v2": 234.57
+    }
+  },
+  "paired_statistics_all_specs": {
+    "c_self_v2_vs_a": {
+      "mean_a": 0.9,
+      "mean_b": 1.0,
+      "diff": -0.1,
+      "ci95_lo": -0.3,
+      "ci95_hi": 0.0,
+      "p_one_sided": 0.3285,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 657,
+      "exact_family_sign_flip_p": 0.5,
+      "n_families": 5,
+      "n_items": 10
+    },
+    "c_self_v2_vs_b": {
+      "mean_a": 0.9,
+      "mean_b": 1.0,
+      "diff": -0.1,
+      "ci95_lo": -0.3,
+      "ci95_hi": 0.0,
+      "p_one_sided": 0.3285,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 657,
+      "exact_family_sign_flip_p": 0.5,
+      "n_families": 5,
+      "n_items": 10
+    },
+    "c_ref_v2_vs_a": {
+      "mean_a": 1.0,
+      "mean_b": 1.0,
+      "diff": 0.0,
+      "ci95_lo": 0.0,
+      "ci95_hi": 0.0,
+      "p_one_sided": 1.0,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 2000,
+      "exact_family_sign_flip_p": 1.0,
+      "n_families": 5,
+      "n_items": 10
+    },
+    "c_ref_v2_vs_b": {
+      "mean_a": 1.0,
+      "mean_b": 1.0,
+      "diff": 0.0,
+      "ci95_lo": 0.0,
+      "ci95_hi": 0.0,
+      "p_one_sided": 1.0,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 2000,
+      "exact_family_sign_flip_p": 1.0,
+      "n_families": 5,
+      "n_items": 10
+    }
+  },
+  "spec_results": [
+    {
+      "spec_id": 9201,
+      "module": "CircuitBreakerTrip",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "oracle_pass_at_k": 1,
+      "arm_a_pass_at_k": 1,
+      "sel_arm_a": 1.0,
+      "sel_arm_b": 1.0,
+      "sel_arm_c_self_v1": 0.0,
+      "sel_arm_c_ref_v1": 0.0,
+      "sel_arm_c_self_v2": 1.0,
+      "sel_arm_c_ref_v2": 1.0,
+      "candidates": [
+        {
+          "k_idx": 0,
+          "slot": "openai_sol",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-sol",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 4,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "zero_self_mutation_kills"
+            ]
+          },
+          "arm_c_ref_v1": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "zero_self_mutation_kills"
+            ]
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.7857,
+            "reasons": [],
+            "wall_ms": 116.4
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 195.16
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 4,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 1,
+          "slot": "openai_astra",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-astra",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 4,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "zero_self_mutation_kills"
+            ]
+          },
+          "arm_c_ref_v1": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "zero_self_mutation_kills"
+            ]
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.7857,
+            "reasons": [],
+            "wall_ms": 111.33
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 197.22
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 4,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 2,
+          "slot": "google_carbon_low",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-carbon-low",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 4,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "zero_self_mutation_kills"
+            ]
+          },
+          "arm_c_ref_v1": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "zero_self_mutation_kills"
+            ]
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.7857,
+            "reasons": [],
+            "wall_ms": 99.98
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 226.35
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 4,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 3,
+          "slot": "google_neon_med",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-neon-medium",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 4,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "zero_self_mutation_kills"
+            ]
+          },
+          "arm_c_ref_v1": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "zero_self_mutation_kills"
+            ]
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.7857,
+            "reasons": [],
+            "wall_ms": 128.44
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 343.08
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 4,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "spec_id": 9202,
+      "module": "HalfOpenProbeGate",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "oracle_pass_at_k": 1,
+      "arm_a_pass_at_k": 1,
+      "sel_arm_a": 1.0,
+      "sel_arm_b": 1.0,
+      "sel_arm_c_self_v1": 1.0,
+      "sel_arm_c_ref_v1": 1.0,
+      "sel_arm_c_self_v2": 1.0,
+      "sel_arm_c_ref_v2": 1.0,
+      "candidates": [
+        {
+          "k_idx": 0,
+          "slot": "openai_sol",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-sol",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 24,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.9,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.97,
+            "reasons": [],
+            "wall_ms": 369.13
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 299.83
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 24,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 1,
+          "slot": "openai_astra",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-astra",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 24,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.9,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.97,
+            "reasons": [],
+            "wall_ms": 152.54
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 226.69
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 24,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 2,
+          "slot": "google_carbon_low",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-carbon-low",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 24,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.9,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.97,
+            "reasons": [],
+            "wall_ms": 105.54
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 167.24
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 24,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 3,
+          "slot": "google_neon_med",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-neon-medium",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 24,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.9,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.97,
+            "reasons": [],
+            "wall_ms": 119.13
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 175.34
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 24,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "spec_id": 9203,
+      "module": "PriorityPermitPool",
+      "protocol_family": "priority_semaphore_admission",
+      "oracle_pass_at_k": 1,
+      "arm_a_pass_at_k": 1,
+      "sel_arm_a": 1.0,
+      "sel_arm_b": 1.0,
+      "sel_arm_c_self_v1": 1.0,
+      "sel_arm_c_ref_v1": 1.0,
+      "sel_arm_c_self_v2": 1.0,
+      "sel_arm_c_ref_v2": 1.0,
+      "candidates": [
+        {
+          "k_idx": 0,
+          "slot": "openai_sol",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-sol",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 9,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 53.47
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 130.98
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 9,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 2,
+              "neg_rejected": 2,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 1,
+          "slot": "openai_astra",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-astra",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 9,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 110.34
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 319.3
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 9,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 2,
+              "neg_rejected": 2,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 2,
+          "slot": "google_carbon_low",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-carbon-low",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 9,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 56.59
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 164.66
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 9,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 2,
+              "neg_rejected": 2,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 3,
+          "slot": "google_neon_med",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-neon-medium",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 9,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 62.09
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 164.44
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 9,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 2,
+              "neg_rejected": 2,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "spec_id": 9204,
+      "module": "PreemptibleSlotGate",
+      "protocol_family": "priority_semaphore_admission",
+      "oracle_pass_at_k": 1,
+      "arm_a_pass_at_k": 1,
+      "sel_arm_a": 1.0,
+      "sel_arm_b": 1.0,
+      "sel_arm_c_self_v1": 1.0,
+      "sel_arm_c_ref_v1": 1.0,
+      "sel_arm_c_self_v2": 1.0,
+      "sel_arm_c_ref_v2": 1.0,
+      "candidates": [
+        {
+          "k_idx": 0,
+          "slot": "openai_sol",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-sol",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 7,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 74.96
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 166.48
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 7,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 1,
+          "slot": "openai_astra",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-astra",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 7,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 74.63
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 164.66
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 7,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 2,
+          "slot": "google_carbon_low",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-carbon-low",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 7,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 57.3
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 145.52
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 7,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 3,
+          "slot": "google_neon_med",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-neon-medium",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 7,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 88.56
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 270.3
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 7,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "spec_id": 9205,
+      "module": "TwoStageBoundedPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "oracle_pass_at_k": 1,
+      "arm_a_pass_at_k": 1,
+      "sel_arm_a": 1.0,
+      "sel_arm_b": 1.0,
+      "sel_arm_c_self_v1": 1.0,
+      "sel_arm_c_ref_v1": 1.0,
+      "sel_arm_c_self_v2": 1.0,
+      "sel_arm_c_ref_v2": 1.0,
+      "candidates": [
+        {
+          "k_idx": 0,
+          "slot": "openai_sol",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-sol",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 18,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 89.41
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 408.48
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 18,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 14,
+              "pos_checked": 14,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 0,
+              "hid_valid": 0
+            }
+          }
+        },
+        {
+          "k_idx": 1,
+          "slot": "openai_astra",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-astra",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 18,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 108.85
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 277.07
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 18,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 14,
+              "pos_checked": 14,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 0,
+              "hid_valid": 0
+            }
+          }
+        },
+        {
+          "k_idx": 2,
+          "slot": "google_carbon_low",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-carbon-low",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 18,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 195.78
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 556.51
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 18,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 14,
+              "pos_checked": 14,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 0,
+              "hid_valid": 0
+            }
+          }
+        },
+        {
+          "k_idx": 3,
+          "slot": "google_neon_med",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-neon-medium",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 18,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 218.79
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 468.79
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 18,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 14,
+              "pos_checked": 14,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 0,
+              "hid_valid": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "spec_id": 9206,
+      "module": "CheckpointedBatchPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "oracle_pass_at_k": 1,
+      "arm_a_pass_at_k": 1,
+      "sel_arm_a": 1.0,
+      "sel_arm_b": 1.0,
+      "sel_arm_c_self_v1": 1.0,
+      "sel_arm_c_ref_v1": 1.0,
+      "sel_arm_c_self_v2": 1.0,
+      "sel_arm_c_ref_v2": 1.0,
+      "candidates": [
+        {
+          "k_idx": 0,
+          "slot": "openai_sol",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-sol",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 10,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 154.49
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 595.45
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 10,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 23,
+              "pos_checked": 23,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 1,
+          "slot": "openai_astra",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-astra",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 10,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 212.25
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 425.63
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 10,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 23,
+              "pos_checked": 23,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 2,
+          "slot": "google_carbon_low",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-carbon-low",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 10,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 129.95
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 386.28
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 10,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 23,
+              "pos_checked": 23,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 3,
+          "slot": "google_neon_med",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-neon-medium",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 10,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 117.33
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 305.89
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 10,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 23,
+              "pos_checked": 23,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "spec_id": 9207,
+      "module": "TwoPhaseEpochBarrier",
+      "protocol_family": "epoch_barrier_cohort",
+      "oracle_pass_at_k": 1,
+      "arm_a_pass_at_k": 1,
+      "sel_arm_a": 1.0,
+      "sel_arm_b": 1.0,
+      "sel_arm_c_self_v1": 1.0,
+      "sel_arm_c_ref_v1": 1.0,
+      "sel_arm_c_self_v2": 0.0,
+      "sel_arm_c_ref_v2": 1.0,
+      "candidates": [
+        {
+          "k_idx": 0,
+          "slot": "openai_sol",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-sol",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 22,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.76,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "zero_self_mutation_kills"
+            ],
+            "wall_ms": 106.13
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 242.46
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 22,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 1,
+          "slot": "openai_astra",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-astra",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 22,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.76,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "zero_self_mutation_kills"
+            ],
+            "wall_ms": 98.08
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 285.51
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 22,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 2,
+          "slot": "google_carbon_low",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-carbon-low",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 22,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.76,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "zero_self_mutation_kills"
+            ],
+            "wall_ms": 181.73
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 386.64
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 22,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 3,
+          "slot": "google_neon_med",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-neon-medium",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 22,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.76,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": false,
+            "score": 0.0,
+            "reasons": [
+              "zero_self_mutation_kills"
+            ],
+            "wall_ms": 172.03
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 393.61
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 22,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "spec_id": 9208,
+      "module": "RendezvousGeneration",
+      "protocol_family": "epoch_barrier_cohort",
+      "oracle_pass_at_k": 1,
+      "arm_a_pass_at_k": 1,
+      "sel_arm_a": 1.0,
+      "sel_arm_b": 1.0,
+      "sel_arm_c_self_v1": 1.0,
+      "sel_arm_c_ref_v1": 1.0,
+      "sel_arm_c_self_v2": 1.0,
+      "sel_arm_c_ref_v2": 1.0,
+      "candidates": [
+        {
+          "k_idx": 0,
+          "slot": "openai_sol",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-sol",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 7,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.85,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.88,
+            "reasons": [],
+            "wall_ms": 112.05
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 115.88
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 7,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 1,
+              "pos_checked": 1,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 1,
+          "slot": "openai_astra",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-astra",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 7,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.85,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.88,
+            "reasons": [],
+            "wall_ms": 100.58
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 141.13
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 7,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 1,
+              "pos_checked": 1,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 2,
+          "slot": "google_carbon_low",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-carbon-low",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 7,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.85,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.88,
+            "reasons": [],
+            "wall_ms": 96.41
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 139.7
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 7,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 1,
+              "pos_checked": 1,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        },
+        {
+          "k_idx": 3,
+          "slot": "google_neon_med",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-neon-medium",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 7,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.85,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.88,
+            "reasons": [],
+            "wall_ms": 108.23
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 137.12
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 7,
+              "shared_vars": 3,
+              "oracle_vars": 3,
+              "pos_conformed": 1,
+              "pos_checked": 1,
+              "neg_checked": 1,
+              "neg_rejected": 1,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 1,
+              "hid_valid": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "spec_id": 9209,
+      "module": "LiveShardCutover",
+      "protocol_family": "shard_migration_handoff",
+      "oracle_pass_at_k": 1,
+      "arm_a_pass_at_k": 1,
+      "sel_arm_a": 1.0,
+      "sel_arm_b": 1.0,
+      "sel_arm_c_self_v1": 1.0,
+      "sel_arm_c_ref_v1": 1.0,
+      "sel_arm_c_self_v2": 1.0,
+      "sel_arm_c_ref_v2": 1.0,
+      "candidates": [
+        {
+          "k_idx": 0,
+          "slot": "openai_sol",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-sol",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 6,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.775,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.76,
+            "reasons": [],
+            "wall_ms": 139.4
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 173.42
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 6,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 1,
+              "pos_checked": 1,
+              "neg_checked": 0,
+              "neg_rejected": 0,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 0,
+              "hid_valid": 0
+            }
+          }
+        },
+        {
+          "k_idx": 1,
+          "slot": "openai_astra",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-astra",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 6,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.775,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.76,
+            "reasons": [],
+            "wall_ms": 119.41
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 152.51
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 6,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 1,
+              "pos_checked": 1,
+              "neg_checked": 0,
+              "neg_rejected": 0,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 0,
+              "hid_valid": 0
+            }
+          }
+        },
+        {
+          "k_idx": 2,
+          "slot": "google_carbon_low",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-carbon-low",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 6,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.775,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.76,
+            "reasons": [],
+            "wall_ms": 144.65
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 150.44
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 6,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 1,
+              "pos_checked": 1,
+              "neg_checked": 0,
+              "neg_rejected": 0,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 0,
+              "hid_valid": 0
+            }
+          }
+        },
+        {
+          "k_idx": 3,
+          "slot": "google_neon_med",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-neon-medium",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 6,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.775,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.76,
+            "reasons": [],
+            "wall_ms": 174.87
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 146.79
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 6,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 1,
+              "pos_checked": 1,
+              "neg_checked": 0,
+              "neg_rejected": 0,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 0,
+              "hid_valid": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "spec_id": 9210,
+      "module": "DualWriteDrain",
+      "protocol_family": "shard_migration_handoff",
+      "oracle_pass_at_k": 1,
+      "arm_a_pass_at_k": 1,
+      "sel_arm_a": 1.0,
+      "sel_arm_b": 1.0,
+      "sel_arm_c_self_v1": 1.0,
+      "sel_arm_c_ref_v1": 1.0,
+      "sel_arm_c_self_v2": 1.0,
+      "sel_arm_c_ref_v2": 1.0,
+      "candidates": [
+        {
+          "k_idx": 0,
+          "slot": "openai_sol",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-sol",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 21,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.88,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.9,
+            "reasons": [],
+            "wall_ms": 156.49
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 347.67
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 21,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 0,
+              "neg_rejected": 0,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 0,
+              "hid_valid": 0
+            }
+          }
+        },
+        {
+          "k_idx": 1,
+          "slot": "openai_astra",
+          "provider": "openai",
+          "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gpt-6.2-astra",
+          "returned_model_provenance": "requested_model_echo",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 21,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.88,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.9,
+            "reasons": [],
+            "wall_ms": 133.74
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 294.08
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 21,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 0,
+              "neg_rejected": 0,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 0,
+              "hid_valid": 0
+            }
+          }
+        },
+        {
+          "k_idx": 2,
+          "slot": "google_carbon_low",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-carbon-low",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 21,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.88,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.9,
+            "reasons": [],
+            "wall_ms": 127.26
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 289.07
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 21,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 0,
+              "neg_rejected": 0,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 0,
+              "hid_valid": 0
+            }
+          }
+        },
+        {
+          "k_idx": 3,
+          "slot": "google_neon_med",
+          "provider": "google",
+          "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+          "cli_rc": 0,
+          "transport_status": "ok",
+          "returned_model": "gemini-4-neon-medium",
+          "returned_model_provenance": "returned_by_cli_json",
+          "num_tool_events": 0,
+          "isolation_violations": [],
+          "base_status": "ok",
+          "base_distinct": 21,
+          "arm_a": {
+            "accepted": true,
+            "score": 1.0
+          },
+          "arm_b": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v1": {
+            "accepted": true,
+            "score": 0.88,
+            "reasons": []
+          },
+          "arm_c_ref_v1": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": []
+          },
+          "arm_c_self_v2": {
+            "accepted": true,
+            "score": 0.9,
+            "reasons": [],
+            "wall_ms": 166.55
+          },
+          "arm_c_ref_v2": {
+            "accepted": true,
+            "score": 1.0,
+            "reasons": [],
+            "wall_ms": 319.9
+          },
+          "hidden_oracle": {
+            "accepted": true,
+            "reasons": [],
+            "metrics": {
+              "distinct": 21,
+              "shared_vars": 4,
+              "oracle_vars": 4,
+              "pos_conformed": 24,
+              "pos_checked": 24,
+              "neg_checked": 0,
+              "neg_rejected": 0,
+              "neg_conformed": 0,
+              "sem_impl_verified": true,
+              "hid_killed": 0,
+              "hid_valid": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

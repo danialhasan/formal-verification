@@ -1,0 +1,49 @@
+{
+  "spec_id": 9208,
+  "module": "RendezvousGeneration",
+  "protocol_family": "epoch_barrier_cohort",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 35.11
+    }
+  ],
+  "timestamp_utc": "2026-12-05T21:13:41.738866+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 3,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 35.11,
+  "usage": {
+    "input_tokens": 26404,
+    "output_tokens": 1580,
+    "thinking_tokens": 1259,
+    "cache_read_tokens": 0,
+    "total_tokens": 27984
+  },
+  "prompt_sha256": "a9bd28505ded1ba6bd5765e18779821fd4db64f17a7c68642f39e210a41b6bdd",
+  "stdout_sha256": "a701f6d735e85f262e2cc2d77b12f85f3f0fc4c3d8e97b2e7aa37c624a16a877",
+  "raw_text_sha256": "22aea43a30cf39b1a7d22321ffe08bcc6182de0fbadcce7680d3448429f493c5",
+  "raw_text": "---- MODULE RendezvousGeneration ----\nEXTENDS Naturals\n\nCONSTANT MaxGen\n\nASSUME MaxGen \\in Nat\n\nVARIABLES prodGen, consGen, slotFilled\n\nvars == <<prodGen, consGen, slotFilled>>\n\nTypeOK ==\n    /\\ prodGen \\in 0..MaxGen\n    /\\ consGen \\in 0..MaxGen\n    /\\ slotFilled \\in BOOLEAN\n\nGenerationLockstep ==\n    /\\ (slotFilled => prodGen = consGen + 1)\n    /\\ (~slotFilled => prodGen = consGen)\n\nInit ==\n    /\\ prodGen = 0\n    /\\ consGen = 0\n    /\\ slotFilled = FALSE\n\nProduceItem ==\n    /\\ ~slotFilled\n    /\\ prodGen = consGen\n    /\\ prodGen < MaxGen\n    /\\ slotFilled' = TRUE\n    /\\ prodGen' = prodGen + 1\n    /\\ UNCHANGED consGen\n\nConsumeItem ==\n    /\\ slotFilled\n    /\\ consGen < prodGen\n    /\\ slotFilled' = FALSE\n    /\\ consGen' = consGen + 1\n    /\\ UNCHANGED prodGen\n\nResetPair ==\n    /\\ ~slotFilled\n    /\\ prodGen = MaxGen\n    /\\ consGen = MaxGen\n    /\\ prodGen' = 0\n    /\\ consGen' = 0\n    /\\ UNCHANGED slotFilled\n\nNext ==\n    \\/ ProduceItem\n    \\/ ConsumeItem\n    \\/ ResetPair\n\nSpec == Init /\\ [][Next]_vars\n\n====\n",
+  "extracted_tla": "---- MODULE RendezvousGeneration ----\nEXTENDS Naturals\n\nCONSTANT MaxGen\n\nASSUME MaxGen \\in Nat\n\nVARIABLES prodGen, consGen, slotFilled\n\nvars == <<prodGen, consGen, slotFilled>>\n\nTypeOK ==\n    /\\ prodGen \\in 0..MaxGen\n    /\\ consGen \\in 0..MaxGen\n    /\\ slotFilled \\in BOOLEAN\n\nGenerationLockstep ==\n    /\\ (slotFilled => prodGen = consGen + 1)\n    /\\ (~slotFilled => prodGen = consGen)\n\nInit ==\n    /\\ prodGen = 0\n    /\\ consGen = 0\n    /\\ slotFilled = FALSE\n\nProduceItem ==\n    /\\ ~slotFilled\n    /\\ prodGen = consGen\n    /\\ prodGen < MaxGen\n    /\\ slotFilled' = TRUE\n    /\\ prodGen' = prodGen + 1\n    /\\ UNCHANGED consGen\n\nConsumeItem ==\n    /\\ slotFilled\n    /\\ consGen < prodGen\n    /\\ slotFilled' = FALSE\n    /\\ consGen' = consGen + 1\n    /\\ UNCHANGED prodGen\n\nResetPair ==\n    /\\ ~slotFilled\n    /\\ prodGen = MaxGen\n    /\\ consGen = MaxGen\n    /\\ prodGen' = 0\n    /\\ consGen' = 0\n    /\\ UNCHANGED slotFilled\n\nNext ==\n    \\/ ProduceItem\n    \\/ ConsumeItem\n    \\/ ResetPair\n\nSpec == Init /\\ [][Next]_vars\n\n====\n"
+}

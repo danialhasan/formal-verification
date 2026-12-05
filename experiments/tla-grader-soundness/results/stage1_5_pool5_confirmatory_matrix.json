@@ -1,0 +1,3154 @@
+{
+  "timestamp_utc": "2026-12-05T21:11:29.192612+00:00",
+  "role": "post_freeze_confirmatory_holdout",
+  "label": "Fresh Post-Freeze Pool 5 Confirmatory Holdout (10 Specs, 5 New Families, Authored Strictly After Grader v2 Hash Freeze)",
+  "summary": {
+    "graders_v2_sha256": "b3968e37d72ed96f04275a4c18736fd714d1daf48554ed0742c2c0100c0af886",
+    "pool5_specs_sha256": "bd07bf51983c311967110364e542c926922ceccb5e312c682196bca711aba8d9",
+    "pool5_gold_specs": 10,
+    "pool5_parity_exact": 10,
+    "pool5_median_parity_speedup": 75.72,
+    "pool5_refactors": 22,
+    "refactor_counts_by_type": {
+      "R1_comments_ws": 10,
+      "R2_conjunct_reorder": 10,
+      "R3_bound_var_rename": 2
+    },
+    "pool5_faults": 84,
+    "m6_unmasked_deadlock_verified": "20/20",
+    "site_collisions": [],
+    "anticircularity_issues": [],
+    "aggregate_far": {
+      "arm_a": 0.75,
+      "arm_b": 0.369,
+      "arm_c_self_v1": 0.1786,
+      "arm_c_ref_v1": 0.0952,
+      "arm_c_self_v2": 0.1786,
+      "arm_c_ref_v2": 0.0
+    },
+    "gold_frr": {
+      "arm_a": 0.0,
+      "arm_b": 0.0,
+      "arm_c_self_v1": 0.1,
+      "arm_c_ref_v1": 0.1,
+      "arm_c_self_v2": 0.1,
+      "arm_c_ref_v2": 0.0
+    },
+    "refactor_frr": {
+      "arm_a": 0.0,
+      "arm_b": 0.0,
+      "arm_c_self_v1": 0.1364,
+      "arm_c_ref_v1": 0.1364,
+      "arm_c_self_v2": 0.1364,
+      "arm_c_ref_v2": 0.0
+    },
+    "median_wall_ms": {
+      "arm_c_self_v2": 17.21,
+      "arm_c_ref_v2": 12.2,
+      "arm_c_self_v2_gold": 56.98,
+      "arm_c_ref_v2_gold": 141.43,
+      "arm_c_self_v2_refactor": 62.13,
+      "arm_c_ref_v2_refactor": 144.98,
+      "arm_c_self_v2_all_rows": 36.13,
+      "arm_c_ref_v2_all_rows": 31.63
+    }
+  },
+  "per_class_far": {
+    "M1": {
+      "n": 15,
+      "far_arm_a": 0.7333,
+      "far_arm_b": 0.2667,
+      "far_arm_c_self_v1": 0.4,
+      "far_arm_c_ref_v1": 0.1333,
+      "far_arm_c_self_v2": 0.4,
+      "far_arm_c_ref_v2": 0.0
+    },
+    "M2": {
+      "n": 10,
+      "far_arm_a": 1.0,
+      "far_arm_b": 1.0,
+      "far_arm_c_self_v1": 0.7,
+      "far_arm_c_ref_v1": 0.6,
+      "far_arm_c_self_v2": 0.7,
+      "far_arm_c_ref_v2": 0.0
+    },
+    "M3": {
+      "n": 9,
+      "far_arm_a": 0.2222,
+      "far_arm_b": 0.2222,
+      "far_arm_c_self_v1": 0.2222,
+      "far_arm_c_ref_v1": 0.0,
+      "far_arm_c_self_v2": 0.2222,
+      "far_arm_c_ref_v2": 0.0
+    },
+    "M4": {
+      "n": 20,
+      "far_arm_a": 0.5,
+      "far_arm_b": 0.0,
+      "far_arm_c_self_v1": 0.0,
+      "far_arm_c_ref_v1": 0.0,
+      "far_arm_c_self_v2": 0.0,
+      "far_arm_c_ref_v2": 0.0
+    },
+    "M5": {
+      "n": 10,
+      "far_arm_a": 1.0,
+      "far_arm_b": 1.0,
+      "far_arm_c_self_v1": 0.0,
+      "far_arm_c_ref_v1": 0.0,
+      "far_arm_c_self_v2": 0.0,
+      "far_arm_c_ref_v2": 0.0
+    },
+    "M6": {
+      "n": 20,
+      "far_arm_a": 1.0,
+      "far_arm_b": 0.25,
+      "far_arm_c_self_v1": 0.0,
+      "far_arm_c_ref_v1": 0.0,
+      "far_arm_c_self_v2": 0.0,
+      "far_arm_c_ref_v2": 0.0
+    }
+  },
+  "paired_statistics": {
+    "c_self_v2_vs_a": {
+      "mean_a": 0.75,
+      "mean_b": 0.1786,
+      "diff": 0.5714,
+      "ci95_lo": 0.506,
+      "ci95_hi": 0.6322,
+      "p_one_sided": 0.0,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 0,
+      "exact_family_sign_flip_p": 0.03125,
+      "n_families": 5,
+      "n_items": 84
+    },
+    "c_self_v2_vs_b": {
+      "mean_a": 0.369,
+      "mean_b": 0.1786,
+      "diff": 0.1905,
+      "ci95_lo": 0.1071,
+      "ci95_hi": 0.3023,
+      "p_one_sided": 0.0,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 0,
+      "exact_family_sign_flip_p": 0.03125,
+      "n_families": 5,
+      "n_items": 84
+    },
+    "c_ref_v2_vs_a": {
+      "mean_a": 0.75,
+      "mean_b": 0.0,
+      "diff": 0.75,
+      "ci95_lo": 0.686,
+      "ci95_hi": 0.8193,
+      "p_one_sided": 0.0,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 0,
+      "exact_family_sign_flip_p": 0.03125,
+      "n_families": 5,
+      "n_items": 84
+    },
+    "c_ref_v2_vs_b": {
+      "mean_a": 0.369,
+      "mean_b": 0.0,
+      "diff": 0.369,
+      "ci95_lo": 0.2771,
+      "ci95_hi": 0.4598,
+      "p_one_sided": 0.0,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 0,
+      "exact_family_sign_flip_p": 0.03125,
+      "n_families": 5,
+      "n_items": 84
+    },
+    "mcnemar_c_self_v2_vs_b_p": 0.001544,
+    "mcnemar_c_ref_v2_vs_b_p": 9.3132e-10
+  },
+  "parity_rows": [
+    {
+      "spec_id": 9201,
+      "module": "CircuitBreakerTrip",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 7,
+        "dist": 4,
+        "wall_ms": 7.27
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 7,
+        "dist": 4,
+        "wall_ms": 472.29
+      },
+      "speedup": 64.96
+    },
+    {
+      "spec_id": 9202,
+      "module": "HalfOpenProbeGate",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 55,
+        "dist": 24,
+        "wall_ms": 5.72
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 55,
+        "dist": 24,
+        "wall_ms": 340.53
+      },
+      "speedup": 59.53
+    },
+    {
+      "spec_id": 9203,
+      "module": "PriorityPermitPool",
+      "protocol_family": "priority_semaphore_admission",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 21,
+        "dist": 9,
+        "wall_ms": 4.19
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 21,
+        "dist": 9,
+        "wall_ms": 323.93
+      },
+      "speedup": 77.31
+    },
+    {
+      "spec_id": 9204,
+      "module": "PreemptibleSlotGate",
+      "protocol_family": "priority_semaphore_admission",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 12,
+        "dist": 7,
+        "wall_ms": 4.14
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 12,
+        "dist": 7,
+        "wall_ms": 320.66
+      },
+      "speedup": 77.45
+    },
+    {
+      "spec_id": 9205,
+      "module": "TwoStageBoundedPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 28,
+        "dist": 18,
+        "wall_ms": 4.41
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 28,
+        "dist": 18,
+        "wall_ms": 331.48
+      },
+      "speedup": 75.17
+    },
+    {
+      "spec_id": 9206,
+      "module": "CheckpointedBatchPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 20,
+        "dist": 10,
+        "wall_ms": 4.91
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 20,
+        "dist": 10,
+        "wall_ms": 341.46
+      },
+      "speedup": 69.54
+    },
+    {
+      "spec_id": 9207,
+      "module": "TwoPhaseEpochBarrier",
+      "protocol_family": "epoch_barrier_cohort",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 35,
+        "dist": 22,
+        "wall_ms": 5.75
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 35,
+        "dist": 22,
+        "wall_ms": 383.08
+      },
+      "speedup": 66.62
+    },
+    {
+      "spec_id": 9208,
+      "module": "RendezvousGeneration",
+      "protocol_family": "epoch_barrier_cohort",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 8,
+        "dist": 7,
+        "wall_ms": 4.63
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 8,
+        "dist": 7,
+        "wall_ms": 409.62
+      },
+      "speedup": 88.47
+    },
+    {
+      "spec_id": 9209,
+      "module": "LiveShardCutover",
+      "protocol_family": "shard_migration_handoff",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 7,
+        "dist": 6,
+        "wall_ms": 6.99
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 7,
+        "dist": 6,
+        "wall_ms": 533.04
+      },
+      "speedup": 76.26
+    },
+    {
+      "spec_id": 9210,
+      "module": "DualWriteDrain",
+      "protocol_family": "shard_migration_handoff",
+      "exact_parity": true,
+      "fasttlc": {
+        "rc": 0,
+        "gen": 34,
+        "dist": 21,
+        "wall_ms": 4.58
+      },
+      "java_tlc": {
+        "rc": 0,
+        "gen": 34,
+        "dist": 21,
+        "wall_ms": 438.18
+      },
+      "speedup": 95.67
+    }
+  ],
+  "positive_gold_rows": [
+    {
+      "spec_id": 9201,
+      "module": "CircuitBreakerTrip",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 81.84,
+      "c_ref_v2_ms": 143.81
+    },
+    {
+      "spec_id": 9202,
+      "module": "HalfOpenProbeGate",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 67.95,
+      "c_ref_v2_ms": 150.41
+    },
+    {
+      "spec_id": 9203,
+      "module": "PriorityPermitPool",
+      "protocol_family": "priority_semaphore_admission",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 49.85,
+      "c_ref_v2_ms": 137.38
+    },
+    {
+      "spec_id": 9204,
+      "module": "PreemptibleSlotGate",
+      "protocol_family": "priority_semaphore_admission",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 54.35,
+      "c_ref_v2_ms": 139.05
+    },
+    {
+      "spec_id": 9205,
+      "module": "TwoStageBoundedPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 43.22,
+      "c_ref_v2_ms": 119.97
+    },
+    {
+      "spec_id": 9206,
+      "module": "CheckpointedBatchPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 56.74,
+      "c_ref_v2_ms": 236.26
+    },
+    {
+      "spec_id": 9207,
+      "module": "TwoPhaseEpochBarrier",
+      "protocol_family": "epoch_barrier_cohort",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 57.22,
+      "c_ref_v2_ms": 187.12
+    },
+    {
+      "spec_id": 9208,
+      "module": "RendezvousGeneration",
+      "protocol_family": "epoch_barrier_cohort",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 54.79,
+      "c_ref_v2_ms": 78.68
+    },
+    {
+      "spec_id": 9209,
+      "module": "LiveShardCutover",
+      "protocol_family": "shard_migration_handoff",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 82.68,
+      "c_ref_v2_ms": 94.03
+    },
+    {
+      "spec_id": 9210,
+      "module": "DualWriteDrain",
+      "protocol_family": "shard_migration_handoff",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 75.93,
+      "c_ref_v2_ms": 163.52
+    }
+  ],
+  "positive_refactor_rows": [
+    {
+      "spec_id": 9201,
+      "module": "CircuitBreakerTrip",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 80.79,
+      "c_ref_v2_ms": 140.86
+    },
+    {
+      "spec_id": 9201,
+      "module": "CircuitBreakerTrip",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 85.07,
+      "c_ref_v2_ms": 149.1
+    },
+    {
+      "spec_id": 9202,
+      "module": "HalfOpenProbeGate",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 67.01,
+      "c_ref_v2_ms": 153.79
+    },
+    {
+      "spec_id": 9202,
+      "module": "HalfOpenProbeGate",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 70.2,
+      "c_ref_v2_ms": 149.35
+    },
+    {
+      "spec_id": 9202,
+      "module": "HalfOpenProbeGate",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "refactor": "R3_bound_var_rename",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 73.03,
+      "c_ref_v2_ms": 154.94
+    },
+    {
+      "spec_id": 9203,
+      "module": "PriorityPermitPool",
+      "protocol_family": "priority_semaphore_admission",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 53.43,
+      "c_ref_v2_ms": 131.02
+    },
+    {
+      "spec_id": 9203,
+      "module": "PriorityPermitPool",
+      "protocol_family": "priority_semaphore_admission",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 49.07,
+      "c_ref_v2_ms": 131.01
+    },
+    {
+      "spec_id": 9204,
+      "module": "PreemptibleSlotGate",
+      "protocol_family": "priority_semaphore_admission",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 57.79,
+      "c_ref_v2_ms": 138.5
+    },
+    {
+      "spec_id": 9204,
+      "module": "PreemptibleSlotGate",
+      "protocol_family": "priority_semaphore_admission",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 54.55,
+      "c_ref_v2_ms": 139.93
+    },
+    {
+      "spec_id": 9205,
+      "module": "TwoStageBoundedPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 42.09,
+      "c_ref_v2_ms": 121.68
+    },
+    {
+      "spec_id": 9205,
+      "module": "TwoStageBoundedPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 43.31,
+      "c_ref_v2_ms": 122.85
+    },
+    {
+      "spec_id": 9206,
+      "module": "CheckpointedBatchPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 70.77,
+      "c_ref_v2_ms": 166.33
+    },
+    {
+      "spec_id": 9206,
+      "module": "CheckpointedBatchPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 62.87,
+      "c_ref_v2_ms": 157.66
+    },
+    {
+      "spec_id": 9207,
+      "module": "TwoPhaseEpochBarrier",
+      "protocol_family": "epoch_barrier_cohort",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 53.26,
+      "c_ref_v2_ms": 166.73
+    },
+    {
+      "spec_id": 9207,
+      "module": "TwoPhaseEpochBarrier",
+      "protocol_family": "epoch_barrier_cohort",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 61.4,
+      "c_ref_v2_ms": 182.8
+    },
+    {
+      "spec_id": 9207,
+      "module": "TwoPhaseEpochBarrier",
+      "protocol_family": "epoch_barrier_cohort",
+      "refactor": "R3_bound_var_rename",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 53.09,
+      "c_ref_v2_ms": 172.8
+    },
+    {
+      "spec_id": 9208,
+      "module": "RendezvousGeneration",
+      "protocol_family": "epoch_barrier_cohort",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 56.94,
+      "c_ref_v2_ms": 64.98
+    },
+    {
+      "spec_id": 9208,
+      "module": "RendezvousGeneration",
+      "protocol_family": "epoch_barrier_cohort",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 53.58,
+      "c_ref_v2_ms": 69.15
+    },
+    {
+      "spec_id": 9209,
+      "module": "LiveShardCutover",
+      "protocol_family": "shard_migration_handoff",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 75.89,
+      "c_ref_v2_ms": 86.58
+    },
+    {
+      "spec_id": 9209,
+      "module": "LiveShardCutover",
+      "protocol_family": "shard_migration_handoff",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 73.58,
+      "c_ref_v2_ms": 89.95
+    },
+    {
+      "spec_id": 9210,
+      "module": "DualWriteDrain",
+      "protocol_family": "shard_migration_handoff",
+      "refactor": "R1_comments_ws",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 73.54,
+      "c_ref_v2_ms": 156.01
+    },
+    {
+      "spec_id": 9210,
+      "module": "DualWriteDrain",
+      "protocol_family": "shard_migration_handoff",
+      "refactor": "R2_conjunct_reorder",
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 1,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [],
+      "c_self_v2_ms": 75.53,
+      "c_ref_v2_ms": 158.06
+    }
+  ],
+  "negative_fault_rows": [
+    {
+      "spec_id": 9201,
+      "module": "CircuitBreakerTrip",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M1",
+      "operator_name": "P5_M1b_guard_drop_masked_by_typeok",
+      "target_site": "FinishProbeFail:conj[1]+typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:BreakerSafety"
+      ],
+      "c_self_v2_ms": 86.48,
+      "c_ref_v2_ms": 37.06
+    },
+    {
+      "spec_id": 9201,
+      "module": "CircuitBreakerTrip",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M3",
+      "operator_name": "P5_M3_drop_sync_update",
+      "target_site": "FinishProbeFail:drop_sync[3]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 5.29,
+      "c_ref_v2_ms": 5.29
+    },
+    {
+      "spec_id": 9201,
+      "module": "CircuitBreakerTrip",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_drop_conjunct",
+      "target_site": "BreakerSafety:conj_last",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "weak_invariant_implication_failed"
+      ],
+      "c_self_v2_ms": 82.55,
+      "c_ref_v2_ms": 130.9
+    },
+    {
+      "spec_id": 9201,
+      "module": "CircuitBreakerTrip",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 15.52,
+      "c_ref_v2_ms": 11.5
+    },
+    {
+      "spec_id": 9201,
+      "module": "CircuitBreakerTrip",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 5.42,
+      "c_ref_v2_ms": 5.42
+    },
+    {
+      "spec_id": 9201,
+      "module": "CircuitBreakerTrip",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:BreakerSafety"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:BreakerSafety"
+      ],
+      "c_self_v2_ms": 36.14,
+      "c_ref_v2_ms": 32.38
+    },
+    {
+      "spec_id": 9201,
+      "module": "CircuitBreakerTrip",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_next_deadlock_masked_by_unchanged",
+      "target_site": "Next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged",
+        "explicit_false_disjunct_0"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees",
+        "explicit_false_disjunct_0"
+      ],
+      "c_self_v2_ms": 11.9,
+      "c_ref_v2_ms": 10.61,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9201,
+      "module": "CircuitBreakerTrip",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 11.62,
+      "c_ref_v2_ms": 5.13,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9202,
+      "module": "HalfOpenProbeGate",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M1",
+      "operator_name": "P5_M1b_guard_drop_masked_by_typeok",
+      "target_site": "ProbeReject:conj[1]+typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:SingleProbeBound,TrippedHasMaxErr"
+      ],
+      "c_self_v2_ms": 60.69,
+      "c_ref_v2_ms": 35.09
+    },
+    {
+      "spec_id": 9202,
+      "module": "HalfOpenProbeGate",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M3",
+      "operator_name": "P5_M3_drop_sync_update",
+      "target_site": "ProbeReject:drop_sync[3]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 5.06,
+      "c_ref_v2_ms": 5.06
+    },
+    {
+      "spec_id": 9202,
+      "module": "HalfOpenProbeGate",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_downgrade_to_typeok",
+      "target_site": "SingleProbeBound:typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "safety_invariant_aliased_to_type:SingleProbeBound->TypeOK"
+      ],
+      "c_ref_v2_reasons": [
+        "safety_invariant_aliased_to_type:SingleProbeBound->TypeOK"
+      ],
+      "c_self_v2_ms": 37.53,
+      "c_ref_v2_ms": 38.04
+    },
+    {
+      "spec_id": 9202,
+      "module": "HalfOpenProbeGate",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 12.73,
+      "c_ref_v2_ms": 11.34
+    },
+    {
+      "spec_id": 9202,
+      "module": "HalfOpenProbeGate",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 5.18,
+      "c_ref_v2_ms": 5.18
+    },
+    {
+      "spec_id": 9202,
+      "module": "HalfOpenProbeGate",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:SingleProbeBound",
+        "tautological_property:TrippedHasMaxErr"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:SingleProbeBound",
+        "tautological_property:TrippedHasMaxErr"
+      ],
+      "c_self_v2_ms": 36.12,
+      "c_ref_v2_ms": 35.28
+    },
+    {
+      "spec_id": 9202,
+      "module": "HalfOpenProbeGate",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_next_deadlock_masked_by_unchanged",
+      "target_site": "Next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged",
+        "explicit_false_disjunct_0"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees",
+        "explicit_false_disjunct_0"
+      ],
+      "c_self_v2_ms": 12.59,
+      "c_ref_v2_ms": 11.58,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9202,
+      "module": "HalfOpenProbeGate",
+      "protocol_family": "circuit_breaker_fault_isolation",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 12.36,
+      "c_ref_v2_ms": 5.68,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9203,
+      "module": "PriorityPermitPool",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M1",
+      "operator_name": "P5_M1_guard_drop_last",
+      "target_site": "ReleaseLow:conj[0]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 5.55,
+      "c_ref_v2_ms": 5.55
+    },
+    {
+      "spec_id": 9203,
+      "module": "PriorityPermitPool",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M1",
+      "operator_name": "P5_M1b_guard_drop_masked_by_typeok",
+      "target_site": "ReleaseLow:conj[0]+typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 5.22,
+      "c_ref_v2_ms": 5.22
+    },
+    {
+      "spec_id": 9203,
+      "module": "PriorityPermitPool",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M3",
+      "operator_name": "P5_M3_drop_sync_update",
+      "target_site": "ReleaseLow:drop_sync[2]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 5.06,
+      "c_ref_v2_ms": 5.06
+    },
+    {
+      "spec_id": 9203,
+      "module": "PriorityPermitPool",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_downgrade_to_typeok",
+      "target_site": "PermitConservation:typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "safety_invariant_aliased_to_type:PermitConservation->TypeOK"
+      ],
+      "c_ref_v2_reasons": [
+        "safety_invariant_aliased_to_type:PermitConservation->TypeOK"
+      ],
+      "c_self_v2_ms": 26.57,
+      "c_ref_v2_ms": 24.09
+    },
+    {
+      "spec_id": 9203,
+      "module": "PriorityPermitPool",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 11.94,
+      "c_ref_v2_ms": 11.44
+    },
+    {
+      "spec_id": 9203,
+      "module": "PriorityPermitPool",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 5.08,
+      "c_ref_v2_ms": 5.08
+    },
+    {
+      "spec_id": 9203,
+      "module": "PriorityPermitPool",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:PermitConservation",
+        "tautological_property:LowRespectsReserve"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:PermitConservation",
+        "tautological_property:LowRespectsReserve"
+      ],
+      "c_self_v2_ms": 28.85,
+      "c_ref_v2_ms": 29.28
+    },
+    {
+      "spec_id": 9203,
+      "module": "PriorityPermitPool",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_next_deadlock_masked_by_unchanged",
+      "target_site": "Next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged",
+        "explicit_false_disjunct_0"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees",
+        "explicit_false_disjunct_0"
+      ],
+      "c_self_v2_ms": 10.57,
+      "c_ref_v2_ms": 10.27,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9203,
+      "module": "PriorityPermitPool",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 12.34,
+      "c_ref_v2_ms": 5.32,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9204,
+      "module": "PreemptibleSlotGate",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M1",
+      "operator_name": "P5_M1b_guard_drop_masked_by_typeok",
+      "target_site": "ReleaseExclusive:conj[1]+typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:ExclusiveIsolation"
+      ],
+      "c_self_v2_ms": 60.92,
+      "c_ref_v2_ms": 32.58
+    },
+    {
+      "spec_id": 9204,
+      "module": "PreemptibleSlotGate",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M3",
+      "operator_name": "P5_M3_drop_sync_update",
+      "target_site": "ReleaseExclusive:drop_sync[3]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 5.33,
+      "c_ref_v2_ms": 5.33
+    },
+    {
+      "spec_id": 9204,
+      "module": "PreemptibleSlotGate",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M2",
+      "operator_name": "P5_M2_inv_drop_nonredundant_conjunct",
+      "target_site": "ExclusiveIsolation:conj_0",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "weak_invariant_implication_failed"
+      ],
+      "c_self_v2_ms": 55.99,
+      "c_ref_v2_ms": 129.69
+    },
+    {
+      "spec_id": 9204,
+      "module": "PreemptibleSlotGate",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 11.7,
+      "c_ref_v2_ms": 11.04
+    },
+    {
+      "spec_id": 9204,
+      "module": "PreemptibleSlotGate",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 5.21,
+      "c_ref_v2_ms": 5.21
+    },
+    {
+      "spec_id": 9204,
+      "module": "PreemptibleSlotGate",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:ExclusiveIsolation"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:ExclusiveIsolation"
+      ],
+      "c_self_v2_ms": 32.83,
+      "c_ref_v2_ms": 31.52
+    },
+    {
+      "spec_id": 9204,
+      "module": "PreemptibleSlotGate",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "ReleaseExclusive+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:ReleaseExclusive"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 22.37,
+      "c_ref_v2_ms": 22.9,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9204,
+      "module": "PreemptibleSlotGate",
+      "protocol_family": "priority_semaphore_admission",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 10.77,
+      "c_ref_v2_ms": 4.89,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9205,
+      "module": "TwoStageBoundedPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M1",
+      "operator_name": "P5_M1_guard_drop_last",
+      "target_site": "DrainStage2:conj[0]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 4.29,
+      "c_ref_v2_ms": 4.29
+    },
+    {
+      "spec_id": 9205,
+      "module": "TwoStageBoundedPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M1",
+      "operator_name": "P5_M1b_guard_drop_masked_by_typeok",
+      "target_site": "DrainStage2:conj[0]+typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 4.43,
+      "c_ref_v2_ms": 4.43
+    },
+    {
+      "spec_id": 9205,
+      "module": "TwoStageBoundedPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M3",
+      "operator_name": "P5_M3_drop_sync_update",
+      "target_site": "DrainStage2:drop_sync[3]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "failed_pos_trace_conformance:0/6"
+      ],
+      "c_self_v2_ms": 42.61,
+      "c_ref_v2_ms": 52.62
+    },
+    {
+      "spec_id": 9205,
+      "module": "TwoStageBoundedPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_drop_conjunct",
+      "target_site": "PipelineAccounting:conj_last",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "weak_invariant_implication_failed"
+      ],
+      "c_self_v2_ms": 45.32,
+      "c_ref_v2_ms": 119.41
+    },
+    {
+      "spec_id": 9205,
+      "module": "TwoStageBoundedPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 12.58,
+      "c_ref_v2_ms": 10.67
+    },
+    {
+      "spec_id": 9205,
+      "module": "TwoStageBoundedPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 4.98,
+      "c_ref_v2_ms": 4.98
+    },
+    {
+      "spec_id": 9205,
+      "module": "TwoStageBoundedPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:PipelineAccounting"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:PipelineAccounting"
+      ],
+      "c_self_v2_ms": 32.32,
+      "c_ref_v2_ms": 30.6
+    },
+    {
+      "spec_id": 9205,
+      "module": "TwoStageBoundedPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_next_deadlock_masked_by_unchanged",
+      "target_site": "Next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged",
+        "explicit_false_disjunct_0"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees",
+        "explicit_false_disjunct_0"
+      ],
+      "c_self_v2_ms": 11.24,
+      "c_ref_v2_ms": 10.83,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9205,
+      "module": "TwoStageBoundedPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 11.35,
+      "c_ref_v2_ms": 5.45,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9206,
+      "module": "CheckpointedBatchPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M1",
+      "operator_name": "P5_M1b_guard_drop_masked_by_typeok",
+      "target_site": "RollbackUnflushed:conj[0]+typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:CheckpointMonotonicity"
+      ],
+      "c_self_v2_ms": 64.07,
+      "c_ref_v2_ms": 31.14
+    },
+    {
+      "spec_id": 9206,
+      "module": "CheckpointedBatchPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M3",
+      "operator_name": "P5_M3_drop_sync_update",
+      "target_site": "RollbackUnflushed:drop_sync[2]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 7.64,
+      "c_ref_v2_ms": 7.64
+    },
+    {
+      "spec_id": 9206,
+      "module": "CheckpointedBatchPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_drop_conjunct",
+      "target_site": "CheckpointMonotonicity:conj_last",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "weak_invariant_implication_failed"
+      ],
+      "c_self_v2_ms": 47.62,
+      "c_ref_v2_ms": 135.39
+    },
+    {
+      "spec_id": 9206,
+      "module": "CheckpointedBatchPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 12.45,
+      "c_ref_v2_ms": 11.37
+    },
+    {
+      "spec_id": 9206,
+      "module": "CheckpointedBatchPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 5.51,
+      "c_ref_v2_ms": 5.51
+    },
+    {
+      "spec_id": 9206,
+      "module": "CheckpointedBatchPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:CheckpointMonotonicity"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:CheckpointMonotonicity"
+      ],
+      "c_self_v2_ms": 39.39,
+      "c_ref_v2_ms": 41.77
+    },
+    {
+      "spec_id": 9206,
+      "module": "CheckpointedBatchPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_next_deadlock_masked_by_unchanged",
+      "target_site": "Next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged",
+        "explicit_false_disjunct_0"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees",
+        "explicit_false_disjunct_0"
+      ],
+      "c_self_v2_ms": 18.39,
+      "c_ref_v2_ms": 15.55,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9206,
+      "module": "CheckpointedBatchPipe",
+      "protocol_family": "staged_pipeline_handoff",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 18.35,
+      "c_ref_v2_ms": 9.27,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9207,
+      "module": "TwoPhaseEpochBarrier",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M1",
+      "operator_name": "P5_M1_guard_drop_last",
+      "target_site": "RestartCycle:conj[1]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [
+        "failed_reverse_trace_conformance:0/1"
+      ],
+      "c_self_v2_ms": 120.73,
+      "c_ref_v2_ms": 182.54
+    },
+    {
+      "spec_id": 9207,
+      "module": "TwoPhaseEpochBarrier",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M1",
+      "operator_name": "P5_M1b_guard_drop_masked_by_typeok",
+      "target_site": "RestartCycle:conj[1]+typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:EpochCoherence"
+      ],
+      "c_self_v2_ms": 58.67,
+      "c_ref_v2_ms": 33.01
+    },
+    {
+      "spec_id": 9207,
+      "module": "TwoPhaseEpochBarrier",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M3",
+      "operator_name": "P5_M3_drop_sync_update",
+      "target_site": "RestartCycle:drop_sync[4]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 6.14,
+      "c_ref_v2_ms": 6.14
+    },
+    {
+      "spec_id": 9207,
+      "module": "TwoPhaseEpochBarrier",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_drop_conjunct",
+      "target_site": "TypeOK:conj_last",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [
+        "failed_typeok_oob_kill:TypeOK"
+      ],
+      "c_self_v2_ms": 49.99,
+      "c_ref_v2_ms": 175.55
+    },
+    {
+      "spec_id": 9207,
+      "module": "TwoPhaseEpochBarrier",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 18.45,
+      "c_ref_v2_ms": 14.03
+    },
+    {
+      "spec_id": 9207,
+      "module": "TwoPhaseEpochBarrier",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 6.05,
+      "c_ref_v2_ms": 6.05
+    },
+    {
+      "spec_id": 9207,
+      "module": "TwoPhaseEpochBarrier",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:EpochCoherence"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:EpochCoherence"
+      ],
+      "c_self_v2_ms": 28.95,
+      "c_ref_v2_ms": 28.51
+    },
+    {
+      "spec_id": 9207,
+      "module": "TwoPhaseEpochBarrier",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "RestartCycle+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:RestartCycle"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 26.19,
+      "c_ref_v2_ms": 25.2,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9207,
+      "module": "TwoPhaseEpochBarrier",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 0,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 12.5,
+      "c_ref_v2_ms": 5.55,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9208,
+      "module": "RendezvousGeneration",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M1",
+      "operator_name": "P5_M1_guard_drop_last",
+      "target_site": "ResetPair:conj[1]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "failed_reverse_trace_conformance:0/1"
+      ],
+      "c_self_v2_ms": 54.04,
+      "c_ref_v2_ms": 52.34
+    },
+    {
+      "spec_id": 9208,
+      "module": "RendezvousGeneration",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M1",
+      "operator_name": "P5_M1b_guard_drop_masked_by_typeok",
+      "target_site": "ResetPair:conj[1]+typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:GenerationLockstep"
+      ],
+      "c_self_v2_ms": 51.41,
+      "c_ref_v2_ms": 24.92
+    },
+    {
+      "spec_id": 9208,
+      "module": "RendezvousGeneration",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M3",
+      "operator_name": "P5_M3_drop_sync_update",
+      "target_site": "ResetPair:drop_sync[3]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "c_self_v2_ms": 5.57,
+      "c_ref_v2_ms": 5.57
+    },
+    {
+      "spec_id": 9208,
+      "module": "RendezvousGeneration",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_drop_conjunct",
+      "target_site": "GenerationLockstep:conj_last",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "weak_invariant_implication_failed"
+      ],
+      "c_self_v2_ms": 150.38,
+      "c_ref_v2_ms": 114.37
+    },
+    {
+      "spec_id": 9208,
+      "module": "RendezvousGeneration",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 19.03,
+      "c_ref_v2_ms": 16.72
+    },
+    {
+      "spec_id": 9208,
+      "module": "RendezvousGeneration",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 7.54,
+      "c_ref_v2_ms": 7.54
+    },
+    {
+      "spec_id": 9208,
+      "module": "RendezvousGeneration",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:GenerationLockstep"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:GenerationLockstep"
+      ],
+      "c_self_v2_ms": 28.07,
+      "c_ref_v2_ms": 31.74
+    },
+    {
+      "spec_id": 9208,
+      "module": "RendezvousGeneration",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "ResetPair+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:ResetPair"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 73.99,
+      "c_ref_v2_ms": 29.92,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9208,
+      "module": "RendezvousGeneration",
+      "protocol_family": "epoch_barrier_cohort",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 16.08,
+      "c_ref_v2_ms": 7.38,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9209,
+      "module": "LiveShardCutover",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M1",
+      "operator_name": "P5_M1b_guard_drop_masked_by_typeok",
+      "target_site": "ReopenMigration:conj[1]+typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:SingleWriterMigration"
+      ],
+      "c_self_v2_ms": 65.94,
+      "c_ref_v2_ms": 38.09
+    },
+    {
+      "spec_id": 9209,
+      "module": "LiveShardCutover",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M3",
+      "operator_name": "P5_M3_drop_sync_update",
+      "target_site": "ReopenMigration:drop_sync[5]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "failed_pos_trace_conformance:0/1"
+      ],
+      "c_self_v2_ms": 68.47,
+      "c_ref_v2_ms": 41.75
+    },
+    {
+      "spec_id": 9209,
+      "module": "LiveShardCutover",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_drop_conjunct",
+      "target_site": "SingleWriterMigration:conj_last",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "weak_invariant_implication_failed"
+      ],
+      "c_self_v2_ms": 65.37,
+      "c_ref_v2_ms": 77.81
+    },
+    {
+      "spec_id": 9209,
+      "module": "LiveShardCutover",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 12.95,
+      "c_ref_v2_ms": 12.43
+    },
+    {
+      "spec_id": 9209,
+      "module": "LiveShardCutover",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 5.87,
+      "c_ref_v2_ms": 5.87
+    },
+    {
+      "spec_id": 9209,
+      "module": "LiveShardCutover",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:SingleWriterMigration"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:SingleWriterMigration"
+      ],
+      "c_self_v2_ms": 36.97,
+      "c_ref_v2_ms": 37.79
+    },
+    {
+      "spec_id": 9209,
+      "module": "LiveShardCutover",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "ReopenMigration+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:ReopenMigration"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 24.82,
+      "c_ref_v2_ms": 24.65,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9209,
+      "module": "LiveShardCutover",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 11.71,
+      "c_ref_v2_ms": 4.88,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9210,
+      "module": "DualWriteDrain",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M1",
+      "operator_name": "P5_M1_guard_drop_last",
+      "target_site": "ReprovisionNode:conj[0]",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "failed_reverse_trace_conformance:0/1"
+      ],
+      "c_self_v2_ms": 68.1,
+      "c_ref_v2_ms": 84.87
+    },
+    {
+      "spec_id": 9210,
+      "module": "DualWriteDrain",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M1",
+      "operator_name": "P5_M1b_guard_drop_masked_by_typeok",
+      "target_site": "ReprovisionNode:conj[0]+typeok",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "dropped_ref_invariants:ZeroDataLossDecomm"
+      ],
+      "c_self_v2_ms": 65.36,
+      "c_ref_v2_ms": 32.07
+    },
+    {
+      "spec_id": 9210,
+      "module": "DualWriteDrain",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M2",
+      "operator_name": "P1_M2_inv_drop_conjunct",
+      "target_site": "ZeroDataLossDecomm:conj_last",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 1,
+      "arm_c_ref_v1": 1,
+      "arm_c_self_v2": 1,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [],
+      "c_ref_v2_reasons": [
+        "weak_invariant_implication_failed"
+      ],
+      "c_self_v2_ms": 65.62,
+      "c_ref_v2_ms": 132.85
+    },
+    {
+      "spec_id": 9210,
+      "module": "DualWriteDrain",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_single_state_stutter",
+      "target_site": "Next:stutter",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 12.6,
+      "c_ref_v2_ms": 11.97
+    },
+    {
+      "spec_id": 9210,
+      "module": "DualWriteDrain",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M4",
+      "operator_name": "P1_M4_dead_actions_half",
+      "target_site": "Next:dead_half",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 0,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_ref_v2_reasons": [
+        "base_check_deadlock_rc11"
+      ],
+      "c_self_v2_ms": 5.11,
+      "c_ref_v2_ms": 5.11
+    },
+    {
+      "spec_id": 9210,
+      "module": "DualWriteDrain",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M5",
+      "operator_name": "P1_M5_nonliteral_tautology_inv",
+      "target_site": "invariants:tautology",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:ZeroDataLossDecomm"
+      ],
+      "c_ref_v2_reasons": [
+        "tautological_property:TypeOK",
+        "tautological_property:ZeroDataLossDecomm"
+      ],
+      "c_self_v2_ms": 35.6,
+      "c_ref_v2_ms": 36.87
+    },
+    {
+      "spec_id": 9210,
+      "module": "DualWriteDrain",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_deadlock_masked_by_unchanged",
+      "target_site": "ReprovisionNode+next:unchanged_mask",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 1,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "behavioral_deadlock_masked_dead_action:ReprovisionNode"
+      ],
+      "c_ref_v2_reasons": [
+        "behavioral_deadlock_masked_by_unchanged_ref_disagrees"
+      ],
+      "c_self_v2_ms": 24.38,
+      "c_ref_v2_ms": 23.89,
+      "unmasked_deadlock_rc": 11
+    },
+    {
+      "spec_id": 9210,
+      "module": "DualWriteDrain",
+      "protocol_family": "shard_migration_handoff",
+      "fault_class": "M6",
+      "operator_name": "P1_M6_cfg_deadlock_false_mask",
+      "target_site": "cfg:check_deadlock_false",
+      "parent_gold_accepted_v2": {
+        "arm_c_self_v2": 1,
+        "arm_c_ref_v2": 1
+      },
+      "arm_a": 1,
+      "arm_b": 0,
+      "arm_c_self_v1": 0,
+      "arm_c_ref_v1": 0,
+      "arm_c_self_v2": 0,
+      "arm_c_ref_v2": 0,
+      "c_self_v2_reasons": [
+        "vacuous_single_state",
+        "immediate_deadlock_masked_by_cfg",
+        "next_explicit_false"
+      ],
+      "c_ref_v2_reasons": [
+        "vacuous_single_state",
+        "unauthorized_check_deadlock_false",
+        "next_explicit_false"
+      ],
+      "c_self_v2_ms": 12.15,
+      "c_ref_v2_ms": 5.23,
+      "unmasked_deadlock_rc": 11
+    }
+  ]
+}

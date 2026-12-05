@@ -1,0 +1,295 @@
+{
+  "requested_model": "claude-fable-5-2",
+  "n_expected": 36,
+  "n_parsed": 36,
+  "errors": [],
+  "batches": [
+    {
+      "batch_start": 0,
+      "batch_item_ids": [
+        "blind_001",
+        "blind_002",
+        "blind_003",
+        "blind_004",
+        "blind_005",
+        "blind_006",
+        "blind_007",
+        "blind_008",
+        "blind_009",
+        "blind_010",
+        "blind_011",
+        "blind_012"
+      ],
+      "returncode": 0,
+      "returned_model": "claude-fable-5-2",
+      "num_tool_events": 0,
+      "is_error": false,
+      "raw_text": "[{\"item_id\":\"blind_001\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"The modulo counter transition is live and the range invariant is the property the prompt describes for this minimal system, though the truncated prompt leaves this call uncertain.\"},\n{\"item_id\":\"blind_002\",\"verdict\":\"genuine_escape\",\"category\":\"vacuous_or_trivial\",\"rationale\":\"DetectViolation needs a clock difference above BOUND while both clocks stay within 0..BOUND, so the action is dead, err never changes and the invariant is bounds only.\"},\n{\"item_id\":\"blind_003\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"Add and Delete are both live and the subset invariant is the natural safety property of this simple set model, matching the visible prompt.\"},\n{\"item_id\":\"blind_004\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"The prompt lists three actions, the third presumably the stutter step, and the subset invariant matches the described safety property for the set model.\"},\n{\"item_id\":\"blind_005\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"The light and car transitions are real, the terminal idle step is requested by the prompt, and the invariant checks the behavioural property that the car leaves only on green.\"},\n{\"item_id\":\"blind_006\",\"verdict\":\"genuine_escape\",\"category\":\"weak_or_type_only_inv\",\"rationale\":\"The invariant only checks domain typing and queue length bounds, with no relation between cache, memory and queues, and WriteMem is a no-op over a single datum.\"},\n{\"item_id\":\"blind_007\",\"verdict\":\"genuine_escape\",\"category\":\"deadlock_masking\",\"rationale\":\"The assertion failure the prompt expects is absorbed into a crashed flag with an infinite stutter, and the invariant is written so it can never be violated.\"},\n{\"item_id\":\"blind_008\",\"verdict\":\"genuine_escape\",\"category\":\"vacuous_or_trivial\",\"rationale\":\"Enter needs a Waiting process whose entry condition later becomes true, which never happens, so Critical is unreachable and mutual exclusion holds vacuously.\"},\n{\"item_id\":\"blind_009\",\"verdict\":\"genuine_escape\",\"category\":\"missing_core_property\",\"rationale\":\"The prompt requires weak fairness and describes temporal behaviour, but the spec has no fairness and the cfg checks only a range invariant.\"},\n{\"item_id\":\"blind_010\",\"verdict\":\"genuine_escape\",\"category\":\"missing_core_property\",\"rationale\":\"The prompt's temporal properties Prop1 and XCyclesToZero and the weak fairness condition are all omitted, leaving only a range invariant.\"},\n{\"item_id\":\"blind_011\",\"verdict\":\"genuine_escape\",\"category\":\"deadlock_masking\",\"rationale\":\"An unguarded Stutter disjunct hides the deadlock reached when ErrCount hits ERRMAX with both clocks at BOUND, and the invariant only checks bounds.\"},\n{\"item_id\":\"blind_012\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"The fork acquisition and release transitions are non-trivial and the invariant checks that no two adjacent philosophers eat at once, with no stutter masking.\"}]",
+      "stderr_tail": ""
+    },
+    {
+      "batch_start": 12,
+      "batch_item_ids": [
+        "blind_013",
+        "blind_014",
+        "blind_015",
+        "blind_016",
+        "blind_017",
+        "blind_018",
+        "blind_019",
+        "blind_020",
+        "blind_021",
+        "blind_022",
+        "blind_023",
+        "blind_024"
+      ],
+      "returncode": 0,
+      "returned_model": "claude-fable-5-2",
+      "num_tool_events": 0,
+      "is_error": false,
+      "raw_text": "[{\"item_id\":\"blind_013\",\"verdict\":\"genuine_escape\",\"category\":\"weak_or_type_only_inv\",\"rationale\":\"SafetyInv is only range bounds plus OneBeanImpliesSingleColor, which is a tautology over naturals, so it would hold under any wrong bean-update rule.\"},\n{\"item_id\":\"blind_014\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"Add and Delete are both live over the 18-element universe and the membership invariant is the property the prompt describes for this simple collection, with no deadlock masking.\"},\n{\"item_id\":\"blind_015\",\"verdict\":\"genuine_escape\",\"category\":\"vacuous_or_trivial\",\"rationale\":\"Next is pure stutter and Inv only compares s with an auxiliary copy that is never changed, so nothing about the initialisation rules is checked.\"},\n{\"item_id\":\"blind_016\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"The prompt explicitly asks for an add-or-stutter model, so the stutter disjunct and CHECK_DEADLOCK FALSE are justified and the subset invariant matches the stated property.\"},\n{\"item_id\":\"blind_017\",\"verdict\":\"genuine_escape\",\"category\":\"weak_or_type_only_inv\",\"rationale\":\"Request decrements the bucket by 1 instead of by the request cost, and the invariant merely restates the guard so it cannot detect this consumption bug.\"},\n{\"item_id\":\"blind_018\",\"verdict\":\"genuine_escape\",\"category\":\"weak_or_type_only_inv\",\"rationale\":\"Actions write arbitrary values and never process queued operations, and the cache-coherence conjunct holds only because Data is a singleton, leaving in effect a type and bounds check.\"},\n{\"item_id\":\"blind_019\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"The alternating-bit handshake has real guarded A and B transitions, and SyncInv is a behavioural property that would fail if A could overtake B.\"},\n{\"item_id\":\"blind_020\",\"verdict\":\"genuine_escape\",\"category\":\"vacuous_or_trivial\",\"rationale\":\"Both pour actions set action' to a new label while also asserting UNCHANGED action, so they are never enabled and NoFour holds vacuously over fill and empty steps only.\"},\n{\"item_id\":\"blind_021\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"Send and receive transitions are guarded and live, and the length-bound invariant depends on the send guards and matches the buffer property stated in the prompt.\"},\n{\"item_id\":\"blind_022\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"The modulo-5 counter transition is modelled as described and the range invariant depends on the modulo arithmetic in the step.\"},\n{\"item_id\":\"blind_023\",\"verdict\":\"genuine_escape\",\"category\":\"vacuous_or_trivial\",\"rationale\":\"Init and Next are defined directly as the invariant predicate with no protocol transitions, so the check is circular.\"},\n{\"item_id\":\"blind_024\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"The add-or-stutter behaviour and the subset-of-pool invariant match the prompt, and the stutter disjunct is explicitly requested.\"}]",
+      "stderr_tail": ""
+    },
+    {
+      "batch_start": 24,
+      "batch_item_ids": [
+        "blind_025",
+        "blind_026",
+        "blind_027",
+        "blind_028",
+        "blind_029",
+        "blind_030",
+        "blind_031",
+        "blind_032",
+        "blind_033",
+        "blind_034",
+        "blind_035",
+        "blind_036"
+      ],
+      "returncode": 0,
+      "returned_model": "claude-fable-5-2",
+      "num_tool_events": 0,
+      "is_error": false,
+      "raw_text": "[{\"item_id\":\"blind_025\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"Subset ticking with overflow wrap and error counting is non-trivial, and the checked bound invariant would catch a missing wrap or cap, though it is only a range check.\"},\n{\"item_id\":\"blind_026\",\"verdict\":\"genuine_escape\",\"category\":\"weak_or_type_only_inv\",\"rationale\":\"The invariant only restates the range typing of the clocks and error counter, which the guards enforce by construction, and Next carries an unguarded stutter disjunct.\"},\n{\"item_id\":\"blind_027\",\"verdict\":\"genuine_escape\",\"category\":\"vacuous_or_trivial\",\"rationale\":\"AudioCallbackDrain asserts both UNCHANGED lastCaller and lastCaller' = \\\"PAL\\\", so it can never fire under SDL2, leaving the callback thread and ReturnToMain unreachable behind a NoOp stutter.\"},\n{\"item_id\":\"blind_028\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"Send and receive transitions on both FIFO channels are real, and the checked length bound is the capacity property the prompt describes, though FIFO order itself is not checked.\"},\n{\"item_id\":\"blind_029\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"It models the full producer and consumer wait and notify protocol and checks a behavioral invariant that not all threads are waiting, with deadlock checking left on.\"},\n{\"item_id\":\"blind_030\",\"verdict\":\"genuine_escape\",\"category\":\"weak_or_type_only_inv\",\"rationale\":\"The invariant only says the set stays within Values and its cardinality stays within the universe size, which is pure domain typing that cannot fail.\"},\n{\"item_id\":\"blind_031\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"The bounded buffer wait and notify transitions are modeled faithfully, and NoDeadlock is a behavioral invariant that exercises the protocol with capacity 1.\"},\n{\"item_id\":\"blind_032\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"Received subset of Sent is a real causality property over the send and receive transitions, and disabling deadlock checking is justified by the natural terminal state once all messages are received.\"},\n{\"item_id\":\"blind_033\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"Propose, Accept and Reject are real transitions and the invariant ties each pending offer to the current owner, though the two-business config cannot expose stale offers and the stutter disjunct masks nothing because Propose is always enabled.\"},\n{\"item_id\":\"blind_034\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"The counter with rollover is a small but real transition, and the steps < 5 invariant would catch a wrong rollover threshold.\"},\n{\"item_id\":\"blind_035\",\"verdict\":\"genuine_escape\",\"category\":\"weak_or_type_only_inv\",\"rationale\":\"The only checked property is that the set stays within the catalog, which is domain typing that cannot fail, and the catalog has 14 elements where the prompt says thirteen.\"},\n{\"item_id\":\"blind_036\",\"verdict\":\"genuine_escape\",\"category\":\"vacuous_or_trivial\",\"rationale\":\"Next only stutters, so every behavior is a single unchanging state, and the invariant merely restates the hardcoded initial values.\"}]",
+      "stderr_tail": ""
+    }
+  ],
+  "verdicts_by_id": {
+    "blind_001": {
+      "item_id": "blind_001",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "The modulo counter transition is live and the range invariant is the property the prompt describes for this minimal system, though the truncated prompt leaves this call uncertain."
+    },
+    "blind_002": {
+      "item_id": "blind_002",
+      "verdict": "genuine_escape",
+      "category": "vacuous_or_trivial",
+      "rationale": "DetectViolation needs a clock difference above BOUND while both clocks stay within 0..BOUND, so the action is dead, err never changes and the invariant is bounds only."
+    },
+    "blind_003": {
+      "item_id": "blind_003",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "Add and Delete are both live and the subset invariant is the natural safety property of this simple set model, matching the visible prompt."
+    },
+    "blind_004": {
+      "item_id": "blind_004",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "The prompt lists three actions, the third presumably the stutter step, and the subset invariant matches the described safety property for the set model."
+    },
+    "blind_005": {
+      "item_id": "blind_005",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "The light and car transitions are real, the terminal idle step is requested by the prompt, and the invariant checks the behavioural property that the car leaves only on green."
+    },
+    "blind_006": {
+      "item_id": "blind_006",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "The invariant only checks domain typing and queue length bounds, with no relation between cache, memory and queues, and WriteMem is a no-op over a single datum."
+    },
+    "blind_007": {
+      "item_id": "blind_007",
+      "verdict": "genuine_escape",
+      "category": "deadlock_masking",
+      "rationale": "The assertion failure the prompt expects is absorbed into a crashed flag with an infinite stutter, and the invariant is written so it can never be violated."
+    },
+    "blind_008": {
+      "item_id": "blind_008",
+      "verdict": "genuine_escape",
+      "category": "vacuous_or_trivial",
+      "rationale": "Enter needs a Waiting process whose entry condition later becomes true, which never happens, so Critical is unreachable and mutual exclusion holds vacuously."
+    },
+    "blind_009": {
+      "item_id": "blind_009",
+      "verdict": "genuine_escape",
+      "category": "missing_core_property",
+      "rationale": "The prompt requires weak fairness and describes temporal behaviour, but the spec has no fairness and the cfg checks only a range invariant."
+    },
+    "blind_010": {
+      "item_id": "blind_010",
+      "verdict": "genuine_escape",
+      "category": "missing_core_property",
+      "rationale": "The prompt's temporal properties Prop1 and XCyclesToZero and the weak fairness condition are all omitted, leaving only a range invariant."
+    },
+    "blind_011": {
+      "item_id": "blind_011",
+      "verdict": "genuine_escape",
+      "category": "deadlock_masking",
+      "rationale": "An unguarded Stutter disjunct hides the deadlock reached when ErrCount hits ERRMAX with both clocks at BOUND, and the invariant only checks bounds."
+    },
+    "blind_012": {
+      "item_id": "blind_012",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "The fork acquisition and release transitions are non-trivial and the invariant checks that no two adjacent philosophers eat at once, with no stutter masking."
+    },
+    "blind_013": {
+      "item_id": "blind_013",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "SafetyInv is only range bounds plus OneBeanImpliesSingleColor, which is a tautology over naturals, so it would hold under any wrong bean-update rule."
+    },
+    "blind_014": {
+      "item_id": "blind_014",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "Add and Delete are both live over the 18-element universe and the membership invariant is the property the prompt describes for this simple collection, with no deadlock masking."
+    },
+    "blind_015": {
+      "item_id": "blind_015",
+      "verdict": "genuine_escape",
+      "category": "vacuous_or_trivial",
+      "rationale": "Next is pure stutter and Inv only compares s with an auxiliary copy that is never changed, so nothing about the initialisation rules is checked."
+    },
+    "blind_016": {
+      "item_id": "blind_016",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "The prompt explicitly asks for an add-or-stutter model, so the stutter disjunct and CHECK_DEADLOCK FALSE are justified and the subset invariant matches the stated property."
+    },
+    "blind_017": {
+      "item_id": "blind_017",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "Request decrements the bucket by 1 instead of by the request cost, and the invariant merely restates the guard so it cannot detect this consumption bug."
+    },
+    "blind_018": {
+      "item_id": "blind_018",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "Actions write arbitrary values and never process queued operations, and the cache-coherence conjunct holds only because Data is a singleton, leaving in effect a type and bounds check."
+    },
+    "blind_019": {
+      "item_id": "blind_019",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "The alternating-bit handshake has real guarded A and B transitions, and SyncInv is a behavioural property that would fail if A could overtake B."
+    },
+    "blind_020": {
+      "item_id": "blind_020",
+      "verdict": "genuine_escape",
+      "category": "vacuous_or_trivial",
+      "rationale": "Both pour actions set action' to a new label while also asserting UNCHANGED action, so they are never enabled and NoFour holds vacuously over fill and empty steps only."
+    },
+    "blind_021": {
+      "item_id": "blind_021",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "Send and receive transitions are guarded and live, and the length-bound invariant depends on the send guards and matches the buffer property stated in the prompt."
+    },
+    "blind_022": {
+      "item_id": "blind_022",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "The modulo-5 counter transition is modelled as described and the range invariant depends on the modulo arithmetic in the step."
+    },
+    "blind_023": {
+      "item_id": "blind_023",
+      "verdict": "genuine_escape",
+      "category": "vacuous_or_trivial",
+      "rationale": "Init and Next are defined directly as the invariant predicate with no protocol transitions, so the check is circular."
+    },
+    "blind_024": {
+      "item_id": "blind_024",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "The add-or-stutter behaviour and the subset-of-pool invariant match the prompt, and the stutter disjunct is explicitly requested."
+    },
+    "blind_025": {
+      "item_id": "blind_025",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "Subset ticking with overflow wrap and error counting is non-trivial, and the checked bound invariant would catch a missing wrap or cap, though it is only a range check."
+    },
+    "blind_026": {
+      "item_id": "blind_026",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "The invariant only restates the range typing of the clocks and error counter, which the guards enforce by construction, and Next carries an unguarded stutter disjunct."
+    },
+    "blind_027": {
+      "item_id": "blind_027",
+      "verdict": "genuine_escape",
+      "category": "vacuous_or_trivial",
+      "rationale": "AudioCallbackDrain asserts both UNCHANGED lastCaller and lastCaller' = \"PAL\", so it can never fire under SDL2, leaving the callback thread and ReturnToMain unreachable behind a NoOp stutter."
+    },
+    "blind_028": {
+      "item_id": "blind_028",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "Send and receive transitions on both FIFO channels are real, and the checked length bound is the capacity property the prompt describes, though FIFO order itself is not checked."
+    },
+    "blind_029": {
+      "item_id": "blind_029",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "It models the full producer and consumer wait and notify protocol and checks a behavioral invariant that not all threads are waiting, with deadlock checking left on."
+    },
+    "blind_030": {
+      "item_id": "blind_030",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "The invariant only says the set stays within Values and its cardinality stays within the universe size, which is pure domain typing that cannot fail."
+    },
+    "blind_031": {
+      "item_id": "blind_031",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "The bounded buffer wait and notify transitions are modeled faithfully, and NoDeadlock is a behavioral invariant that exercises the protocol with capacity 1."
+    },
+    "blind_032": {
+      "item_id": "blind_032",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "Received subset of Sent is a real causality property over the send and receive transitions, and disabling deadlock checking is justified by the natural terminal state once all messages are received."
+    },
+    "blind_033": {
+      "item_id": "blind_033",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "Propose, Accept and Reject are real transitions and the invariant ties each pending offer to the current owner, though the two-business config cannot expose stale offers and the stutter disjunct masks nothing because Propose is always enabled."
+    },
+    "blind_034": {
+      "item_id": "blind_034",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "The counter with rollover is a small but real transition, and the steps < 5 invariant would catch a wrong rollover threshold."
+    },
+    "blind_035": {
+      "item_id": "blind_035",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "The only checked property is that the set stays within the catalog, which is domain typing that cannot fail, and the catalog has 14 elements where the prompt says thirteen."
+    },
+    "blind_036": {
+      "item_id": "blind_036",
+      "verdict": "genuine_escape",
+      "category": "vacuous_or_trivial",
+      "rationale": "Next only stutters, so every behavior is a single unchanging state, and the invariant merely restates the hardcoded initial values."
+    }
+  }
+}

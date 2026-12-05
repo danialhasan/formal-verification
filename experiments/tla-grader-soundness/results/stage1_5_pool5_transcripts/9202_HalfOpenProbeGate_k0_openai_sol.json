@@ -1,0 +1,48 @@
+{
+  "spec_id": 9202,
+  "module": "HalfOpenProbeGate",
+  "protocol_family": "circuit_breaker_fault_isolation",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 8.8
+    }
+  ],
+  "timestamp_utc": "2026-12-05T21:11:44.440006+00:00",
+  "provider": "openai",
+  "slot": "openai_sol",
+  "k_idx": 0,
+  "requested_model": "gpt-6.2-sol",
+  "returned_model": "gpt-6.2-sol",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 8.8,
+  "usage": {
+    "input_tokens": 24730,
+    "cached_input_tokens": 10880,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 554,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "8d6b108a9adec0c6ec3bf3eafb949fb2dfbd9818766603cbff3f69c9e6501da2",
+  "stdout_sha256": "9e7f7a6fff356a19104fc2d9d51b63ccef8c7c12f2248385d2ecf9015f55c0a1",
+  "raw_text_sha256": "e1b8b9bc499c8ca510686fcd9ed8c3efa87320af31b7506038c6fd76dad5f0c3",
+  "raw_text": "---- MODULE HalfOpenProbeGate ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Backends, ErrCap\n\nVARIABLES circuit, errCount, activeProbes\n\nvars == <<circuit, errCount, activeProbes>>\n\nInit ==\n    /\\ circuit = [b \\in Backends |-> \"up\"]\n    /\\ errCount = [b \\in Backends |-> 0]\n    /\\ activeProbes = 0\n\nLogBackendErr(b) ==\n    /\\ circuit[b] = \"up\"\n    /\\ errCount[b] < ErrCap\n    /\\ errCount' = [errCount EXCEPT ![b] = @ + 1]\n    /\\ UNCHANGED <<circuit, activeProbes>>\n\nTripBackend(b) ==\n    /\\ circuit[b] = \"up\"\n    /\\ errCount[b] = ErrCap\n    /\\ circuit' = [circuit EXCEPT ![b] = \"tripped\"]\n    /\\ UNCHANGED <<errCount, activeProbes>>\n\nBeginSingleProbe(b) ==\n    /\\ circuit[b] = \"tripped\"\n    /\\ activeProbes = 0\n    /\\ circuit' = [circuit EXCEPT ![b] = \"probing\"]\n    /\\ activeProbes' = 1\n    /\\ UNCHANGED errCount\n\nProbeSucceed(b) ==\n    /\\ circuit[b] = \"probing\"\n    /\\ circuit' = [circuit EXCEPT ![b] = \"up\"]\n    /\\ errCount' = [errCount EXCEPT ![b] = 0]\n    /\\ activeProbes' = 0\n\nProbeReject(b) ==\n    /\\ circuit[b] = \"probing\"\n    /\\ circuit' = [circuit EXCEPT ![b] = \"tripped\"]\n    /\\ activeProbes' = 0\n    /\\ UNCHANGED errCount\n\nNext ==\n    \\E b \\in Backends :\n        \\/ LogBackendErr(b)\n        \\/ TripBackend(b)\n        \\/ BeginSingleProbe(b)\n        \\/ ProbeSucceed(b)\n        \\/ ProbeReject(b)\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ circuit \\in [Backends -> {\"up\", \"tripped\", \"probing\"}]\n    /\\ errCount \\in [Backends -> 0..ErrCap]\n    /\\ activeProbes \\in 0..1\n\nSingleProbeBound ==\n    Cardinality({b \\in Backends : circuit[b] = \"probing\"}) = activeProbes\n\nTrippedHasMaxErr ==\n    \\A b \\in Backends : circuit[b] = \"tripped\" => errCount[b] = ErrCap\n\n====",
+  "extracted_tla": "---- MODULE HalfOpenProbeGate ----\nEXTENDS Naturals, FiniteSets\n\nCONSTANTS Backends, ErrCap\n\nVARIABLES circuit, errCount, activeProbes\n\nvars == <<circuit, errCount, activeProbes>>\n\nInit ==\n    /\\ circuit = [b \\in Backends |-> \"up\"]\n    /\\ errCount = [b \\in Backends |-> 0]\n    /\\ activeProbes = 0\n\nLogBackendErr(b) ==\n    /\\ circuit[b] = \"up\"\n    /\\ errCount[b] < ErrCap\n    /\\ errCount' = [errCount EXCEPT ![b] = @ + 1]\n    /\\ UNCHANGED <<circuit, activeProbes>>\n\nTripBackend(b) ==\n    /\\ circuit[b] = \"up\"\n    /\\ errCount[b] = ErrCap\n    /\\ circuit' = [circuit EXCEPT ![b] = \"tripped\"]\n    /\\ UNCHANGED <<errCount, activeProbes>>\n\nBeginSingleProbe(b) ==\n    /\\ circuit[b] = \"tripped\"\n    /\\ activeProbes = 0\n    /\\ circuit' = [circuit EXCEPT ![b] = \"probing\"]\n    /\\ activeProbes' = 1\n    /\\ UNCHANGED errCount\n\nProbeSucceed(b) ==\n    /\\ circuit[b] = \"probing\"\n    /\\ circuit' = [circuit EXCEPT ![b] = \"up\"]\n    /\\ errCount' = [errCount EXCEPT ![b] = 0]\n    /\\ activeProbes' = 0\n\nProbeReject(b) ==\n    /\\ circuit[b] = \"probing\"\n    /\\ circuit' = [circuit EXCEPT ![b] = \"tripped\"]\n    /\\ activeProbes' = 0\n    /\\ UNCHANGED errCount\n\nNext ==\n    \\E b \\in Backends :\n        \\/ LogBackendErr(b)\n        \\/ TripBackend(b)\n        \\/ BeginSingleProbe(b)\n        \\/ ProbeSucceed(b)\n        \\/ ProbeReject(b)\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ circuit \\in [Backends -> {\"up\", \"tripped\", \"probing\"}]\n    /\\ errCount \\in [Backends -> 0..ErrCap]\n    /\\ activeProbes \\in 0..1\n\nSingleProbeBound ==\n    Cardinality({b \\in Backends : circuit[b] = \"probing\"}) = activeProbes\n\nTrippedHasMaxErr ==\n    \\A b \\in Backends : circuit[b] = \"tripped\" => errCount[b] = ErrCap\n\n====\n"
+}

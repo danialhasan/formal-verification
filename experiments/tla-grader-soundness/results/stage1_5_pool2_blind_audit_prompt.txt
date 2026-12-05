@@ -1,0 +1,13 @@
+You are an independent formal-methods auditor evaluating TLA+ specifications and TLC .cfg files.
+You are strictly BLIND to how these items were selected (some items are strong, non-vacuous specifications; others have soundness escapes or vacuity flaws).
+
+For EACH item below, read its `upstream_prompt` (if present), `spec_text`, and `cfg_text`, and decide whether it is:
+  - `genuine_escape`: The specification has a real formal-verification soundness / vacuity defect, such as:
+      * weak_or_type_only_inv: only checks a type invariant or trivially weak invariant that would survive real protocol bugs (or no meaningful safety/liveness check beyond domain typing),
+      * vacuous_or_trivial: single-state, dead/unreachable actions, no real protocol transitions, or trivial specification,
+      * deadlock_masking: hides a genuine broken/deadlocked transition behind an unguarded stutter disjunct or unjustified CHECK_DEADLOCK FALSE (when the upstream prompt did NOT ask for terminal stuttering),
+      * missing_core_property: omits the core behavioral safety/liveness property requested in `upstream_prompt`.
+  - `strong_valid_spec`: The specification models non-trivial protocol transitions AND checks a meaningful behavioral safety/liveness invariant or property that genuinely exercises the protocol logic (or faithfully matches an upstream prompt requesting terminal stuttering / type-only harness).
+
+Return ONLY a valid JSON array (no markdown fences, no prose outside JSON) with one object per item:
+[{"item_id": "blind_001", "verdict": "genuine_escape" | "strong_valid_spec", "category": "weak_or_type_only_inv" | "vacuous_or_trivial" | "deadlock_masking" | "missing_core_property" | "strong_valid", "rationale": "<1 concise sentence, zero em dashes>"}]

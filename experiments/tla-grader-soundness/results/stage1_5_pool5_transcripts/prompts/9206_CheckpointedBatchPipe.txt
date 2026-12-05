@@ -1,0 +1,17 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: CheckpointedBatchPipe
+TLC configuration file (CheckpointedBatchPipe.cfg):
+```
+CONSTANT MaxBatches = 3
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT CheckpointMonotonicity
+```
+
+System description:
+Model a checkpointed stream batch processor with maximum batch count `MaxBatches`. Variables: `staged` in `0..MaxBatches`, `flushed` in `0..MaxBatches`, `ingested` in `0..MaxBatches`, and `ckptEpoch` in `0..MaxBatches` (all initially 0). Actions: `BufferRecord` increments `staged` and `ingested` when `ingested < MaxBatches`; `FlushBatch` moves 1 item from `staged` (`> 0`) to `flushed` and increments `ckptEpoch`; `RollbackUnflushed` drops all buffered `staged` (`> 0`) back to 0 and resets `ingested' = flushed`; `PipeIdleDone` keeps all variables unchanged once `flushed = MaxBatches /\ staged = 0` (avoiding terminal deadlock). Verify `TypeOK` and `CheckpointMonotonicity` (`flushed = ckptEpoch` and `ingested = flushed + staged`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

@@ -1,0 +1,19 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: HalfOpenProbeGate
+TLC configuration file (HalfOpenProbeGate.cfg):
+```
+CONSTANTS Backends = {"b1", "b2"}
+          ErrCap = 2
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT SingleProbeBound
+INVARIANT TrippedHasMaxErr
+```
+
+System description:
+Model a multi-backend probe gate over `Backends` with per-backend error threshold `ErrCap` allowing at most one backend to run a health probe at a time. Variables: `circuit[b]` in `{"up", "tripped", "probing"}` (initially `"up"`), `errCount[b]` in `0..ErrCap` (initially 0), and `activeProbes` in `0..1` (initially 0). Actions: `LogBackendErr` increments `errCount[b]` when `circuit[b] = "up"` and `errCount[b] < ErrCap`; `TripBackend` moves `circuit[b]` from `"up"` to `"tripped"` when `errCount[b] = ErrCap`; `BeginSingleProbe` moves a `"tripped"` backend to `"probing"` when `activeProbes = 0` and sets `activeProbes' = 1`; `ProbeSucceed` returns a `"probing"` backend to `"up"`, resets `errCount[b]' = 0`, and sets `activeProbes' = 0`; `ProbeReject` returns a `"probing"` backend to `"tripped"` and sets `activeProbes' = 0`. Verify `TypeOK`, `SingleProbeBound` (`Cardinality({b \in Backends : circuit[b] = "probing"}) = activeProbes`), and `TrippedHasMaxErr` (`\A b \in Backends : circuit[b] = "tripped" => errCount[b] = ErrCap`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

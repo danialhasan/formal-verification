@@ -1,0 +1,17 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: DualWriteDrain
+TLC configuration file (DualWriteDrain.cfg):
+```
+CONSTANT MaxKeys = 2
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT ZeroDataLossDecomm
+```
+
+System description:
+Model graceful storage-node draining prior to decommission with buffer bound `MaxKeys`. Variables: `nodeMode` in `{"active", "draining", "decommissioned"}` (initially `"active"`), `dirtyKeys` in `0..MaxKeys` (initially 0), `replicatedKeys` in `0..MaxKeys` (initially 0), and `acceptWrites` in `BOOLEAN` (initially TRUE). Actions: `AcceptClientWrite` increments `dirtyKeys` when `nodeMode = "active"`, `acceptWrites`, and `dirtyKeys < MaxKeys`; `BeginDrain` moves `nodeMode` from `"active"` to `"draining"` and sets `acceptWrites' = FALSE`; `ReplicateDirtyKey` decrements `dirtyKeys` (`> 0`) and increments `replicatedKeys` (capped at `MaxKeys`); `DecommissionNode` moves `nodeMode` from `"draining"` to `"decommissioned"` only when `dirtyKeys = 0` and `~acceptWrites`; `ReprovisionNode` returns a `"decommissioned"` node to `"active"` with `acceptWrites' = TRUE` and `replicatedKeys' = 0`. Verify `TypeOK` and `ZeroDataLossDecomm` (`nodeMode = "decommissioned" => dirtyKeys = 0 /\ ~acceptWrites` and `acceptWrites => nodeMode = "active"`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

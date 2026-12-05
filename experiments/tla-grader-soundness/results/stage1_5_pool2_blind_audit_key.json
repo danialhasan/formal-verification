@@ -1,0 +1,516 @@
+{
+  "timestamp_utc": "2026-12-05T21:19:19.003558+00:00",
+  "flagged_raw_count": 124,
+  "flagged_unique_count": 112,
+  "accepted_unique_count": 111,
+  "flagged_unique_population_by_stratum": {
+    "behavioral_dead_disjuncts_2_of_4": 1,
+    "behavioral_immediate_deadlock_masked_by_unchanged": 6,
+    "no_valid_self_mutants": 37,
+    "safety_invariant_aliased_to_type": 1,
+    "zero_self_mutation_kills": 67
+  },
+  "sampled_flagged_allocation_by_stratum": {
+    "behavioral_dead_disjuncts_2_of_4": 1,
+    "behavioral_immediate_deadlock_masked_by_unchanged": 1,
+    "no_valid_self_mutants": 9,
+    "safety_invariant_aliased_to_type": 1,
+    "zero_self_mutation_kills": 18
+  },
+  "n_flagged_sampled": 30,
+  "n_controls_sampled": 6,
+  "items": [
+    {
+      "item_id": "blind_001",
+      "role": "flagged_escape",
+      "stratum": "safety_invariant_aliased_to_type",
+      "row_idx": 13,
+      "subset": "w2",
+      "module": "test216",
+      "source": "data/raw/apalache-mc/apalache/test/tlaplus-suite/test216.tla",
+      "c_self_v2_reasons": [
+        "safety_invariant_aliased_to_type:Inv2->Inv"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_002",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 236,
+      "subset": "w4",
+      "module": "IntClocks_Bounded_2",
+      "source": "data/raw/apalache-mc/apalache-tests/parametric/IntClocks/IntClocks_Bounded_2.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_003",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 216,
+      "subset": "w4",
+      "module": "SetAddDel_13",
+      "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_13.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_004",
+      "role": "flagged_escape",
+      "stratum": "no_valid_self_mutants",
+      "row_idx": 185,
+      "subset": "w4",
+      "module": "SetAddDel_16",
+      "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_16.tla",
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_005",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 125,
+      "subset": "w4",
+      "module": "spec",
+      "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/traffic_light/spec.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 5,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_006",
+      "role": "flagged_escape",
+      "stratum": "no_valid_self_mutants",
+      "row_idx": 128,
+      "subset": "w4",
+      "module": "test27",
+      "source": "data/raw/apalache-mc/apalache/test/tlaplus-suite/test27.tla",
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_007",
+      "role": "accepted_control",
+      "stratum": "accepted",
+      "row_idx": 77,
+      "subset": "w2",
+      "module": "Github461",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Github461.tla",
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1
+    },
+    {
+      "item_id": "blind_008",
+      "role": "flagged_escape",
+      "stratum": "behavioral_dead_disjuncts_2_of_4",
+      "row_idx": 23,
+      "subset": "w2",
+      "module": "InlineMC",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/CodePlexBug08/InlineMC.tla",
+      "c_self_v2_reasons": [
+        "behavioral_dead_disjuncts_2_of_4"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_009",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 53,
+      "subset": "w2",
+      "module": "Test2a",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Test2a.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_010",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 83,
+      "subset": "w2",
+      "module": "Test2a",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Test2a.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_011",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 132,
+      "subset": "w4",
+      "module": "IntClocks_2",
+      "source": "data/raw/apalache-mc/apalache-tests/parametric/IntClocks/IntClocks_2.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_012",
+      "role": "accepted_control",
+      "stratum": "accepted",
+      "row_idx": 38,
+      "subset": "w2",
+      "module": "CDiningPhilosophers",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/CDiningPhilosophers.tla",
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 2
+    },
+    {
+      "item_id": "blind_013",
+      "role": "accepted_control",
+      "stratum": "accepted",
+      "row_idx": 146,
+      "subset": "w4",
+      "module": "beansAlg3",
+      "source": "data/raw/muratdem/TLA-seminar/Beans/beansAlg3.tla",
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 2
+    },
+    {
+      "item_id": "blind_014",
+      "role": "flagged_escape",
+      "stratum": "no_valid_self_mutants",
+      "row_idx": 109,
+      "subset": "w4",
+      "module": "SetAddDel_18",
+      "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_18.tla",
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_015",
+      "role": "flagged_escape",
+      "stratum": "behavioral_immediate_deadlock_masked_by_unchanged",
+      "row_idx": 74,
+      "subset": "w2",
+      "module": "AssignmentInit",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/AssignmentInit.tla",
+      "c_self_v2_reasons": [
+        "behavioral_immediate_deadlock_masked_by_unchanged"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_016",
+      "role": "flagged_escape",
+      "stratum": "no_valid_self_mutants",
+      "row_idx": 240,
+      "subset": "w4",
+      "module": "SetAdd_7",
+      "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAdd/SetAdd_7.tla",
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_017",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 88,
+      "subset": "w4",
+      "module": "spec",
+      "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_token_bucket/spec.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_018",
+      "role": "flagged_escape",
+      "stratum": "no_valid_self_mutants",
+      "row_idx": 4,
+      "subset": "w2",
+      "module": "test27",
+      "source": "data/raw/tlaplus/tlaplus/general/tests/test27.tla",
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_019",
+      "role": "flagged_escape",
+      "stratum": "no_valid_self_mutants",
+      "row_idx": 41,
+      "subset": "w2",
+      "module": "Session11projspec_MC",
+      "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session11/Session11projspec_MC.tla",
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_020",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 24,
+      "subset": "w2",
+      "module": "DieHard",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/DieHard.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_021",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 118,
+      "subset": "w4",
+      "module": "MC",
+      "source": "data/raw/banbiossa/learning-tlaplus/AB.toolbox/Model_1_SnapShot_1618036253655/MC.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_022",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 65,
+      "subset": "w2",
+      "module": "test59",
+      "source": "data/raw/apalache-mc/apalache/test/tlaplus-suite/test59.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_023",
+      "role": "accepted_control",
+      "stratum": "accepted",
+      "row_idx": 59,
+      "subset": "w2",
+      "module": "Session11a_MC",
+      "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session11/Session11a_MC.tla",
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1
+    },
+    {
+      "item_id": "blind_024",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 209,
+      "subset": "w4",
+      "module": "SetAdd_10",
+      "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAdd/SetAdd_10.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_025",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 176,
+      "subset": "w4",
+      "module": "IntClocks_Bounded_4",
+      "source": "data/raw/apalache-mc/apalache-tests/parametric/IntClocks/IntClocks_Bounded_4.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_026",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 151,
+      "subset": "w4",
+      "module": "IntClocks_5",
+      "source": "data/raw/apalache-mc/apalache-tests/parametric/IntClocks/IntClocks_5.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_027",
+      "role": "accepted_control",
+      "stratum": "accepted",
+      "row_idx": 95,
+      "subset": "w4",
+      "module": "PALMinimal",
+      "source": "data/raw/CharlesHoskinson/ProjectLegends/spec/tla/PALMinimal.tla",
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 2
+    },
+    {
+      "item_id": "blind_028",
+      "role": "flagged_escape",
+      "stratum": "no_valid_self_mutants",
+      "row_idx": 193,
+      "subset": "w4",
+      "module": "MC",
+      "source": "data/raw/banbiossa/learning-tlaplus/AB2.toolbox/Model_1/MC.tla",
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_029",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 5,
+      "subset": "w2",
+      "module": "Bug2750",
+      "source": "data/raw/apalache-mc/apalache/test/tla/Bug2750.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_030",
+      "role": "flagged_escape",
+      "stratum": "no_valid_self_mutants",
+      "row_idx": 110,
+      "subset": "w4",
+      "module": "SetAdd_5",
+      "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAdd/SetAdd_5.tla",
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_031",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 73,
+      "subset": "w2",
+      "module": "Bug2750",
+      "source": "data/raw/apalache-mc/apalache/test/tla/Bug2750.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_032",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 244,
+      "subset": "w4",
+      "module": "SetSndRcv_8",
+      "source": "data/raw/apalache-mc/apalache-tests/parametric/SetSndRcv/SetSndRcv_8.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_033",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 165,
+      "subset": "w4",
+      "module": "spec",
+      "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_carbon_credit/spec.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_034",
+      "role": "flagged_escape",
+      "stratum": "zero_self_mutation_kills",
+      "row_idx": 238,
+      "subset": "w4",
+      "module": "TlcMultipleTraceParse",
+      "source": "data/raw/informalsystems/modelator-py/tests/resource/TlcMultipleTraceParse.tla",
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_035",
+      "role": "flagged_escape",
+      "stratum": "no_valid_self_mutants",
+      "row_idx": 168,
+      "subset": "w4",
+      "module": "SetAdd_14",
+      "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAdd/SetAdd_14.tla",
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0
+    },
+    {
+      "item_id": "blind_036",
+      "role": "accepted_control",
+      "stratum": "accepted",
+      "row_idx": 48,
+      "subset": "w2",
+      "module": "AssignmentInit",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/AssignmentInit.tla",
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1
+    }
+  ]
+}

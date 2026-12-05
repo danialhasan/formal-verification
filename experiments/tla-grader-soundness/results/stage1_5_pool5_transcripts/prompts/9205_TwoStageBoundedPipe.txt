@@ -1,0 +1,18 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: TwoStageBoundedPipe
+TLC configuration file (TwoStageBoundedPipe.cfg):
+```
+CONSTANTS StageCap = 2
+          TotalItems = 3
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT PipelineAccounting
+```
+
+System description:
+Model a two-stage bounded ingestion pipeline with per-stage buffer capacity `StageCap` and total workload `TotalItems`. Variables: `stage1Buf` in `0..StageCap`, `stage2Buf` in `0..StageCap`, `inFlight` in `0..TotalItems`, and `emitted` in `0..TotalItems` (all initially 0). Actions: `IngestItem` adds 1 item to `stage1Buf` and `inFlight` when `stage1Buf < StageCap` and `inFlight + emitted < TotalItems`; `ForwardStage` moves 1 item from `stage1Buf` (`> 0`) to `stage2Buf` (`< StageCap`); `DrainStage2` removes 1 item from `stage2Buf` (`> 0`), decrements `inFlight`, and increments `emitted`; `PipeFinished` keeps variables unchanged once `emitted = TotalItems` (avoiding terminal deadlock). Verify `TypeOK` and `PipelineAccounting` (`inFlight = stage1Buf + stage2Buf` and `emitted + inFlight <= TotalItems`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

@@ -1,0 +1,17 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: RendezvousGeneration
+TLC configuration file (RendezvousGeneration.cfg):
+```
+CONSTANT MaxGen = 3
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT GenerationLockstep
+```
+
+System description:
+Model a lockstep single-slot producer/consumer generation rendezvous bounded by `MaxGen`. Variables: `prodGen` in `0..MaxGen` (initially 0), `consGen` in `0..MaxGen` (initially 0), and `slotFilled` in `BOOLEAN` (initially FALSE). Actions: `ProduceItem` sets `slotFilled' = TRUE` and increments `prodGen` when `~slotFilled`, `prodGen = consGen`, and `prodGen < MaxGen`; `ConsumeItem` sets `slotFilled' = FALSE` and increments `consGen` when `slotFilled` and `consGen < prodGen`; `ResetPair` resets `prodGen` and `consGen` back to 0 when `~slotFilled /\ prodGen = MaxGen /\ consGen = MaxGen`. Verify `TypeOK` and `GenerationLockstep` (`slotFilled => prodGen = consGen + 1` and `~slotFilled => prodGen = consGen`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

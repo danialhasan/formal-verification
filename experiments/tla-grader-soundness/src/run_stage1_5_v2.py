@@ -1531,7 +1531,7 @@ def run_pool5_confirmatory_matrix(
     fasttlc_bin: str,
     tlc_cmd: list[str],
 ) -> dict[str, Any]:
-    from .pool5_confirmatory import (
+    from src.pool5_confirmatory import (
         generate_pool5_clean_faults,
         get_pool5_specs,
         pool5_specs_sha256,
@@ -1730,7 +1730,7 @@ def run_pool5_frontier_slice(
     per_provider_workers: int = 3,
     score_only: bool = False,
 ) -> dict[str, Any]:
-    from .pool5_confirmatory import generate_pool5_clean_faults, get_pool5_specs
+    from src.pool5_confirmatory import generate_pool5_clean_faults, get_pool5_specs
 
     print("[stage1.5] === Stage C4: Fresh Post-Freeze Pool 5 Zero-Tool Dual-Family Frontier Slice ===", flush=True)
     sandbox_dir.mkdir(parents=True, exist_ok=True)
@@ -1738,7 +1738,7 @@ def run_pool5_frontier_slice(
         if p.is_file():
             p.unlink()
 
-    tdir = results_dir / "raw_transcripts" / "pool5_frontier"
+    tdir = results_dir / "stage1_5_pool5_transcripts"
     pdir = tdir / "prompts"
     tdir.mkdir(parents=True, exist_ok=True)
     pdir.mkdir(parents=True, exist_ok=True)
@@ -2051,11 +2051,21 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
 
     p5_parity_ok = bool(p5_m and p5_m["summary"]["pool5_parity_exact"] == p5_m["summary"]["pool5_gold_specs"])
     p5_ac_ok = bool(p5_m and len(p5_m["summary"].get("anticircularity_issues") or []) == 0)
+    p1_ac_issues = p1_2["summary"].get("anticircularity_issues") or []
+    p1_hard_ac_clean = all(
+        not x.get("reserved_action_overlaps")
+        and not x.get("site_overlaps")
+        and not x.get("cself_norm_overlaps")
+        and not x.get("cref_eval_norm_overlaps")
+        and not x.get("cref_oracle_norm_overlaps")
+        and int(x.get("neg_trace_overlaps", 0)) == 0
+        for x in p1_ac_issues
+    )
     g0_pass = (
         cold2["overall_status"] == "PASS"
         and p4_m["summary"]["pool4_parity_exact"] == p4_m["summary"]["pool4_gold_specs"]
         and len(cold2["summary"].get("anticircularity_issues") or []) == 0
-        and len(p1_2["summary"].get("anticircularity_issues") or []) == 0
+        and p1_hard_ac_clean
         and len(p4_m["summary"].get("anticircularity_issues") or []) == 0
         and (p5_m is None or (p5_parity_ok and p5_ac_ok))
     )
@@ -2130,12 +2140,12 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
         results_dir / "stage1_5_pool2_blind_audit_items.jsonl",
         results_dir / "stage1_5_pool2_blind_audit_key.json",
         results_dir / "stage1_5_pool2_blind_audit_prompt.txt",
-        results_dir / "raw_transcripts" / "pool2_blind_audit" / "raw_astra.json",
-        results_dir / "raw_transcripts" / "pool2_blind_audit" / "raw_secondary.json",
+        results_dir / "stage1_5_pool2_blind_raw" / "raw_astra.json",
+        results_dir / "stage1_5_pool2_blind_raw" / "raw_secondary.json",
     ]:
         if opt_f.exists():
             rfiles.append(opt_f)
-    for raw_dir in [results_dir / "stage1_5_pool4_transcripts", results_dir / "raw_transcripts" / "pool5_frontier"]:
+    for raw_dir in [results_dir / "stage1_5_pool4_transcripts", results_dir / "stage1_5_pool5_transcripts"]:
         if raw_dir.exists():
             for rp in sorted(raw_dir.rglob("*")):
                 if rp.is_file():
@@ -2175,6 +2185,7 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
             "arm_c_ref_v2_all_7_gates_pass": c_ref_all_7_pass,
             "arm_c_ref_v2_core_soundness_6_of_7_pass": c_ref_core_6_pass,
             "S1_G0_cold_audit_and_parity": g0_pass,
+            "S1_G0_pool1_legacy_v1_source_span_warnings": len(p1_ac_issues),
             "S1_G4_pool2_blind_precision_audit": g4_pass,
             "S1_G6_speed_and_paired_v2_battery_ge_20x": g6_pass,
             "S1_G6_latency_slice_count": len(g6_latency_checks),

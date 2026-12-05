@@ -1,0 +1,48 @@
+{
+  "spec_id": 9205,
+  "module": "TwoStageBoundedPipe",
+  "protocol_family": "staged_pipeline_handoff",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 11.27
+    }
+  ],
+  "timestamp_utc": "2026-12-05T21:12:09.706985+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 11.27,
+  "usage": {
+    "input_tokens": 20697,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 402,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "3d4ce5b824a1b0da5610f74852a103b20e56083e946a27ebc9ab3151a9bdb797",
+  "stdout_sha256": "8cf8b60c2be35c8605d6b37d88f9417c92e41925838ff552614864077e357df8",
+  "raw_text_sha256": "20143826a5a235edaf042a86d77d7aa0a229b12ade6b901fbcb246efe44b1062",
+  "raw_text": "---- MODULE TwoStageBoundedPipe ----\nEXTENDS Naturals\n\nCONSTANTS StageCap, TotalItems\nVARIABLES stage1Buf, stage2Buf, inFlight, emitted\n\nvars == <<stage1Buf, stage2Buf, inFlight, emitted>>\n\nInit ==\n    /\\ stage1Buf = 0\n    /\\ stage2Buf = 0\n    /\\ inFlight = 0\n    /\\ emitted = 0\n\nIngestItem ==\n    /\\ stage1Buf < StageCap\n    /\\ inFlight + emitted < TotalItems\n    /\\ stage1Buf' = stage1Buf + 1\n    /\\ inFlight' = inFlight + 1\n    /\\ UNCHANGED <<stage2Buf, emitted>>\n\nForwardStage ==\n    /\\ stage1Buf > 0\n    /\\ stage2Buf < StageCap\n    /\\ stage1Buf' = stage1Buf - 1\n    /\\ stage2Buf' = stage2Buf + 1\n    /\\ UNCHANGED <<inFlight, emitted>>\n\nDrainStage2 ==\n    /\\ stage2Buf > 0\n    /\\ stage2Buf' = stage2Buf - 1\n    /\\ inFlight' = inFlight - 1\n    /\\ emitted' = emitted + 1\n    /\\ UNCHANGED stage1Buf\n\nPipeFinished ==\n    /\\ emitted = TotalItems\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ IngestItem\n    \\/ ForwardStage\n    \\/ DrainStage2\n    \\/ PipeFinished\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ stage1Buf \\in 0..StageCap\n    /\\ stage2Buf \\in 0..StageCap\n    /\\ inFlight \\in 0..TotalItems\n    /\\ emitted \\in 0..TotalItems\n\nPipelineAccounting ==\n    /\\ inFlight = stage1Buf + stage2Buf\n    /\\ emitted + inFlight <= TotalItems\n\n====",
+  "extracted_tla": "---- MODULE TwoStageBoundedPipe ----\nEXTENDS Naturals\n\nCONSTANTS StageCap, TotalItems\nVARIABLES stage1Buf, stage2Buf, inFlight, emitted\n\nvars == <<stage1Buf, stage2Buf, inFlight, emitted>>\n\nInit ==\n    /\\ stage1Buf = 0\n    /\\ stage2Buf = 0\n    /\\ inFlight = 0\n    /\\ emitted = 0\n\nIngestItem ==\n    /\\ stage1Buf < StageCap\n    /\\ inFlight + emitted < TotalItems\n    /\\ stage1Buf' = stage1Buf + 1\n    /\\ inFlight' = inFlight + 1\n    /\\ UNCHANGED <<stage2Buf, emitted>>\n\nForwardStage ==\n    /\\ stage1Buf > 0\n    /\\ stage2Buf < StageCap\n    /\\ stage1Buf' = stage1Buf - 1\n    /\\ stage2Buf' = stage2Buf + 1\n    /\\ UNCHANGED <<inFlight, emitted>>\n\nDrainStage2 ==\n    /\\ stage2Buf > 0\n    /\\ stage2Buf' = stage2Buf - 1\n    /\\ inFlight' = inFlight - 1\n    /\\ emitted' = emitted + 1\n    /\\ UNCHANGED stage1Buf\n\nPipeFinished ==\n    /\\ emitted = TotalItems\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ IngestItem\n    \\/ ForwardStage\n    \\/ DrainStage2\n    \\/ PipeFinished\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ stage1Buf \\in 0..StageCap\n    /\\ stage2Buf \\in 0..StageCap\n    /\\ inFlight \\in 0..TotalItems\n    /\\ emitted \\in 0..TotalItems\n\nPipelineAccounting ==\n    /\\ inFlight = stage1Buf + stage2Buf\n    /\\ emitted + inFlight <= TotalItems\n\n====\n"
+}

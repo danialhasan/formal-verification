@@ -1,0 +1,48 @@
+{
+  "spec_id": 9206,
+  "module": "CheckpointedBatchPipe",
+  "protocol_family": "staged_pipeline_handoff",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 11.65
+    }
+  ],
+  "timestamp_utc": "2026-12-05T21:12:17.972849+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 11.65,
+  "usage": {
+    "input_tokens": 20675,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 374,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "701018d867fdb567140c7c0ddd2a8f1bf8507d2e1a1a69fceb49080e5cc8b5be",
+  "stdout_sha256": "548b32c55b741853109f036e53fad84458e294049665988a9f6da727ffd25bcc",
+  "raw_text_sha256": "385bc7f345e0c044fb061792963a1ac3a5954cfc048b807dd2119c23bfd87dda",
+  "raw_text": "---- MODULE CheckpointedBatchPipe ----\nEXTENDS Naturals\n\nCONSTANT MaxBatches\nASSUME MaxBatches \\in Nat\n\nVARIABLES staged, flushed, ingested, ckptEpoch\n\nvars == <<staged, flushed, ingested, ckptEpoch>>\n\nInit ==\n    /\\ staged = 0\n    /\\ flushed = 0\n    /\\ ingested = 0\n    /\\ ckptEpoch = 0\n\nBufferRecord ==\n    /\\ ingested < MaxBatches\n    /\\ staged' = staged + 1\n    /\\ ingested' = ingested + 1\n    /\\ UNCHANGED <<flushed, ckptEpoch>>\n\nFlushBatch ==\n    /\\ staged > 0\n    /\\ staged' = staged - 1\n    /\\ flushed' = flushed + 1\n    /\\ ckptEpoch' = ckptEpoch + 1\n    /\\ UNCHANGED ingested\n\nRollbackUnflushed ==\n    /\\ staged > 0\n    /\\ staged' = 0\n    /\\ ingested' = flushed\n    /\\ UNCHANGED <<flushed, ckptEpoch>>\n\nPipeIdleDone ==\n    /\\ flushed = MaxBatches\n    /\\ staged = 0\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ BufferRecord\n    \\/ FlushBatch\n    \\/ RollbackUnflushed\n    \\/ PipeIdleDone\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ staged \\in 0..MaxBatches\n    /\\ flushed \\in 0..MaxBatches\n    /\\ ingested \\in 0..MaxBatches\n    /\\ ckptEpoch \\in 0..MaxBatches\n\nCheckpointMonotonicity ==\n    /\\ flushed = ckptEpoch\n    /\\ ingested = flushed + staged\n\n====",
+  "extracted_tla": "---- MODULE CheckpointedBatchPipe ----\nEXTENDS Naturals\n\nCONSTANT MaxBatches\nASSUME MaxBatches \\in Nat\n\nVARIABLES staged, flushed, ingested, ckptEpoch\n\nvars == <<staged, flushed, ingested, ckptEpoch>>\n\nInit ==\n    /\\ staged = 0\n    /\\ flushed = 0\n    /\\ ingested = 0\n    /\\ ckptEpoch = 0\n\nBufferRecord ==\n    /\\ ingested < MaxBatches\n    /\\ staged' = staged + 1\n    /\\ ingested' = ingested + 1\n    /\\ UNCHANGED <<flushed, ckptEpoch>>\n\nFlushBatch ==\n    /\\ staged > 0\n    /\\ staged' = staged - 1\n    /\\ flushed' = flushed + 1\n    /\\ ckptEpoch' = ckptEpoch + 1\n    /\\ UNCHANGED ingested\n\nRollbackUnflushed ==\n    /\\ staged > 0\n    /\\ staged' = 0\n    /\\ ingested' = flushed\n    /\\ UNCHANGED <<flushed, ckptEpoch>>\n\nPipeIdleDone ==\n    /\\ flushed = MaxBatches\n    /\\ staged = 0\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ BufferRecord\n    \\/ FlushBatch\n    \\/ RollbackUnflushed\n    \\/ PipeIdleDone\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ staged \\in 0..MaxBatches\n    /\\ flushed \\in 0..MaxBatches\n    /\\ ingested \\in 0..MaxBatches\n    /\\ ckptEpoch \\in 0..MaxBatches\n\nCheckpointMonotonicity ==\n    /\\ flushed = ckptEpoch\n    /\\ ingested = flushed + staged\n\n====\n"
+}

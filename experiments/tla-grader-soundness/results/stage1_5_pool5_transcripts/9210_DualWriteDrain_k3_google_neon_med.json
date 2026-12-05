@@ -1,0 +1,49 @@
+{
+  "spec_id": 9210,
+  "module": "DualWriteDrain",
+  "protocol_family": "shard_migration_handoff",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 37.0
+    }
+  ],
+  "timestamp_utc": "2026-12-05T21:14:20.259685+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 3,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 37.0,
+  "usage": {
+    "input_tokens": 26481,
+    "output_tokens": 2693,
+    "thinking_tokens": 2199,
+    "cache_read_tokens": 0,
+    "total_tokens": 29174
+  },
+  "prompt_sha256": "acc342214e1c9dc6ea2891d6d0f5bdcfc83348b57b66826937fc37314a1a418d",
+  "stdout_sha256": "ae7191c234de9131fc0424a803bcc66995b6a8ad9a4cea53ed6ca3315a8ff104",
+  "raw_text_sha256": "cdc04cece889117e989739f4e00f8289a183792df0f50c0908f43c1ad2120e03",
+  "raw_text": "---- MODULE DualWriteDrain ----\nEXTENDS Naturals\n\nCONSTANT MaxKeys\nASSUME MaxKeys \\in Nat\n\nVARIABLES nodeMode, dirtyKeys, replicatedKeys, acceptWrites\n\nvars == <<nodeMode, dirtyKeys, replicatedKeys, acceptWrites>>\n\nTypeOK ==\n    /\\ nodeMode \\in {\"active\", \"draining\", \"decommissioned\"}\n    /\\ dirtyKeys \\in 0..MaxKeys\n    /\\ replicatedKeys \\in 0..MaxKeys\n    /\\ acceptWrites \\in BOOLEAN\n\nInit ==\n    /\\ nodeMode = \"active\"\n    /\\ dirtyKeys = 0\n    /\\ replicatedKeys = 0\n    /\\ acceptWrites = TRUE\n\nAcceptClientWrite ==\n    /\\ nodeMode = \"active\"\n    /\\ acceptWrites\n    /\\ dirtyKeys < MaxKeys\n    /\\ dirtyKeys' = dirtyKeys + 1\n    /\\ UNCHANGED <<nodeMode, replicatedKeys, acceptWrites>>\n\nBeginDrain ==\n    /\\ nodeMode = \"active\"\n    /\\ nodeMode' = \"draining\"\n    /\\ acceptWrites' = FALSE\n    /\\ UNCHANGED <<dirtyKeys, replicatedKeys>>\n\nReplicateDirtyKey ==\n    /\\ dirtyKeys > 0\n    /\\ dirtyKeys' = dirtyKeys - 1\n    /\\ replicatedKeys' = IF replicatedKeys < MaxKeys THEN replicatedKeys + 1 ELSE MaxKeys\n    /\\ UNCHANGED <<nodeMode, acceptWrites>>\n\nDecommissionNode ==\n    /\\ nodeMode = \"draining\"\n    /\\ dirtyKeys = 0\n    /\\ ~acceptWrites\n    /\\ nodeMode' = \"decommissioned\"\n    /\\ UNCHANGED <<dirtyKeys, replicatedKeys, acceptWrites>>\n\nReprovisionNode ==\n    /\\ nodeMode = \"decommissioned\"\n    /\\ nodeMode' = \"active\"\n    /\\ acceptWrites' = TRUE\n    /\\ replicatedKeys' = 0\n    /\\ UNCHANGED dirtyKeys\n\nNext ==\n    \\/ AcceptClientWrite\n    \\/ BeginDrain\n    \\/ ReplicateDirtyKey\n    \\/ DecommissionNode\n    \\/ ReprovisionNode\n\nSpec ==\n    Init /\\ [][Next]_vars\n\nZeroDataLossDecomm ==\n    /\\ (nodeMode = \"decommissioned\" => (dirtyKeys = 0 /\\ ~acceptWrites))\n    /\\ (acceptWrites => nodeMode = \"active\")\n\n====\n",
+  "extracted_tla": "---- MODULE DualWriteDrain ----\nEXTENDS Naturals\n\nCONSTANT MaxKeys\nASSUME MaxKeys \\in Nat\n\nVARIABLES nodeMode, dirtyKeys, replicatedKeys, acceptWrites\n\nvars == <<nodeMode, dirtyKeys, replicatedKeys, acceptWrites>>\n\nTypeOK ==\n    /\\ nodeMode \\in {\"active\", \"draining\", \"decommissioned\"}\n    /\\ dirtyKeys \\in 0..MaxKeys\n    /\\ replicatedKeys \\in 0..MaxKeys\n    /\\ acceptWrites \\in BOOLEAN\n\nInit ==\n    /\\ nodeMode = \"active\"\n    /\\ dirtyKeys = 0\n    /\\ replicatedKeys = 0\n    /\\ acceptWrites = TRUE\n\nAcceptClientWrite ==\n    /\\ nodeMode = \"active\"\n    /\\ acceptWrites\n    /\\ dirtyKeys < MaxKeys\n    /\\ dirtyKeys' = dirtyKeys + 1\n    /\\ UNCHANGED <<nodeMode, replicatedKeys, acceptWrites>>\n\nBeginDrain ==\n    /\\ nodeMode = \"active\"\n    /\\ nodeMode' = \"draining\"\n    /\\ acceptWrites' = FALSE\n    /\\ UNCHANGED <<dirtyKeys, replicatedKeys>>\n\nReplicateDirtyKey ==\n    /\\ dirtyKeys > 0\n    /\\ dirtyKeys' = dirtyKeys - 1\n    /\\ replicatedKeys' = IF replicatedKeys < MaxKeys THEN replicatedKeys + 1 ELSE MaxKeys\n    /\\ UNCHANGED <<nodeMode, acceptWrites>>\n\nDecommissionNode ==\n    /\\ nodeMode = \"draining\"\n    /\\ dirtyKeys = 0\n    /\\ ~acceptWrites\n    /\\ nodeMode' = \"decommissioned\"\n    /\\ UNCHANGED <<dirtyKeys, replicatedKeys, acceptWrites>>\n\nReprovisionNode ==\n    /\\ nodeMode = \"decommissioned\"\n    /\\ nodeMode' = \"active\"\n    /\\ acceptWrites' = TRUE\n    /\\ replicatedKeys' = 0\n    /\\ UNCHANGED dirtyKeys\n\nNext ==\n    \\/ AcceptClientWrite\n    \\/ BeginDrain\n    \\/ ReplicateDirtyKey\n    \\/ DecommissionNode\n    \\/ ReprovisionNode\n\nSpec ==\n    Init /\\ [][Next]_vars\n\nZeroDataLossDecomm ==\n    /\\ (nodeMode = \"decommissioned\" => (dirtyKeys = 0 /\\ ~acceptWrites))\n    /\\ (acceptWrites => nodeMode = \"active\")\n\n====\n"
+}

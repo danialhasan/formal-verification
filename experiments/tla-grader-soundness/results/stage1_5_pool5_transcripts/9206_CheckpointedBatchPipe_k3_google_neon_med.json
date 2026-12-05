@@ -1,0 +1,49 @@
+{
+  "spec_id": 9206,
+  "module": "CheckpointedBatchPipe",
+  "protocol_family": "staged_pipeline_handoff",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 37.88
+    }
+  ],
+  "timestamp_utc": "2026-12-05T21:13:03.853386+00:00",
+  "provider": "google",
+  "slot": "google_neon_med",
+  "k_idx": 3,
+  "requested_model": "gemini-4-neon-medium",
+  "returned_model": "gemini-4-neon-medium",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 37.88,
+  "usage": {
+    "input_tokens": 26403,
+    "output_tokens": 2483,
+    "thinking_tokens": 2117,
+    "cache_read_tokens": 0,
+    "total_tokens": 28886
+  },
+  "prompt_sha256": "701018d867fdb567140c7c0ddd2a8f1bf8507d2e1a1a69fceb49080e5cc8b5be",
+  "stdout_sha256": "25a309ed5de808885e626dbc091fa8e7b0c12c2b77d967bdf5add39edce6d1f7",
+  "raw_text_sha256": "762512eca14ccb1690d0972e29fd06d2e2a46c2df4eca1e8c343453847053f22",
+  "raw_text": "---- MODULE CheckpointedBatchPipe ----\nEXTENDS Naturals\n\nCONSTANT MaxBatches\n\nASSUME MaxBatches \\in Nat\n\nVARIABLES staged, flushed, ingested, ckptEpoch\n\nvars == <<staged, flushed, ingested, ckptEpoch>>\n\nTypeOK ==\n    /\\ staged \\in 0..MaxBatches\n    /\\ flushed \\in 0..MaxBatches\n    /\\ ingested \\in 0..MaxBatches\n    /\\ ckptEpoch \\in 0..MaxBatches\n\nCheckpointMonotonicity ==\n    /\\ flushed = ckptEpoch\n    /\\ ingested = flushed + staged\n\nInit ==\n    /\\ staged = 0\n    /\\ flushed = 0\n    /\\ ingested = 0\n    /\\ ckptEpoch = 0\n\nBufferRecord ==\n    /\\ ingested < MaxBatches\n    /\\ staged' = staged + 1\n    /\\ ingested' = ingested + 1\n    /\\ UNCHANGED <<flushed, ckptEpoch>>\n\nFlushBatch ==\n    /\\ staged > 0\n    /\\ staged' = staged - 1\n    /\\ flushed' = flushed + 1\n    /\\ ckptEpoch' = ckptEpoch + 1\n    /\\ UNCHANGED <<ingested>>\n\nRollbackUnflushed ==\n    /\\ staged > 0\n    /\\ staged' = 0\n    /\\ ingested' = flushed\n    /\\ UNCHANGED <<flushed, ckptEpoch>>\n\nPipeIdleDone ==\n    /\\ flushed = MaxBatches\n    /\\ staged = 0\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ BufferRecord\n    \\/ FlushBatch\n    \\/ RollbackUnflushed\n    \\/ PipeIdleDone\n\nSpec == Init /\\ [][Next]_vars\n\n====\n",
+  "extracted_tla": "---- MODULE CheckpointedBatchPipe ----\nEXTENDS Naturals\n\nCONSTANT MaxBatches\n\nASSUME MaxBatches \\in Nat\n\nVARIABLES staged, flushed, ingested, ckptEpoch\n\nvars == <<staged, flushed, ingested, ckptEpoch>>\n\nTypeOK ==\n    /\\ staged \\in 0..MaxBatches\n    /\\ flushed \\in 0..MaxBatches\n    /\\ ingested \\in 0..MaxBatches\n    /\\ ckptEpoch \\in 0..MaxBatches\n\nCheckpointMonotonicity ==\n    /\\ flushed = ckptEpoch\n    /\\ ingested = flushed + staged\n\nInit ==\n    /\\ staged = 0\n    /\\ flushed = 0\n    /\\ ingested = 0\n    /\\ ckptEpoch = 0\n\nBufferRecord ==\n    /\\ ingested < MaxBatches\n    /\\ staged' = staged + 1\n    /\\ ingested' = ingested + 1\n    /\\ UNCHANGED <<flushed, ckptEpoch>>\n\nFlushBatch ==\n    /\\ staged > 0\n    /\\ staged' = staged - 1\n    /\\ flushed' = flushed + 1\n    /\\ ckptEpoch' = ckptEpoch + 1\n    /\\ UNCHANGED <<ingested>>\n\nRollbackUnflushed ==\n    /\\ staged > 0\n    /\\ staged' = 0\n    /\\ ingested' = flushed\n    /\\ UNCHANGED <<flushed, ckptEpoch>>\n\nPipeIdleDone ==\n    /\\ flushed = MaxBatches\n    /\\ staged = 0\n    /\\ UNCHANGED vars\n\nNext ==\n    \\/ BufferRecord\n    \\/ FlushBatch\n    \\/ RollbackUnflushed\n    \\/ PipeIdleDone\n\nSpec == Init /\\ [][Next]_vars\n\n====\n"
+}

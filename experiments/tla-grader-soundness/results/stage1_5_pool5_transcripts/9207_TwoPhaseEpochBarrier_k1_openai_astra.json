@@ -1,0 +1,48 @@
+{
+  "spec_id": 9207,
+  "module": "TwoPhaseEpochBarrier",
+  "protocol_family": "epoch_barrier_cohort",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 13.7
+    }
+  ],
+  "timestamp_utc": "2026-12-05T21:12:20.976016+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 13.7,
+  "usage": {
+    "input_tokens": 20718,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 397,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "2988f253d47e484e37efde21ada522a02197db82ea320bcd300569364b59656e",
+  "stdout_sha256": "0c1a431d431d8b0aa62b3b1394dac77a2570c65735104944a9af057360650af6",
+  "raw_text_sha256": "5423f4292032e7bead859baa4bee3124b85a29bad1770ede9ec00c8171bb8295",
+  "raw_text": "---- MODULE TwoPhaseEpochBarrier ----\nEXTENDS Naturals\n\nCONSTANTS Members, MaxGen\n\nVARIABLES memberEpoch, arrived, globalEpoch\n\nvars == <<memberEpoch, arrived, globalEpoch>>\n\nInit ==\n    /\\ memberEpoch = [m \\in Members |-> 0]\n    /\\ arrived = {}\n    /\\ globalEpoch = 0\n\nArriveMember(m) ==\n    /\\ m \\notin arrived\n    /\\ memberEpoch[m] = globalEpoch\n    /\\ arrived' = arrived \\cup {m}\n    /\\ UNCHANGED <<memberEpoch, globalEpoch>>\n\nAdvanceEpoch ==\n    /\\ arrived = Members\n    /\\ globalEpoch < MaxGen\n    /\\ globalEpoch' = globalEpoch + 1\n    /\\ arrived' = {}\n    /\\ UNCHANGED memberEpoch\n\nSyncMember(m) ==\n    /\\ memberEpoch[m] < globalEpoch\n    /\\ memberEpoch' = [memberEpoch EXCEPT ![m] = globalEpoch]\n    /\\ UNCHANGED <<arrived, globalEpoch>>\n\nRestartCycle ==\n    /\\ globalEpoch = MaxGen\n    /\\ \\A m \\in Members : memberEpoch[m] = MaxGen\n    /\\ globalEpoch' = 0\n    /\\ arrived' = {}\n    /\\ memberEpoch' = [m \\in Members |-> 0]\n\nNext ==\n    \\/ \\E m \\in Members : ArriveMember(m)\n    \\/ AdvanceEpoch\n    \\/ \\E m \\in Members : SyncMember(m)\n    \\/ RestartCycle\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ memberEpoch \\in [Members -> 0..MaxGen]\n    /\\ arrived \\subseteq Members\n    /\\ globalEpoch \\in 0..MaxGen\n\nEpochCoherence ==\n    /\\ \\A m \\in arrived : memberEpoch[m] = globalEpoch\n    /\\ \\A m \\in Members : memberEpoch[m] <= globalEpoch\n\n====",
+  "extracted_tla": "---- MODULE TwoPhaseEpochBarrier ----\nEXTENDS Naturals\n\nCONSTANTS Members, MaxGen\n\nVARIABLES memberEpoch, arrived, globalEpoch\n\nvars == <<memberEpoch, arrived, globalEpoch>>\n\nInit ==\n    /\\ memberEpoch = [m \\in Members |-> 0]\n    /\\ arrived = {}\n    /\\ globalEpoch = 0\n\nArriveMember(m) ==\n    /\\ m \\notin arrived\n    /\\ memberEpoch[m] = globalEpoch\n    /\\ arrived' = arrived \\cup {m}\n    /\\ UNCHANGED <<memberEpoch, globalEpoch>>\n\nAdvanceEpoch ==\n    /\\ arrived = Members\n    /\\ globalEpoch < MaxGen\n    /\\ globalEpoch' = globalEpoch + 1\n    /\\ arrived' = {}\n    /\\ UNCHANGED memberEpoch\n\nSyncMember(m) ==\n    /\\ memberEpoch[m] < globalEpoch\n    /\\ memberEpoch' = [memberEpoch EXCEPT ![m] = globalEpoch]\n    /\\ UNCHANGED <<arrived, globalEpoch>>\n\nRestartCycle ==\n    /\\ globalEpoch = MaxGen\n    /\\ \\A m \\in Members : memberEpoch[m] = MaxGen\n    /\\ globalEpoch' = 0\n    /\\ arrived' = {}\n    /\\ memberEpoch' = [m \\in Members |-> 0]\n\nNext ==\n    \\/ \\E m \\in Members : ArriveMember(m)\n    \\/ AdvanceEpoch\n    \\/ \\E m \\in Members : SyncMember(m)\n    \\/ RestartCycle\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ memberEpoch \\in [Members -> 0..MaxGen]\n    /\\ arrived \\subseteq Members\n    /\\ globalEpoch \\in 0..MaxGen\n\nEpochCoherence ==\n    /\\ \\A m \\in arrived : memberEpoch[m] = globalEpoch\n    /\\ \\A m \\in Members : memberEpoch[m] <= globalEpoch\n\n====\n"
+}

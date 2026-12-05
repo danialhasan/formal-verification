@@ -1,27 +1,37 @@
 {
-  "timestamp_utc": "2026-12-05T19:29:55.996721+00:00",
-  "label": "Decontaminated Pool 2 (Exact Stage-1 Matched Sample, 3-Layer Held-Out Overlap Removal)",
+  "timestamp_utc": "2026-12-05T21:19:19.005089+00:00",
+  "label": "Decontaminated Pool 2 (Exact Stage-1 Matched Sample, 4-Layer Held-Out Overlap & Directory Removal)",
   "summary": {
     "raw_corpus_rows": 311,
-    "removed_heldout_overlap_rows": 32,
-    "clean_decontaminated_rows": 279,
-    "arm_a_accepted": 276,
-    "arm_b_accepted": 243,
-    "arm_c_self_v1_accepted": 190,
-    "arm_c_self_v2_accepted": 148,
-    "escapes_flagged_v1": 86,
-    "escapes_flagged_v2": 128,
-    "arm_c_self_v1_zero_valid_mutant_accepts": 71,
-    "arm_c_self_v2_zero_valid_mutant_accepts": 0,
-    "median_c_self_v2_ms": 40.04,
-    "reject_reason_counts_v2": {
-      "no_valid_self_mutants": 14,
-      "zero_self_mutation_kills": 106,
+    "removed_heldout_overlap_rows": 47,
+    "clean_decontaminated_rows": 264,
+    "arm_a_accepted": 261,
+    "arm_b_accepted": 230,
+    "arm_c_self_v1_accepted": 179,
+    "arm_c_self_v2_accepted": 137,
+    "escapes_flagged_v1": 82,
+    "escapes_flagged_v2": 124,
+    "escapes_flagged_v2_unique_dedup": 112,
+    "flagged_unique_population_by_stratum": {
+      "behavioral_dead_disjuncts_2_of_4": 1,
       "behavioral_immediate_deadlock_masked_by_unchanged": 6,
-      "behavioral_dead_disjuncts_2_of_4": 2,
+      "no_valid_self_mutants": 37,
+      "safety_invariant_aliased_to_type": 1,
+      "zero_self_mutation_kills": 67
+    },
+    "arm_c_self_v1_zero_valid_mutant_accepts": 68,
+    "arm_c_self_v2_zero_valid_mutant_accepts": 0,
+    "median_c_self_v2_ms": 110.19,
+    "reject_reason_counts_v2": {
+      "no_valid_self_mutants": 39,
+      "zero_self_mutation_kills": 76,
+      "behavioral_immediate_deadlock_masked_by_unchanged": 7,
+      "safety_invariant_aliased_to_type": 1,
+      "behavioral_dead_disjuncts_2_of_4": 1,
       "base_check_timeout_rc-1": 3
     },
-    "blind_audit_sample_size": 25
+    "blind_audit_flagged_sample_size": 30,
+    "blind_audit_control_sample_size": 6
   },
   "removed_overlap_manifest": [
     {
@@ -61,10 +71,31 @@
     },
     {
       "subset": "w2",
+      "module": "MC",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC.tla",
+      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC.tla::k0",
+      "reason": "path_component_dir_match:ewd840"
+    },
+    {
+      "subset": "w2",
       "module": "Euclid3",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/Euclid3.tla",
       "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/Euclid3.tla::k0",
       "reason": "module_name_match"
+    },
+    {
+      "subset": "w2",
+      "module": "MC06",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC06.tla",
+      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC06.tla::k0",
+      "reason": "path_component_dir_match:ewd840"
+    },
+    {
+      "subset": "w2",
+      "module": "MC03Sim",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC03Sim.tla",
+      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC03Sim.tla::k0",
+      "reason": "path_component_dir_match:ewd840"
     },
     {
       "subset": "w2",
@@ -86,6 +117,13 @@
       "source": "data/raw/josehu07/learn-tla/Dr.-TLA+-selected/multipaxos_canonical/ConsensusMulti.tla",
       "seed_key": "data/raw/josehu07/learn-tla/Dr.-TLA+-selected/multipaxos_canonical/ConsensusMulti.tla::k0",
       "reason": "module_name_match"
+    },
+    {
+      "subset": "w2",
+      "module": "MC06",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC06.tla",
+      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC06.tla::k0",
+      "reason": "path_component_dir_match:ewd840"
     },
     {
       "subset": "w2",
@@ -120,7 +158,14 @@
       "module": "MC06",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC06.tla",
       "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC06.tla::k0",
-      "reason": "token_jaccard_ge_0.50:SyncTerminationDetection:0.512"
+      "reason": "path_component_dir_match:ewd840"
+    },
+    {
+      "subset": "w2",
+      "module": "MC03Sim",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC03Sim.tla",
+      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC03Sim.tla::k0",
+      "reason": "path_component_dir_match:ewd840"
     },
     {
       "subset": "w2",
@@ -144,6 +189,13 @@
       "reason": "module_name_match"
     },
     {
+      "subset": "w2",
+      "module": "MC",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC.tla",
+      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC.tla::k0",
+      "reason": "path_component_dir_match:ewd840"
+    },
+    {
       "subset": "w4",
       "module": "ConsensusMulti",
       "source": "data/raw/josehu07/learn-tla/Dr.-TLA+-selected/multipaxos_canonical/ConsensusMulti.tla",
@@ -156,6 +208,13 @@
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAdd/SetAdd_12.tla",
       "seed_key": "data/raw/apalache-mc/apalache-tests/parametric/SetAdd/SetAdd_12.tla::k0",
       "reason": "token_jaccard_ge_0.50:ConsensusSingle:0.537"
+    },
+    {
+      "subset": "w4",
+      "module": "MC",
+      "source": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933171234/MC.tla",
+      "seed_key": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933171234/MC.tla::k0",
+      "reason": "path_component_dir_match:twophase"
     },
     {
       "subset": "w4",
@@ -184,6 +243,34 @@
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/Euclid3.tla",
       "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/Euclid3.tla::k0",
       "reason": "module_name_match"
+    },
+    {
+      "subset": "w4",
+      "module": "MC",
+      "source": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933285987/MC.tla",
+      "seed_key": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933285987/MC.tla::k0",
+      "reason": "path_component_dir_match:twophase"
+    },
+    {
+      "subset": "w4",
+      "module": "MC4",
+      "source": "data/raw/apalache-mc/apalache-bench/performance/ewd840/MC4.tla",
+      "seed_key": "data/raw/apalache-mc/apalache-bench/performance/ewd840/MC4.tla::k0",
+      "reason": "path_component_dir_match:ewd840"
+    },
+    {
+      "subset": "w4",
+      "module": "MC06",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC06.tla",
+      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC06.tla::k0",
+      "reason": "path_component_dir_match:ewd840"
+    },
+    {
+      "subset": "w4",
+      "module": "MC",
+      "source": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933368074/MC.tla",
+      "seed_key": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933368074/MC.tla::k0",
+      "reason": "path_component_dir_match:twophase"
     },
     {
       "subset": "w4",
@@ -222,6 +309,20 @@
     },
     {
       "subset": "w4",
+      "module": "MC",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC.tla",
+      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC.tla::k0",
+      "reason": "path_component_dir_match:ewd840"
+    },
+    {
+      "subset": "w4",
+      "module": "MC",
+      "source": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933140723/MC.tla",
+      "seed_key": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933140723/MC.tla::k0",
+      "reason": "path_component_dir_match:twophase"
+    },
+    {
+      "subset": "w4",
       "module": "SetSndRcv_NoFullDrop_10",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetSndRcv/SetSndRcv_NoFullDrop_10.tla",
       "seed_key": "data/raw/apalache-mc/apalache-tests/parametric/SetSndRcv/SetSndRcv_NoFullDrop_10.tla::k0",
@@ -236,10 +337,24 @@
     },
     {
       "subset": "w4",
+      "module": "MC03Sim",
+      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC03Sim.tla",
+      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC03Sim.tla::k0",
+      "reason": "path_component_dir_match:ewd840"
+    },
+    {
+      "subset": "w4",
       "module": "ABSpec",
       "source": "data/raw/cs6213/tlaplus-examples/specs/ABSpec.tla",
       "seed_key": "data/raw/cs6213/tlaplus-examples/specs/ABSpec.tla::k0",
       "reason": "token_jaccard_ge_0.50:ConsensusSingle:0.509"
+    },
+    {
+      "subset": "w4",
+      "module": "MC",
+      "source": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933426037/MC.tla",
+      "seed_key": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933426037/MC.tla::k0",
+      "reason": "path_component_dir_match:twophase"
     },
     {
       "subset": "w4",
@@ -263,9 +378,9 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 8,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 5,
-      "c_self_v2_ms": 4746.03
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 8,
+      "c_self_v2_ms": 9629.57
     },
     {
       "row_idx": 1,
@@ -280,9 +395,9 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 1,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 2,
-      "c_self_v2_kills": 1,
-      "c_self_v2_ms": 94.56
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 212.57
     },
     {
       "row_idx": 2,
@@ -299,7 +414,7 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 29.56
+      "c_self_v2_ms": 43.69
     },
     {
       "row_idx": 3,
@@ -315,8 +430,8 @@
       "c_self_v1_valid_muts": 5,
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 7,
-      "c_self_v2_ms": 140.31
+      "c_self_v2_kills": 8,
+      "c_self_v2_ms": 333.82
     },
     {
       "row_idx": 4,
@@ -335,7 +450,7 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 379.37
+      "c_self_v2_ms": 725.36
     },
     {
       "row_idx": 5,
@@ -352,9 +467,9 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 3,
+      "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 37.76
+      "c_self_v2_ms": 130.58
     },
     {
       "row_idx": 6,
@@ -373,7 +488,7 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 10.42
+      "c_self_v2_ms": 54.98
     },
     {
       "row_idx": 7,
@@ -390,7 +505,7 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 9.5
+      "c_self_v2_ms": 80.35
     },
     {
       "row_idx": 8,
@@ -405,9 +520,9 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 4,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 9,
-      "c_self_v2_kills": 3,
-      "c_self_v2_ms": 81.03
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 5,
+      "c_self_v2_ms": 272.92
     },
     {
       "row_idx": 9,
@@ -422,9 +537,9 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 6,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 9,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 78.4
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 4,
+      "c_self_v2_ms": 247.31
     },
     {
       "row_idx": 10,
@@ -443,7 +558,7 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 21.47
+      "c_self_v2_ms": 45.31
     },
     {
       "row_idx": 11,
@@ -458,9 +573,9 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 4,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 8,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 64.98
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 158.39
     },
     {
       "row_idx": 12,
@@ -479,7 +594,7 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 25.95
+      "c_self_v2_ms": 37.82
     },
     {
       "row_idx": 13,
@@ -494,11 +609,11 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 1,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "safety_invariant_aliased_to_type:Inv2->Inv"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 8.38
+      "c_self_v2_ms": 8.19
     },
     {
       "row_idx": 14,
@@ -515,7 +630,7 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 26.35
+      "c_self_v2_ms": 46.39
     },
     {
       "row_idx": 15,
@@ -532,7 +647,7 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 32.53
+      "c_self_v2_ms": 51.13
     },
     {
       "row_idx": 16,
@@ -547,11 +662,11 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 21.77
+      "c_self_v2_ms": 23.98
     },
     {
       "row_idx": 17,
@@ -568,7 +683,7 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 24.47
+      "c_self_v2_ms": 35.47
     },
     {
       "row_idx": 18,
@@ -585,7 +700,7 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 5320.56
+      "c_self_v2_ms": 5483.93
     },
     {
       "row_idx": 19,
@@ -602,7 +717,7 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 58.1
+      "c_self_v2_ms": 151.95
     },
     {
       "row_idx": 20,
@@ -619,7 +734,7 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 5050.91
+      "c_self_v2_ms": 5121.32
     },
     {
       "row_idx": 21,
@@ -638,7 +753,7 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 11.41
+      "c_self_v2_ms": 20.41
     },
     {
       "row_idx": 22,
@@ -653,9 +768,9 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 2,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 6,
-      "c_self_v2_kills": 3,
-      "c_self_v2_ms": 78.5
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 5,
+      "c_self_v2_ms": 239.16
     },
     {
       "row_idx": 23,
@@ -674,7 +789,7 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 26.85
+      "c_self_v2_ms": 95.75
     },
     {
       "row_idx": 24,
@@ -693,7 +808,7 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 52.57
+      "c_self_v2_ms": 129.98
     },
     {
       "row_idx": 25,
@@ -708,9 +823,9 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 6,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 9,
-      "c_self_v2_kills": 5,
-      "c_self_v2_ms": 69.94
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 6,
+      "c_self_v2_ms": 260.39
     },
     {
       "row_idx": 26,
@@ -727,7 +842,7 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 25.97
+      "c_self_v2_ms": 114.7
     },
     {
       "row_idx": 27,
@@ -746,7 +861,7 @@
       ],
       "c_self_v2_valid_muts": 4,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 24.65
+      "c_self_v2_ms": 44.57
     },
     {
       "row_idx": 28,
@@ -761,11 +876,11 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 1,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 23.92
+      "c_self_v2_ms": 46.98
     },
     {
       "row_idx": 29,
@@ -782,7 +897,7 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 31.09
+      "c_self_v2_ms": 247.73
     },
     {
       "row_idx": 30,
@@ -799,29 +914,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 30.56
+      "c_self_v2_ms": 152.17
     },
     {
       "row_idx": 31,
-      "subset": "w2",
-      "module": "MC",
-      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC.tla",
-      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC.tla::k0",
-      "upstream_mutation_evidence": "no_site",
-      "arm_a": 1,
-      "arm_b": 1,
-      "arm_c_self_v1": 0,
-      "arm_c_self_v2": 0,
-      "c_self_v1_valid_muts": 1,
-      "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
-      ],
-      "c_self_v2_valid_muts": 2,
-      "c_self_v2_kills": 0,
-      "c_self_v2_ms": 14.22
-    },
-    {
-      "row_idx": 32,
       "subset": "w2",
       "module": "Session11a_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session11/Session11a_MC.tla",
@@ -837,10 +933,10 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 22.64
+      "c_self_v2_ms": 70.29
     },
     {
-      "row_idx": 33,
+      "row_idx": 32,
       "subset": "w2",
       "module": "Session7_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session7/Session7_MC.tla",
@@ -854,10 +950,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 3,
-      "c_self_v2_ms": 40.57
+      "c_self_v2_ms": 189.97
     },
     {
-      "row_idx": 34,
+      "row_idx": 33,
       "subset": "w2",
       "module": "Vortex_DSE_CSlot_AE_Proofs",
       "source": "data/raw/vasilisnasopoulos-stack/vortex-merkle-agreement/Vortex_DSE_CSlot_AE_Proofs.tla",
@@ -871,31 +967,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 9,
+      "c_self_v2_valid_muts": 7,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 98.8
+      "c_self_v2_ms": 262.57
     },
     {
-      "row_idx": 35,
-      "subset": "w2",
-      "module": "MC06",
-      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC06.tla",
-      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC06.tla::k0",
-      "upstream_mutation_evidence": "no_site",
-      "arm_a": 1,
-      "arm_b": 1,
-      "arm_c_self_v1": 0,
-      "arm_c_self_v2": 0,
-      "c_self_v1_valid_muts": 0,
-      "c_self_v2_reasons": [
-        "behavioral_dead_disjuncts_2_of_4"
-      ],
-      "c_self_v2_valid_muts": 0,
-      "c_self_v2_kills": 0,
-      "c_self_v2_ms": 52.49
-    },
-    {
-      "row_idx": 36,
+      "row_idx": 34,
       "subset": "w2",
       "module": "Session11projspec_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session11/Session11projspec_MC.tla",
@@ -907,14 +984,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 41.22
+      "c_self_v2_ms": 230.61
     },
     {
-      "row_idx": 37,
+      "row_idx": 35,
       "subset": "w2",
       "module": "Continue",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Continue.tla",
@@ -928,29 +1005,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 30.13
+      "c_self_v2_ms": 188.61
     },
     {
-      "row_idx": 38,
-      "subset": "w2",
-      "module": "MC03Sim",
-      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC03Sim.tla",
-      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC03Sim.tla::k0",
-      "upstream_mutation_evidence": "no_site",
-      "arm_a": 1,
-      "arm_b": 1,
-      "arm_c_self_v1": 1,
-      "arm_c_self_v2": 0,
-      "c_self_v1_valid_muts": 0,
-      "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
-      ],
-      "c_self_v2_valid_muts": 1,
-      "c_self_v2_kills": 0,
-      "c_self_v2_ms": 9.81
-    },
-    {
-      "row_idx": 39,
+      "row_idx": 36,
       "subset": "w2",
       "module": "FastMutexWithGoto",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/FastMutexWithGoto.tla",
@@ -960,14 +1018,14 @@
       "arm_b": 1,
       "arm_c_self_v1": 1,
       "arm_c_self_v2": 1,
-      "c_self_v1_valid_muts": 7,
+      "c_self_v1_valid_muts": 6,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 6,
-      "c_self_v2_ms": 5410.23
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 8,
+      "c_self_v2_ms": 13822.12
     },
     {
-      "row_idx": 40,
+      "row_idx": 37,
       "subset": "w2",
       "module": "MC",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/CodePlexBug08/MC.tla",
@@ -983,10 +1041,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 21.34
+      "c_self_v2_ms": 84.07
     },
     {
-      "row_idx": 41,
+      "row_idx": 38,
       "subset": "w2",
       "module": "CDiningPhilosophers",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/CDiningPhilosophers.tla",
@@ -1000,10 +1058,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 4,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 63.6
+      "c_self_v2_ms": 292.9
     },
     {
-      "row_idx": 42,
+      "row_idx": 39,
       "subset": "w2",
       "module": "TESpecTest",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/TESpecTest/TESpecTest.tla",
@@ -1017,10 +1075,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 30.32
+      "c_self_v2_ms": 101.31
     },
     {
-      "row_idx": 43,
+      "row_idx": 40,
       "subset": "w2",
       "module": "SystemLoop",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Loop/SystemLoop.tla",
@@ -1034,10 +1092,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 5,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 49.49
+      "c_self_v2_ms": 183.27
     },
     {
-      "row_idx": 44,
+      "row_idx": 41,
       "subset": "w2",
       "module": "Session11projspec_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session11/Session11projspec_MC.tla",
@@ -1049,14 +1107,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 36.02
+      "c_self_v2_ms": 136.98
     },
     {
-      "row_idx": 45,
+      "row_idx": 42,
       "subset": "w2",
       "module": "test59",
       "source": "data/raw/apalache-mc/apalache/test/tlaplus-suite/test59.tla",
@@ -1072,10 +1130,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 8.84
+      "c_self_v2_ms": 53.62
     },
     {
-      "row_idx": 46,
+      "row_idx": 43,
       "subset": "w2",
       "module": "MC",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/CodePlexBug08/MC.tla",
@@ -1091,10 +1149,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 10.05
+      "c_self_v2_ms": 30.38
     },
     {
-      "row_idx": 47,
+      "row_idx": 44,
       "subset": "w2",
       "module": "I",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/coverage/I.tla",
@@ -1106,33 +1164,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "no_valid_self_mutants"
-      ],
-      "c_self_v2_valid_muts": 0,
-      "c_self_v2_kills": 0,
-      "c_self_v2_ms": 8.32
-    },
-    {
-      "row_idx": 48,
-      "subset": "w2",
-      "module": "MC06",
-      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC06.tla",
-      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC06.tla::k0",
-      "upstream_mutation_evidence": "no_kill",
-      "arm_a": 1,
-      "arm_b": 0,
-      "arm_c_self_v1": 0,
-      "arm_c_self_v2": 0,
-      "c_self_v1_valid_muts": 0,
-      "c_self_v2_reasons": [
         "behavioral_immediate_deadlock_masked_by_unchanged"
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 20.08
+      "c_self_v2_ms": 26.65
     },
     {
-      "row_idx": 49,
+      "row_idx": 45,
       "subset": "w2",
       "module": "FastMutexWithGoto2",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/FastMutexWithGoto2.tla",
@@ -1144,12 +1183,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 8,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 5,
-      "c_self_v2_ms": 3189.79
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 8,
+      "c_self_v2_ms": 8605.65
     },
     {
-      "row_idx": 50,
+      "row_idx": 46,
       "subset": "w2",
       "module": "Peterson",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/examples/locks_auxiliary_vars/Peterson.tla",
@@ -1162,11 +1201,11 @@
       "c_self_v1_valid_muts": 5,
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 8,
-      "c_self_v2_ms": 87.78
+      "c_self_v2_kills": 9,
+      "c_self_v2_ms": 433.02
     },
     {
-      "row_idx": 51,
+      "row_idx": 47,
       "subset": "w2",
       "module": "Bug2750",
       "source": "data/raw/apalache-mc/apalache/test/tla/Bug2750.tla",
@@ -1178,12 +1217,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 1,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 3,
+      "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 35.96
+      "c_self_v2_ms": 88.31
     },
     {
-      "row_idx": 52,
+      "row_idx": 48,
       "subset": "w2",
       "module": "AssignmentInit",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/AssignmentInit.tla",
@@ -1197,10 +1236,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 26.62
+      "c_self_v2_ms": 183.12
     },
     {
-      "row_idx": 53,
+      "row_idx": 49,
       "subset": "w2",
       "module": "TraceWithLargeSetOfInitialStatesTest",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/TraceWithLargeSetOfInitialStatesTest.tla",
@@ -1214,10 +1253,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 8.36
+      "c_self_v2_ms": 26.32
     },
     {
-      "row_idx": 54,
+      "row_idx": 50,
       "subset": "w2",
       "module": "Session7_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session7/Session7_MC.tla",
@@ -1231,10 +1270,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 4,
       "c_self_v2_kills": 3,
-      "c_self_v2_ms": 46.26
+      "c_self_v2_ms": 320.77
     },
     {
-      "row_idx": 55,
+      "row_idx": 51,
       "subset": "w2",
       "module": "DiningPhilosophers",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/DiningPhilosophers.tla",
@@ -1248,10 +1287,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 7,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 52.09
+      "c_self_v2_ms": 473.71
     },
     {
-      "row_idx": 56,
+      "row_idx": 52,
       "subset": "w2",
       "module": "Lock",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/examples/locks_auxiliary_vars/Lock.tla",
@@ -1263,12 +1302,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 6,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 9,
-      "c_self_v2_kills": 3,
-      "c_self_v2_ms": 72.4
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 5,
+      "c_self_v2_ms": 535.74
     },
     {
-      "row_idx": 57,
+      "row_idx": 53,
       "subset": "w2",
       "module": "Test2a",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Test2a.tla",
@@ -1284,10 +1323,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 7.94
+      "c_self_v2_ms": 130.79
     },
     {
-      "row_idx": 58,
+      "row_idx": 54,
       "subset": "w2",
       "module": "TESpecPlusCalTest",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/TESpecTest/TESpecPlusCalTest.tla",
@@ -1303,10 +1342,10 @@
       ],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 16.63
+      "c_self_v2_ms": 91.24
     },
     {
-      "row_idx": 59,
+      "row_idx": 55,
       "subset": "w2",
       "module": "Session11afair_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session11/Session11afair_MC.tla",
@@ -1322,10 +1361,10 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 39.82
+      "c_self_v2_ms": 148.29
     },
     {
-      "row_idx": 60,
+      "row_idx": 56,
       "subset": "w2",
       "module": "Session9alt_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session9/Session9alt_MC.tla",
@@ -1337,12 +1376,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 4,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 9,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 88.98
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 242.63
     },
     {
-      "row_idx": 61,
+      "row_idx": 57,
       "subset": "w2",
       "module": "Session9onebit_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session9/Session9onebit_MC.tla",
@@ -1356,10 +1395,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 9,
       "c_self_v2_kills": 3,
-      "c_self_v2_ms": 67.12
+      "c_self_v2_ms": 225.4
     },
     {
-      "row_idx": 62,
+      "row_idx": 58,
       "subset": "w2",
       "module": "Session9sem_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session9/Session9sem_MC.tla",
@@ -1371,12 +1410,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 4,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 8,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 68.36
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 198.47
     },
     {
-      "row_idx": 63,
+      "row_idx": 59,
       "subset": "w2",
       "module": "Session11a_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session11/Session11a_MC.tla",
@@ -1390,10 +1429,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 10.27
+      "c_self_v2_ms": 61.45
     },
     {
-      "row_idx": 64,
+      "row_idx": 60,
       "subset": "w2",
       "module": "FastMutexWithGoto",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/FastMutexWithGoto.tla",
@@ -1405,12 +1444,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 8,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 6,
-      "c_self_v2_ms": 8420.64
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 8,
+      "c_self_v2_ms": 13067.25
     },
     {
-      "row_idx": 65,
+      "row_idx": 61,
       "subset": "w2",
       "module": "CDiningPhilosophers",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/CDiningPhilosophers.tla",
@@ -1419,15 +1458,17 @@
       "arm_a": 1,
       "arm_b": 1,
       "arm_c_self_v1": 1,
-      "arm_c_self_v2": 1,
+      "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 8,
-      "c_self_v2_reasons": [],
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
       "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 1,
-      "c_self_v2_ms": 71.75
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 756.67
     },
     {
-      "row_idx": 66,
+      "row_idx": 62,
       "subset": "w2",
       "module": "test216",
       "source": "data/raw/apalache-mc/apalache/test/tlaplus-suite/test216.tla",
@@ -1443,10 +1484,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 8.44
+      "c_self_v2_ms": 102.94
     },
     {
-      "row_idx": 67,
+      "row_idx": 63,
       "subset": "w2",
       "module": "TESpecTest",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/TESpecTest/TESpecTest.tla",
@@ -1460,10 +1501,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 25.93
+      "c_self_v2_ms": 558.11
     },
     {
-      "row_idx": 68,
+      "row_idx": 64,
       "subset": "w2",
       "module": "SystemLoop",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Loop/SystemLoop.tla",
@@ -1479,10 +1520,10 @@
       ],
       "c_self_v2_valid_muts": 4,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 39.9
+      "c_self_v2_ms": 1112.17
     },
     {
-      "row_idx": 69,
+      "row_idx": 65,
       "subset": "w2",
       "module": "test59",
       "source": "data/raw/apalache-mc/apalache/test/tlaplus-suite/test59.tla",
@@ -1498,10 +1539,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 7.83
+      "c_self_v2_ms": 141.19
     },
     {
-      "row_idx": 70,
+      "row_idx": 66,
       "subset": "w2",
       "module": "Session11c_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session11/Session11c_MC.tla",
@@ -1515,10 +1556,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 274.5
+      "c_self_v2_ms": 3553.24
     },
     {
-      "row_idx": 71,
+      "row_idx": 67,
       "subset": "w2",
       "module": "MC",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/CodePlexBug08/MC.tla",
@@ -1534,10 +1575,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 8.52
+      "c_self_v2_ms": 118.58
     },
     {
-      "row_idx": 72,
+      "row_idx": 68,
       "subset": "w2",
       "module": "I",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/coverage/I.tla",
@@ -1549,14 +1590,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "no_valid_self_mutants"
+        "behavioral_immediate_deadlock_masked_by_unchanged"
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 17.07
+      "c_self_v2_ms": 269.71
     },
     {
-      "row_idx": 73,
+      "row_idx": 69,
       "subset": "w2",
       "module": "DepthFirstErrorTrace",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/DepthFirstErrorTrace.tla",
@@ -1570,29 +1611,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 30.22
+      "c_self_v2_ms": 462.13
     },
     {
-      "row_idx": 74,
-      "subset": "w2",
-      "module": "MC03Sim",
-      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC03Sim.tla",
-      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC03Sim.tla::k0",
-      "upstream_mutation_evidence": "no_site",
-      "arm_a": 1,
-      "arm_b": 1,
-      "arm_c_self_v1": 1,
-      "arm_c_self_v2": 0,
-      "c_self_v1_valid_muts": 0,
-      "c_self_v2_reasons": [
-        "no_valid_self_mutants"
-      ],
-      "c_self_v2_valid_muts": 0,
-      "c_self_v2_kills": 0,
-      "c_self_v2_ms": 20.12
-    },
-    {
-      "row_idx": 75,
+      "row_idx": 70,
       "subset": "w2",
       "module": "InlineMC",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/CodePlexBug08/InlineMC.tla",
@@ -1608,10 +1630,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 37.54
+      "c_self_v2_ms": 374.46
     },
     {
-      "row_idx": 76,
+      "row_idx": 71,
       "subset": "w2",
       "module": "FastMutexWithGoto2",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/FastMutexWithGoto2.tla",
@@ -1623,12 +1645,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 6,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 9,
+      "c_self_v2_valid_muts": 5,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 5507.06
+      "c_self_v2_ms": 21853.04
     },
     {
-      "row_idx": 77,
+      "row_idx": 72,
       "subset": "w2",
       "module": "Peterson",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/examples/locks_auxiliary_vars/Peterson.tla",
@@ -1642,10 +1664,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 26.94
+      "c_self_v2_ms": 306.8
     },
     {
-      "row_idx": 78,
+      "row_idx": 73,
       "subset": "w2",
       "module": "Bug2750",
       "source": "data/raw/apalache-mc/apalache/test/tla/Bug2750.tla",
@@ -1659,12 +1681,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 2,
+      "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 33.36
+      "c_self_v2_ms": 583.17
     },
     {
-      "row_idx": 79,
+      "row_idx": 74,
       "subset": "w2",
       "module": "AssignmentInit",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/AssignmentInit.tla",
@@ -1680,10 +1702,10 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 9.24
+      "c_self_v2_ms": 152.93
     },
     {
-      "row_idx": 80,
+      "row_idx": 75,
       "subset": "w2",
       "module": "Github1037",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Github1037.tla",
@@ -1699,10 +1721,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 26.66
+      "c_self_v2_ms": 636.54
     },
     {
-      "row_idx": 81,
+      "row_idx": 76,
       "subset": "w2",
       "module": "TraceWithLargeSetOfInitialStatesTest",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/TraceWithLargeSetOfInitialStatesTest.tla",
@@ -1716,10 +1738,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 8.15
+      "c_self_v2_ms": 146.45
     },
     {
-      "row_idx": 82,
+      "row_idx": 77,
       "subset": "w2",
       "module": "Github461",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Github461.tla",
@@ -1733,10 +1755,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 25.27
+      "c_self_v2_ms": 435.94
     },
     {
-      "row_idx": 83,
+      "row_idx": 78,
       "subset": "w2",
       "module": "Session8_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session8/Session8_MC.tla",
@@ -1749,11 +1771,11 @@
       "c_self_v1_valid_muts": 5,
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 5,
-      "c_self_v2_ms": 88.34
+      "c_self_v2_kills": 7,
+      "c_self_v2_ms": 881.45
     },
     {
-      "row_idx": 84,
+      "row_idx": 79,
       "subset": "w2",
       "module": "Session7_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session7/Session7_MC.tla",
@@ -1767,10 +1789,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 4,
       "c_self_v2_kills": 3,
-      "c_self_v2_ms": 41.16
+      "c_self_v2_ms": 346.4
     },
     {
-      "row_idx": 85,
+      "row_idx": 80,
       "subset": "w2",
       "module": "DiningPhilosophers",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/DiningPhilosophers.tla",
@@ -1782,12 +1804,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 6,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 9,
-      "c_self_v2_kills": 3,
-      "c_self_v2_ms": 73.28
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 4,
+      "c_self_v2_ms": 817.41
     },
     {
-      "row_idx": 86,
+      "row_idx": 81,
       "subset": "w2",
       "module": "test27",
       "source": "data/raw/tlaplus/tlaplus/general/tests/test27.tla",
@@ -1801,10 +1823,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 222.63
+      "c_self_v2_ms": 4132.83
     },
     {
-      "row_idx": 87,
+      "row_idx": 82,
       "subset": "w2",
       "module": "Lock",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/examples/locks_auxiliary_vars/Lock.tla",
@@ -1816,12 +1838,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 6,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 9,
-      "c_self_v2_kills": 3,
-      "c_self_v2_ms": 70.19
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 5,
+      "c_self_v2_ms": 676.54
     },
     {
-      "row_idx": 88,
+      "row_idx": 83,
       "subset": "w2",
       "module": "Test2a",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Test2a.tla",
@@ -1837,10 +1859,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 8.13
+      "c_self_v2_ms": 110.5
     },
     {
-      "row_idx": 89,
+      "row_idx": 84,
       "subset": "w2",
       "module": "Session11afair_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session11/Session11afair_MC.tla",
@@ -1856,10 +1878,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 19.88
+      "c_self_v2_ms": 100.81
     },
     {
-      "row_idx": 90,
+      "row_idx": 85,
       "subset": "w2",
       "module": "DistributedTrace",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/DistributedTrace.tla",
@@ -1873,10 +1895,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 25.49
+      "c_self_v2_ms": 157.74
     },
     {
-      "row_idx": 91,
+      "row_idx": 86,
       "subset": "w2",
       "module": "Session9alt_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session9/Session9alt_MC.tla",
@@ -1888,12 +1910,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 4,
-      "c_self_v2_kills": 3,
-      "c_self_v2_ms": 52.8
+      "c_self_v2_valid_muts": 3,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 483.68
     },
     {
-      "row_idx": 92,
+      "row_idx": 87,
       "subset": "w2",
       "module": "Session9sem_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session9/Session9sem_MC.tla",
@@ -1905,29 +1927,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 4,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 9,
-      "c_self_v2_kills": 3,
-      "c_self_v2_ms": 83.59
-    },
-    {
-      "row_idx": 93,
-      "subset": "w2",
-      "module": "MC",
-      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC.tla",
-      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC.tla::k0",
-      "upstream_mutation_evidence": "no_site",
-      "arm_a": 1,
-      "arm_b": 1,
-      "arm_c_self_v1": 1,
-      "arm_c_self_v2": 1,
-      "c_self_v1_valid_muts": 5,
-      "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 327.09
+      "c_self_v2_kills": 5,
+      "c_self_v2_ms": 748.59
     },
     {
-      "row_idx": 94,
+      "row_idx": 88,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_token_bucket/spec.tla",
@@ -1943,10 +1948,10 @@
       ],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 5048.52
+      "c_self_v2_ms": 5549.95
     },
     {
-      "row_idx": 95,
+      "row_idx": 89,
       "subset": "w4",
       "module": "CaptureMinimal",
       "source": "data/raw/CharlesHoskinson/ProjectLegends/spec/tla/CaptureMinimal.tla",
@@ -1960,10 +1965,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 4,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 63.59
+      "c_self_v2_ms": 527.83
     },
     {
-      "row_idx": 96,
+      "row_idx": 90,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_java_buffer/spec.tla",
@@ -1979,10 +1984,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 45.29
+      "c_self_v2_ms": 699.02
     },
     {
-      "row_idx": 97,
+      "row_idx": 91,
       "subset": "w4",
       "module": "Example6_Bound",
       "source": "data/raw/elh/petri-tlaplus/Example6_Bound.tla",
@@ -1996,10 +2001,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 4,
       "c_self_v2_kills": 4,
-      "c_self_v2_ms": 48.78
+      "c_self_v2_ms": 567.37
     },
     {
-      "row_idx": 98,
+      "row_idx": 92,
       "subset": "w4",
       "module": "test27",
       "source": "data/raw/tlaplus/tlaplus/general/tests/test27.tla",
@@ -2013,10 +2018,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 224.23
+      "c_self_v2_ms": 3876.78
     },
     {
-      "row_idx": 99,
+      "row_idx": 93,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_message_passing_bug_archetype/spec.tla",
@@ -2032,10 +2037,10 @@
       ],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 10087.37
+      "c_self_v2_ms": 10667.43
     },
     {
-      "row_idx": 100,
+      "row_idx": 94,
       "subset": "w4",
       "module": "SetAddDel_9",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_9.tla",
@@ -2049,12 +2054,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 3,
+      "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 36.94
+      "c_self_v2_ms": 213.02
     },
     {
-      "row_idx": 101,
+      "row_idx": 95,
       "subset": "w4",
       "module": "PALMinimal",
       "source": "data/raw/CharlesHoskinson/ProjectLegends/spec/tla/PALMinimal.tla",
@@ -2068,10 +2073,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 6,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 45.82
+      "c_self_v2_ms": 471.74
     },
     {
-      "row_idx": 102,
+      "row_idx": 96,
       "subset": "w4",
       "module": "SAMC22",
       "source": "data/raw/apalache-mc/apalache-bench/performance/allocator/SAMC22.tla",
@@ -2087,10 +2092,10 @@
       ],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 23.98
+      "c_self_v2_ms": 255.66
     },
     {
-      "row_idx": 103,
+      "row_idx": 97,
       "subset": "w4",
       "module": "Example8_Dining",
       "source": "data/raw/elh/petri-tlaplus/Example8_Dining.tla",
@@ -2104,10 +2109,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 5,
       "c_self_v2_kills": 4,
-      "c_self_v2_ms": 31.41
+      "c_self_v2_ms": 250.13
     },
     {
-      "row_idx": 104,
+      "row_idx": 98,
       "subset": "w4",
       "module": "dekkers",
       "source": "data/raw/fernandezpablo85/practical-tla/c6/dekkers.tla",
@@ -2119,12 +2124,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 3,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 8,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 97.72
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 564.83
     },
     {
-      "row_idx": 105,
+      "row_idx": 99,
       "subset": "w4",
       "module": "test56",
       "source": "data/raw/apalache-mc/apalache/test/tlaplus-suite/test56.tla",
@@ -2140,10 +2145,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 23.07
+      "c_self_v2_ms": 162.97
     },
     {
-      "row_idx": 106,
+      "row_idx": 100,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/manual_reset_event/spec.tla",
@@ -2157,10 +2162,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 6,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 36.86
+      "c_self_v2_ms": 231.41
     },
     {
-      "row_idx": 107,
+      "row_idx": 101,
       "subset": "w4",
       "module": "Session6func_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session6/Session6func_MC.tla",
@@ -2174,10 +2179,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 49.27
+      "c_self_v2_ms": 363.35
     },
     {
-      "row_idx": 108,
+      "row_idx": 102,
       "subset": "w4",
       "module": "MC",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/CodePlexBug08/MC.tla",
@@ -2193,10 +2198,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 9.89
+      "c_self_v2_ms": 100.36
     },
     {
-      "row_idx": 109,
+      "row_idx": 103,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/semaphores/spec.tla",
@@ -2210,10 +2215,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 7,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 43.01
+      "c_self_v2_ms": 278.79
     },
     {
-      "row_idx": 110,
+      "row_idx": 104,
       "subset": "w4",
       "module": "DSM_GuardedMC_BilateralWF",
       "source": "data/raw/deterministicstatemachine/dsm/tla/DSM_GuardedMC_BilateralWF.tla",
@@ -2227,12 +2232,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 3,
+      "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 35.59
+      "c_self_v2_ms": 175.19
     },
     {
-      "row_idx": 111,
+      "row_idx": 105,
       "subset": "w4",
       "module": "Session9onebit_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session9/Session9onebit_MC.tla",
@@ -2246,10 +2251,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 9,
       "c_self_v2_kills": 3,
-      "c_self_v2_ms": 62.69
+      "c_self_v2_ms": 429.53
     },
     {
-      "row_idx": 112,
+      "row_idx": 106,
       "subset": "w4",
       "module": "aiorwlock",
       "source": "data/raw/aio-libs/aiorwlock/spec/aiorwlock.tla",
@@ -2261,12 +2266,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 6,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 7,
-      "c_self_v2_kills": 6,
-      "c_self_v2_ms": 68.06
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 8,
+      "c_self_v2_ms": 635.98
     },
     {
-      "row_idx": 113,
+      "row_idx": 107,
       "subset": "w4",
       "module": "test59",
       "source": "data/raw/apalache-mc/apalache/test/tlaplus-suite/test59.tla",
@@ -2282,10 +2287,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 8.32
+      "c_self_v2_ms": 36.83
     },
     {
-      "row_idx": 114,
+      "row_idx": 108,
       "subset": "w4",
       "module": "MC",
       "source": "data/raw/banbiossa/learning-tlaplus/ABSpec.toolbox/Model_2/MC.tla",
@@ -2301,10 +2306,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 9.91
+      "c_self_v2_ms": 90.14
     },
     {
-      "row_idx": 115,
+      "row_idx": 109,
       "subset": "w4",
       "module": "SetAddDel_18",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_18.tla",
@@ -2316,31 +2321,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 588.41
+      "c_self_v2_ms": 2801.16
     },
     {
-      "row_idx": 116,
-      "subset": "w4",
-      "module": "MC",
-      "source": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933171234/MC.tla",
-      "seed_key": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933171234/MC.tla::k0",
-      "upstream_mutation_evidence": "no_site",
-      "arm_a": 1,
-      "arm_b": 1,
-      "arm_c_self_v1": 1,
-      "arm_c_self_v2": 1,
-      "c_self_v1_valid_muts": 3,
-      "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 4,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 65.58
-    },
-    {
-      "row_idx": 117,
+      "row_idx": 110,
       "subset": "w4",
       "module": "SetAdd_5",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAdd/SetAdd_5.tla",
@@ -2352,14 +2340,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 8.45
+      "c_self_v2_ms": 16.73
     },
     {
-      "row_idx": 118,
+      "row_idx": 111,
       "subset": "w4",
       "module": "SetAdd_13",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAdd/SetAdd_13.tla",
@@ -2371,14 +2359,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 55.09
+      "c_self_v2_ms": 127.19
     },
     {
-      "row_idx": 119,
+      "row_idx": 112,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_pluscal_bank_transfer_auditor/spec.tla",
@@ -2392,10 +2380,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 5063.93
+      "c_self_v2_ms": 5092.2
     },
     {
-      "row_idx": 120,
+      "row_idx": 113,
       "subset": "w4",
       "module": "ImageCacheTwo",
       "source": "data/raw/gterzian/_refinement/ImageCacheTwo.tla",
@@ -2408,11 +2396,11 @@
       "c_self_v1_valid_muts": 6,
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 9,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 76.59
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 149.06
     },
     {
-      "row_idx": 121,
+      "row_idx": 114,
       "subset": "w4",
       "module": "Peterson",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/examples/locks_auxiliary_vars/Peterson.tla",
@@ -2425,11 +2413,11 @@
       "c_self_v1_valid_muts": 5,
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 8,
-      "c_self_v2_ms": 92.73
+      "c_self_v2_kills": 9,
+      "c_self_v2_ms": 280.21
     },
     {
-      "row_idx": 122,
+      "row_idx": 115,
       "subset": "w4",
       "module": "2PC2withBTM",
       "source": "data/raw/muratdem/TLA-seminar/2PC/2PC2withBTM.tla",
@@ -2441,12 +2429,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 6,
-      "c_self_v2_kills": 3,
-      "c_self_v2_ms": 174.17
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 6,
+      "c_self_v2_ms": 236.02
     },
     {
-      "row_idx": 123,
+      "row_idx": 116,
       "subset": "w4",
       "module": "bad",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/hillel_wayne_refinement_mar_23_2026/bad.tla",
@@ -2458,29 +2446,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 5,
-      "c_self_v2_kills": 4,
-      "c_self_v2_ms": 44.17
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 103.39
     },
     {
-      "row_idx": 124,
-      "subset": "w4",
-      "module": "MC",
-      "source": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933285987/MC.tla",
-      "seed_key": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933285987/MC.tla::k0",
-      "upstream_mutation_evidence": "no_kill",
-      "arm_a": 1,
-      "arm_b": 1,
-      "arm_c_self_v1": 1,
-      "arm_c_self_v2": 1,
-      "c_self_v1_valid_muts": 4,
-      "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 8,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 59.19
-    },
-    {
-      "row_idx": 125,
+      "row_idx": 117,
       "subset": "w4",
       "module": "IntClocks_Bounded_5",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/IntClocks/IntClocks_Bounded_5.tla",
@@ -2496,10 +2467,10 @@
       ],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 2676.31
+      "c_self_v2_ms": 4025.18
     },
     {
-      "row_idx": 126,
+      "row_idx": 118,
       "subset": "w4",
       "module": "MC",
       "source": "data/raw/banbiossa/learning-tlaplus/AB.toolbox/Model_1_SnapShot_1618036253655/MC.tla",
@@ -2515,10 +2486,10 @@
       ],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 46.91
+      "c_self_v2_ms": 80.1
     },
     {
-      "row_idx": 127,
+      "row_idx": 119,
       "subset": "w4",
       "module": "SetAddDel_10",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_10.tla",
@@ -2530,14 +2501,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 22.44
+      "c_self_v2_ms": 32.43
     },
     {
-      "row_idx": 128,
+      "row_idx": 120,
       "subset": "w4",
       "module": "Github461",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Github461.tla",
@@ -2551,10 +2522,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 25.78
+      "c_self_v2_ms": 57.19
     },
     {
-      "row_idx": 129,
+      "row_idx": 121,
       "subset": "w4",
       "module": "SpireLive",
       "source": "data/raw/obsidiandynamics/spire-tla/SpireLive.tla",
@@ -2566,12 +2537,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 1,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 4,
+      "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 218.68
+      "c_self_v2_ms": 257.86
     },
     {
-      "row_idx": 130,
+      "row_idx": 122,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_async_interface/spec.tla",
@@ -2585,10 +2556,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 30.01
+      "c_self_v2_ms": 51.9
     },
     {
-      "row_idx": 131,
+      "row_idx": 123,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_another_spec/spec.tla",
@@ -2602,10 +2573,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 27.53
+      "c_self_v2_ms": 51.32
     },
     {
-      "row_idx": 132,
+      "row_idx": 124,
       "subset": "w4",
       "module": "ThreadingMinimal",
       "source": "data/raw/CharlesHoskinson/ProjectLegends/spec/tla/ThreadingMinimal.tla",
@@ -2619,12 +2590,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 7,
+      "c_self_v2_valid_muts": 6,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 56.97
+      "c_self_v2_ms": 107.69
     },
     {
-      "row_idx": 133,
+      "row_idx": 125,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/traffic_light/spec.tla",
@@ -2640,10 +2611,10 @@
       ],
       "c_self_v2_valid_muts": 5,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 58.57
+      "c_self_v2_ms": 216.43
     },
     {
-      "row_idx": 134,
+      "row_idx": 126,
       "subset": "w4",
       "module": "MC3",
       "source": "data/raw/apalache-mc/apalache-bench/performance/two-phase/MC3.tla",
@@ -2657,10 +2628,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 6,
       "c_self_v2_kills": 3,
-      "c_self_v2_ms": 51.7
+      "c_self_v2_ms": 87.64
     },
     {
-      "row_idx": 135,
+      "row_idx": 127,
       "subset": "w4",
       "module": "SystemLoop",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Loop/SystemLoop.tla",
@@ -2674,10 +2645,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 5,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 44.73
+      "c_self_v2_ms": 116.17
     },
     {
-      "row_idx": 136,
+      "row_idx": 128,
       "subset": "w4",
       "module": "test27",
       "source": "data/raw/apalache-mc/apalache/test/tlaplus-suite/test27.tla",
@@ -2693,10 +2664,10 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 220.31
+      "c_self_v2_ms": 387.04
     },
     {
-      "row_idx": 137,
+      "row_idx": 129,
       "subset": "w4",
       "module": "aiorwlock_bug",
       "source": "data/raw/Alexander-N/tla-specs/aiorwlock/aiorwlock_bug.tla",
@@ -2708,12 +2679,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 5,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 7,
-      "c_self_v2_kills": 3,
-      "c_self_v2_ms": 75.2
+      "c_self_v2_valid_muts": 6,
+      "c_self_v2_kills": 4,
+      "c_self_v2_ms": 150.35
     },
     {
-      "row_idx": 138,
+      "row_idx": 130,
       "subset": "w4",
       "module": "Session8_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session8/Session8_MC.tla",
@@ -2726,11 +2697,11 @@
       "c_self_v1_valid_muts": 5,
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 5,
-      "c_self_v2_ms": 77.43
+      "c_self_v2_kills": 7,
+      "c_self_v2_ms": 184.66
     },
     {
-      "row_idx": 139,
+      "row_idx": 131,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_two_counters/spec.tla",
@@ -2746,10 +2717,10 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 17.03
+      "c_self_v2_ms": 31.79
     },
     {
-      "row_idx": 140,
+      "row_idx": 132,
       "subset": "w4",
       "module": "IntClocks_2",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/IntClocks/IntClocks_2.tla",
@@ -2765,10 +2736,10 @@
       ],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 48.2
+      "c_self_v2_ms": 67.12
     },
     {
-      "row_idx": 141,
+      "row_idx": 133,
       "subset": "w4",
       "module": "ConfigValidation",
       "source": "data/raw/CharlesHoskinson/ProjectLegends/spec/tla/ConfigValidation.tla",
@@ -2780,12 +2751,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 3,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 4,
+      "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 140.59
+      "c_self_v2_ms": 156.07
     },
     {
-      "row_idx": 142,
+      "row_idx": 134,
       "subset": "w4",
       "module": "SetSndRcv_6",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetSndRcv/SetSndRcv_6.tla",
@@ -2798,11 +2769,11 @@
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 57.72
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 95.67
     },
     {
-      "row_idx": 143,
+      "row_idx": 135,
       "subset": "w4",
       "module": "MC",
       "source": "data/raw/banbiossa/learning-tlaplus/DieHard.toolbox/Model_1/MC.tla",
@@ -2816,10 +2787,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 24.64
+      "c_self_v2_ms": 38.59
     },
     {
-      "row_idx": 144,
+      "row_idx": 136,
       "subset": "w4",
       "module": "MC",
       "source": "data/raw/banbiossa/learning-tlaplus/AB.toolbox/Model_2/MC.tla",
@@ -2833,10 +2804,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 42.85
+      "c_self_v2_ms": 65.89
     },
     {
-      "row_idx": 145,
+      "row_idx": 137,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_pluscal_bank_transfer_compensating_transaction/spec.tla",
@@ -2850,12 +2821,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 4,
+      "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 65.23
+      "c_self_v2_ms": 75.78
     },
     {
-      "row_idx": 146,
+      "row_idx": 138,
       "subset": "w4",
       "module": "SetAddDel_17",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_17.tla",
@@ -2867,14 +2838,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 651.05
+      "c_self_v2_ms": 1221.87
     },
     {
-      "row_idx": 147,
+      "row_idx": 139,
       "subset": "w4",
       "module": "SPSafe",
       "source": "data/raw/obsidiandynamics/spire-tla/SPSafe.tla",
@@ -2888,12 +2859,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 7,
+      "c_self_v2_valid_muts": 6,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 245.55
+      "c_self_v2_ms": 245.87
     },
     {
-      "row_idx": 148,
+      "row_idx": 140,
       "subset": "w4",
       "module": "IntClocks_4",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/IntClocks/IntClocks_4.tla",
@@ -2907,10 +2878,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 71.6
+      "c_self_v2_ms": 104.68
     },
     {
-      "row_idx": 149,
+      "row_idx": 141,
       "subset": "w4",
       "module": "websockets",
       "source": "data/raw/japgolly/webapp-util/TLA+/websockets.tla",
@@ -2926,10 +2897,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 26.54
+      "c_self_v2_ms": 39.55
     },
     {
-      "row_idx": 150,
+      "row_idx": 142,
       "subset": "w4",
       "module": "MC7",
       "source": "data/raw/apalache-mc/apalache-bench/performance/two-phase/MC7.tla",
@@ -2941,12 +2912,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 4,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 6,
-      "c_self_v2_kills": 3,
-      "c_self_v2_ms": 180.15
+      "c_self_v2_valid_muts": 7,
+      "c_self_v2_kills": 4,
+      "c_self_v2_ms": 322.79
     },
     {
-      "row_idx": 151,
+      "row_idx": 143,
       "subset": "w4",
       "module": "TESpecDeadlockTest",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/TESpecTest/TESpecDeadlockTest.tla",
@@ -2960,10 +2931,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 3,
-      "c_self_v2_ms": 37.43
+      "c_self_v2_ms": 43.68
     },
     {
-      "row_idx": 152,
+      "row_idx": 144,
       "subset": "w4",
       "module": "dbl",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_arc_replacement_cache/dbl.tla",
@@ -2977,10 +2948,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 27.24
+      "c_self_v2_ms": 25.57
     },
     {
-      "row_idx": 153,
+      "row_idx": 145,
       "subset": "w4",
       "module": "MC",
       "source": "data/raw/apalache-mc/apalache-bench/performance/Prisoners/MC.tla",
@@ -2992,14 +2963,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 40.27
+      "c_self_v2_ms": 41.56
     },
     {
-      "row_idx": 154,
+      "row_idx": 146,
       "subset": "w4",
       "module": "beansAlg3",
       "source": "data/raw/muratdem/TLA-seminar/Beans/beansAlg3.tla",
@@ -3013,10 +2984,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 30.38
+      "c_self_v2_ms": 45.52
     },
     {
-      "row_idx": 155,
+      "row_idx": 147,
       "subset": "w4",
       "module": "ThreadPool_Correctness_3_Items_3_Threads",
       "source": "data/raw/JoshuaRowePhantom/Phantom.Coroutines/Tla/ThreadPool_Correctness_3_Items_3_Threads.tla",
@@ -3032,10 +3003,10 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 34.93
+      "c_self_v2_ms": 51.86
     },
     {
-      "row_idx": 156,
+      "row_idx": 148,
       "subset": "w4",
       "module": "SetAddDel_12",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_12.tla",
@@ -3047,31 +3018,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 30.58
+      "c_self_v2_ms": 41.24
     },
     {
-      "row_idx": 157,
-      "subset": "w4",
-      "module": "MC4",
-      "source": "data/raw/apalache-mc/apalache-bench/performance/ewd840/MC4.tla",
-      "seed_key": "data/raw/apalache-mc/apalache-bench/performance/ewd840/MC4.tla::k0",
-      "upstream_mutation_evidence": "no_site",
-      "arm_a": 1,
-      "arm_b": 1,
-      "arm_c_self_v1": 1,
-      "arm_c_self_v2": 1,
-      "c_self_v1_valid_muts": 5,
-      "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 8,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 68.07
-    },
-    {
-      "row_idx": 158,
+      "row_idx": 149,
       "subset": "w4",
       "module": "aiorwlock",
       "source": "data/raw/Alexander-N/tla-specs/aiorwlock/aiorwlock.tla",
@@ -3083,12 +3037,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 6,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 8,
-      "c_self_v2_kills": 3,
-      "c_self_v2_ms": 74.61
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 6,
+      "c_self_v2_ms": 116.82
     },
     {
-      "row_idx": 159,
+      "row_idx": 150,
       "subset": "w4",
       "module": "Lock",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/examples/locks_auxiliary_vars/Lock.tla",
@@ -3100,12 +3054,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 6,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 9,
-      "c_self_v2_kills": 3,
-      "c_self_v2_ms": 67.85
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 5,
+      "c_self_v2_ms": 108.16
     },
     {
-      "row_idx": 160,
+      "row_idx": 151,
       "subset": "w4",
       "module": "IntClocks_5",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/IntClocks/IntClocks_5.tla",
@@ -3119,12 +3073,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 3,
+      "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 8204.18
+      "c_self_v2_ms": 20774.89
     },
     {
-      "row_idx": 161,
+      "row_idx": 152,
       "subset": "w4",
       "module": "SetAddDel_5",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_5.tla",
@@ -3140,10 +3094,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 30.05
+      "c_self_v2_ms": 76.91
     },
     {
-      "row_idx": 162,
+      "row_idx": 153,
       "subset": "w4",
       "module": "AssignmentInit",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/AssignmentInit.tla",
@@ -3157,10 +3111,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 25.84
+      "c_self_v2_ms": 79.23
     },
     {
-      "row_idx": 163,
+      "row_idx": 154,
       "subset": "w4",
       "module": "AbstractEventListener",
       "source": "data/raw/JoshuaRowePhantom/Phantom.Coroutines/Tla/AutoResetEvent/AbstractEventListener.tla",
@@ -3176,10 +3130,10 @@
       ],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 20.97
+      "c_self_v2_ms": 57.0
     },
     {
-      "row_idx": 164,
+      "row_idx": 155,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_two_phase_handshake_protocol/spec.tla",
@@ -3195,29 +3149,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 27.15
+      "c_self_v2_ms": 64.96
     },
     {
-      "row_idx": 165,
-      "subset": "w4",
-      "module": "MC06",
-      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC06.tla",
-      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC06.tla::k0",
-      "upstream_mutation_evidence": "no_kill",
-      "arm_a": 1,
-      "arm_b": 0,
-      "arm_c_self_v1": 0,
-      "arm_c_self_v2": 0,
-      "c_self_v1_valid_muts": 0,
-      "c_self_v2_reasons": [
-        "behavioral_immediate_deadlock_masked_by_unchanged"
-      ],
-      "c_self_v2_valid_muts": 0,
-      "c_self_v2_kills": 0,
-      "c_self_v2_ms": 7.97
-    },
-    {
-      "row_idx": 166,
+      "row_idx": 156,
       "subset": "w4",
       "module": "Session9sem_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session9/Session9sem_MC.tla",
@@ -3229,12 +3164,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 4,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 8,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 68.85
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 171.46
     },
     {
-      "row_idx": 167,
+      "row_idx": 157,
       "subset": "w4",
       "module": "Session11a_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session11/Session11a_MC.tla",
@@ -3248,27 +3183,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 11.2
+      "c_self_v2_ms": 31.31
     },
     {
-      "row_idx": 168,
-      "subset": "w4",
-      "module": "MC",
-      "source": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933368074/MC.tla",
-      "seed_key": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933368074/MC.tla::k0",
-      "upstream_mutation_evidence": "no_site",
-      "arm_a": 1,
-      "arm_b": 1,
-      "arm_c_self_v1": 1,
-      "arm_c_self_v2": 1,
-      "c_self_v1_valid_muts": 6,
-      "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 7,
-      "c_self_v2_kills": 3,
-      "c_self_v2_ms": 80.7
-    },
-    {
-      "row_idx": 169,
+      "row_idx": 158,
       "subset": "w4",
       "module": "ReentrancyMinimal",
       "source": "data/raw/CharlesHoskinson/ProjectLegends/spec/tla/ReentrancyMinimal.tla",
@@ -3284,10 +3202,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 10059.07
+      "c_self_v2_ms": 10174.28
     },
     {
-      "row_idx": 170,
+      "row_idx": 159,
       "subset": "w4",
       "module": "AntflyLsmLifecycle",
       "source": "data/raw/antflydb/antfly/zig/specs/tla/AntflyLsmLifecycle.tla",
@@ -3301,10 +3219,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 6,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 38.3
+      "c_self_v2_ms": 168.83
     },
     {
-      "row_idx": 171,
+      "row_idx": 160,
       "subset": "w4",
       "module": "SetAddDel_14",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_14.tla",
@@ -3318,12 +3236,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 2,
+      "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 265.59
+      "c_self_v2_ms": 1006.94
     },
     {
-      "row_idx": 172,
+      "row_idx": 161,
       "subset": "w4",
       "module": "SetAddDel_23",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_23.tla",
@@ -3339,10 +3257,10 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 15042.88
+      "c_self_v2_ms": 15057.76
     },
     {
-      "row_idx": 173,
+      "row_idx": 162,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/deadlock/spec.tla",
@@ -3355,11 +3273,11 @@
       "c_self_v1_valid_muts": 6,
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 1,
-      "c_self_v2_ms": 102.6
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 255.53
     },
     {
-      "row_idx": 174,
+      "row_idx": 163,
       "subset": "w4",
       "module": "Continue",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Continue.tla",
@@ -3373,10 +3291,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 26.43
+      "c_self_v2_ms": 37.14
     },
     {
-      "row_idx": 175,
+      "row_idx": 164,
       "subset": "w4",
       "module": "SetSndRcv_7",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetSndRcv/SetSndRcv_7.tla",
@@ -3390,12 +3308,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 2,
+      "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 40.06
+      "c_self_v2_ms": 41.88
     },
     {
-      "row_idx": 176,
+      "row_idx": 165,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_carbon_credit/spec.tla",
@@ -3409,12 +3327,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 4,
+      "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 25.49
+      "c_self_v2_ms": 26.25
     },
     {
-      "row_idx": 177,
+      "row_idx": 166,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_pluscal_spinlock/spec.tla",
@@ -3428,10 +3346,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 5,
       "c_self_v2_kills": 4,
-      "c_self_v2_ms": 5074.19
+      "c_self_v2_ms": 5157.17
     },
     {
-      "row_idx": 178,
+      "row_idx": 167,
       "subset": "w4",
       "module": "dual_writes",
       "source": "data/raw/Alexander-N/tla-specs/dual-writes/simple/dual_writes.tla",
@@ -3440,15 +3358,17 @@
       "arm_a": 1,
       "arm_b": 1,
       "arm_c_self_v1": 1,
-      "arm_c_self_v2": 1,
+      "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 2,
-      "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 3,
-      "c_self_v2_kills": 1,
-      "c_self_v2_ms": 39.68
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 2,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 60.67
     },
     {
-      "row_idx": 179,
+      "row_idx": 168,
       "subset": "w4",
       "module": "SetAdd_14",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAdd/SetAdd_14.tla",
@@ -3460,14 +3380,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 52.69
+      "c_self_v2_ms": 64.91
     },
     {
-      "row_idx": 180,
+      "row_idx": 169,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_messages_unordered_exactly_once/spec.tla",
@@ -3479,12 +3399,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 2,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 3,
+      "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 34.79
+      "c_self_v2_ms": 76.6
     },
     {
-      "row_idx": 181,
+      "row_idx": 170,
       "subset": "w4",
       "module": "SetAdd_9",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAdd/SetAdd_9.tla",
@@ -3496,14 +3416,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 12.49
+      "c_self_v2_ms": 14.64
     },
     {
-      "row_idx": 182,
+      "row_idx": 171,
       "subset": "w4",
       "module": "SetAddDel_19",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_19.tla",
@@ -3515,14 +3435,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 1737.86
+      "c_self_v2_ms": 2071.37
     },
     {
-      "row_idx": 183,
+      "row_idx": 172,
       "subset": "w4",
       "module": "IntClocks_Bounded_1",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/IntClocks/IntClocks_Bounded_1.tla",
@@ -3536,10 +3456,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 32.03
+      "c_self_v2_ms": 55.45
     },
     {
-      "row_idx": 184,
+      "row_idx": 173,
       "subset": "w4",
       "module": "DieHard",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/DieHard.tla",
@@ -3555,10 +3475,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 49.16
+      "c_self_v2_ms": 69.56
     },
     {
-      "row_idx": 185,
+      "row_idx": 174,
       "subset": "w4",
       "module": "AdaptiveK",
       "source": "data/raw/CAPHTECH/kiri/docs/formal/AdaptiveK.tla",
@@ -3572,10 +3492,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 10.22
+      "c_self_v2_ms": 13.59
     },
     {
-      "row_idx": 186,
+      "row_idx": 175,
       "subset": "w4",
       "module": "MC",
       "source": "data/raw/banbiossa/learning-tlaplus/DieHard.toolbox/Model_1_SnapShot_1616916062015/MC.tla",
@@ -3591,10 +3511,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 8.71
+      "c_self_v2_ms": 11.92
     },
     {
-      "row_idx": 187,
+      "row_idx": 176,
       "subset": "w4",
       "module": "IntClocks_Bounded_4",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/IntClocks/IntClocks_Bounded_4.tla",
@@ -3610,10 +3530,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 1631.53
+      "c_self_v2_ms": 2476.89
     },
     {
-      "row_idx": 188,
+      "row_idx": 177,
       "subset": "w4",
       "module": "SetAddDel_11",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_11.tla",
@@ -3625,14 +3545,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 1,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 30.06
+      "c_self_v2_ms": 35.94
     },
     {
-      "row_idx": 189,
+      "row_idx": 178,
       "subset": "w4",
       "module": "SetSndRcv_NoFullDrop_6",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetSndRcv/SetSndRcv_NoFullDrop_6.tla",
@@ -3641,15 +3561,17 @@
       "arm_a": 1,
       "arm_b": 1,
       "arm_c_self_v1": 1,
-      "arm_c_self_v2": 1,
+      "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 2,
-      "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 1,
-      "c_self_v2_kills": 1,
-      "c_self_v2_ms": 37.8
+      "c_self_v2_reasons": [
+        "no_valid_self_mutants"
+      ],
+      "c_self_v2_valid_muts": 0,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 51.98
     },
     {
-      "row_idx": 190,
+      "row_idx": 179,
       "subset": "w4",
       "module": "clock",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_fairness_10_12_2024/clock.tla",
@@ -3663,10 +3585,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 21.18
+      "c_self_v2_ms": 37.91
     },
     {
-      "row_idx": 191,
+      "row_idx": 180,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/dekkers_algorithm/spec.tla",
@@ -3679,11 +3601,11 @@
       "c_self_v1_valid_muts": 5,
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 9,
-      "c_self_v2_kills": 4,
-      "c_self_v2_ms": 57.5
+      "c_self_v2_kills": 7,
+      "c_self_v2_ms": 96.01
     },
     {
-      "row_idx": 192,
+      "row_idx": 181,
       "subset": "w4",
       "module": "Test2a",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Test2a.tla",
@@ -3699,10 +3621,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 7.9
+      "c_self_v2_ms": 14.69
     },
     {
-      "row_idx": 193,
+      "row_idx": 182,
       "subset": "w4",
       "module": "SetSndRcv_NoFullDrop_5",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetSndRcv/SetSndRcv_NoFullDrop_5.tla",
@@ -3714,14 +3636,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 27.86
+      "c_self_v2_ms": 37.98
     },
     {
-      "row_idx": 194,
+      "row_idx": 183,
       "subset": "w4",
       "module": "SimpleValue",
       "source": "data/raw/Cjen1/consensus-tlaplus/msfp/SimpleValue.tla",
@@ -3737,10 +3659,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 32.49
+      "c_self_v2_ms": 51.88
     },
     {
-      "row_idx": 195,
+      "row_idx": 184,
       "subset": "w4",
       "module": "2PC",
       "source": "data/raw/muratdem/TLA-seminar/2PC/2PC.tla",
@@ -3749,17 +3671,15 @@
       "arm_a": 1,
       "arm_b": 1,
       "arm_c_self_v1": 0,
-      "arm_c_self_v2": 0,
+      "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 4,
-      "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
-      ],
-      "c_self_v2_valid_muts": 6,
-      "c_self_v2_kills": 0,
-      "c_self_v2_ms": 37.34
+      "c_self_v2_reasons": [],
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 87.0
     },
     {
-      "row_idx": 196,
+      "row_idx": 185,
       "subset": "w4",
       "module": "SetAddDel_16",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_16.tla",
@@ -3771,14 +3691,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 390.51
+      "c_self_v2_ms": 209.77
     },
     {
-      "row_idx": 197,
+      "row_idx": 186,
       "subset": "w4",
       "module": "ImageCacheOne",
       "source": "data/raw/gterzian/_refinement/ImageCacheOne.tla",
@@ -3790,12 +3710,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 4,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 3,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 36.2
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 65.99
     },
     {
-      "row_idx": 198,
+      "row_idx": 187,
       "subset": "w4",
       "module": "good",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/hillel_wayne_refinement_mar_23_2026/good.tla",
@@ -3807,12 +3727,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 7,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 6,
-      "c_self_v2_kills": 5,
-      "c_self_v2_ms": 55.21
+      "c_self_v2_valid_muts": 4,
+      "c_self_v2_kills": 4,
+      "c_self_v2_ms": 109.89
     },
     {
-      "row_idx": 199,
+      "row_idx": 188,
       "subset": "w4",
       "module": "SetSndRcv_NoFullDrop_14",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetSndRcv/SetSndRcv_NoFullDrop_14.tla",
@@ -3824,12 +3744,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 2,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 12664.63
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 1,
+      "c_self_v2_ms": 17671.75
     },
     {
-      "row_idx": 200,
+      "row_idx": 189,
       "subset": "w4",
       "module": "MyGCD_Check",
       "source": "data/raw/AntonGames/SEMM-lab1/lectures/MyGCD/MyGCD_Check.tla",
@@ -3845,10 +3765,10 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 29.01
+      "c_self_v2_ms": 35.31
     },
     {
-      "row_idx": 201,
+      "row_idx": 190,
       "subset": "w4",
       "module": "Simple",
       "source": "data/raw/lucformalmethodsclassroom/project-2a-jaluceloyola/Simple.tla",
@@ -3862,10 +3782,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 29.12
+      "c_self_v2_ms": 34.74
     },
     {
-      "row_idx": 202,
+      "row_idx": 191,
       "subset": "w4",
       "module": "I",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/coverage/I.tla",
@@ -3877,14 +3797,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "no_valid_self_mutants"
+        "behavioral_immediate_deadlock_masked_by_unchanged"
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 3.82
+      "c_self_v2_ms": 9.68
     },
     {
-      "row_idx": 203,
+      "row_idx": 192,
       "subset": "w4",
       "module": "MC",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/TSnapShot/MC.tla",
@@ -3898,10 +3818,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 5051.56
+      "c_self_v2_ms": 5065.33
     },
     {
-      "row_idx": 204,
+      "row_idx": 193,
       "subset": "w4",
       "module": "MC",
       "source": "data/raw/banbiossa/learning-tlaplus/AB2.toolbox/Model_1/MC.tla",
@@ -3917,27 +3837,10 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 40.85
+      "c_self_v2_ms": 57.49
     },
     {
-      "row_idx": 205,
-      "subset": "w4",
-      "module": "MC",
-      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC.tla",
-      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC.tla::k0",
-      "upstream_mutation_evidence": "no_site",
-      "arm_a": 1,
-      "arm_b": 1,
-      "arm_c_self_v1": 1,
-      "arm_c_self_v2": 1,
-      "c_self_v1_valid_muts": 5,
-      "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 342.36
-    },
-    {
-      "row_idx": 206,
+      "row_idx": 194,
       "subset": "w4",
       "module": "tla",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_and_pluscal_modeling_concurrency_jan_7_2025/tla.tla",
@@ -3951,10 +3854,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 30.33
+      "c_self_v2_ms": 41.58
     },
     {
-      "row_idx": 207,
+      "row_idx": 195,
       "subset": "w4",
       "module": "CDiningPhilosophers",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/CDiningPhilosophers.tla",
@@ -3968,10 +3871,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 4,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 59.32
+      "c_self_v2_ms": 80.91
     },
     {
-      "row_idx": 208,
+      "row_idx": 196,
       "subset": "w4",
       "module": "SetAddDel_6",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_6.tla",
@@ -3983,14 +3886,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 19.2
+      "c_self_v2_ms": 18.45
     },
     {
-      "row_idx": 209,
+      "row_idx": 197,
       "subset": "w4",
       "module": "Session7_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session7/Session7_MC.tla",
@@ -4004,27 +3907,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 4,
       "c_self_v2_kills": 3,
-      "c_self_v2_ms": 43.32
+      "c_self_v2_ms": 54.91
     },
     {
-      "row_idx": 210,
-      "subset": "w4",
-      "module": "MC",
-      "source": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933140723/MC.tla",
-      "seed_key": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933140723/MC.tla::k0",
-      "upstream_mutation_evidence": "no_site",
-      "arm_a": 1,
-      "arm_b": 1,
-      "arm_c_self_v1": 1,
-      "arm_c_self_v2": 1,
-      "c_self_v1_valid_muts": 2,
-      "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 4,
-      "c_self_v2_kills": 3,
-      "c_self_v2_ms": 57.54
-    },
-    {
-      "row_idx": 211,
+      "row_idx": 198,
       "subset": "w4",
       "module": "Config",
       "source": "data/raw/apalache-mc/apalache/test/tla/Config.tla",
@@ -4038,10 +3924,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 20.59
+      "c_self_v2_ms": 25.47
     },
     {
-      "row_idx": 212,
+      "row_idx": 199,
       "subset": "w4",
       "module": "BlockingQueueSplit",
       "source": "data/raw/lemmy/BlockingQueue/BlockingQueueSplit.tla",
@@ -4053,14 +3939,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 28.79
+      "c_self_v2_ms": 28.5
     },
     {
-      "row_idx": 213,
+      "row_idx": 200,
       "subset": "w4",
       "module": "SetSndRcv_14",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetSndRcv/SetSndRcv_14.tla",
@@ -4076,10 +3962,10 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 15007.32
+      "c_self_v2_ms": 15010.1
     },
     {
-      "row_idx": 214,
+      "row_idx": 201,
       "subset": "w4",
       "module": "DistributedTrace",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/DistributedTrace.tla",
@@ -4093,10 +3979,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 27.18
+      "c_self_v2_ms": 33.31
     },
     {
-      "row_idx": 215,
+      "row_idx": 202,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_await/spec.tla",
@@ -4109,11 +3995,11 @@
       "c_self_v1_valid_muts": 8,
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 5,
-      "c_self_v2_ms": 84.76
+      "c_self_v2_kills": 4,
+      "c_self_v2_ms": 99.88
     },
     {
-      "row_idx": 216,
+      "row_idx": 203,
       "subset": "w4",
       "module": "specification_directive_multi_var",
       "source": "data/raw/fabracht/tla-rs/test_cases/should_pass/specification_directive_multi_var.tla",
@@ -4127,10 +4013,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 29.77
+      "c_self_v2_ms": 33.62
     },
     {
-      "row_idx": 217,
+      "row_idx": 204,
       "subset": "w4",
       "module": "FastMutexWithGoto2",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/FastMutexWithGoto2.tla",
@@ -4143,11 +4029,11 @@
       "c_self_v1_valid_muts": 8,
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 5,
-      "c_self_v2_ms": 3097.52
+      "c_self_v2_kills": 8,
+      "c_self_v2_ms": 3367.02
     },
     {
-      "row_idx": 218,
+      "row_idx": 205,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_locks_leases_fencing_tokens/spec.tla",
@@ -4159,12 +4045,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 4,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 6,
-      "c_self_v2_kills": 1,
-      "c_self_v2_ms": 62.08
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 2,
+      "c_self_v2_ms": 82.06
     },
     {
-      "row_idx": 219,
+      "row_idx": 206,
       "subset": "w4",
       "module": "specification_directive",
       "source": "data/raw/fabracht/tla-rs/test_cases/should_pass/specification_directive.tla",
@@ -4178,10 +4064,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 13.21
+      "c_self_v2_ms": 14.73
     },
     {
-      "row_idx": 220,
+      "row_idx": 207,
       "subset": "w4",
       "module": "SetAdd_8",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAdd/SetAdd_8.tla",
@@ -4193,14 +4079,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 8.84
+      "c_self_v2_ms": 4.69
     },
     {
-      "row_idx": 221,
+      "row_idx": 208,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/boolean_flags_are_enough_for_everyone/spec.tla",
@@ -4212,12 +4098,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 1,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 4,
+      "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 32.35
+      "c_self_v2_ms": 35.96
     },
     {
-      "row_idx": 222,
+      "row_idx": 209,
       "subset": "w4",
       "module": "SetAdd_10",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAdd/SetAdd_10.tla",
@@ -4233,10 +4119,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 31.98
+      "c_self_v2_ms": 34.94
     },
     {
-      "row_idx": 223,
+      "row_idx": 210,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/counter_incrementer/spec.tla",
@@ -4250,10 +4136,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 34.18
+      "c_self_v2_ms": 38.6
     },
     {
-      "row_idx": 224,
+      "row_idx": 211,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_pluscal_two_phase_commit_11_05_2025/spec.tla",
@@ -4267,10 +4153,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 9,
       "c_self_v2_kills": 6,
-      "c_self_v2_ms": 62.28
+      "c_self_v2_ms": 69.46
     },
     {
-      "row_idx": 225,
+      "row_idx": 212,
       "subset": "w4",
       "module": "pluscal",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_and_pluscal_modeling_concurrency_jan_7_2025/pluscal.tla",
@@ -4284,10 +4170,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 3,
-      "c_self_v2_ms": 31.27
+      "c_self_v2_ms": 35.51
     },
     {
-      "row_idx": 226,
+      "row_idx": 213,
       "subset": "w4",
       "module": "Session11afair_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session11/Session11afair_MC.tla",
@@ -4303,10 +4189,10 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 50.8
+      "c_self_v2_ms": 45.78
     },
     {
-      "row_idx": 227,
+      "row_idx": 214,
       "subset": "w4",
       "module": "SetAddDel_20",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_20.tla",
@@ -4322,10 +4208,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 1947.24
+      "c_self_v2_ms": 2590.67
     },
     {
-      "row_idx": 228,
+      "row_idx": 215,
       "subset": "w4",
       "module": "TESpecTest",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/TESpecTest/TESpecTest.tla",
@@ -4339,10 +4225,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 28.31
+      "c_self_v2_ms": 41.65
     },
     {
-      "row_idx": 229,
+      "row_idx": 216,
       "subset": "w4",
       "module": "SetAddDel_13",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_13.tla",
@@ -4358,10 +4244,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 40.04
+      "c_self_v2_ms": 58.35
     },
     {
-      "row_idx": 230,
+      "row_idx": 217,
       "subset": "w4",
       "module": "SetAddDel_21",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_21.tla",
@@ -4377,10 +4263,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 851.06
+      "c_self_v2_ms": 1232.44
     },
     {
-      "row_idx": 231,
+      "row_idx": 218,
       "subset": "w4",
       "module": "W4Od14m4p0t4",
       "source": null,
@@ -4394,10 +4280,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 4,
       "c_self_v2_kills": 4,
-      "c_self_v2_ms": 42.07
+      "c_self_v2_ms": 78.97
     },
     {
-      "row_idx": 232,
+      "row_idx": 219,
       "subset": "w4",
       "module": "W4C0x8x0x4",
       "source": null,
@@ -4406,15 +4292,17 @@
       "arm_a": 1,
       "arm_b": 1,
       "arm_c_self_v1": 1,
-      "arm_c_self_v2": 1,
+      "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 1,
-      "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 2,
-      "c_self_v2_kills": 1,
-      "c_self_v2_ms": 335.48
+      "c_self_v2_reasons": [
+        "zero_self_mutation_kills"
+      ],
+      "c_self_v2_valid_muts": 1,
+      "c_self_v2_kills": 0,
+      "c_self_v2_ms": 471.52
     },
     {
-      "row_idx": 233,
+      "row_idx": 220,
       "subset": "w4",
       "module": "PetersonTLAPS",
       "source": "data/raw/foreverbell/verified/peterson/tla/src/PetersonTLAPS.tla",
@@ -4426,12 +4314,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 2,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 4,
+      "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 54.69
+      "c_self_v2_ms": 214.37
     },
     {
-      "row_idx": 234,
+      "row_idx": 221,
       "subset": "w4",
       "module": "Bug2750",
       "source": "data/raw/apalache-mc/apalache/test/tla/Bug2750.tla",
@@ -4443,12 +4331,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 1,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 3,
+      "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 35.88
+      "c_self_v2_ms": 160.75
     },
     {
-      "row_idx": 235,
+      "row_idx": 222,
       "subset": "w4",
       "module": "Session11projspec_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session11/Session11projspec_MC.tla",
@@ -4460,14 +4348,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 35.93
+      "c_self_v2_ms": 327.76
     },
     {
-      "row_idx": 236,
+      "row_idx": 223,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_video_course_alternating_bit_protocol/spec.tla",
@@ -4479,14 +4367,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 1,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 28.61
+      "c_self_v2_ms": 87.55
     },
     {
-      "row_idx": 237,
+      "row_idx": 224,
       "subset": "w4",
       "module": "SetAdd_6",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAdd/SetAdd_6.tla",
@@ -4498,14 +4386,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 8.58
+      "c_self_v2_ms": 15.93
     },
     {
-      "row_idx": 238,
+      "row_idx": 225,
       "subset": "w4",
       "module": "pluscal",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_gcd/pluscal.tla",
@@ -4521,10 +4409,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 32.74
+      "c_self_v2_ms": 223.33
     },
     {
-      "row_idx": 239,
+      "row_idx": 226,
       "subset": "w4",
       "module": "test216",
       "source": "data/raw/apalache-mc/apalache/test/tlaplus-suite/test216.tla",
@@ -4540,10 +4428,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 8.14
+      "c_self_v2_ms": 173.47
     },
     {
-      "row_idx": 240,
+      "row_idx": 227,
       "subset": "w4",
       "module": "SAMC53",
       "source": "data/raw/apalache-mc/apalache-bench/performance/allocator/SAMC53.tla",
@@ -4557,12 +4445,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 3,
+      "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 18221.15
+      "c_self_v2_ms": 28585.16
     },
     {
-      "row_idx": 241,
+      "row_idx": 228,
       "subset": "w4",
       "module": "MC",
       "source": "data/raw/banbiossa/learning-tlaplus/AB.toolbox/Model_1/MC.tla",
@@ -4578,10 +4466,10 @@
       ],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 36.52
+      "c_self_v2_ms": 131.55
     },
     {
-      "row_idx": 242,
+      "row_idx": 229,
       "subset": "w4",
       "module": "TESpecPlusCalTest",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/TESpecTest/TESpecPlusCalTest.tla",
@@ -4597,10 +4485,10 @@
       ],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 17.03
+      "c_self_v2_ms": 86.5
     },
     {
-      "row_idx": 243,
+      "row_idx": 230,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_am_pm_hour_clock/spec.tla",
@@ -4616,10 +4504,10 @@
       ],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 19.65
+      "c_self_v2_ms": 98.48
     },
     {
-      "row_idx": 244,
+      "row_idx": 231,
       "subset": "w4",
       "module": "SetSndRcv_NoFullDropCard_13",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetSndRcv/SetSndRcv_NoFullDropCard_13.tla",
@@ -4635,10 +4523,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 8064.29
+      "c_self_v2_ms": 11060.22
     },
     {
-      "row_idx": 245,
+      "row_idx": 232,
       "subset": "w4",
       "module": "Session11c_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session11/Session11c_MC.tla",
@@ -4652,10 +4540,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 281.34
+      "c_self_v2_ms": 318.4
     },
     {
-      "row_idx": 246,
+      "row_idx": 233,
       "subset": "w4",
       "module": "TraceWithLargeSetOfInitialStatesTest",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/TraceWithLargeSetOfInitialStatesTest.tla",
@@ -4669,10 +4557,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 8.56
+      "c_self_v2_ms": 10.63
     },
     {
-      "row_idx": 247,
+      "row_idx": 234,
       "subset": "w4",
       "module": "BlockingQueueDebug",
       "source": "data/raw/lemmy/BlockingQueue/BlockingQueueDebug.tla",
@@ -4684,12 +4572,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 3,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 5,
+      "c_self_v2_valid_muts": 4,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 53.07
+      "c_self_v2_ms": 66.1
     },
     {
-      "row_idx": 248,
+      "row_idx": 235,
       "subset": "w4",
       "module": "Github1037",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/Github1037.tla",
@@ -4705,10 +4593,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 26.12
+      "c_self_v2_ms": 30.8
     },
     {
-      "row_idx": 249,
+      "row_idx": 236,
       "subset": "w4",
       "module": "IntClocks_Bounded_2",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/IntClocks/IntClocks_Bounded_2.tla",
@@ -4722,12 +4610,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 4,
+      "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 42.03
+      "c_self_v2_ms": 57.35
     },
     {
-      "row_idx": 250,
+      "row_idx": 237,
       "subset": "w4",
       "module": "beans",
       "source": "data/raw/muratdem/TLA-seminar/Beans/beans.tla",
@@ -4741,10 +4629,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 40.33
+      "c_self_v2_ms": 50.79
     },
     {
-      "row_idx": 251,
+      "row_idx": 238,
       "subset": "w4",
       "module": "TlcMultipleTraceParse",
       "source": "data/raw/informalsystems/modelator-py/tests/resource/TlcMultipleTraceParse.tla",
@@ -4760,10 +4648,10 @@
       ],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 10.09
+      "c_self_v2_ms": 14.48
     },
     {
-      "row_idx": 252,
+      "row_idx": 239,
       "subset": "w4",
       "module": "SaveStateTest",
       "source": "data/raw/CharlesHoskinson/ProjectLegends/spec/tla/SaveStateTest.tla",
@@ -4779,10 +4667,10 @@
       ],
       "c_self_v2_valid_muts": 5,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 40.52
+      "c_self_v2_ms": 51.91
     },
     {
-      "row_idx": 253,
+      "row_idx": 240,
       "subset": "w4",
       "module": "SetAdd_7",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAdd/SetAdd_7.tla",
@@ -4794,14 +4682,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 25.44
+      "c_self_v2_ms": 24.33
     },
     {
-      "row_idx": 254,
+      "row_idx": 241,
       "subset": "w4",
       "module": "SetSndRcv_NoFullDrop_15",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetSndRcv/SetSndRcv_NoFullDrop_15.tla",
@@ -4813,14 +4701,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 146.33
+      "c_self_v2_ms": 157.93
     },
     {
-      "row_idx": 255,
+      "row_idx": 242,
       "subset": "w4",
       "module": "DSM_GuardedMC_WF",
       "source": "data/raw/deterministicstatemachine/dsm/tla/DSM_GuardedMC_WF.tla",
@@ -4832,14 +4720,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 5032.27
+      "c_self_v2_ms": 5034.62
     },
     {
-      "row_idx": 256,
+      "row_idx": 243,
       "subset": "w4",
       "module": "SetSndRcv_11",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetSndRcv/SetSndRcv_11.tla",
@@ -4853,31 +4741,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 2,
+      "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 212.94
+      "c_self_v2_ms": 239.92
     },
     {
-      "row_idx": 257,
-      "subset": "w4",
-      "module": "MC03Sim",
-      "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC03Sim.tla",
-      "seed_key": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/EWD840/MC03Sim.tla::k0",
-      "upstream_mutation_evidence": "no_site",
-      "arm_a": 1,
-      "arm_b": 1,
-      "arm_c_self_v1": 1,
-      "arm_c_self_v2": 0,
-      "c_self_v1_valid_muts": 0,
-      "c_self_v2_reasons": [
-        "no_valid_self_mutants"
-      ],
-      "c_self_v2_valid_muts": 0,
-      "c_self_v2_kills": 0,
-      "c_self_v2_ms": 20.02
-    },
-    {
-      "row_idx": 258,
+      "row_idx": 244,
       "subset": "w4",
       "module": "SetSndRcv_8",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetSndRcv/SetSndRcv_8.tla",
@@ -4891,12 +4760,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 2,
+      "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 42.12
+      "c_self_v2_ms": 44.4
     },
     {
-      "row_idx": 259,
+      "row_idx": 245,
       "subset": "w4",
       "module": "SetAddDel_7",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_7.tla",
@@ -4908,14 +4777,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 27.97
+      "c_self_v2_ms": 31.63
     },
     {
-      "row_idx": 260,
+      "row_idx": 246,
       "subset": "w4",
       "module": "BlockingQueue",
       "source": "data/raw/lemmy/BlockingQueue/BlockingQueue.tla",
@@ -4929,12 +4798,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 2,
+      "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 28.89
+      "c_self_v2_ms": 37.97
     },
     {
-      "row_idx": 261,
+      "row_idx": 247,
       "subset": "w4",
       "module": "DiningPhilosophers",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/DiningPhilosophers.tla",
@@ -4948,10 +4817,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 7,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 51.74
+      "c_self_v2_ms": 63.4
     },
     {
-      "row_idx": 262,
+      "row_idx": 248,
       "subset": "w4",
       "module": "spec",
       "source": "data/raw/PoorlyDefinedBehaviour/formal-methods/tla_math_training_spa/spec.tla",
@@ -4965,10 +4834,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 2,
-      "c_self_v2_ms": 46.71
+      "c_self_v2_ms": 63.29
     },
     {
-      "row_idx": 263,
+      "row_idx": 249,
       "subset": "w4",
       "module": "SetSndRcv_NoFullDrop_13",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetSndRcv/SetSndRcv_NoFullDrop_13.tla",
@@ -4980,14 +4849,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 10785.97
+      "c_self_v2_ms": 12457.37
     },
     {
-      "row_idx": 264,
+      "row_idx": 250,
       "subset": "w4",
       "module": "Vortex_DSE_CSlot_AE_Proofs",
       "source": "data/raw/vasilisnasopoulos-stack/vortex-merkle-agreement/Vortex_DSE_CSlot_AE_Proofs.tla",
@@ -5001,12 +4870,12 @@
       "c_self_v2_reasons": [
         "zero_self_mutation_kills"
       ],
-      "c_self_v2_valid_muts": 9,
+      "c_self_v2_valid_muts": 7,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 87.06
+      "c_self_v2_ms": 130.24
     },
     {
-      "row_idx": 265,
+      "row_idx": 251,
       "subset": "w4",
       "module": "Counter",
       "source": "smoke",
@@ -5018,12 +4887,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 3,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 3,
+      "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 24.52
+      "c_self_v2_ms": 24.29
     },
     {
-      "row_idx": 266,
+      "row_idx": 252,
       "subset": "w4",
       "module": "MC",
       "source": "data/raw/Starydark/PaxosStore-tla/specification/deprecated/EagerVotingL.toolbox/RefineVoting/MC.tla",
@@ -5039,10 +4908,10 @@
       ],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 33.05
+      "c_self_v2_ms": 36.64
     },
     {
-      "row_idx": 267,
+      "row_idx": 253,
       "subset": "w4",
       "module": "DepthFirstErrorTrace",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/DepthFirstErrorTrace.tla",
@@ -5056,10 +4925,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 28.43
+      "c_self_v2_ms": 35.91
     },
     {
-      "row_idx": 268,
+      "row_idx": 254,
       "subset": "w4",
       "module": "ksubsets_ex_quant",
       "source": "data/raw/Vanlightly/formal-methods-playground/tla/ksubsets/ksubsets_ex_quant.tla",
@@ -5075,10 +4944,10 @@
       ],
       "c_self_v2_valid_muts": 2,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 37.48
+      "c_self_v2_ms": 46.39
     },
     {
-      "row_idx": 269,
+      "row_idx": 255,
       "subset": "w4",
       "module": "FastMutexWithGoto",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/pcal/FastMutexWithGoto.tla",
@@ -5090,12 +4959,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 8,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 10,
-      "c_self_v2_kills": 6,
-      "c_self_v2_ms": 8352.41
+      "c_self_v2_valid_muts": 9,
+      "c_self_v2_kills": 8,
+      "c_self_v2_ms": 9224.36
     },
     {
-      "row_idx": 270,
+      "row_idx": 256,
       "subset": "w4",
       "module": "InlineMC",
       "source": "data/raw/tlaplus/tlaplus/tlatools/org.lamport.tlatools/test-model/CodePlexBug08/InlineMC.tla",
@@ -5111,10 +4980,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 37.34
+      "c_self_v2_ms": 44.59
     },
     {
-      "row_idx": 271,
+      "row_idx": 257,
       "subset": "w4",
       "module": "SetAddDel_8",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_8.tla",
@@ -5126,14 +4995,14 @@
       "arm_c_self_v2": 0,
       "c_self_v1_valid_muts": 0,
       "c_self_v2_reasons": [
-        "zero_self_mutation_kills"
+        "no_valid_self_mutants"
       ],
-      "c_self_v2_valid_muts": 1,
+      "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 28.81
+      "c_self_v2_ms": 28.22
     },
     {
-      "row_idx": 272,
+      "row_idx": 258,
       "subset": "w4",
       "module": "Session9alt_MC",
       "source": "data/raw/josehu07/learn-tla/PlusCal-tutorial/Session9/Session9alt_MC.tla",
@@ -5145,12 +5014,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 4,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 9,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 77.59
+      "c_self_v2_valid_muts": 10,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 86.85
     },
     {
-      "row_idx": 273,
+      "row_idx": 259,
       "subset": "w4",
       "module": "SetAddDel_22",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_22.tla",
@@ -5166,10 +5035,10 @@
       ],
       "c_self_v2_valid_muts": 0,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 15020.53
+      "c_self_v2_ms": 15050.69
     },
     {
-      "row_idx": 274,
+      "row_idx": 260,
       "subset": "w4",
       "module": "SetAddDel_15",
       "source": "data/raw/apalache-mc/apalache-tests/parametric/SetAddDel/SetAddDel_15.tla",
@@ -5185,10 +5054,10 @@
       ],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 0,
-      "c_self_v2_ms": 87.12
+      "c_self_v2_ms": 100.94
     },
     {
-      "row_idx": 275,
+      "row_idx": 261,
       "subset": "w4",
       "module": "2pc",
       "source": "data/raw/FedericoPonzi/tla-plus-specs/2-phase-commit/2pc.tla",
@@ -5200,29 +5069,12 @@
       "arm_c_self_v2": 1,
       "c_self_v1_valid_muts": 5,
       "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 7,
-      "c_self_v2_kills": 2,
-      "c_self_v2_ms": 61.38
+      "c_self_v2_valid_muts": 8,
+      "c_self_v2_kills": 3,
+      "c_self_v2_ms": 75.97
     },
     {
-      "row_idx": 276,
-      "subset": "w4",
-      "module": "MC",
-      "source": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933426037/MC.tla",
-      "seed_key": "data/raw/banbiossa/learning-tlaplus/TwoPhase.toolbox/Model_1_SnapShot_1616933426037/MC.tla::k0",
-      "upstream_mutation_evidence": "no_site",
-      "arm_a": 1,
-      "arm_b": 1,
-      "arm_c_self_v1": 1,
-      "arm_c_self_v2": 1,
-      "c_self_v1_valid_muts": 4,
-      "c_self_v2_reasons": [],
-      "c_self_v2_valid_muts": 4,
-      "c_self_v2_kills": 1,
-      "c_self_v2_ms": 69.12
-    },
-    {
-      "row_idx": 277,
+      "row_idx": 262,
       "subset": "w4",
       "module": "MCSerializability",
       "source": "data/raw/lorin/snapshot-isolation-tla/MCSerializability.tla",
@@ -5236,10 +5088,10 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 3,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 34.95
+      "c_self_v2_ms": 40.01
     },
     {
-      "row_idx": 278,
+      "row_idx": 263,
       "subset": "w4",
       "module": "MCAtomic",
       "source": "data/raw/DistCompiler/pgo/omnilink/atomic/MCAtomic.tla",
@@ -5253,7 +5105,7 @@
       "c_self_v2_reasons": [],
       "c_self_v2_valid_muts": 1,
       "c_self_v2_kills": 1,
-      "c_self_v2_ms": 8.05
+      "c_self_v2_ms": 9.31
     }
   ]
 }

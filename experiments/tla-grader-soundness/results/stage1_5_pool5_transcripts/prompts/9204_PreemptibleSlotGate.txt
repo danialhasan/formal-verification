@@ -1,0 +1,17 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: PreemptibleSlotGate
+TLC configuration file (PreemptibleSlotGate.cfg):
+```
+CONSTANT LoCap = 2
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT ExclusiveIsolation
+```
+
+System description:
+Model a shared-versus-exclusive compute slot gate with shared worker limit `LoCap`. Variables: `gateMode` in `{"shared", "draining", "exclusive"}` (initially `"shared"`), `loWorkers` in `0..LoCap` (initially 0), and `vipOwner` in `{"none", "vip"}` (initially `"none"`). Actions: `StartLow` increments `loWorkers` when `gateMode = "shared"` and `loWorkers < LoCap`; `FinishLow` decrements `loWorkers` when `loWorkers > 0`; `RequestExclusive` moves `gateMode` from `"shared"` to `"draining"`; `GrantExclusive` moves `gateMode` from `"draining"` to `"exclusive"` and sets `vipOwner' = "vip"` only when `loWorkers = 0`; `ReleaseExclusive` moves `gateMode` from `"exclusive"` back to `"shared"` and resets `vipOwner' = "none"`. Verify `TypeOK` and `ExclusiveIsolation` (`vipOwner = "vip" => gateMode = "exclusive" /\ loWorkers = 0` and `gateMode = "shared" => vipOwner = "none"`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

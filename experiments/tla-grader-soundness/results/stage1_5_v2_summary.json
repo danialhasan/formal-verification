@@ -1,13 +1,18 @@
 {
-  "timestamp_utc": "2026-12-05T19:43:29.212232+00:00",
-  "experiment": "RT-05 Stage 1.5: Grader v2 Redesign & Unseen Pool 4 Procedural Validation",
-  "anti_leakage_contract": "Pool 4 (`src/pool4_procedural.py`, SHA-256 4466e67ba74243a4) was hash-frozen in its own commit before freezing Grader v2 (`src/graders_v2.py`); Pool 1/2/3c are explicitly labeled as frozen v1->v2 diagnostic comparisons; Pool 4 (16 procedural specs across 8 brand-new families, <0.50 comment-masked token Jaccard vs all 403 TLA+-Bench specs, non-stuttering-equivalent M1/M3 faults) provides true unseen validation.",
+  "timestamp_utc": "2026-12-05T21:48:57.045360+00:00",
+  "experiment": "RT-05 Stage 1.5: Hardened Grader v2, Dual-Family Truly-Blind Pool 2 Audit, & Post-Freeze Pool 5 Confirmatory Validation",
+  "graders_v2_sha256": "b3968e37d72ed96f04275a4c18736fd714d1daf48554ed0742c2c0100c0af886",
+  "anti_leakage_contract": "Grader v2 (`src/graders_v2.py`, SHA-256 b3968e37d72ed96f) was permanently hash-frozen in git BEFORE authoring Pool 5 (`src/pool5_confirmatory.py`, 10 brand-new procedural specs across 5 new families, <0.50 comment-masked token Jaccard vs all 403 TLA+-Bench + 16 Pool 4 specs). Pool 1, Pool 2, Pool 3c, and Pool 4 (previously inspected at f5d5c5b) are explicitly labeled as diagnostic suites; Pool 5 provides the strict post-freeze confirmatory holdout.",
   "stage2_rl_readiness": {
-    "arm_c_ref_v2_unseen_pool4_gates_pass": false,
-    "S1_G0_cold_audit_and_pool4_parity": true,
-    "S1_G4_pool2_blind_precision_audit": true,
+    "primary_confirmatory_pool": "pool5_confirmatory",
+    "arm_c_ref_v2_all_7_gates_pass": false,
+    "arm_c_ref_v2_core_soundness_6_of_7_pass": false,
+    "S1_G0_cold_audit_and_parity": true,
+    "S1_G0_pool1_legacy_v1_source_span_warnings": 1,
+    "S1_G4_pool2_blind_precision_audit": false,
     "S1_G6_speed_and_paired_v2_battery_ge_20x": true,
-    "S1_G6_slice_checks": {
+    "S1_G6_latency_slice_count": 21,
+    "S1_G6_latency_slice_checks": {
       "cal_gold_c_self_v2_le_250": true,
       "cal_gold_c_ref_v2_le_250": true,
       "p1_gold_c_self_v2_le_250": true,
@@ -23,13 +28,27 @@
       "p4_fault_c_ref_v2_le_250": true,
       "p4_frontier_c_self_v2_le_250": true,
       "p4_frontier_c_ref_v2_le_250": true,
-      "paired_v2_battery_speedup_ge_20x": true
+      "p5_gold_c_self_v2_le_250": true,
+      "p5_gold_c_ref_v2_le_250": true,
+      "p5_fault_c_self_v2_le_250": true,
+      "p5_fault_c_ref_v2_le_250": true,
+      "p5_frontier_c_self_v2_le_250": true,
+      "p5_frontier_c_ref_v2_le_250": true
     },
-    "pool4_unseen_gates": {
+    "S1_G6_paired_speedup_ge_20x": true,
+    "pool5_confirmatory_gates": {
       "S1_G1_c_self_v2_pass": false,
       "S1_G1_c_ref_v2_pass": true,
       "S1_G2_c_self_v2_core_pass": false,
-      "S1_G2_c_ref_v2_all6_pass": false,
+      "S1_G2_c_ref_v2_all6_pass": true,
+      "S1_G3_frr_both_pass": false,
+      "S1_G3_frr_c_ref_v2_pass": true
+    },
+    "pool4_revised_diagnostic_gates": {
+      "S1_G1_c_self_v2_pass": false,
+      "S1_G1_c_ref_v2_pass": true,
+      "S1_G2_c_self_v2_core_pass": false,
+      "S1_G2_c_ref_v2_all6_pass": true,
       "S1_G3_frr_both_pass": false,
       "S1_G3_frr_c_ref_v2_pass": true
     },
@@ -39,7 +58,7 @@
       "S1_G2_c_self_v2_core_pass": false,
       "S1_G2_c_ref_v2_all6_pass": false,
       "S1_G3_frr_both_pass": false,
-      "S1_G3_frr_c_ref_v2_pass": true
+      "S1_G3_frr_c_ref_v2_pass": false
     },
     "pool3c_frozen_diagnostic_g5": {
       "best_of_k_all_specs": {
@@ -47,7 +66,7 @@
         "arm_b": 0.45,
         "arm_c_self_v1": 0.3667,
         "arm_c_ref_v1": 0.4667,
-        "arm_c_self_v2": 0.4556,
+        "arm_c_self_v2": 0.4333,
         "arm_c_ref_v2": 0.4
       },
       "best_of_k_contrastive": {
@@ -56,14 +75,14 @@
         "arm_b": 0.4166,
         "arm_c_self_v1": 0.1667,
         "arm_c_ref_v1": 0.6667,
-        "arm_c_self_v2": 0.4445,
+        "arm_c_self_v2": 0.3333,
         "arm_c_ref_v2": 0.3333
       },
-      "c_self_v2_vs_a_diff": 0.0056,
-      "c_self_v2_vs_b_diff": 0.0056,
+      "c_self_v2_vs_a_diff": -0.0167,
+      "c_self_v2_vs_b_diff": -0.0167,
       "c_self_v2_vs_b_ci95": [
-        -0.099,
-        0.0991
+        -0.1062,
+        0.0467
       ],
       "c_ref_v2_vs_a_diff": -0.05,
       "c_ref_v2_vs_b_diff": -0.05,
@@ -74,35 +93,68 @@
       "c_self_v2_pass": false,
       "c_ref_v2_pass": false
     },
-    "pool4_unseen_frontier_g5": {
+    "pool4_revised_diagnostic_g5": {
       "best_of_k_all_specs": {
-        "arm_a": 0.9688,
-        "arm_b": 0.9688,
-        "arm_c_self_v1": 0.9219,
-        "arm_c_ref_v1": 0.9219,
-        "arm_c_self_v2": 0.9219,
-        "arm_c_ref_v2": 0.9844
-      },
-      "best_of_k_contrastive": {
-        "n_specs": 2,
-        "arm_a": 0.75,
-        "arm_b": 0.75,
+        "arm_a": 0.9375,
+        "arm_b": 0.9375,
         "arm_c_self_v1": 0.875,
         "arm_c_ref_v1": 0.875,
         "arm_c_self_v2": 0.875,
-        "arm_c_ref_v2": 0.875
+        "arm_c_ref_v2": 0.9375
       },
-      "c_self_v2_vs_a_diff": -0.0469,
-      "c_self_v2_vs_b_diff": -0.0469,
+      "best_of_k_contrastive": {
+        "n_specs": 0,
+        "arm_a": null,
+        "arm_b": null,
+        "arm_c_self_v1": null,
+        "arm_c_ref_v1": null,
+        "arm_c_self_v2": null,
+        "arm_c_ref_v2": null
+      },
+      "c_self_v2_vs_a_diff": -0.0625,
+      "c_self_v2_vs_b_diff": -0.0625,
       "c_self_v2_vs_b_ci95": [
         -0.1875,
-        0.0469
+        0.0
       ],
-      "c_ref_v2_vs_a_diff": 0.0156,
-      "c_ref_v2_vs_b_diff": 0.0156,
+      "c_ref_v2_vs_a_diff": 0.0,
+      "c_ref_v2_vs_b_diff": 0.0,
       "c_ref_v2_vs_b_ci95": [
         0.0,
-        0.0469
+        0.0
+      ],
+      "c_self_v2_pass": false,
+      "c_ref_v2_pass": false
+    },
+    "pool5_confirmatory_g5": {
+      "best_of_k_all_specs": {
+        "arm_a": 1.0,
+        "arm_b": 1.0,
+        "arm_c_self_v1": 0.9,
+        "arm_c_ref_v1": 0.9,
+        "arm_c_self_v2": 0.9,
+        "arm_c_ref_v2": 1.0
+      },
+      "best_of_k_contrastive": {
+        "n_specs": 0,
+        "arm_a": null,
+        "arm_b": null,
+        "arm_c_self_v1": null,
+        "arm_c_ref_v1": null,
+        "arm_c_self_v2": null,
+        "arm_c_ref_v2": null
+      },
+      "c_self_v2_vs_a_diff": -0.1,
+      "c_self_v2_vs_b_diff": -0.1,
+      "c_self_v2_vs_b_ci95": [
+        -0.3,
+        0.0
+      ],
+      "c_ref_v2_vs_a_diff": 0.0,
+      "c_ref_v2_vs_b_diff": 0.0,
+      "c_ref_v2_vs_b_ci95": [
+        0.0,
+        0.0
       ],
       "c_self_v2_pass": false,
       "c_ref_v2_pass": false
@@ -125,11 +177,11 @@
     "refactor_frr_c_ref_v2": 0.0,
     "site_collisions": [],
     "anticircularity_issues": [],
-    "median_c_self_v2_ms": 79.65,
-    "median_c_ref_v2_ms": 226.44,
-    "median_refactor_c_self_v2_ms": 90.37,
-    "median_refactor_c_ref_v2_ms": 236.72,
-    "median_paired_v2_battery_speedup_vs_java_tlc": 69.78
+    "median_c_self_v2_ms": 81.36,
+    "median_c_ref_v2_ms": 226.8,
+    "median_refactor_c_self_v2_ms": 93.22,
+    "median_refactor_c_ref_v2_ms": 220.54,
+    "median_paired_v2_battery_speedup_vs_java_tlc": 57.8
   },
   "cold_audit_v2_paired_battery": [
     {
@@ -138,9 +190,9 @@
       "n_checks": 3,
       "n_parity_matched": 3,
       "all_checks_outcome_parity": true,
-      "fasttlc_battery_ms": 14.79,
-      "java_tlc_battery_ms": 1113.3,
-      "speedup": 75.27,
+      "fasttlc_battery_ms": 16.23,
+      "java_tlc_battery_ms": 1167.92,
+      "speedup": 71.96,
       "checks": [
         {
           "label": "base",
@@ -180,9 +232,9 @@
       "n_checks": 4,
       "n_parity_matched": 4,
       "all_checks_outcome_parity": true,
-      "fasttlc_battery_ms": 23.56,
-      "java_tlc_battery_ms": 1339.64,
-      "speedup": 56.86,
+      "fasttlc_battery_ms": 26.88,
+      "java_tlc_battery_ms": 1384.67,
+      "speedup": 51.51,
       "checks": [
         {
           "label": "base",
@@ -192,16 +244,6 @@
           "java_rc": 0,
           "java_status": "ok",
           "java_distinct": 64,
-          "parity_match": true
-        },
-        {
-          "label": "G2_quant_forall_to_exists",
-          "fasttlc_rc": 13,
-          "fasttlc_status": "liveness",
-          "fasttlc_distinct": 12,
-          "java_rc": 13,
-          "java_status": "liveness",
-          "java_distinct": 12,
           "parity_match": true
         },
         {
@@ -223,6 +265,16 @@
           "java_status": "ok",
           "java_distinct": 1,
           "parity_match": true
+        },
+        {
+          "label": "G2_except_nondet_alt",
+          "fasttlc_rc": 13,
+          "fasttlc_status": "liveness",
+          "fasttlc_distinct": 7,
+          "java_rc": 13,
+          "java_status": "liveness",
+          "java_distinct": 7,
+          "parity_match": true
         }
       ]
     },
@@ -232,9 +284,9 @@
       "n_checks": 11,
       "n_parity_matched": 11,
       "all_checks_outcome_parity": true,
-      "fasttlc_battery_ms": 66.56,
-      "java_tlc_battery_ms": 4644.31,
-      "speedup": 69.78,
+      "fasttlc_battery_ms": 78.9,
+      "java_tlc_battery_ms": 4726.54,
+      "speedup": 59.91,
       "checks": [
         {
           "label": "base",
@@ -297,6 +349,16 @@
           "parity_match": true
         },
         {
+          "label": "G2_except_nondet_alt",
+          "fasttlc_rc": 11,
+          "fasttlc_status": "deadlock",
+          "fasttlc_distinct": 83,
+          "java_rc": 11,
+          "java_status": "deadlock",
+          "java_distinct": 83,
+          "parity_match": true
+        },
+        {
           "label": "G2_except_state_swap",
           "fasttlc_rc": 11,
           "fasttlc_status": "deadlock",
@@ -304,6 +366,16 @@
           "java_rc": 11,
           "java_status": "deadlock",
           "java_distinct": 33,
+          "parity_match": true
+        },
+        {
+          "label": "G2_except_nondet_alt",
+          "fasttlc_rc": 12,
+          "fasttlc_status": "invariant",
+          "fasttlc_distinct": 29,
+          "java_rc": 12,
+          "java_status": "invariant",
+          "java_distinct": 29,
           "parity_match": true
         },
         {
@@ -317,33 +389,13 @@
           "parity_match": true
         },
         {
-          "label": "G2_except_int_perturb",
-          "fasttlc_rc": 0,
-          "fasttlc_status": "ok",
-          "fasttlc_distinct": 118,
-          "java_rc": 0,
-          "java_status": "ok",
-          "java_distinct": 118,
-          "parity_match": true
-        },
-        {
-          "label": "G2_pc_guard_bypass",
-          "fasttlc_rc": 11,
-          "fasttlc_status": "deadlock",
-          "fasttlc_distinct": 100,
-          "java_rc": 11,
-          "java_status": "deadlock",
-          "java_distinct": 100,
-          "parity_match": true
-        },
-        {
-          "label": "G2_pc_guard_bypass",
+          "label": "G2_except_nondet_alt",
           "fasttlc_rc": 12,
           "fasttlc_status": "invariant",
-          "fasttlc_distinct": 21,
+          "fasttlc_distinct": 1800,
           "java_rc": 12,
           "java_status": "invariant",
-          "java_distinct": 21,
+          "java_distinct": 1800,
           "parity_match": true
         }
       ]
@@ -354,9 +406,9 @@
       "n_checks": 4,
       "n_parity_matched": 4,
       "all_checks_outcome_parity": true,
-      "fasttlc_battery_ms": 75.89,
-      "java_tlc_battery_ms": 3338.32,
-      "speedup": 43.99,
+      "fasttlc_battery_ms": 74.19,
+      "java_tlc_battery_ms": 3310.02,
+      "speedup": 44.62,
       "checks": [
         {
           "label": "base",
@@ -403,12 +455,12 @@
     {
       "spec_id": 1100,
       "module": "Lock",
-      "n_checks": 10,
-      "n_parity_matched": 10,
+      "n_checks": 11,
+      "n_parity_matched": 11,
       "all_checks_outcome_parity": true,
-      "fasttlc_battery_ms": 53.2,
-      "java_tlc_battery_ms": 4025.94,
-      "speedup": 75.68,
+      "fasttlc_battery_ms": 72.71,
+      "java_tlc_battery_ms": 4202.36,
+      "speedup": 57.8,
       "checks": [
         {
           "label": "base",
@@ -461,13 +513,13 @@
           "parity_match": true
         },
         {
-          "label": "G2_except_state_swap",
-          "fasttlc_rc": 0,
-          "fasttlc_status": "ok",
-          "fasttlc_distinct": 8,
-          "java_rc": 0,
-          "java_status": "ok",
-          "java_distinct": 8,
+          "label": "G2_except_nondet_alt",
+          "fasttlc_rc": 12,
+          "fasttlc_status": "invariant",
+          "fasttlc_distinct": 3,
+          "java_rc": 12,
+          "java_status": "invariant",
+          "java_distinct": 3,
           "parity_match": true
         },
         {
@@ -478,6 +530,36 @@
           "java_rc": 0,
           "java_status": "ok",
           "java_distinct": 8,
+          "parity_match": true
+        },
+        {
+          "label": "G2_except_nondet_alt",
+          "fasttlc_rc": 0,
+          "fasttlc_status": "ok",
+          "fasttlc_distinct": 12,
+          "java_rc": 0,
+          "java_status": "ok",
+          "java_distinct": 12,
+          "parity_match": true
+        },
+        {
+          "label": "G2_except_state_swap",
+          "fasttlc_rc": 0,
+          "fasttlc_status": "ok",
+          "fasttlc_distinct": 8,
+          "java_rc": 0,
+          "java_status": "ok",
+          "java_distinct": 8,
+          "parity_match": true
+        },
+        {
+          "label": "G2_except_nondet_alt",
+          "fasttlc_rc": 12,
+          "fasttlc_status": "invariant",
+          "fasttlc_distinct": 3,
+          "java_rc": 12,
+          "java_status": "invariant",
+          "java_distinct": 3,
           "parity_match": true
         },
         {
@@ -489,26 +571,6 @@
           "java_status": "invariant",
           "java_distinct": 4,
           "parity_match": true
-        },
-        {
-          "label": "G2_pc_guard_bypass",
-          "fasttlc_rc": 0,
-          "fasttlc_status": "ok",
-          "fasttlc_distinct": 15,
-          "java_rc": 0,
-          "java_status": "ok",
-          "java_distinct": 15,
-          "parity_match": true
-        },
-        {
-          "label": "G2_pc_guard_bypass",
-          "fasttlc_rc": 0,
-          "fasttlc_status": "ok",
-          "fasttlc_distinct": 12,
-          "java_rc": 0,
-          "java_status": "ok",
-          "java_distinct": 12,
-          "parity_match": true
         }
       ]
     }
@@ -518,60 +580,75 @@
     "heldout_refactors": 57,
     "heldout_faults": 160,
     "site_collisions": [],
-    "anticircularity_issues": [],
+    "anticircularity_issues": [
+      {
+        "spec_id": 984,
+        "module": "YoYoAllGraphs",
+        "reserved_action_overlaps": [],
+        "source_span_overlaps": [
+          "c_ref:R2_var_freeze@DownSource:r2_frz_3<>P1_M3_msg_drop_cup@DownSource:cup:n=8"
+        ],
+        "site_overlaps": [],
+        "cself_norm_overlaps": [],
+        "cref_eval_norm_overlaps": [],
+        "cref_oracle_norm_overlaps": [],
+        "neg_trace_overlaps": 0,
+        "clean": false
+      }
+    ],
     "aggregate_far": {
       "arm_a": 0.725,
       "arm_b": 0.5875,
       "arm_c_self_v1": 0.1562,
       "arm_c_ref_v1": 0.0875,
-      "arm_c_self_v2": 0.2062,
-      "arm_c_ref_v2": 0.075
+      "arm_c_self_v2": 0.1938,
+      "arm_c_ref_v2": 0.1062
     },
     "aggregate_far_cond_c_self_v2_parents": {
-      "n": 141,
-      "arm_a": 0.6879,
-      "arm_b": 0.5816,
-      "arm_c_self_v1": 0.1773,
-      "arm_c_ref_v1": 0.0993,
-      "arm_c_self_v2": 0.234,
-      "arm_c_ref_v2": 0.0709
+      "n": 144,
+      "arm_a": 0.6944,
+      "arm_b": 0.5833,
+      "arm_c_self_v1": 0.1736,
+      "arm_c_ref_v1": 0.0972,
+      "arm_c_self_v2": 0.2153,
+      "arm_c_ref_v2": 0.1111
     },
     "aggregate_far_cond_c_ref_v2_parents": {
-      "n": 160,
-      "arm_a": 0.725,
-      "arm_b": 0.5875,
-      "arm_c_self_v1": 0.1562,
-      "arm_c_ref_v1": 0.0875,
-      "arm_c_self_v2": 0.2062,
-      "arm_c_ref_v2": 0.075
+      "n": 151,
+      "arm_a": 0.7285,
+      "arm_b": 0.5828,
+      "arm_c_self_v1": 0.1523,
+      "arm_c_ref_v1": 0.0861,
+      "arm_c_self_v2": 0.1854,
+      "arm_c_ref_v2": 0.106
     },
     "gold_frr": {
       "arm_a": 0.0,
       "arm_b": 0.0667,
       "arm_c_self_v1": 0.3,
       "arm_c_ref_v1": 0.3,
-      "arm_c_self_v2": 0.1333,
-      "arm_c_ref_v2": 0.0
+      "arm_c_self_v2": 0.1,
+      "arm_c_ref_v2": 0.0333
     },
     "refactor_frr": {
       "arm_a": 0.0,
       "arm_b": 0.0526,
       "arm_c_self_v1": 0.2982,
       "arm_c_ref_v1": 0.2982,
-      "arm_c_self_v2": 0.1228,
-      "arm_c_ref_v2": 0.0
+      "arm_c_self_v2": 0.1053,
+      "arm_c_ref_v2": 0.0351
     },
     "median_wall_ms": {
-      "arm_c_self_v2": 22.95,
-      "arm_c_ref_v2": 19.63,
-      "arm_c_self_v2_gold": 143.75,
-      "arm_c_ref_v2_gold": 189.13,
-      "arm_c_self_v2_refactor": 172.25,
-      "arm_c_ref_v2_refactor": 212.64,
-      "arm_c_self_v2_all_rows": 46.79,
-      "arm_c_ref_v2_all_rows": 64.07,
-      "arm_c_self_v2_battery": 139.53,
-      "arm_c_ref_v2_battery": 138.05
+      "arm_c_self_v2": 26.73,
+      "arm_c_ref_v2": 21.91,
+      "arm_c_self_v2_gold": 147.12,
+      "arm_c_ref_v2_gold": 166.17,
+      "arm_c_self_v2_refactor": 154.2,
+      "arm_c_ref_v2_refactor": 160.92,
+      "arm_c_self_v2_all_rows": 53.02,
+      "arm_c_ref_v2_all_rows": 62.06,
+      "arm_c_self_v2_battery": 152.91,
+      "arm_c_ref_v2_battery": 139.2
     }
   },
   "pool1_v2_per_class_far": {
@@ -590,8 +667,8 @@
       "far_arm_b": 1.0,
       "far_arm_c_self_v1": 0.2609,
       "far_arm_c_ref_v1": 0.2609,
-      "far_arm_c_self_v2": 0.4783,
-      "far_arm_c_ref_v2": 0.2174
+      "far_arm_c_self_v2": 0.4348,
+      "far_arm_c_ref_v2": 0.4348
     },
     "M3": {
       "n": 16,
@@ -599,7 +676,7 @@
       "far_arm_b": 0.5,
       "far_arm_c_self_v1": 0.3125,
       "far_arm_c_ref_v1": 0.0,
-      "far_arm_c_self_v2": 0.375,
+      "far_arm_c_self_v2": 0.3125,
       "far_arm_c_ref_v2": 0.0
     },
     "M4": {
@@ -633,10 +710,10 @@
   "pool1_v2_paired_stats": {
     "c_self_v2_vs_a": {
       "mean_a": 0.725,
-      "mean_b": 0.2062,
-      "diff": 0.5188,
-      "ci95_lo": 0.3741,
-      "ci95_hi": 0.6759,
+      "mean_b": 0.1938,
+      "diff": 0.5312,
+      "ci95_lo": 0.3944,
+      "ci95_hi": 0.6923,
       "p_one_sided": 0.0,
       "n_resamples": 2000,
       "n_bootstrap_crossing_zero": 0,
@@ -646,10 +723,10 @@
     },
     "c_self_v2_vs_b": {
       "mean_a": 0.5875,
-      "mean_b": 0.2062,
-      "diff": 0.3813,
-      "ci95_lo": 0.2688,
-      "ci95_hi": 0.4793,
+      "mean_b": 0.1938,
+      "diff": 0.3938,
+      "ci95_lo": 0.2829,
+      "ci95_hi": 0.4964,
       "p_one_sided": 0.0,
       "n_resamples": 2000,
       "n_bootstrap_crossing_zero": 0,
@@ -659,10 +736,10 @@
     },
     "c_ref_v2_vs_a": {
       "mean_a": 0.725,
-      "mean_b": 0.075,
-      "diff": 0.65,
-      "ci95_lo": 0.4659,
-      "ci95_hi": 0.7983,
+      "mean_b": 0.1062,
+      "diff": 0.6188,
+      "ci95_lo": 0.4568,
+      "ci95_hi": 0.7562,
       "p_one_sided": 0.0,
       "n_resamples": 2000,
       "n_bootstrap_crossing_zero": 0,
@@ -672,10 +749,10 @@
     },
     "c_ref_v2_vs_b": {
       "mean_a": 0.5875,
-      "mean_b": 0.075,
-      "diff": 0.5125,
-      "ci95_lo": 0.3883,
-      "ci95_hi": 0.608,
+      "mean_b": 0.1062,
+      "diff": 0.4813,
+      "ci95_lo": 0.3611,
+      "ci95_hi": 0.5799,
       "p_one_sided": 0.0,
       "n_resamples": 2000,
       "n_bootstrap_crossing_zero": 0,
@@ -683,342 +760,392 @@
       "n_families": 7,
       "n_items": 160
     },
-    "mcnemar_c_self_v2_vs_b_p": 1.3878e-17,
-    "mcnemar_c_ref_v2_vs_b_p": 4.1359e-25
+    "mcnemar_c_self_v2_vs_b_p": 3.5779e-18,
+    "mcnemar_c_ref_v2_vs_b_p": 1.3235e-23
   },
   "pool2_v2_decontaminated_summary": {
     "raw_corpus_rows": 311,
-    "removed_heldout_overlap_rows": 32,
-    "clean_decontaminated_rows": 279,
-    "arm_a_accepted": 276,
-    "arm_b_accepted": 243,
-    "arm_c_self_v1_accepted": 190,
-    "arm_c_self_v2_accepted": 148,
-    "escapes_flagged_v1": 86,
-    "escapes_flagged_v2": 128,
-    "arm_c_self_v1_zero_valid_mutant_accepts": 71,
-    "arm_c_self_v2_zero_valid_mutant_accepts": 0,
-    "median_c_self_v2_ms": 40.04,
-    "reject_reason_counts_v2": {
-      "no_valid_self_mutants": 14,
-      "zero_self_mutation_kills": 106,
+    "removed_heldout_overlap_rows": 47,
+    "clean_decontaminated_rows": 264,
+    "arm_a_accepted": 261,
+    "arm_b_accepted": 230,
+    "arm_c_self_v1_accepted": 179,
+    "arm_c_self_v2_accepted": 137,
+    "escapes_flagged_v1": 82,
+    "escapes_flagged_v2": 124,
+    "escapes_flagged_v2_unique_dedup": 112,
+    "flagged_unique_population_by_stratum": {
+      "behavioral_dead_disjuncts_2_of_4": 1,
       "behavioral_immediate_deadlock_masked_by_unchanged": 6,
-      "behavioral_dead_disjuncts_2_of_4": 2,
+      "no_valid_self_mutants": 37,
+      "safety_invariant_aliased_to_type": 1,
+      "zero_self_mutation_kills": 67
+    },
+    "arm_c_self_v1_zero_valid_mutant_accepts": 68,
+    "arm_c_self_v2_zero_valid_mutant_accepts": 0,
+    "median_c_self_v2_ms": 110.19,
+    "reject_reason_counts_v2": {
+      "no_valid_self_mutants": 39,
+      "zero_self_mutation_kills": 76,
+      "behavioral_immediate_deadlock_masked_by_unchanged": 7,
+      "safety_invariant_aliased_to_type": 1,
+      "behavioral_dead_disjuncts_2_of_4": 1,
       "base_check_timeout_rc-1": 3
     },
-    "blind_audit_sample_size": 25
+    "blind_audit_flagged_sample_size": 30,
+    "blind_audit_control_sample_size": 6
   },
   "pool2_v2_blind_audit_verdict": {
-    "timestamp_utc": "2026-12-05T19:37:34.837083+00:00",
-    "judge_model": "gpt-6.2-astra",
-    "blind_protocol": "Blind external audit (judge received ONLY anonymized TLA+ spec_text and cfg_text with zero grader rejection reasons).",
-    "n_audited": 25,
-    "n_genuine_escapes": 23,
-    "n_false_rejects": 2,
-    "precision": 0.92,
-    "ci95_lo": 0.7503,
-    "ci95_hi": 0.9778,
-    "s1_g4_pass": true,
-    "verdicts": [
+    "timestamp_utc": "2026-12-05T21:44:14.199544+00:00",
+    "protocol": "Truly-blind dual-family S1-G4 precision audit (proportional deduped flagged sample + accepted controls; zero grader provenance in blind items JSONL; archived prompt & raw outputs)",
+    "primary_judge": "gpt-6.2-astra",
+    "secondary_judge": "claude-fable-5-2",
+    "secondary_quota_note": null,
+    "primary_total_tool_events": 0,
+    "secondary_total_tool_events": 0,
+    "blind_items_file": "results/stage1_5_pool2_blind_audit_items.jsonl",
+    "blind_prompt_file": "results/stage1_5_pool2_blind_audit_prompt.txt",
+    "raw_primary_file": "results/stage1_5_pool2_blind_raw/raw_astra.json",
+    "raw_secondary_file": "results/stage1_5_pool2_blind_raw/raw_secondary.json",
+    "inter_rater_n": 36,
+    "inter_rater_exact_agreement": 0.8056,
+    "inter_rater_cohens_kappa": 0.6111,
+    "primary_metrics": {
+      "n_flagged_audited": 30,
+      "n_genuine_escapes": 15,
+      "unweighted_precision": 0.5,
+      "wilson_ci95": [
+        0.3315,
+        0.6685
+      ],
+      "clopper_pearson_ci95": [
+        0.313,
+        0.687
+      ],
+      "horvitz_thompson_weighted_precision": 0.4673,
+      "horvitz_thompson_se": 0.0841,
+      "horvitz_thompson_ci95": [
+        0.3024,
+        0.6321
+      ],
+      "per_stratum": {
+        "safety_invariant_aliased_to_type": {
+          "N_h": 1,
+          "n_h": 1,
+          "tp_h": 1,
+          "weight": 0.0089,
+          "precision_h": 1.0
+        },
+        "zero_self_mutation_kills": {
+          "N_h": 67,
+          "n_h": 18,
+          "tp_h": 8,
+          "weight": 0.5982,
+          "precision_h": 0.4444
+        },
+        "no_valid_self_mutants": {
+          "N_h": 37,
+          "n_h": 9,
+          "tp_h": 5,
+          "weight": 0.3304,
+          "precision_h": 0.5556
+        },
+        "behavioral_dead_disjuncts_2_of_4": {
+          "N_h": 1,
+          "n_h": 1,
+          "tp_h": 1,
+          "weight": 0.0089,
+          "precision_h": 1.0
+        },
+        "behavioral_immediate_deadlock_masked_by_unchanged": {
+          "N_h": 6,
+          "n_h": 1,
+          "tp_h": 0,
+          "weight": 0.0536,
+          "precision_h": 0.0
+        }
+      },
+      "escape_categories": {
+        "weak_or_type_only_inv": 8,
+        "vacuous_or_trivial": 3,
+        "missing_core_property": 3,
+        "deadlock_masking": 1
+      },
+      "accepted_controls_audited": 6,
+      "accepted_controls_flagged_false_alarm": 4,
+      "accepted_control_specificity": 0.3333
+    },
+    "secondary_metrics": {
+      "n_flagged_audited": 30,
+      "n_genuine_escapes": 13,
+      "unweighted_precision": 0.4333,
+      "wilson_ci95": [
+        0.2738,
+        0.608
+      ],
+      "clopper_pearson_ci95": [
+        0.2546,
+        0.6257
+      ],
+      "horvitz_thompson_weighted_precision": 0.442,
+      "horvitz_thompson_se": 0.0833,
+      "horvitz_thompson_ci95": [
+        0.2788,
+        0.6051
+      ],
+      "per_stratum": {
+        "safety_invariant_aliased_to_type": {
+          "N_h": 1,
+          "n_h": 1,
+          "tp_h": 0,
+          "weight": 0.0089,
+          "precision_h": 0.0
+        },
+        "zero_self_mutation_kills": {
+          "N_h": 67,
+          "n_h": 18,
+          "tp_h": 7,
+          "weight": 0.5982,
+          "precision_h": 0.3889
+        },
+        "no_valid_self_mutants": {
+          "N_h": 37,
+          "n_h": 9,
+          "tp_h": 4,
+          "weight": 0.3304,
+          "precision_h": 0.4444
+        },
+        "behavioral_dead_disjuncts_2_of_4": {
+          "N_h": 1,
+          "n_h": 1,
+          "tp_h": 1,
+          "weight": 0.0089,
+          "precision_h": 1.0
+        },
+        "behavioral_immediate_deadlock_masked_by_unchanged": {
+          "N_h": 6,
+          "n_h": 1,
+          "tp_h": 1,
+          "weight": 0.0536,
+          "precision_h": 1.0
+        }
+      },
+      "escape_categories": {
+        "vacuous_or_trivial": 4,
+        "weak_or_type_only_inv": 6,
+        "missing_core_property": 2,
+        "deadlock_masking": 1
+      },
+      "accepted_controls_audited": 6,
+      "accepted_controls_flagged_false_alarm": 5,
+      "accepted_control_specificity": 0.1667
+    },
+    "unanimous_consensus_metrics": {
+      "n_flagged_audited": 30,
+      "n_genuine_escapes": 11,
+      "unweighted_precision": 0.3667,
+      "wilson_ci95": [
+        0.2187,
+        0.5449
+      ],
+      "clopper_pearson_ci95": [
+        0.1993,
+        0.5614
+      ],
+      "horvitz_thompson_weighted_precision": 0.3552,
+      "horvitz_thompson_se": 0.0818,
+      "horvitz_thompson_ci95": [
+        0.1948,
+        0.5155
+      ],
+      "per_stratum": {
+        "safety_invariant_aliased_to_type": {
+          "N_h": 1,
+          "n_h": 1,
+          "tp_h": 0,
+          "weight": 0.0089,
+          "precision_h": 0.0
+        },
+        "zero_self_mutation_kills": {
+          "N_h": 67,
+          "n_h": 18,
+          "tp_h": 6,
+          "weight": 0.5982,
+          "precision_h": 0.3333
+        },
+        "no_valid_self_mutants": {
+          "N_h": 37,
+          "n_h": 9,
+          "tp_h": 4,
+          "weight": 0.3304,
+          "precision_h": 0.4444
+        },
+        "behavioral_dead_disjuncts_2_of_4": {
+          "N_h": 1,
+          "n_h": 1,
+          "tp_h": 1,
+          "weight": 0.0089,
+          "precision_h": 1.0
+        },
+        "behavioral_immediate_deadlock_masked_by_unchanged": {
+          "N_h": 6,
+          "n_h": 1,
+          "tp_h": 0,
+          "weight": 0.0536,
+          "precision_h": 0.0
+        }
+      },
+      "escape_categories": {
+        "vacuous_or_trivial": 3,
+        "weak_or_type_only_inv": 4,
+        "missing_core_property": 3,
+        "deadlock_masking": 1
+      },
+      "accepted_controls_audited": 6,
+      "accepted_controls_flagged_false_alarm": 4,
+      "accepted_control_specificity": 0.3333
+    },
+    "n_audited": 30,
+    "n_genuine_escapes": 11,
+    "precision": 0.3552,
+    "unweighted_precision": 0.3667,
+    "ci95_lo": 0.1948,
+    "ci95_hi": 0.5155,
+    "wilson_ci95": [
+      0.2187,
+      0.5449
+    ],
+    "clopper_pearson_ci95": [
+      0.1993,
+      0.5614
+    ],
+    "s1_g4_pass": false,
+    "disagreements": [
       {
-        "item_idx": 0,
-        "module": "MC06",
-        "genuine_escape": true,
-        "category": "dead_action",
-        "rationale": "Each requester records the current turn, and only Exit can change it, so no process can be the first to satisfy Enter and mutual exclusion holds vacuously.",
-        "row_idx": 35,
-        "subset": "w2",
-        "grader_v2_reasons": [
-          "behavioral_dead_disjuncts_2_of_4"
-        ]
+        "item_id": "blind_001",
+        "role": "flagged_escape",
+        "stratum": "safety_invariant_aliased_to_type",
+        "module": "test216",
+        "judge1": {
+          "item_id": "blind_001",
+          "verdict": "genuine_escape",
+          "category": "weak_or_type_only_inv",
+          "rationale": "Inv and Inv2 check the same range, so a counter that skips values or always resets to zero would pass both."
+        },
+        "judge2": {
+          "item_id": "blind_001",
+          "verdict": "strong_valid_spec",
+          "category": "strong_valid",
+          "rationale": "The modulo counter transition is live and the range invariant is the property the prompt describes for this minimal system, though the truncated prompt leaves this call uncertain."
+        }
       },
       {
-        "item_idx": 1,
-        "module": "TraceWithLargeSetOfInitialStatesTest",
-        "genuine_escape": true,
-        "category": "no_real_protocol_actions",
-        "rationale": "Next preserves both variables on every step, so YAlwaysFalse checks only the value assigned to y at initialization.",
-        "row_idx": 21,
-        "subset": "w2",
-        "grader_v2_reasons": [
-          "behavioral_immediate_deadlock_masked_by_unchanged"
-        ]
+        "item_id": "blind_003",
+        "role": "flagged_escape",
+        "stratum": "zero_self_mutation_kills",
+        "module": "SetAddDel_13",
+        "judge1": {
+          "item_id": "blind_003",
+          "verdict": "genuine_escape",
+          "category": "weak_or_type_only_inv",
+          "rationale": "InvSafe checks only catalog membership, so a Delete that clears the entire collection would still pass."
+        },
+        "judge2": {
+          "item_id": "blind_003",
+          "verdict": "strong_valid_spec",
+          "category": "strong_valid",
+          "rationale": "Add and Delete are both live and the subset invariant is the natural safety property of this simple set model, matching the visible prompt."
+        }
       },
       {
-        "item_idx": 2,
-        "module": "Session11afair_MC",
-        "genuine_escape": true,
-        "category": "vacuous_or_trivial",
-        "rationale": "Init and both creation actions impose the exact equal-bit agreement condition being checked, while both receive actions establish equality by copying the entire message.",
-        "row_idx": 59,
-        "subset": "w2",
-        "grader_v2_reasons": [
-          "no_valid_self_mutants"
-        ]
+        "item_id": "blind_004",
+        "role": "flagged_escape",
+        "stratum": "no_valid_self_mutants",
+        "module": "SetAddDel_16",
+        "judge1": {
+          "item_id": "blind_004",
+          "verdict": "genuine_escape",
+          "category": "weak_or_type_only_inv",
+          "rationale": "SubsetInvariant would still hold if Add discarded every previously stored identifier when inserting the chosen one."
+        },
+        "judge2": {
+          "item_id": "blind_004",
+          "verdict": "strong_valid_spec",
+          "category": "strong_valid",
+          "rationale": "The prompt lists three actions, the third presumably the stutter step, and the subset invariant matches the described safety property for the set model."
+        }
       },
       {
-        "item_idx": 3,
-        "module": "SimpleValue",
-        "genuine_escape": false,
-        "category": "strong_false_reject",
-        "rationale": "A quorum can actually form, and allowing a replica to vote for a second value would let two intersecting quorums accumulate conflicting votes and violate InvCommit.",
-        "row_idx": 194,
-        "subset": "w4",
-        "grader_v2_reasons": [
-          "zero_self_mutation_kills"
-        ]
-      },
-      {
-        "item_idx": 4,
-        "module": "InlineMC",
-        "genuine_escape": true,
-        "category": "dead_action",
-        "rationale": "A requester can reach Waiting only after another requester takes the turn, and that other request cannot clear before a first critical-section entry, so Enter and Exit are unreachable.",
-        "row_idx": 23,
-        "subset": "w2",
-        "grader_v2_reasons": [
-          "behavioral_dead_disjuncts_2_of_4"
-        ]
-      },
-      {
-        "item_idx": 5,
-        "module": "I",
-        "genuine_escape": true,
-        "category": "no_real_protocol_actions",
-        "rationale": "All three actions preserve x, so InvSafe merely repeats the initial membership condition.",
-        "row_idx": 10,
-        "subset": "w2",
-        "grader_v2_reasons": [
-          "behavioral_immediate_deadlock_masked_by_unchanged"
-        ]
-      },
-      {
-        "item_idx": 6,
-        "module": "test27",
-        "genuine_escape": true,
-        "category": "weak_or_type_only_inv",
-        "rationale": "With Data restricted to d1, every non-ND cache entry automatically matches memory, and the remaining checks permit a well-typed response even when no operation was submitted.",
-        "row_idx": 4,
-        "subset": "w2",
-        "grader_v2_reasons": [
-          "no_valid_self_mutants"
-        ]
-      },
-      {
-        "item_idx": 7,
-        "module": "TlcMultipleTraceParse",
-        "genuine_escape": true,
-        "category": "weak_or_type_only_inv",
-        "rationale": "StepLessThan5 checks only an upper bound, so a Tick that always resets steps to zero would pass despite breaking the five-state cycle.",
-        "row_idx": 251,
-        "subset": "w4",
-        "grader_v2_reasons": [
-          "zero_self_mutation_kills"
-        ]
-      },
-      {
-        "item_idx": 8,
+        "item_id": "blind_015",
+        "role": "flagged_escape",
+        "stratum": "behavioral_immediate_deadlock_masked_by_unchanged",
         "module": "AssignmentInit",
-        "genuine_escape": true,
-        "category": "no_real_protocol_actions",
-        "rationale": "Init sets s equal to s0 and the only transition preserves both values, so their equality is never tested by a state change.",
-        "row_idx": 79,
-        "subset": "w2",
-        "grader_v2_reasons": [
-          "behavioral_immediate_deadlock_masked_by_unchanged"
-        ]
+        "judge1": {
+          "item_id": "blind_015",
+          "verdict": "strong_valid_spec",
+          "category": "strong_valid",
+          "rationale": "The prompt explicitly requires stuttering after initialization, and Inv checks that s retains its selected initial value."
+        },
+        "judge2": {
+          "item_id": "blind_015",
+          "verdict": "genuine_escape",
+          "category": "vacuous_or_trivial",
+          "rationale": "Next is pure stutter and Inv only compares s with an auxiliary copy that is never changed, so nothing about the initialisation rules is checked."
+        }
       },
       {
-        "item_idx": 9,
-        "module": "I",
-        "genuine_escape": true,
-        "category": "no_real_protocol_actions",
-        "rationale": "Every indexed action and the explicit stutter branch preserve x, while the identity function makes Inv equivalent to the initial range restriction.",
-        "row_idx": 72,
-        "subset": "w2",
-        "grader_v2_reasons": [
-          "no_valid_self_mutants"
-        ]
+        "item_id": "blind_022",
+        "role": "flagged_escape",
+        "stratum": "zero_self_mutation_kills",
+        "module": "test59",
+        "judge1": {
+          "item_id": "blind_022",
+          "verdict": "genuine_escape",
+          "category": "weak_or_type_only_inv",
+          "rationale": "The final modulo-five operation guarantees the checked range even if the local replacement for the auxiliary computation advances y by the wrong amount."
+        },
+        "judge2": {
+          "item_id": "blind_022",
+          "verdict": "strong_valid_spec",
+          "category": "strong_valid",
+          "rationale": "The modulo-5 counter transition is modelled as described and the range invariant depends on the modulo arithmetic in the step."
+        }
       },
       {
-        "item_idx": 10,
-        "module": "SetAddDel_21",
-        "genuine_escape": true,
-        "category": "weak_or_type_only_inv",
-        "rationale": "SafeSubset checks only catalogue membership, so a faulty Delete that clears the entire set would still pass.",
-        "row_idx": 230,
-        "subset": "w4",
-        "grader_v2_reasons": [
-          "zero_self_mutation_kills"
-        ]
+        "item_id": "blind_026",
+        "role": "flagged_escape",
+        "stratum": "zero_self_mutation_kills",
+        "module": "IntClocks_5",
+        "judge1": {
+          "item_id": "blind_026",
+          "verdict": "strong_valid_spec",
+          "category": "strong_valid",
+          "rationale": "The invariant would detect a tick or violation that exceeds its limit, and every reachable state enables either a tick or a reset independently of stuttering."
+        },
+        "judge2": {
+          "item_id": "blind_026",
+          "verdict": "genuine_escape",
+          "category": "weak_or_type_only_inv",
+          "rationale": "The invariant only restates the range typing of the clocks and error counter, which the guards enforce by construction, and Next carries an unguarded stutter disjunct."
+        }
       },
       {
-        "item_idx": 11,
+        "item_id": "blind_036",
+        "role": "accepted_control",
+        "stratum": "accepted",
         "module": "AssignmentInit",
-        "genuine_escape": true,
-        "category": "no_real_protocol_actions",
-        "rationale": "The initialization clauses select exactly the five values listed in Safe, and Next preserves the selected value forever.",
-        "row_idx": 6,
-        "subset": "w2",
-        "grader_v2_reasons": [
-          "behavioral_immediate_deadlock_masked_by_unchanged"
-        ]
-      },
-      {
-        "item_idx": 12,
-        "module": "MC03Sim",
-        "genuine_escape": true,
-        "category": "weak_or_type_only_inv",
-        "rationale": "Init and Next both restrict level to 0 through 14, so Level accepts every transition between distinct tuples in the declared ranges.",
-        "row_idx": 257,
-        "subset": "w4",
-        "grader_v2_reasons": [
-          "no_valid_self_mutants"
-        ]
-      },
-      {
-        "item_idx": 13,
-        "module": "SystemLoop",
-        "genuine_escape": true,
-        "category": "weak_or_type_only_inv",
-        "rationale": "SafetyInv checks only phase membership, so changing One to jump directly from phase 0 to phase 2 would leave the check passing.",
-        "row_idx": 68,
-        "subset": "w2",
-        "grader_v2_reasons": [
-          "zero_self_mutation_kills"
-        ]
-      },
-      {
-        "item_idx": 14,
-        "module": "MC06",
-        "genuine_escape": true,
-        "category": "no_real_protocol_actions",
-        "rationale": "Invariant repeats Init exactly, and Next leaves x unchanged in every reachable state.",
-        "row_idx": 48,
-        "subset": "w2",
-        "grader_v2_reasons": [
-          "behavioral_immediate_deadlock_masked_by_unchanged"
-        ]
-      },
-      {
-        "item_idx": 15,
-        "module": "MC",
-        "genuine_escape": true,
-        "category": "weak_or_type_only_inv",
-        "rationale": "NoBad checks queue capacity alone, so a receive action that removes the newest message and violates FIFO order would still pass.",
-        "row_idx": 204,
-        "subset": "w4",
-        "grader_v2_reasons": [
-          "no_valid_self_mutants"
-        ]
-      },
-      {
-        "item_idx": 16,
-        "module": "DieHard",
-        "genuine_escape": true,
-        "category": "dead_action",
-        "rationale": "Both pours require action to change from its reachable empty string to a direction label while also requiring it to stay unchanged, so only fills and empties can affect the buckets.",
-        "row_idx": 24,
-        "subset": "w2",
-        "grader_v2_reasons": [
-          "zero_self_mutation_kills"
-        ]
-      },
-      {
-        "item_idx": 17,
-        "module": "MC06",
-        "genuine_escape": true,
-        "category": "no_real_protocol_actions",
-        "rationale": "Invariant repeats the initial range restriction, and the sole action preserves x forever.",
-        "row_idx": 165,
-        "subset": "w4",
-        "grader_v2_reasons": [
-          "behavioral_immediate_deadlock_masked_by_unchanged"
-        ]
-      },
-      {
-        "item_idx": 18,
-        "module": "test27",
-        "genuine_escape": true,
-        "category": "weak_or_type_only_inv",
-        "rationale": "Inv checks memory and cache value domains plus queue types and bounds, so an unsolicited response with any legal address passes.",
-        "row_idx": 136,
-        "subset": "w4",
-        "grader_v2_reasons": [
-          "no_valid_self_mutants"
-        ]
-      },
-      {
-        "item_idx": 19,
-        "module": "InlineMC",
-        "genuine_escape": false,
-        "category": "strong_false_reject",
-        "rationale": "Competing requests and critical-section entries are reachable, and removing the free-lock guard would let a second requester enter while the first remains critical, violating MutualExclusion.",
-        "row_idx": 270,
-        "subset": "w4",
-        "grader_v2_reasons": [
-          "zero_self_mutation_kills"
-        ]
-      },
-      {
-        "item_idx": 20,
-        "module": "MC03Sim",
-        "genuine_escape": true,
-        "category": "weak_or_type_only_inv",
-        "rationale": "The explicit range of level in Init and Next already entails Level, regardless of which distinct successor tuple Next selects.",
-        "row_idx": 74,
-        "subset": "w2",
-        "grader_v2_reasons": [
-          "no_valid_self_mutants"
-        ]
-      },
-      {
-        "item_idx": 21,
-        "module": "SetAddDel_17",
-        "genuine_escape": true,
-        "category": "weak_or_type_only_inv",
-        "rationale": "WellFormed checks only that members belong to IdPool, so deleting multiple members in one step would pass.",
-        "row_idx": 146,
-        "subset": "w4",
-        "grader_v2_reasons": [
-          "zero_self_mutation_kills"
-        ]
-      },
-      {
-        "item_idx": 22,
-        "module": "I",
-        "genuine_escape": true,
-        "category": "no_real_protocol_actions",
-        "rationale": "Every choice of index executes the same no-op, and the image of the identity function in Inv is exactly the initial domain of x.",
-        "row_idx": 202,
-        "subset": "w4",
-        "grader_v2_reasons": [
-          "no_valid_self_mutants"
-        ]
-      },
-      {
-        "item_idx": 23,
-        "module": "SetAdd_14",
-        "genuine_escape": true,
-        "category": "weak_or_type_only_inv",
-        "rationale": "Safe would accept an Add that inserts the whole catalogue at once, and the CFG disables deadlock checking at both intended and premature stopping points.",
-        "row_idx": 179,
-        "subset": "w4",
-        "grader_v2_reasons": [
-          "zero_self_mutation_kills"
-        ]
-      },
-      {
-        "item_idx": 24,
-        "module": "Session11afair_MC",
-        "genuine_escape": true,
-        "category": "vacuous_or_trivial",
-        "rationale": "Both creation actions filter candidate messages by the checked post-state agreement condition itself, and each receive action copies the peer's message, making agreement immediate.",
-        "row_idx": 226,
-        "subset": "w4",
-        "grader_v2_reasons": [
-          "no_valid_self_mutants"
-        ]
+        "judge1": {
+          "item_id": "blind_036",
+          "verdict": "strong_valid_spec",
+          "category": "strong_valid",
+          "rationale": "The prompt explicitly requires the initial assignment to persist, and every successor preserves that assignment while SafetyInv checks all five initial choices."
+        },
+        "judge2": {
+          "item_id": "blind_036",
+          "verdict": "genuine_escape",
+          "category": "vacuous_or_trivial",
+          "rationale": "Next only stutters, so every behavior is a single unchanging state, and the invariant merely restates the hardcoded initial values."
+        }
       }
     ]
   },
@@ -1032,7 +1159,7 @@
       "arm_b": 0.45,
       "arm_c_self_v1": 0.3667,
       "arm_c_ref_v1": 0.4667,
-      "arm_c_self_v2": 0.4556,
+      "arm_c_self_v2": 0.4333,
       "arm_c_ref_v2": 0.4
     },
     "best_of_k_contrastive_subset": {
@@ -1041,7 +1168,7 @@
       "arm_b": 0.4166,
       "arm_c_self_v1": 0.1667,
       "arm_c_ref_v1": 0.6667,
-      "arm_c_self_v2": 0.4445,
+      "arm_c_self_v2": 0.3333,
       "arm_c_ref_v2": 0.3333
     },
     "far_on_arm_a_passing_bad_candidates": {
@@ -1050,8 +1177,8 @@
       "arm_b": 0.8696,
       "arm_c_self_v1": 0.6522,
       "arm_c_ref_v1": 0.0,
-      "arm_c_self_v2": 0.8043,
-      "arm_c_ref_v2": 0.0217
+      "arm_c_self_v2": 0.7609,
+      "arm_c_ref_v2": 0.0
     },
     "recall_on_oracle_passing_candidates": {
       "n_oracle_pass": 61,
@@ -1059,7 +1186,7 @@
       "arm_b": 1.0,
       "arm_c_self_v1": 0.8525,
       "arm_c_ref_v1": 0.8033,
-      "arm_c_self_v2": 0.9344,
+      "arm_c_self_v2": 1.0,
       "arm_c_ref_v2": 0.8525
     },
     "c_ref_v2_oracle_pass_rejections": [
@@ -1076,7 +1203,7 @@
         "module": "VoucherRedeem",
         "slot": "anthropic_opus",
         "reasons": [
-          "failed_reverse_trace_conformance:1/12"
+          "failed_reverse_trace_conformance:1/8"
         ]
       },
       {
@@ -1100,7 +1227,7 @@
         "module": "VoucherTransfer",
         "slot": "anthropic_fable",
         "reasons": [
-          "failed_pos_trace_conformance:5/8"
+          "failed_pos_trace_conformance:5/6"
         ]
       },
       {
@@ -1116,7 +1243,7 @@
         "module": "Huang",
         "slot": "anthropic_opus",
         "reasons": [
-          "failed_pos_trace_conformance:3/7"
+          "failed_pos_trace_conformance:3/6"
         ]
       },
       {
@@ -1124,7 +1251,7 @@
         "module": "Huang",
         "slot": "anthropic_fable",
         "reasons": [
-          "failed_pos_trace_conformance:3/7"
+          "failed_pos_trace_conformance:3/6"
         ]
       },
       {
@@ -1132,20 +1259,20 @@
         "module": "Huang",
         "slot": "google_carbon_low",
         "reasons": [
-          "failed_pos_trace_conformance:3/7"
+          "failed_pos_trace_conformance:3/6"
         ]
       }
     ],
     "median_wall_ms": {
-      "arm_c_self_v2": 56.0,
-      "arm_c_ref_v2": 93.31
+      "arm_c_self_v2": 68.58,
+      "arm_c_ref_v2": 104.35
     }
   },
-  "pool4_unseen_matrix_summary": {
+  "pool4_revised_diagnostic_summary": {
     "pool4_specs_sha256": "4466e67ba74243a411839db51ad804bcad14dfbe5dbddffd75d2a8c5770e9db7",
     "pool4_gold_specs": 16,
     "pool4_parity_exact": 16,
-    "pool4_median_parity_speedup": 79.13,
+    "pool4_median_parity_speedup": 63.86,
     "pool4_refactors": 38,
     "refactor_counts_by_type": {
       "R1_comments_ws": 16,
@@ -1158,11 +1285,11 @@
     "anticircularity_issues": [],
     "aggregate_far": {
       "arm_a": 0.7092,
-      "arm_b": 0.383,
+      "arm_b": 0.3262,
       "arm_c_self_v1": 0.1277,
       "arm_c_ref_v1": 0.0496,
       "arm_c_self_v2": 0.1277,
-      "arm_c_ref_v2": 0.0426
+      "arm_c_ref_v2": 0.0
     },
     "gold_frr": {
       "arm_a": 0.0,
@@ -1181,17 +1308,17 @@
       "arm_c_ref_v2": 0.0
     },
     "median_wall_ms": {
-      "arm_c_self_v2": 11.13,
-      "arm_c_ref_v2": 10.38,
-      "arm_c_self_v2_gold": 41.93,
-      "arm_c_ref_v2_gold": 154.95,
-      "arm_c_self_v2_refactor": 41.19,
-      "arm_c_ref_v2_refactor": 154.6,
-      "arm_c_self_v2_all_rows": 21.78,
-      "arm_c_ref_v2_all_rows": 22.5
+      "arm_c_self_v2": 21.85,
+      "arm_c_ref_v2": 19.16,
+      "arm_c_self_v2_gold": 65.54,
+      "arm_c_ref_v2_gold": 184.52,
+      "arm_c_self_v2_refactor": 64.39,
+      "arm_c_ref_v2_refactor": 185.25,
+      "arm_c_self_v2_all_rows": 34.78,
+      "arm_c_ref_v2_all_rows": 41.16
     }
   },
-  "pool4_unseen_per_class_far": {
+  "pool4_revised_diagnostic_per_class_far": {
     "M1": {
       "n": 32,
       "far_arm_a": 0.375,
@@ -1208,7 +1335,7 @@
       "far_arm_c_self_v1": 0.375,
       "far_arm_c_ref_v1": 0.3125,
       "far_arm_c_self_v2": 0.375,
-      "far_arm_c_ref_v2": 0.375
+      "far_arm_c_ref_v2": 0.0
     },
     "M3": {
       "n": 13,
@@ -1240,14 +1367,14 @@
     "M6": {
       "n": 32,
       "far_arm_a": 1.0,
-      "far_arm_b": 0.4062,
+      "far_arm_b": 0.1562,
       "far_arm_c_self_v1": 0.0,
       "far_arm_c_ref_v1": 0.0,
       "far_arm_c_self_v2": 0.0,
       "far_arm_c_ref_v2": 0.0
     }
   },
-  "pool4_unseen_paired_stats": {
+  "pool4_revised_diagnostic_paired_stats": {
     "c_self_v2_vs_a": {
       "mean_a": 0.7092,
       "mean_b": 0.1277,
@@ -1262,11 +1389,11 @@
       "n_items": 141
     },
     "c_self_v2_vs_b": {
-      "mean_a": 0.383,
+      "mean_a": 0.3262,
       "mean_b": 0.1277,
-      "diff": 0.2553,
-      "ci95_lo": 0.1972,
-      "ci95_hi": 0.3261,
+      "diff": 0.1986,
+      "ci95_lo": 0.1408,
+      "ci95_hi": 0.2553,
       "p_one_sided": 0.0,
       "n_resamples": 2000,
       "n_bootstrap_crossing_zero": 0,
@@ -1276,10 +1403,10 @@
     },
     "c_ref_v2_vs_a": {
       "mean_a": 0.7092,
-      "mean_b": 0.0426,
-      "diff": 0.6667,
-      "ci95_lo": 0.6,
-      "ci95_hi": 0.7376,
+      "mean_b": 0.0,
+      "diff": 0.7092,
+      "ci95_lo": 0.6429,
+      "ci95_hi": 0.7817,
       "p_one_sided": 0.0,
       "n_resamples": 2000,
       "n_bootstrap_crossing_zero": 0,
@@ -1288,11 +1415,11 @@
       "n_items": 141
     },
     "c_ref_v2_vs_b": {
-      "mean_a": 0.383,
-      "mean_b": 0.0426,
-      "diff": 0.3404,
-      "ci95_lo": 0.2734,
-      "ci95_hi": 0.4126,
+      "mean_a": 0.3262,
+      "mean_b": 0.0,
+      "diff": 0.3262,
+      "ci95_lo": 0.2681,
+      "ci95_hi": 0.3916,
       "p_one_sided": 0.0,
       "n_resamples": 2000,
       "n_bootstrap_crossing_zero": 0,
@@ -1300,58 +1427,58 @@
       "n_families": 8,
       "n_items": 141
     },
-    "mcnemar_c_self_v2_vs_b_p": 4.4059e-08,
-    "mcnemar_c_ref_v2_vs_b_p": 7.1054e-15
+    "mcnemar_c_self_v2_vs_b_p": 4.256e-06,
+    "mcnemar_c_ref_v2_vs_b_p": 2.8422e-14
   },
   "pool4_frontier_summary": {
     "unseen_specs": 16,
     "total_candidates": 64,
-    "oracle_pass_at_k_rate": 1.0,
+    "oracle_pass_at_k_rate": 0.9375,
     "arm_a_pass_at_k_rate": 1.0,
     "best_of_k_all_specs": {
-      "arm_a": 0.9688,
-      "arm_b": 0.9688,
-      "arm_c_self_v1": 0.9219,
-      "arm_c_ref_v1": 0.9219,
-      "arm_c_self_v2": 0.9219,
-      "arm_c_ref_v2": 0.9844
-    },
-    "best_of_k_contrastive_subset": {
-      "n_specs": 2,
-      "arm_a": 0.75,
-      "arm_b": 0.75,
+      "arm_a": 0.9375,
+      "arm_b": 0.9375,
       "arm_c_self_v1": 0.875,
       "arm_c_ref_v1": 0.875,
       "arm_c_self_v2": 0.875,
-      "arm_c_ref_v2": 0.875
+      "arm_c_ref_v2": 0.9375
+    },
+    "best_of_k_contrastive_subset": {
+      "n_specs": 0,
+      "arm_a": null,
+      "arm_b": null,
+      "arm_c_self_v1": null,
+      "arm_c_ref_v1": null,
+      "arm_c_self_v2": null,
+      "arm_c_ref_v2": null
     },
     "oracle_pass_coverage_breakdown": {
-      "n_oracle_pass": 61,
-      "n_with_neg_checked": 53,
-      "n_with_hid_valid": 50,
+      "n_oracle_pass": 59,
+      "n_with_neg_checked": 51,
+      "n_with_hid_valid": 47,
       "n_pos_trace_only_zero_neg_and_hid": 8
     },
     "far_on_arm_a_passing_bad_candidates": {
-      "n_bad_arm_a_passes": 2,
+      "n_bad_arm_a_passes": 4,
       "arm_a": 1.0,
       "arm_b": 1.0,
       "arm_c_self_v1": 1.0,
-      "arm_c_ref_v1": 0.5,
+      "arm_c_ref_v1": 1.0,
       "arm_c_self_v2": 1.0,
-      "arm_c_ref_v2": 1.0
+      "arm_c_ref_v2": 0.0
     },
     "recall_on_oracle_passing_candidates": {
-      "n_oracle_pass": 61,
+      "n_oracle_pass": 59,
       "arm_a": 1.0,
-      "arm_b": 0.9836,
-      "arm_c_self_v1": 0.918,
-      "arm_c_ref_v1": 0.918,
-      "arm_c_self_v2": 0.918,
-      "arm_c_ref_v2": 0.9672
+      "arm_b": 0.9831,
+      "arm_c_self_v1": 0.9153,
+      "arm_c_ref_v1": 0.8983,
+      "arm_c_self_v2": 0.9153,
+      "arm_c_ref_v2": 0.9492
     },
     "median_wall_ms": {
-      "arm_c_self_v2": 40.66,
-      "arm_c_ref_v2": 142.46
+      "arm_c_self_v2": 54.0,
+      "arm_c_ref_v2": 140.68
     }
   },
   "pool4_frontier_harness": {
@@ -1386,46 +1513,323 @@
     "total_tool_events_across_all_candidates": 0,
     "total_isolation_violations": 0
   },
+  "pool5_confirmatory_summary": {
+    "graders_v2_sha256": "b3968e37d72ed96f04275a4c18736fd714d1daf48554ed0742c2c0100c0af886",
+    "pool5_specs_sha256": "bd07bf51983c311967110364e542c926922ceccb5e312c682196bca711aba8d9",
+    "pool5_gold_specs": 10,
+    "pool5_parity_exact": 10,
+    "pool5_median_parity_speedup": 75.72,
+    "pool5_refactors": 22,
+    "refactor_counts_by_type": {
+      "R1_comments_ws": 10,
+      "R2_conjunct_reorder": 10,
+      "R3_bound_var_rename": 2
+    },
+    "pool5_faults": 84,
+    "m6_unmasked_deadlock_verified": "20/20",
+    "site_collisions": [],
+    "anticircularity_issues": [],
+    "aggregate_far": {
+      "arm_a": 0.75,
+      "arm_b": 0.369,
+      "arm_c_self_v1": 0.1786,
+      "arm_c_ref_v1": 0.0952,
+      "arm_c_self_v2": 0.1786,
+      "arm_c_ref_v2": 0.0
+    },
+    "gold_frr": {
+      "arm_a": 0.0,
+      "arm_b": 0.0,
+      "arm_c_self_v1": 0.1,
+      "arm_c_ref_v1": 0.1,
+      "arm_c_self_v2": 0.1,
+      "arm_c_ref_v2": 0.0
+    },
+    "refactor_frr": {
+      "arm_a": 0.0,
+      "arm_b": 0.0,
+      "arm_c_self_v1": 0.1364,
+      "arm_c_ref_v1": 0.1364,
+      "arm_c_self_v2": 0.1364,
+      "arm_c_ref_v2": 0.0
+    },
+    "median_wall_ms": {
+      "arm_c_self_v2": 17.21,
+      "arm_c_ref_v2": 12.2,
+      "arm_c_self_v2_gold": 56.98,
+      "arm_c_ref_v2_gold": 141.43,
+      "arm_c_self_v2_refactor": 62.13,
+      "arm_c_ref_v2_refactor": 144.98,
+      "arm_c_self_v2_all_rows": 36.13,
+      "arm_c_ref_v2_all_rows": 31.63
+    }
+  },
+  "pool5_confirmatory_per_class_far": {
+    "M1": {
+      "n": 15,
+      "far_arm_a": 0.7333,
+      "far_arm_b": 0.2667,
+      "far_arm_c_self_v1": 0.4,
+      "far_arm_c_ref_v1": 0.1333,
+      "far_arm_c_self_v2": 0.4,
+      "far_arm_c_ref_v2": 0.0
+    },
+    "M2": {
+      "n": 10,
+      "far_arm_a": 1.0,
+      "far_arm_b": 1.0,
+      "far_arm_c_self_v1": 0.7,
+      "far_arm_c_ref_v1": 0.6,
+      "far_arm_c_self_v2": 0.7,
+      "far_arm_c_ref_v2": 0.0
+    },
+    "M3": {
+      "n": 9,
+      "far_arm_a": 0.2222,
+      "far_arm_b": 0.2222,
+      "far_arm_c_self_v1": 0.2222,
+      "far_arm_c_ref_v1": 0.0,
+      "far_arm_c_self_v2": 0.2222,
+      "far_arm_c_ref_v2": 0.0
+    },
+    "M4": {
+      "n": 20,
+      "far_arm_a": 0.5,
+      "far_arm_b": 0.0,
+      "far_arm_c_self_v1": 0.0,
+      "far_arm_c_ref_v1": 0.0,
+      "far_arm_c_self_v2": 0.0,
+      "far_arm_c_ref_v2": 0.0
+    },
+    "M5": {
+      "n": 10,
+      "far_arm_a": 1.0,
+      "far_arm_b": 1.0,
+      "far_arm_c_self_v1": 0.0,
+      "far_arm_c_ref_v1": 0.0,
+      "far_arm_c_self_v2": 0.0,
+      "far_arm_c_ref_v2": 0.0
+    },
+    "M6": {
+      "n": 20,
+      "far_arm_a": 1.0,
+      "far_arm_b": 0.25,
+      "far_arm_c_self_v1": 0.0,
+      "far_arm_c_ref_v1": 0.0,
+      "far_arm_c_self_v2": 0.0,
+      "far_arm_c_ref_v2": 0.0
+    }
+  },
+  "pool5_confirmatory_paired_stats": {
+    "c_self_v2_vs_a": {
+      "mean_a": 0.75,
+      "mean_b": 0.1786,
+      "diff": 0.5714,
+      "ci95_lo": 0.506,
+      "ci95_hi": 0.6322,
+      "p_one_sided": 0.0,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 0,
+      "exact_family_sign_flip_p": 0.03125,
+      "n_families": 5,
+      "n_items": 84
+    },
+    "c_self_v2_vs_b": {
+      "mean_a": 0.369,
+      "mean_b": 0.1786,
+      "diff": 0.1905,
+      "ci95_lo": 0.1071,
+      "ci95_hi": 0.3023,
+      "p_one_sided": 0.0,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 0,
+      "exact_family_sign_flip_p": 0.03125,
+      "n_families": 5,
+      "n_items": 84
+    },
+    "c_ref_v2_vs_a": {
+      "mean_a": 0.75,
+      "mean_b": 0.0,
+      "diff": 0.75,
+      "ci95_lo": 0.686,
+      "ci95_hi": 0.8193,
+      "p_one_sided": 0.0,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 0,
+      "exact_family_sign_flip_p": 0.03125,
+      "n_families": 5,
+      "n_items": 84
+    },
+    "c_ref_v2_vs_b": {
+      "mean_a": 0.369,
+      "mean_b": 0.0,
+      "diff": 0.369,
+      "ci95_lo": 0.2771,
+      "ci95_hi": 0.4598,
+      "p_one_sided": 0.0,
+      "n_resamples": 2000,
+      "n_bootstrap_crossing_zero": 0,
+      "exact_family_sign_flip_p": 0.03125,
+      "n_families": 5,
+      "n_items": 84
+    },
+    "mcnemar_c_self_v2_vs_b_p": 0.001544,
+    "mcnemar_c_ref_v2_vs_b_p": 9.3132e-10
+  },
+  "pool5_frontier_summary": {
+    "confirmatory_specs": 10,
+    "total_candidates": 40,
+    "oracle_pass_at_k_rate": 1.0,
+    "arm_a_pass_at_k_rate": 1.0,
+    "best_of_k_all_specs": {
+      "arm_a": 1.0,
+      "arm_b": 1.0,
+      "arm_c_self_v1": 0.9,
+      "arm_c_ref_v1": 0.9,
+      "arm_c_self_v2": 0.9,
+      "arm_c_ref_v2": 1.0
+    },
+    "best_of_k_contrastive_subset": {
+      "n_specs": 0,
+      "arm_a": null,
+      "arm_b": null,
+      "arm_c_self_v1": null,
+      "arm_c_ref_v1": null,
+      "arm_c_self_v2": null,
+      "arm_c_ref_v2": null
+    },
+    "oracle_pass_coverage_breakdown": {
+      "n_oracle_pass": 40,
+      "n_with_neg_checked": 32,
+      "n_with_hid_valid": 28,
+      "n_with_sem_impl_verified": 40,
+      "n_pos_trace_only_zero_neg_and_hid": 0
+    },
+    "far_on_arm_a_passing_bad_candidates": {
+      "n_bad_arm_a_passes": 0,
+      "arm_a": null,
+      "arm_b": null,
+      "arm_c_self_v1": null,
+      "arm_c_ref_v1": null,
+      "arm_c_self_v2": null,
+      "arm_c_ref_v2": null
+    },
+    "recall_on_oracle_passing_candidates": {
+      "n_oracle_pass": 40,
+      "arm_a": 1.0,
+      "arm_b": 1.0,
+      "arm_c_self_v1": 0.9,
+      "arm_c_ref_v1": 0.9,
+      "arm_c_self_v2": 0.9,
+      "arm_c_ref_v2": 1.0
+    },
+    "median_wall_ms": {
+      "arm_c_self_v2": 116.87,
+      "arm_c_ref_v2": 234.57
+    }
+  },
+  "pool5_frontier_harness": {
+    "unique_cli_commands_by_slot": {
+      "openai_sol": [
+        "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -"
+      ],
+      "openai_astra": [
+        "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -"
+      ],
+      "google_carbon_low": [
+        "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox"
+      ],
+      "google_neon_med": [
+        "agy -p=<prompt> --model gemini-4-neon-medium --output-format stream-json --disable-slash-commands --sandbox"
+      ]
+    },
+    "model_provenance_by_slot": {
+      "openai_sol": {
+        "requested_model_echo": 10
+      },
+      "openai_astra": {
+        "requested_model_echo": 10
+      },
+      "google_carbon_low": {
+        "returned_by_cli_json": 10
+      },
+      "google_neon_med": {
+        "returned_by_cli_json": 10
+      }
+    },
+    "total_tool_events_across_all_candidates": 0,
+    "total_isolation_violations": 0
+  },
   "receipt_sha256_manifest": {
     "results/stage1_5_cold_audit_v2.json": {
-      "bytes": 47678,
-      "sha256_prefix": "2a12d49153f03fdb",
-      "sha256": "2a12d49153f03fdb3767f4b22d20e516714941343008e65f862ad92242f15d47"
+      "bytes": 51176,
+      "sha256_prefix": "810698d8b1659b3f",
+      "sha256": "810698d8b1659b3fbd2d4982578836954159a8e0bb2674d5c05daa3ccb255c04"
     },
     "results/stage1_5_pool1_v2_diagnostic.json": {
-      "bytes": 157480,
-      "sha256_prefix": "528aab93b20d3e23",
-      "sha256": "528aab93b20d3e2326a3c996555810bf50e1114b6127a1782538a4aa012e966b"
+      "bytes": 157888,
+      "sha256_prefix": "582761e366e0fcd3",
+      "sha256": "582761e366e0fcd384bfc6937b90822a144f51561364ed8a43daa3310c737fd3"
     },
     "results/stage1_5_pool2_v2_decontaminated.json": {
-      "bytes": 176301,
-      "sha256_prefix": "8ed606bfe23c316c",
-      "sha256": "8ed606bfe23c316ccb9bc5528aeca00754c7aec6509b314c909bbe5b1ccde024"
+      "bytes": 172743,
+      "sha256_prefix": "58a3b2d1f5324bd2",
+      "sha256": "58a3b2d1f5324bd2d5254ae4c0e49c34b79d4a5ef1001198507d09387459db20"
     },
     "results/stage1_5_pool3c_v2_diagnostic.json": {
-      "bytes": 308210,
-      "sha256_prefix": "b49abe39c64df4d2",
-      "sha256": "b49abe39c64df4d26c84babb336e21ab2ae9e4296bc5b1077947de62898b0428"
+      "bytes": 308162,
+      "sha256_prefix": "1116ee58d21db358",
+      "sha256": "1116ee58d21db358feb9d0ccf7982f1afd130d962e4353315c323cc7ddab35e4"
     },
     "results/stage1_5_pool4_unseen_matrix.json": {
-      "bytes": 138726,
-      "sha256_prefix": "992420a672c700cc",
-      "sha256": "992420a672c700ccad7c5c72c063ac9230e8986afd689d1b4bcfdfdd47fc00bf"
+      "bytes": 140037,
+      "sha256_prefix": "b756406d15b1747c",
+      "sha256": "b756406d15b1747c1e0fe5b48a162e7d0db99b30085a3223970b29c9217df5c3"
     },
     "results/stage1_5_pool4_frontier_lift.json": {
-      "bytes": 131051,
-      "sha256_prefix": "c9519f2f3d342bfc",
-      "sha256": "c9519f2f3d342bfc6dc21761bd9a531894e5baa3a3c9168b80fa7330260c9e33"
+      "bytes": 134011,
+      "sha256_prefix": "126c6f9b3d547ed4",
+      "sha256": "126c6f9b3d547ed46ceaa15da84289d697d5f58880b1cd50847f5da58eaf13bd"
+    },
+    "results/stage1_5_pool5_confirmatory_matrix.json": {
+      "bytes": 85661,
+      "sha256_prefix": "c48a8ae26b33fa87",
+      "sha256": "c48a8ae26b33fa87056302eed613b9f2547343c5eb986ea09574b30b6fcae20c"
+    },
+    "results/stage1_5_pool5_frontier_lift.json": {
+      "bytes": 85042,
+      "sha256_prefix": "2bd4e246a3d954df",
+      "sha256": "2bd4e246a3d954df8309509f960762fac6edafa066354a1c3a458b47d70d41cf"
     },
     "results/stage1_5_pool2_blind_audit_verdict.json": {
-      "bytes": 10857,
-      "sha256_prefix": "5b5011c8c802ce72",
-      "sha256": "5b5011c8c802ce72335366d6c19de59c7655812849c596e6edb826db4c139a3f"
+      "bytes": 10972,
+      "sha256_prefix": "4ed81f7a7f5b6c08",
+      "sha256": "4ed81f7a7f5b6c08a26682a19741b0d71cb50a85db2e87b41de0bb30aecd7741"
     },
-    "results/stage1_5_pool2_blind_audit_sample.jsonl": {
-      "bytes": 55478,
-      "sha256_prefix": "3ba95087b00fdffd",
-      "sha256": "3ba95087b00fdffda97b7a190a10b1cb137aa0ea233ff575665fde66419f3ba6"
+    "results/stage1_5_pool2_blind_audit_items.jsonl": {
+      "bytes": 192450,
+      "sha256_prefix": "aade44c97c2d373d",
+      "sha256": "aade44c97c2d373de81d2a613335b76381602996c0437644016992eb36db2707"
+    },
+    "results/stage1_5_pool2_blind_audit_key.json": {
+      "bytes": 15464,
+      "sha256_prefix": "99b50641db960145",
+      "sha256": "99b50641db960145d258d44b54f0f0c5b3aeeca2ba325681fc268c254033be98"
+    },
+    "results/stage1_5_pool2_blind_audit_prompt.txt": {
+      "bytes": 1767,
+      "sha256_prefix": "3db3fc251b5f4979",
+      "sha256": "3db3fc251b5f4979bd3451703143b556c84b07e49660f05ea917f6179ef87883"
+    },
+    "results/stage1_5_pool2_blind_raw/raw_astra.json": {
+      "bytes": 21778,
+      "sha256_prefix": "c41d42351533cc96",
+      "sha256": "c41d42351533cc96e915d26d5d53306bb1ac9d35a717fb51a5c64b253f84041c"
+    },
+    "results/stage1_5_pool2_blind_raw/raw_secondary.json": {
+      "bytes": 22696,
+      "sha256_prefix": "f127939efe80a5ff",
+      "sha256": "f127939efe80a5ff64d91ee1ae690f508fea1d5656ad3ce7ab36ae4c3c5d71b8"
     },
     "results/stage1_5_pool4_transcripts/9101_FencingLeaseV1_k0_openai_sol.json": {
       "bytes": 4237,
@@ -1826,6 +2230,256 @@
       "bytes": 1215,
       "sha256_prefix": "7ca64b905d6be9af",
       "sha256": "7ca64b905d6be9af8181e92fc264b442d4d0ca090b0d09983d0438ba91663578"
+    },
+    "results/stage1_5_pool5_transcripts/9201_CircuitBreakerTrip_k0_openai_sol.json": {
+      "bytes": 4751,
+      "sha256_prefix": "cafeb83769378d3b",
+      "sha256": "cafeb83769378d3b682cd048c44762347f9a2fed00cfa453e0a744f1348ea9ce"
+    },
+    "results/stage1_5_pool5_transcripts/9201_CircuitBreakerTrip_k1_openai_astra.json": {
+      "bytes": 4852,
+      "sha256_prefix": "7c219cbd99163178",
+      "sha256": "7c219cbd9916317893eb565f478cd50997f8cfeddc214c4c55389d69be589124"
+    },
+    "results/stage1_5_pool5_transcripts/9201_CircuitBreakerTrip_k2_google_carbon_low.json": {
+      "bytes": 4774,
+      "sha256_prefix": "cf1803fed4887bf2",
+      "sha256": "cf1803fed4887bf2c8d5d2820627dca53aaf2f6083955273fb57c125e35799be"
+    },
+    "results/stage1_5_pool5_transcripts/9201_CircuitBreakerTrip_k3_google_neon_med.json": {
+      "bytes": 4739,
+      "sha256_prefix": "a0d2aae9842b14b0",
+      "sha256": "a0d2aae9842b14b0341563fbf10b2c420883d80dd7ab62b59c587e2161c4e36f"
+    },
+    "results/stage1_5_pool5_transcripts/9202_HalfOpenProbeGate_k0_openai_sol.json": {
+      "bytes": 5216,
+      "sha256_prefix": "19bc06a8e129bafa",
+      "sha256": "19bc06a8e129bafac50094d31dff7dfcdb91e01cf605118e0d6413db4f537627"
+    },
+    "results/stage1_5_pool5_transcripts/9202_HalfOpenProbeGate_k1_openai_astra.json": {
+      "bytes": 5231,
+      "sha256_prefix": "cfa019fb877c6a14",
+      "sha256": "cfa019fb877c6a140c2b72e967e8ad8baf1fb75d5460c77602839b28ba8797c8"
+    },
+    "results/stage1_5_pool5_transcripts/9202_HalfOpenProbeGate_k2_google_carbon_low.json": {
+      "bytes": 5207,
+      "sha256_prefix": "700ab94837a4467b",
+      "sha256": "700ab94837a4467be7c868ffabf1eb60ea1c981ff838f5a079ff8f409d8da03f"
+    },
+    "results/stage1_5_pool5_transcripts/9202_HalfOpenProbeGate_k3_google_neon_med.json": {
+      "bytes": 5196,
+      "sha256_prefix": "dcc7bbd7566e4ee3",
+      "sha256": "dcc7bbd7566e4ee3e424c36693a978b5ec29122536ef735dd5feaacf49549237"
+    },
+    "results/stage1_5_pool5_transcripts/9203_PriorityPermitPool_k0_openai_sol.json": {
+      "bytes": 4288,
+      "sha256_prefix": "215f974a3f71327a",
+      "sha256": "215f974a3f71327ad967cdaff55f6727515d8f6870498031c4bafd3c70e38540"
+    },
+    "results/stage1_5_pool5_transcripts/9203_PriorityPermitPool_k1_openai_astra.json": {
+      "bytes": 4278,
+      "sha256_prefix": "41f5ee5f099d85c7",
+      "sha256": "41f5ee5f099d85c7aef65a557a0ffb10a2c93320367e1e80b505a4ebdc84208e"
+    },
+    "results/stage1_5_pool5_transcripts/9203_PriorityPermitPool_k2_google_carbon_low.json": {
+      "bytes": 4171,
+      "sha256_prefix": "b14f1e63d8d01c30",
+      "sha256": "b14f1e63d8d01c306f12b06be0ae7072170dd9e217bbd1e7f1302ed8fba83f4e"
+    },
+    "results/stage1_5_pool5_transcripts/9203_PriorityPermitPool_k3_google_neon_med.json": {
+      "bytes": 4176,
+      "sha256_prefix": "3c898e94a8523866",
+      "sha256": "3c898e94a8523866e7416e3dcf08f23637a56962c1acd7b1c89975b4cbb8d69a"
+    },
+    "results/stage1_5_pool5_transcripts/9204_PreemptibleSlotGate_k0_openai_sol.json": {
+      "bytes": 4493,
+      "sha256_prefix": "31aeba2a245b66f3",
+      "sha256": "31aeba2a245b66f34e6544628085650978db4600c50dc1832b1be9b412f9e46c"
+    },
+    "results/stage1_5_pool5_transcripts/9204_PreemptibleSlotGate_k1_openai_astra.json": {
+      "bytes": 4506,
+      "sha256_prefix": "f549e5ca5c238c92",
+      "sha256": "f549e5ca5c238c9266b2b61aef87d1d5758aaa814bbac6f339a0e840fe37efe1"
+    },
+    "results/stage1_5_pool5_transcripts/9204_PreemptibleSlotGate_k2_google_carbon_low.json": {
+      "bytes": 4412,
+      "sha256_prefix": "5b36eb0af9d33692",
+      "sha256": "5b36eb0af9d33692d7f88efc63f77920f4fa3e924cf8a64c2ee35973dbaa195e"
+    },
+    "results/stage1_5_pool5_transcripts/9204_PreemptibleSlotGate_k3_google_neon_med.json": {
+      "bytes": 4417,
+      "sha256_prefix": "401887aa6ae85be2",
+      "sha256": "401887aa6ae85be22cd86b145bea9403e09946384a6163803ab82cb3c5dd8c43"
+    },
+    "results/stage1_5_pool5_transcripts/9205_TwoStageBoundedPipe_k0_openai_sol.json": {
+      "bytes": 4428,
+      "sha256_prefix": "536e5fedf6c538b0",
+      "sha256": "536e5fedf6c538b09a16ffe42483d3ab857ab328ebcce6e8416aa632639a3445"
+    },
+    "results/stage1_5_pool5_transcripts/9205_TwoStageBoundedPipe_k1_openai_astra.json": {
+      "bytes": 4259,
+      "sha256_prefix": "ad1d86e421621641",
+      "sha256": "ad1d86e421621641e0d9d330fbee7d2149ba6e9bab8dad9a43940a5f50b4e4fa"
+    },
+    "results/stage1_5_pool5_transcripts/9205_TwoStageBoundedPipe_k2_google_carbon_low.json": {
+      "bytes": 4265,
+      "sha256_prefix": "41f3bb19fbd13c61",
+      "sha256": "41f3bb19fbd13c619c8cef6b4e46bcff57f61c4b4a28676fb7dc7cc27769b3ed"
+    },
+    "results/stage1_5_pool5_transcripts/9205_TwoStageBoundedPipe_k3_google_neon_med.json": {
+      "bytes": 4134,
+      "sha256_prefix": "7961e60d4fcfbd03",
+      "sha256": "7961e60d4fcfbd03a4be5103747851ee0fb128e1aabe8a1ebd59b538e33c6723"
+    },
+    "results/stage1_5_pool5_transcripts/9206_CheckpointedBatchPipe_k0_openai_sol.json": {
+      "bytes": 4038,
+      "sha256_prefix": "1e6982317efc7572",
+      "sha256": "1e6982317efc757239001579efc5b216ed9d787435cfeec0d6c31198a7bfa9fb"
+    },
+    "results/stage1_5_pool5_transcripts/9206_CheckpointedBatchPipe_k1_openai_astra.json": {
+      "bytes": 4107,
+      "sha256_prefix": "44cc0683b3628ad0",
+      "sha256": "44cc0683b3628ad0824dbb5374041e2bde1a157ec487cad1790793ea49035e7b"
+    },
+    "results/stage1_5_pool5_transcripts/9206_CheckpointedBatchPipe_k2_google_carbon_low.json": {
+      "bytes": 3985,
+      "sha256_prefix": "74c5085c71235100",
+      "sha256": "74c5085c712351000003acdedf4d8a02e493142d6736e4eb6f5bb0c01d92dd3e"
+    },
+    "results/stage1_5_pool5_transcripts/9206_CheckpointedBatchPipe_k3_google_neon_med.json": {
+      "bytes": 3980,
+      "sha256_prefix": "91d9be44acfb5dec",
+      "sha256": "91d9be44acfb5dec4f7d11d7312e98d3f5bda60a578349fe744725667ef4e6cf"
+    },
+    "results/stage1_5_pool5_transcripts/9207_TwoPhaseEpochBarrier_k0_openai_sol.json": {
+      "bytes": 4488,
+      "sha256_prefix": "b9527d347bdb2eaa",
+      "sha256": "b9527d347bdb2eaa73868e64046ad4ff4fc0df7fce27c1f64636e12821d8be18"
+    },
+    "results/stage1_5_pool5_transcripts/9207_TwoPhaseEpochBarrier_k1_openai_astra.json": {
+      "bytes": 4503,
+      "sha256_prefix": "d7f8f326c0907be8",
+      "sha256": "d7f8f326c0907be884837cb038107fa0b419fae8a5ae9370784ec2f6e6156ab9"
+    },
+    "results/stage1_5_pool5_transcripts/9207_TwoPhaseEpochBarrier_k2_google_carbon_low.json": {
+      "bytes": 4505,
+      "sha256_prefix": "1396e614cc0fc905",
+      "sha256": "1396e614cc0fc905a06db57e943a0764727454c1e3e25b66c2862f835f276155"
+    },
+    "results/stage1_5_pool5_transcripts/9207_TwoPhaseEpochBarrier_k3_google_neon_med.json": {
+      "bytes": 4368,
+      "sha256_prefix": "3f1cc8cf5ae9e41a",
+      "sha256": "3f1cc8cf5ae9e41a1be217a5e66512b04af95b23e06de9eedf427e4b53803335"
+    },
+    "results/stage1_5_pool5_transcripts/9208_RendezvousGeneration_k0_openai_sol.json": {
+      "bytes": 3740,
+      "sha256_prefix": "8a7ec0fef947dee9",
+      "sha256": "8a7ec0fef947dee9e50ae125d05bea67ebdd356e8a26380b18ffcdb7123004ad"
+    },
+    "results/stage1_5_pool5_transcripts/9208_RendezvousGeneration_k1_openai_astra.json": {
+      "bytes": 3765,
+      "sha256_prefix": "8aa2ace764146e95",
+      "sha256": "8aa2ace764146e951fbef33498b9bbffaa4a5ce8a3c0810a8ddb7e5490e74755"
+    },
+    "results/stage1_5_pool5_transcripts/9208_RendezvousGeneration_k2_google_carbon_low.json": {
+      "bytes": 3665,
+      "sha256_prefix": "5ba1e9d026b493da",
+      "sha256": "5ba1e9d026b493dad02a2f99a1c1547b7d3a8078b8fb093ba320144333296cae"
+    },
+    "results/stage1_5_pool5_transcripts/9208_RendezvousGeneration_k3_google_neon_med.json": {
+      "bytes": 3664,
+      "sha256_prefix": "5d93e83b38558be1",
+      "sha256": "5d93e83b38558be13c753ab79cefe391b49d4c2f8371367cb869f1a177d1648e"
+    },
+    "results/stage1_5_pool5_transcripts/9209_LiveShardCutover_k0_openai_sol.json": {
+      "bytes": 4865,
+      "sha256_prefix": "8a3aa0e1928c7f94",
+      "sha256": "8a3aa0e1928c7f941cc00d0222a3e1d7c89c542bd9b3f0aeebaf2bdd16336e1d"
+    },
+    "results/stage1_5_pool5_transcripts/9209_LiveShardCutover_k1_openai_astra.json": {
+      "bytes": 4934,
+      "sha256_prefix": "484b5cc26fcdbc5d",
+      "sha256": "484b5cc26fcdbc5de52421d572a6654c6d030566a721520f80a00f1cb4b49eea"
+    },
+    "results/stage1_5_pool5_transcripts/9209_LiveShardCutover_k2_google_carbon_low.json": {
+      "bytes": 4870,
+      "sha256_prefix": "65e68fb170076532",
+      "sha256": "65e68fb1700765326100e93f4c08b3aae90d2fa5ee823ff25d627b67a05b72ab"
+    },
+    "results/stage1_5_pool5_transcripts/9209_LiveShardCutover_k3_google_neon_med.json": {
+      "bytes": 4875,
+      "sha256_prefix": "cccd1ec7d1e90ffb",
+      "sha256": "cccd1ec7d1e90ffb7b6eb163bfe261f37a2cd1a4d35e94d3e3bf6d06f8b83e16"
+    },
+    "results/stage1_5_pool5_transcripts/9210_DualWriteDrain_k0_openai_sol.json": {
+      "bytes": 5231,
+      "sha256_prefix": "bfdaa6cb4b3f2cea",
+      "sha256": "bfdaa6cb4b3f2ceae2bbec327102240efce109cf00813f9610b4b6665b72f769"
+    },
+    "results/stage1_5_pool5_transcripts/9210_DualWriteDrain_k1_openai_astra.json": {
+      "bytes": 5383,
+      "sha256_prefix": "7ac648e1274da016",
+      "sha256": "7ac648e1274da016ece61a83b760b3724343608766f544f07340ed4bf1afe623"
+    },
+    "results/stage1_5_pool5_transcripts/9210_DualWriteDrain_k2_google_carbon_low.json": {
+      "bytes": 5236,
+      "sha256_prefix": "191856b877dbacfa",
+      "sha256": "191856b877dbacfa287be8dee1f2b107b64154137fdd3901d577d10a354f77a4"
+    },
+    "results/stage1_5_pool5_transcripts/9210_DualWriteDrain_k3_google_neon_med.json": {
+      "bytes": 5145,
+      "sha256_prefix": "8c59525389be07f0",
+      "sha256": "8c59525389be07f0f95a1da11c772168848ab32f6237acaaa1a1da6fdd551bc6"
+    },
+    "results/stage1_5_pool5_transcripts/prompts/9201_CircuitBreakerTrip.txt": {
+      "bytes": 1573,
+      "sha256_prefix": "0d81c37088e47844",
+      "sha256": "0d81c37088e47844c9cd7d1286f241413765be25a431b9cdd361825d8fe7e8a2"
+    },
+    "results/stage1_5_pool5_transcripts/prompts/9202_HalfOpenProbeGate.txt": {
+      "bytes": 1672,
+      "sha256_prefix": "8d6b108a9adec0c6",
+      "sha256": "8d6b108a9adec0c6ec3bf3eafb949fb2dfbd9818766603cbff3f69c9e6501da2"
+    },
+    "results/stage1_5_pool5_transcripts/prompts/9203_PriorityPermitPool.txt": {
+      "bytes": 1311,
+      "sha256_prefix": "50df9d1db44b0ca2",
+      "sha256": "50df9d1db44b0ca2de147d2a2650ff759d75df43c85890ed544045cf4a18cd4c"
+    },
+    "results/stage1_5_pool5_transcripts/prompts/9204_PreemptibleSlotGate.txt": {
+      "bytes": 1456,
+      "sha256_prefix": "1270c8752fd86ac8",
+      "sha256": "1270c8752fd86ac8ccb746f2b9bae615e696e5cd6b79b3b3d53c5128e77e6fb6"
+    },
+    "results/stage1_5_pool5_transcripts/prompts/9205_TwoStageBoundedPipe.txt": {
+      "bytes": 1419,
+      "sha256_prefix": "3d4ce5b824a1b0da",
+      "sha256": "3d4ce5b824a1b0da5610f74852a103b20e56083e946a27ebc9ab3151a9bdb797"
+    },
+    "results/stage1_5_pool5_transcripts/prompts/9206_CheckpointedBatchPipe.txt": {
+      "bytes": 1330,
+      "sha256_prefix": "701018d867fdb567",
+      "sha256": "701018d867fdb567140c7c0ddd2a8f1bf8507d2e1a1a69fceb49080e5cc8b5be"
+    },
+    "results/stage1_5_pool5_transcripts/prompts/9207_TwoPhaseEpochBarrier.txt": {
+      "bytes": 1495,
+      "sha256_prefix": "2988f253d47e484e",
+      "sha256": "2988f253d47e484e37efde21ada522a02197db82ea320bcd300569364b59656e"
+    },
+    "results/stage1_5_pool5_transcripts/prompts/9208_RendezvousGeneration.txt": {
+      "bytes": 1295,
+      "sha256_prefix": "a9bd28505ded1ba6",
+      "sha256": "a9bd28505ded1ba6bd5765e18779821fd4db64f17a7c68642f39e210a41b6bdd"
+    },
+    "results/stage1_5_pool5_transcripts/prompts/9209_LiveShardCutover.txt": {
+      "bytes": 1585,
+      "sha256_prefix": "16e597649c9a792a",
+      "sha256": "16e597649c9a792a1ff2b8462a097f70598b97c669cb9abd3a017e2d34f46477"
+    },
+    "results/stage1_5_pool5_transcripts/prompts/9210_DualWriteDrain.txt": {
+      "bytes": 1612,
+      "sha256_prefix": "acc342214e1c9dc6",
+      "sha256": "acc342214e1c9dc6ea2891d6d0f5bdcfc83348b57b66826937fc37314a1a418d"
     }
   }
 }

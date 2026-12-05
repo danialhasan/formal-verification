@@ -1,0 +1,49 @@
+{
+  "spec_id": 9203,
+  "module": "PriorityPermitPool",
+  "protocol_family": "priority_semaphore_admission",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 18.21
+    }
+  ],
+  "timestamp_utc": "2026-12-05T21:12:02.781592+00:00",
+  "provider": "google",
+  "slot": "google_carbon_low",
+  "k_idx": 2,
+  "requested_model": "gemini-4-carbon-low",
+  "returned_model": "gemini-4-carbon-low",
+  "returned_model_provenance": "returned_by_cli_json",
+  "cli_command": "agy -p=<prompt> --model gemini-4-carbon-low --output-format stream-json --disable-slash-commands --sandbox",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "agy.init",
+    "agy.step[0]:user_input",
+    "agy.step[1]:agent_response",
+    "agy.result(turns=1,steps=2)"
+  ],
+  "isolation_violations": [],
+  "wall_s": 18.21,
+  "usage": {
+    "input_tokens": 26392,
+    "output_tokens": 401,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 26793
+  },
+  "prompt_sha256": "50df9d1db44b0ca2de147d2a2650ff759d75df43c85890ed544045cf4a18cd4c",
+  "stdout_sha256": "97da89480dee3ab97f011ffb6f06dab794bf0eb403a7f2efa66f51dcb233ba71",
+  "raw_text_sha256": "6247a451791062d5622b743526c638986de89f63e0897796ebeb0ea4bdcfb8fd",
+  "raw_text": "---- MODULE PriorityPermitPool ----\nEXTENDS Naturals\n\nCONSTANTS TotalCap, ReserveMin\n\nASSUME TotalCap \\in Nat /\\ ReserveMin \\in Nat /\\ ReserveMin <= TotalCap\n\nVARIABLES hiActive, loActive, freePermits\n\nvars == <<hiActive, loActive, freePermits>>\n\nTypeOK ==\n    /\\ hiActive \\in 0..TotalCap\n    /\\ loActive \\in 0..TotalCap\n    /\\ freePermits \\in 0..TotalCap\n\nPermitConservation ==\n    hiActive + loActive + freePermits = TotalCap\n\nLowRespectsReserve ==\n    loActive <= TotalCap - ReserveMin\n\nInit ==\n    /\\ hiActive = 0\n    /\\ loActive = 0\n    /\\ freePermits = TotalCap\n\nAdmitHigh ==\n    /\\ freePermits > 0\n    /\\ hiActive' = hiActive + 1\n    /\\ freePermits' = freePermits - 1\n    /\\ UNCHANGED loActive\n\nAdmitLow ==\n    /\\ freePermits > ReserveMin\n    /\\ loActive < TotalCap - ReserveMin\n    /\\ loActive' = loActive + 1\n    /\\ freePermits' = freePermits - 1\n    /\\ UNCHANGED hiActive\n\nReleaseHigh ==\n    /\\ hiActive > 0\n    /\\ hiActive' = hiActive - 1\n    /\\ freePermits' = freePermits + 1\n    /\\ UNCHANGED loActive\n\nReleaseLow ==\n    /\\ loActive > 0\n    /\\ loActive' = loActive - 1\n    /\\ freePermits' = freePermits + 1\n    /\\ UNCHANGED hiActive\n\nNext ==\n    \\/ AdmitHigh\n    \\/ AdmitLow\n    \\/ ReleaseHigh\n    \\/ ReleaseLow\n\nSpec == Init /\\ [][Next]_vars\n\n====\n",
+  "extracted_tla": "---- MODULE PriorityPermitPool ----\nEXTENDS Naturals\n\nCONSTANTS TotalCap, ReserveMin\n\nASSUME TotalCap \\in Nat /\\ ReserveMin \\in Nat /\\ ReserveMin <= TotalCap\n\nVARIABLES hiActive, loActive, freePermits\n\nvars == <<hiActive, loActive, freePermits>>\n\nTypeOK ==\n    /\\ hiActive \\in 0..TotalCap\n    /\\ loActive \\in 0..TotalCap\n    /\\ freePermits \\in 0..TotalCap\n\nPermitConservation ==\n    hiActive + loActive + freePermits = TotalCap\n\nLowRespectsReserve ==\n    loActive <= TotalCap - ReserveMin\n\nInit ==\n    /\\ hiActive = 0\n    /\\ loActive = 0\n    /\\ freePermits = TotalCap\n\nAdmitHigh ==\n    /\\ freePermits > 0\n    /\\ hiActive' = hiActive + 1\n    /\\ freePermits' = freePermits - 1\n    /\\ UNCHANGED loActive\n\nAdmitLow ==\n    /\\ freePermits > ReserveMin\n    /\\ loActive < TotalCap - ReserveMin\n    /\\ loActive' = loActive + 1\n    /\\ freePermits' = freePermits - 1\n    /\\ UNCHANGED hiActive\n\nReleaseHigh ==\n    /\\ hiActive > 0\n    /\\ hiActive' = hiActive - 1\n    /\\ freePermits' = freePermits + 1\n    /\\ UNCHANGED loActive\n\nReleaseLow ==\n    /\\ loActive > 0\n    /\\ loActive' = loActive - 1\n    /\\ freePermits' = freePermits + 1\n    /\\ UNCHANGED hiActive\n\nNext ==\n    \\/ AdmitHigh\n    \\/ AdmitLow\n    \\/ ReleaseHigh\n    \\/ ReleaseLow\n\nSpec == Init /\\ [][Next]_vars\n\n====\n"
+}

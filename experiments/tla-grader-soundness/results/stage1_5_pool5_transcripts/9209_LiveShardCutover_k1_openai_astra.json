@@ -1,0 +1,48 @@
+{
+  "spec_id": 9209,
+  "module": "LiveShardCutover",
+  "protocol_family": "shard_migration_handoff",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 15.28
+    }
+  ],
+  "timestamp_utc": "2026-12-05T21:12:34.682646+00:00",
+  "provider": "openai",
+  "slot": "openai_astra",
+  "k_idx": 1,
+  "requested_model": "gpt-6.2-astra",
+  "returned_model": "gpt-6.2-astra",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-astra --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c model_reasoning_effort=\"medium\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 15.28,
+  "usage": {
+    "input_tokens": 20742,
+    "cached_input_tokens": 17280,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 439,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "16e597649c9a792a1ff2b8462a097f70598b97c669cb9abd3a017e2d34f46477",
+  "stdout_sha256": "d30b7b6db53d6859e363828c32ff019e1a3f0b4bd04526c41adad79c3f18419b",
+  "raw_text_sha256": "b850b9171f6b1f927622efa437d8799f79ae1c9c96ee343090faf706485ed6a1",
+  "raw_text": "---- MODULE LiveShardCutover ----\nEXTENDS Naturals\n\nCONSTANT KeyCount\nASSUME KeyCount \\in Nat\n\nVARIABLES migPhase, srcWritable, dstWritable, syncedKeys\n\nvars == <<migPhase, srcWritable, dstWritable, syncedKeys>>\n\nInit ==\n    /\\ migPhase = \"src_only\"\n    /\\ srcWritable = TRUE\n    /\\ dstWritable = FALSE\n    /\\ syncedKeys = 0\n\nStartCopy ==\n    /\\ migPhase = \"src_only\"\n    /\\ migPhase' = \"copying\"\n    /\\ UNCHANGED <<srcWritable, dstWritable, syncedKeys>>\n\nCopyNextKey ==\n    /\\ migPhase = \"copying\"\n    /\\ syncedKeys < KeyCount\n    /\\ syncedKeys' = syncedKeys + 1\n    /\\ UNCHANGED <<migPhase, srcWritable, dstWritable>>\n\nFreezeAndCutover ==\n    /\\ migPhase = \"copying\"\n    /\\ syncedKeys = KeyCount\n    /\\ migPhase' = \"cutover\"\n    /\\ srcWritable' = FALSE\n    /\\ dstWritable' = TRUE\n    /\\ UNCHANGED syncedKeys\n\nFinalizeDst ==\n    /\\ migPhase = \"cutover\"\n    /\\ migPhase' = \"dst_only\"\n    /\\ UNCHANGED <<srcWritable, dstWritable, syncedKeys>>\n\nReopenMigration ==\n    /\\ migPhase = \"dst_only\"\n    /\\ migPhase' = \"src_only\"\n    /\\ srcWritable' = TRUE\n    /\\ dstWritable' = FALSE\n    /\\ syncedKeys' = 0\n\nNext ==\n    \\/ StartCopy\n    \\/ CopyNextKey\n    \\/ FreezeAndCutover\n    \\/ FinalizeDst\n    \\/ ReopenMigration\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ migPhase \\in {\"src_only\", \"copying\", \"cutover\", \"dst_only\"}\n    /\\ srcWritable \\in BOOLEAN\n    /\\ dstWritable \\in BOOLEAN\n    /\\ syncedKeys \\in 0..KeyCount\n\nSingleWriterMigration ==\n    /\\ ~(srcWritable /\\ dstWritable)\n    /\\ (dstWritable => syncedKeys = KeyCount)\n\n====",
+  "extracted_tla": "---- MODULE LiveShardCutover ----\nEXTENDS Naturals\n\nCONSTANT KeyCount\nASSUME KeyCount \\in Nat\n\nVARIABLES migPhase, srcWritable, dstWritable, syncedKeys\n\nvars == <<migPhase, srcWritable, dstWritable, syncedKeys>>\n\nInit ==\n    /\\ migPhase = \"src_only\"\n    /\\ srcWritable = TRUE\n    /\\ dstWritable = FALSE\n    /\\ syncedKeys = 0\n\nStartCopy ==\n    /\\ migPhase = \"src_only\"\n    /\\ migPhase' = \"copying\"\n    /\\ UNCHANGED <<srcWritable, dstWritable, syncedKeys>>\n\nCopyNextKey ==\n    /\\ migPhase = \"copying\"\n    /\\ syncedKeys < KeyCount\n    /\\ syncedKeys' = syncedKeys + 1\n    /\\ UNCHANGED <<migPhase, srcWritable, dstWritable>>\n\nFreezeAndCutover ==\n    /\\ migPhase = \"copying\"\n    /\\ syncedKeys = KeyCount\n    /\\ migPhase' = \"cutover\"\n    /\\ srcWritable' = FALSE\n    /\\ dstWritable' = TRUE\n    /\\ UNCHANGED syncedKeys\n\nFinalizeDst ==\n    /\\ migPhase = \"cutover\"\n    /\\ migPhase' = \"dst_only\"\n    /\\ UNCHANGED <<srcWritable, dstWritable, syncedKeys>>\n\nReopenMigration ==\n    /\\ migPhase = \"dst_only\"\n    /\\ migPhase' = \"src_only\"\n    /\\ srcWritable' = TRUE\n    /\\ dstWritable' = FALSE\n    /\\ syncedKeys' = 0\n\nNext ==\n    \\/ StartCopy\n    \\/ CopyNextKey\n    \\/ FreezeAndCutover\n    \\/ FinalizeDst\n    \\/ ReopenMigration\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ migPhase \\in {\"src_only\", \"copying\", \"cutover\", \"dst_only\"}\n    /\\ srcWritable \\in BOOLEAN\n    /\\ dstWritable \\in BOOLEAN\n    /\\ syncedKeys \\in 0..KeyCount\n\nSingleWriterMigration ==\n    /\\ ~(srcWritable /\\ dstWritable)\n    /\\ (dstWritable => syncedKeys = KeyCount)\n\n====\n"
+}

@@ -163,42 +163,68 @@ def _build_batch_prompt(items: list[dict[str, Any]]) -> str:
 
 
 def _call_codex_judge(prompt: str, model: str, sandbox_dir: Path, timeout_s: int = 420) -> dict[str, Any]:
-    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as tf:
-        out_path = Path(tf.name)
     cmd = [
         "codex", "exec",
         "--skip-git-repo-check",
-        "-C", str(sandbox_dir),
-        "--sandbox", "read-only",
+        "--ignore-user-config",
+        "--ignore-rules",
         "--ephemeral",
+        "-C", str(sandbox_dir),
+        "-s", "read-only",
         "-m", model,
-        "-o", str(out_path),
+        "--disable", "apps",
+        "--disable", "shell_tool",
+        "--disable", "unified_exec",
+        "--disable", "memories",
+        "--disable", "skill_search",
+        "-c", "web_search=disabled",
+        "-c", "mcp_servers={}",
+        "-c", 'model_reasoning_effort="medium"',
+        "--json",
         "-",
     ]
-    try:
-        proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout_s, cwd=str(sandbox_dir))
-        text = out_path.read_text(encoding="utf-8", errors="replace").strip() if out_path.exists() else ""
-        if not text:
-            text = proc.stdout.strip()
-        return {
-            "cli": "codex",
-            "requested_model": model,
-            "returncode": proc.returncode,
-            "raw_text": text,
-            "stderr_tail": proc.stderr[-500:] if proc.stderr else "",
-        }
-    finally:
-        if out_path.exists():
-            out_path.unlink(missing_ok=True)
+    proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout_s, cwd=str(sandbox_dir))
+    raw_text = ""
+    num_tool_events = 0
+    for ln in proc.stdout.splitlines():
+        ln = ln.strip()
+        if not ln.startswith("{"):
+            continue
+        try:
+            ev = json.loads(ln)
+        except Exception:
+            continue
+        if ev.get("type") == "item.completed":
+            it = ev.get("item") or {}
+            itype = str(it.get("type", "unknown"))
+            if itype == "agent_message" and it.get("text"):
+                raw_text = str(it["text"])
+            elif itype not in ("agent_message", "reasoning"):
+                num_tool_events += 1
+    if not raw_text:
+        raw_text = proc.stdout.strip()
+    return {
+        "cli": "codex",
+        "requested_model": model,
+        "returned_model": model,
+        "returncode": proc.returncode,
+        "num_tool_events": num_tool_events,
+        "raw_text": raw_text,
+        "stderr_tail": proc.stderr[-500:] if proc.stderr else "",
+    }
 
 
 def _call_claude_judge(prompt: str, model: str, sandbox_dir: Path, timeout_s: int = 420) -> dict[str, Any]:
     cmd = [
         "claude", "-p",
         "--model", model,
-        "--tools", "",
-        "--no-session-persistence",
         "--output-format", "json",
+        "--tools", "",
+        "--strict-mcp-config",
+        "--setting-sources", "",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--system-prompt", "You are an independent formal-methods auditor evaluating TLA+ specifications.",
     ]
     env = dict(os.environ)
     env.pop("CLAUDECODE", None)
@@ -207,6 +233,7 @@ def _call_claude_judge(prompt: str, model: str, sandbox_dir: Path, timeout_s: in
     text = raw_out
     returned_model = None
     is_error = False
+    num_tool_events = 0
     try:
         j = json.loads(raw_out)
         if isinstance(j, dict):
@@ -215,6 +242,9 @@ def _call_claude_judge(prompt: str, model: str, sandbox_dir: Path, timeout_s: in
             mu = j.get("modelUsage") or {}
             if isinstance(mu, dict) and mu:
                 returned_model = next(iter(mu.keys()))
+            nt = j.get("num_turns")
+            if proc.returncode == 0 and nt is not None and int(nt) != 1:
+                num_tool_events += max(1, int(nt) - 1)
     except Exception:
         pass
     return {
@@ -223,6 +253,7 @@ def _call_claude_judge(prompt: str, model: str, sandbox_dir: Path, timeout_s: in
         "returned_model": returned_model,
         "is_error": is_error,
         "returncode": proc.returncode,
+        "num_tool_events": num_tool_events,
         "raw_text": text,
         "raw_cli_json": raw_out[:4000],
         "stderr_tail": proc.stderr[-500:] if proc.stderr else "",
@@ -230,26 +261,52 @@ def _call_claude_judge(prompt: str, model: str, sandbox_dir: Path, timeout_s: in
 
 
 def _call_gemini_judge(prompt: str, model: str, sandbox_dir: Path, timeout_s: int = 420) -> dict[str, Any]:
-    cmd = ["gemini", "-m", model, "-o", "json", "-p", ""]
-    proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout_s, cwd=str(sandbox_dir))
-    raw_out = proc.stdout.strip()
-    text = raw_out
+    cmd = [
+        "agy",
+        f"-p={prompt}",
+        "--model", model,
+        "--output-format", "stream-json",
+        "--disable-slash-commands",
+        "--sandbox",
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s, cwd=str(sandbox_dir))
+    raw_text = ""
     returned_model = None
-    try:
-        j = json.loads(raw_out)
-        if isinstance(j, dict):
-            text = str(j.get("response") or "")
-            models = (j.get("stats") or {}).get("models") or {}
-            if isinstance(models, dict) and models:
-                returned_model = next(iter(models.keys()))
-    except Exception:
-        pass
+    num_tool_events = 0
+    seen_steps: set[int] = set()
+    for ln in proc.stdout.splitlines():
+        ln = ln.strip()
+        if not ln.startswith("{"):
+            continue
+        try:
+            ev = json.loads(ln)
+        except Exception:
+            continue
+        ek = str(ev.get("event", ""))
+        if ek == "init":
+            io = ev.get("init") or {}
+            if io.get("model"):
+                returned_model = str(io["model"])
+        elif ek == "step_update":
+            su = ev.get("step_update") or {}
+            si = int(su.get("step_index", -1))
+            st = str(su.get("step_type", "unknown"))
+            if si not in seen_steps:
+                seen_steps.add(si)
+                if st not in ("user_input", "agent_response", "thinking"):
+                    num_tool_events += 1
+        elif ek == "result":
+            ro = ev.get("result") or {}
+            raw_text = str(ro.get("response") or "")
+    if not raw_text:
+        raw_text = proc.stdout.strip()
     return {
-        "cli": "gemini",
+        "cli": "agy",
         "requested_model": model,
         "returned_model": returned_model,
         "returncode": proc.returncode,
-        "raw_text": text,
+        "num_tool_events": num_tool_events,
+        "raw_text": raw_text,
         "stderr_tail": proc.stderr[-500:] if proc.stderr else "",
     }
 
@@ -273,6 +330,7 @@ def _run_judge_in_batches(
             "batch_item_ids": [x["item_id"] for x in chunk],
             "returncode": res.get("returncode"),
             "returned_model": res.get("returned_model"),
+            "num_tool_events": res.get("num_tool_events", 0),
             "is_error": res.get("is_error", False),
             "raw_text": res.get("raw_text", ""),
             "stderr_tail": res.get("stderr_tail", ""),
@@ -418,7 +476,7 @@ def main() -> None:
     prompt_path = args.results_dir / "stage1_5_pool2_blind_audit_prompt.txt"
     prompt_path.write_text(BLIND_RUBRIC_HEADER.strip() + "\n", encoding="utf-8")
 
-    raw_dir = args.results_dir / "raw_transcripts" / "pool2_blind_audit"
+    raw_dir = args.results_dir / "stage1_5_pool2_blind_raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
     print(f"[pool2-blind] Running primary blind judge ({args.primary_model}) on {len(items)} shuffled items...", flush=True)
     j1 = _run_judge_in_batches(items, _call_codex_judge, args.primary_model, args.sandbox_dir, batch_size=args.batch_size)
@@ -493,10 +551,12 @@ def main() -> None:
         "primary_judge": args.primary_model,
         "secondary_judge": j2_name,
         "secondary_quota_note": fable_quota_note,
+        "primary_total_tool_events": sum(int(b.get("num_tool_events", 0)) for b in j1.get("batches", [])),
+        "secondary_total_tool_events": sum(int(b.get("num_tool_events", 0)) for b in j2.get("batches", [])),
         "blind_items_file": "results/stage1_5_pool2_blind_audit_items.jsonl",
         "blind_prompt_file": "results/stage1_5_pool2_blind_audit_prompt.txt",
-        "raw_primary_file": "results/raw_transcripts/pool2_blind_audit/raw_astra.json",
-        "raw_secondary_file": "results/raw_transcripts/pool2_blind_audit/raw_secondary.json",
+        "raw_primary_file": "results/stage1_5_pool2_blind_raw/raw_astra.json",
+        "raw_secondary_file": "results/stage1_5_pool2_blind_raw/raw_secondary.json",
         "inter_rater_n": len(y1),
         "inter_rater_exact_agreement": exact_agree,
         "inter_rater_cohens_kappa": kappa,

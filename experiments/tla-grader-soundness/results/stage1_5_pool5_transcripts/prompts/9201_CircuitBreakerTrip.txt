@@ -1,0 +1,17 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: CircuitBreakerTrip
+TLC configuration file (CircuitBreakerTrip.cfg):
+```
+CONSTANT FailLimit = 2
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT BreakerSafety
+```
+
+System description:
+Model a fault-isolating circuit breaker with failure threshold `FailLimit`. Variables: `breaker` in `{"closed", "open", "half_open"}` (initially `"closed"`), `failStreak` in `0..FailLimit` (initially 0), and `probeInFlight` in `BOOLEAN` (initially FALSE). Actions: `RecordSuccess` resets `failStreak' = 0` when `breaker = "closed"` and `failStreak > 0`; `RecordFailure` increments `failStreak` when `breaker = "closed"` and `failStreak < FailLimit`, tripping `breaker' = "open"` once `failStreak + 1 = FailLimit`; `StartProbe` moves `breaker` from `"open"` to `"half_open"` and sets `probeInFlight' = TRUE` when `~probeInFlight`; `FinishProbeOK` returns `breaker` from `"half_open"` to `"closed"`, clears `probeInFlight' = FALSE`, and resets `failStreak' = 0`; `FinishProbeFail` returns `breaker` from `"half_open"` to `"open"` and clears `probeInFlight' = FALSE`. Verify `TypeOK` and `BreakerSafety` (`breaker = "closed" => failStreak < FailLimit` and `probeInFlight => breaker = "half_open"`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

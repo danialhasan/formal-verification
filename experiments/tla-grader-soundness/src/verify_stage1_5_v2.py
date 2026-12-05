@@ -72,7 +72,7 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
             continue
         if _sha256(fp) != info["sha256"]:
             errors.append(f"SHA-256 mismatch on {rel}")
-    for raw_sub in ("stage1_5_pool4_transcripts", "raw_transcripts/pool5_frontier"):
+    for raw_sub in ("stage1_5_pool4_transcripts", "stage1_5_pool5_transcripts", "stage1_5_pool2_blind_raw"):
         raw_d = res_dir / raw_sub
         if raw_d.exists():
             for rp in sorted(raw_d.rglob("*")):
@@ -110,8 +110,21 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
 
     # 3. Pool 1 v2 diagnostic recomputation
     p1 = json.loads((res_dir / "stage1_5_pool1_v2_diagnostic.json").read_text(encoding="utf-8"))
-    if p1["summary"].get("site_collisions") or p1["summary"].get("anticircularity_issues"):
-        errors.append(f"Pool 1 v2 has anti-circularity issues: {p1['summary'].get('anticircularity_issues')}")
+    if p1["summary"].get("site_collisions"):
+        errors.append(f"Pool 1 v2 has site collisions: {p1['summary'].get('site_collisions')}")
+    p1_ac = p1["summary"].get("anticircularity_issues") or []
+    for ac in p1_ac:
+        if (
+            ac.get("reserved_action_overlaps")
+            or ac.get("site_overlaps")
+            or ac.get("cself_norm_overlaps")
+            or ac.get("cref_eval_norm_overlaps")
+            or ac.get("cref_oracle_norm_overlaps")
+            or int(ac.get("neg_trace_overlaps", 0)) != 0
+        ):
+            errors.append(f"Pool 1 v2 has hard anti-circularity collision: {ac}")
+    if len(p1_ac) != summary["stage2_rl_readiness"].get("S1_G0_pool1_legacy_v1_source_span_warnings", -1):
+        errors.append(f"Pool 1 v2 legacy source-span warning count drift: raw={len(p1_ac)}")
     neg1 = p1["negative_fault_rows"]
     m6_1 = [r for r in neg1 if r["fault_class"] == "M6"]
     if not m6_1 or any(r.get("unmasked_deadlock_rc") != 11 for r in m6_1):

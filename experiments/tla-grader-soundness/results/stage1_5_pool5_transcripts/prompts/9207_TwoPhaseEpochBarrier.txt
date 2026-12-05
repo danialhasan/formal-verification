@@ -1,0 +1,18 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: TwoPhaseEpochBarrier
+TLC configuration file (TwoPhaseEpochBarrier.cfg):
+```
+CONSTANTS Members = {"m1", "m2"}
+          MaxGen = 2
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT EpochCoherence
+```
+
+System description:
+Model a cyclic generation barrier coordinating cohort `Members` up to generation `MaxGen`. Variables: `memberEpoch[m]` in `0..MaxGen` (initially 0 for all `m`), `arrived` subset of `Members` (initially empty), and `globalEpoch` in `0..MaxGen` (initially 0). Actions: `ArriveMember` adds `m` to `arrived` when `m \notin arrived` and `memberEpoch[m] = globalEpoch`; `AdvanceEpoch` increments `globalEpoch` and clears `arrived' = {}` when `arrived = Members` and `globalEpoch < MaxGen`; `SyncMember` updates `memberEpoch[m]' = globalEpoch` when `memberEpoch[m] < globalEpoch`; `RestartCycle` resets `globalEpoch`, `arrived`, and all `memberEpoch[m]` back to 0 / empty when `globalEpoch = MaxGen` and all members have caught up to `MaxGen`. Verify `TypeOK` and `EpochCoherence` (`\A m \in arrived : memberEpoch[m] = globalEpoch` and `\A m \in Members : memberEpoch[m] <= globalEpoch`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

@@ -1,0 +1,48 @@
+{
+  "spec_id": 9204,
+  "module": "PreemptibleSlotGate",
+  "protocol_family": "priority_semaphore_admission",
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "cli_rc": 0,
+      "transport_status": "ok",
+      "num_tool_events": 0,
+      "isolation_violations": [],
+      "wall_s": 5.01
+    }
+  ],
+  "timestamp_utc": "2026-12-05T21:12:01.489050+00:00",
+  "provider": "openai",
+  "slot": "openai_sol",
+  "k_idx": 0,
+  "requested_model": "gpt-6.2-sol",
+  "returned_model": "gpt-6.2-sol",
+  "returned_model_provenance": "requested_model_echo",
+  "cli_command": "codex exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral -s read-only -m gpt-6.2-sol --disable apps --disable shell_tool --disable unified_exec --disable memories --disable skill_search -c web_search=disabled -c mcp_servers={} -c service_tier=\"ultrafast\" --json -",
+  "cli_rc": 0,
+  "transport_status": "ok",
+  "timeout_s": 240.0,
+  "num_turns": 1,
+  "num_tool_events": 0,
+  "event_trace": [
+    "turn.started",
+    "item.agent_message",
+    "turn.completed"
+  ],
+  "isolation_violations": [],
+  "wall_s": 5.01,
+  "usage": {
+    "input_tokens": 24630,
+    "cached_input_tokens": 21120,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 390,
+    "reasoning_output_tokens": 0
+  },
+  "prompt_sha256": "1270c8752fd86ac8ccb746f2b9bae615e696e5cd6b79b3b3d53c5128e77e6fb6",
+  "stdout_sha256": "24a3309b62b3dcbc209ee294c79c016bfc7b5a035ffd6ce76a7d44f74cdb395c",
+  "raw_text_sha256": "61a6c7e0f091d74fd24121d651ecbb4149333db2f9aa583c4c87d6c2cce32478",
+  "raw_text": "---- MODULE PreemptibleSlotGate ----\nEXTENDS Naturals\n\nCONSTANT LoCap\n\nVARIABLES gateMode, loWorkers, vipOwner\n\nvars == <<gateMode, loWorkers, vipOwner>>\n\nInit ==\n    /\\ gateMode = \"shared\"\n    /\\ loWorkers = 0\n    /\\ vipOwner = \"none\"\n\nStartLow ==\n    /\\ gateMode = \"shared\"\n    /\\ loWorkers < LoCap\n    /\\ loWorkers' = loWorkers + 1\n    /\\ UNCHANGED <<gateMode, vipOwner>>\n\nFinishLow ==\n    /\\ loWorkers > 0\n    /\\ loWorkers' = loWorkers - 1\n    /\\ UNCHANGED <<gateMode, vipOwner>>\n\nRequestExclusive ==\n    /\\ gateMode = \"shared\"\n    /\\ gateMode' = \"draining\"\n    /\\ UNCHANGED <<loWorkers, vipOwner>>\n\nGrantExclusive ==\n    /\\ gateMode = \"draining\"\n    /\\ loWorkers = 0\n    /\\ gateMode' = \"exclusive\"\n    /\\ vipOwner' = \"vip\"\n    /\\ UNCHANGED loWorkers\n\nReleaseExclusive ==\n    /\\ gateMode = \"exclusive\"\n    /\\ gateMode' = \"shared\"\n    /\\ vipOwner' = \"none\"\n    /\\ UNCHANGED loWorkers\n\nNext ==\n    \\/ StartLow\n    \\/ FinishLow\n    \\/ RequestExclusive\n    \\/ GrantExclusive\n    \\/ ReleaseExclusive\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ gateMode \\in {\"shared\", \"draining\", \"exclusive\"}\n    /\\ loWorkers \\in 0..LoCap\n    /\\ vipOwner \\in {\"none\", \"vip\"}\n\nExclusiveIsolation ==\n    /\\ (vipOwner = \"vip\" => (gateMode = \"exclusive\" /\\ loWorkers = 0))\n    /\\ (gateMode = \"shared\" => vipOwner = \"none\")\n\n====",
+  "extracted_tla": "---- MODULE PreemptibleSlotGate ----\nEXTENDS Naturals\n\nCONSTANT LoCap\n\nVARIABLES gateMode, loWorkers, vipOwner\n\nvars == <<gateMode, loWorkers, vipOwner>>\n\nInit ==\n    /\\ gateMode = \"shared\"\n    /\\ loWorkers = 0\n    /\\ vipOwner = \"none\"\n\nStartLow ==\n    /\\ gateMode = \"shared\"\n    /\\ loWorkers < LoCap\n    /\\ loWorkers' = loWorkers + 1\n    /\\ UNCHANGED <<gateMode, vipOwner>>\n\nFinishLow ==\n    /\\ loWorkers > 0\n    /\\ loWorkers' = loWorkers - 1\n    /\\ UNCHANGED <<gateMode, vipOwner>>\n\nRequestExclusive ==\n    /\\ gateMode = \"shared\"\n    /\\ gateMode' = \"draining\"\n    /\\ UNCHANGED <<loWorkers, vipOwner>>\n\nGrantExclusive ==\n    /\\ gateMode = \"draining\"\n    /\\ loWorkers = 0\n    /\\ gateMode' = \"exclusive\"\n    /\\ vipOwner' = \"vip\"\n    /\\ UNCHANGED loWorkers\n\nReleaseExclusive ==\n    /\\ gateMode = \"exclusive\"\n    /\\ gateMode' = \"shared\"\n    /\\ vipOwner' = \"none\"\n    /\\ UNCHANGED loWorkers\n\nNext ==\n    \\/ StartLow\n    \\/ FinishLow\n    \\/ RequestExclusive\n    \\/ GrantExclusive\n    \\/ ReleaseExclusive\n\nSpec == Init /\\ [][Next]_vars\n\nTypeOK ==\n    /\\ gateMode \\in {\"shared\", \"draining\", \"exclusive\"}\n    /\\ loWorkers \\in 0..LoCap\n    /\\ vipOwner \\in {\"none\", \"vip\"}\n\nExclusiveIsolation ==\n    /\\ (vipOwner = \"vip\" => (gateMode = \"exclusive\" /\\ loWorkers = 0))\n    /\\ (gateMode = \"shared\" => vipOwner = \"none\")\n\n====\n"
+}

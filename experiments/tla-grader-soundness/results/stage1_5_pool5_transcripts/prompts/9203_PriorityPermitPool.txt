@@ -1,0 +1,19 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: PriorityPermitPool
+TLC configuration file (PriorityPermitPool.cfg):
+```
+CONSTANTS TotalCap = 3
+          ReserveMin = 1
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT PermitConservation
+INVARIANT LowRespectsReserve
+```
+
+System description:
+Model a priority semaphore admission pool with total permits `TotalCap` and a high-priority headroom reserve `ReserveMin`. Variables: `hiActive`, `loActive`, and `freePermits` (initially `hiActive = 0`, `loActive = 0`, `freePermits = TotalCap`). Actions: `AdmitHigh` takes 1 permit when `freePermits > 0`; `AdmitLow` takes 1 permit only when `freePermits > ReserveMin` and `loActive < TotalCap - ReserveMin`; `ReleaseHigh` releases 1 high permit when `hiActive > 0`; `ReleaseLow` releases 1 low permit when `loActive > 0`. Verify `TypeOK`, `PermitConservation` (`hiActive + loActive + freePermits = TotalCap`), and `LowRespectsReserve` (`loActive <= TotalCap - ReserveMin`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

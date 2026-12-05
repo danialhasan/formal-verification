@@ -1,0 +1,17 @@
+You are an expert TLA+ formal specification engineer.
+Write a complete, syntactically valid, model-checkable TLA+ specification that implements the system described below and matches the provided TLC configuration file.
+
+Module name: LiveShardCutover
+TLC configuration file (LiveShardCutover.cfg):
+```
+CONSTANT KeyCount = 2
+SPECIFICATION Spec
+INVARIANT TypeOK
+INVARIANT SingleWriterMigration
+```
+
+System description:
+Model live shard ownership migration across `KeyCount` keys without dual-writer split brain. Variables: `migPhase` in `{"src_only", "copying", "cutover", "dst_only"}` (initially `"src_only"`), `srcWritable` in `BOOLEAN` (initially TRUE), `dstWritable` in `BOOLEAN` (initially FALSE), and `syncedKeys` in `0..KeyCount` (initially 0). Actions: `StartCopy` moves `migPhase` from `"src_only"` to `"copying"`; `CopyNextKey` increments `syncedKeys` while `migPhase = "copying"` and `syncedKeys < KeyCount`; `FreezeAndCutover` moves `migPhase` from `"copying"` to `"cutover"`, disables `srcWritable' = FALSE`, and enables `dstWritable' = TRUE` only when `syncedKeys = KeyCount`; `FinalizeDst` moves `migPhase` from `"cutover"` to `"dst_only"`; `ReopenMigration` cycles `migPhase` from `"dst_only"` back to `"src_only"` with `srcWritable' = TRUE`, `dstWritable' = FALSE`, `syncedKeys' = 0`. Verify `TypeOK` and `SingleWriterMigration` (`~(srcWritable /\ dstWritable)` and `dstWritable => syncedKeys = KeyCount`).
+
+Respond directly in a single message without invoking any external tools or commands.
+Output ONLY the complete TLA+ module from `---- MODULE ... ----` to `====`.

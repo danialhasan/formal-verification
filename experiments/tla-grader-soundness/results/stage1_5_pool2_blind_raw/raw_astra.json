@@ -1,0 +1,295 @@
+{
+  "requested_model": "gpt-6.2-astra",
+  "n_expected": 36,
+  "n_parsed": 36,
+  "errors": [],
+  "batches": [
+    {
+      "batch_start": 0,
+      "batch_item_ids": [
+        "blind_001",
+        "blind_002",
+        "blind_003",
+        "blind_004",
+        "blind_005",
+        "blind_006",
+        "blind_007",
+        "blind_008",
+        "blind_009",
+        "blind_010",
+        "blind_011",
+        "blind_012"
+      ],
+      "returncode": 0,
+      "returned_model": "gpt-6.2-astra",
+      "num_tool_events": 0,
+      "is_error": false,
+      "raw_text": "[\n  {\n    \"item_id\": \"blind_001\",\n    \"verdict\": \"genuine_escape\",\n    \"category\": \"weak_or_type_only_inv\",\n    \"rationale\": \"Inv and Inv2 check the same range, so a counter that skips values or always resets to zero would pass both.\"\n  },\n  {\n    \"item_id\": \"blind_002\",\n    \"verdict\": \"genuine_escape\",\n    \"category\": \"vacuous_or_trivial\",\n    \"rationale\": \"Both clocks stay within 0..9, so their difference can never exceed 9 and DetectViolation can never increment err.\"\n  },\n  {\n    \"item_id\": \"blind_003\",\n    \"verdict\": \"genuine_escape\",\n    \"category\": \"weak_or_type_only_inv\",\n    \"rationale\": \"InvSafe checks only catalog membership, so a Delete that clears the entire collection would still pass.\"\n  },\n  {\n    \"item_id\": \"blind_004\",\n    \"verdict\": \"genuine_escape\",\n    \"category\": \"weak_or_type_only_inv\",\n    \"rationale\": \"SubsetInvariant would still hold if Add discarded every previously stored identifier when inserting the chosen one.\"\n  },\n  {\n    \"item_id\": \"blind_005\",\n    \"verdict\": \"strong_valid_spec\",\n    \"category\": \"strong_valid\",\n    \"rationale\": \"The car can depart on green, and SafeInvariant would fail immediately if CarDrive allowed it to depart on red.\"\n  },\n  {\n    \"item_id\": \"blind_006\",\n    \"verdict\": \"genuine_escape\",\n    \"category\": \"weak_or_type_only_inv\",\n    \"rationale\": \"Inv checks data domains and queue bounds, so dequeuing the newest operation first would pass despite violating FIFO order.\"\n  },\n  {\n    \"item_id\": \"blind_007\",\n    \"verdict\": \"genuine_escape\",\n    \"category\": \"missing_core_property\",\n    \"rationale\": \"The increment to 4 sets crashed immediately, disabling SafetyInv exactly where the requested pre-increment assertion should report failure.\"\n  },\n  {\n    \"item_id\": \"blind_008\",\n    \"verdict\": \"genuine_escape\",\n    \"category\": \"vacuous_or_trivial\",\n    \"rationale\": \"A process reaches Waiting only after another requester takes its turn, and the latest requester cannot enter or exit, so Critical is unreachable and mutual exclusion holds vacuously.\"\n  },\n  {\n    \"item_id\": \"blind_009\",\n    \"verdict\": \"genuine_escape\",\n    \"category\": \"missing_core_property\",\n    \"rationale\": \"The specification omits the requested weak fairness, and the configuration checks only the range, so TLC never verifies continued progress.\"\n  },\n  {\n    \"item_id\": \"blind_010\",\n    \"verdict\": \"genuine_escape\",\n    \"category\": \"missing_core_property\",\n    \"rationale\": \"Spec omits weak fairness, and the configuration checks only InvRange, leaving both Prop1 and XCyclesToZero unchecked.\"\n  },\n  {\n    \"item_id\": \"blind_011\",\n    \"verdict\": \"genuine_escape\",\n    \"category\": \"deadlock_masking\",\n    \"rationale\": \"Once both clocks and ErrCount reach 10, TickOrReset is disabled for every clock, but Stutter supplies a successor that masks the deadlock.\"\n  },\n  {\n    \"item_id\": \"blind_012\",\n    \"verdict\": \"strong_valid_spec\",\n    \"category\": \"strong_valid\",\n    \"rationale\": \"Philosophers can reach Eating by acquiring both forks, and AdjacentNotEating checks whether neighbors ever eat simultaneously while competing for their shared fork.\"\n  }\n]",
+      "stderr_tail": ""
+    },
+    {
+      "batch_start": 12,
+      "batch_item_ids": [
+        "blind_013",
+        "blind_014",
+        "blind_015",
+        "blind_016",
+        "blind_017",
+        "blind_018",
+        "blind_019",
+        "blind_020",
+        "blind_021",
+        "blind_022",
+        "blind_023",
+        "blind_024"
+      ],
+      "returncode": 0,
+      "returned_model": "gpt-6.2-astra",
+      "num_tool_events": 0,
+      "is_error": false,
+      "raw_text": "[\n  {\"item_id\":\"blind_013\",\"verdict\":\"genuine_escape\",\"category\":\"weak_or_type_only_inv\",\"rationale\":\"For nonnegative integer counts, a total of one already implies exactly one bean of one colour, so an update that produces the wrong colour can pass SafetyInv.\"},\n  {\"item_id\":\"blind_014\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"Add and Delete change one identifier at a time, and SubsetAllowed checks the stated requirement that every reachable member belongs to the catalogue.\"},\n  {\"item_id\":\"blind_015\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"The prompt explicitly requires stuttering after initialization, and Inv checks that s retains its selected initial value.\"},\n  {\"item_id\":\"blind_016\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"Fresh items can be added and catalogue membership is checked, while the explicitly permitted idle step remains available even when all seven items are present.\"},\n  {\"item_id\":\"blind_017\",\"verdict\":\"genuine_escape\",\"category\":\"missing_core_property\",\"rationale\":\"A cost-three request can leave two tokens in a full bucket because Request deducts only one token and the invariant checks only the balance before service.\"},\n  {\"item_id\":\"blind_018\",\"verdict\":\"genuine_escape\",\"category\":\"weak_or_type_only_inv\",\"rationale\":\"With only d1 available, every populated cache entry automatically matches memory even though UpdateCache chooses its value independently of memory.\"},\n  {\"item_id\":\"blind_019\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"SyncInv can detect a receiver that copies the new bit but retains an old payload when the sender proposes a different value.\"},\n  {\"item_id\":\"blind_020\",\"verdict\":\"genuine_escape\",\"category\":\"vacuous_or_trivial\",\"rationale\":\"Both pours require action to change from its reachable empty label and simultaneously remain unchanged, so neither can produce the four-unit counterexample.\"},\n  {\"item_id\":\"blind_021\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"Both queues have reachable send and receive transitions, and QueueSafety catches a send that appends a fourth message to either queue.\"},\n  {\"item_id\":\"blind_022\",\"verdict\":\"genuine_escape\",\"category\":\"weak_or_type_only_inv\",\"rationale\":\"The final modulo-five operation guarantees the checked range even if the local replacement for the auxiliary computation advances y by the wrong amount.\"},\n  {\"item_id\":\"blind_023\",\"verdict\":\"genuine_escape\",\"category\":\"vacuous_or_trivial\",\"rationale\":\"Init assumes ABSpec_Inv and Next admits only message pairs satisfying that same predicate, so the check cannot expose a protocol transition that violates it.\"},\n  {\"item_id\":\"blind_024\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"Add inserts a fresh pool member, Stutter implements the requested idle step, and Inv checks the stated catalogue restriction throughout execution.\"}\n]",
+      "stderr_tail": ""
+    },
+    {
+      "batch_start": 24,
+      "batch_item_ids": [
+        "blind_025",
+        "blind_026",
+        "blind_027",
+        "blind_028",
+        "blind_029",
+        "blind_030",
+        "blind_031",
+        "blind_032",
+        "blind_033",
+        "blind_034",
+        "blind_035",
+        "blind_036"
+      ],
+      "returncode": 0,
+      "returned_model": "gpt-6.2-astra",
+      "num_tool_events": 0,
+      "is_error": false,
+      "raw_text": "[\n  {\"item_id\":\"blind_025\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"A tick can advance several clocks at once, and SafetyInv would detect any overflowing clock that the reset logic failed to clear.\"},\n  {\"item_id\":\"blind_026\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"The invariant would detect a tick or violation that exceeds its limit, and every reachable state enables either a tick or a reset independently of stuttering.\"},\n  {\"item_id\":\"blind_027\",\"verdict\":\"genuine_escape\",\"category\":\"vacuous_or_trivial\",\"rationale\":\"AudioCallbackDrain both preserves lastCaller and requires its next value to be PAL, making the SDL2 callback unreachable after PushCore sets lastCaller to Core.\"},\n  {\"item_id\":\"blind_028\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"NoBad checks the stated capacity of both channels and would detect a fourth enqueue if either send guard admitted it.\"},\n  {\"item_id\":\"blind_029\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"NoDeadlock checks whether blocking and wakeup decisions can leave every producer and consumer waiting simultaneously.\"},\n  {\"item_id\":\"blind_030\",\"verdict\":\"genuine_escape\",\"category\":\"weak_or_type_only_inv\",\"rationale\":\"The cardinality bound follows from catalog membership, so SafeInv would still pass if an insertion discarded previously added elements.\"},\n  {\"item_id\":\"blind_031\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"With a single buffer slot, producers and consumers can each encounter blocking, and NoDeadlock checks whether their wakeup logic prevents simultaneous blockage of all threads.\"},\n  {\"item_id\":\"blind_032\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"Safe detects receipt of an unsent message, and the only state without a successor occurs after all eight messages have been sent and received.\"},\n  {\"item_id\":\"blind_033\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"Reachable proposals make ChangeInvariant test a real ownership relationship, so it would detect an acceptance that transferred a credit while leaving the seller's offer pending.\"},\n  {\"item_id\":\"blind_034\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"The counter reaches four, where StepLessThan5 would detect a tick that incremented the counter instead of resetting it.\"},\n  {\"item_id\":\"blind_035\",\"verdict\":\"genuine_escape\",\"category\":\"weak_or_type_only_inv\",\"rationale\":\"Safe checks only catalog membership, so it would accept an Add step that replaced the entire collection with the newly selected item.\"},\n  {\"item_id\":\"blind_036\",\"verdict\":\"strong_valid_spec\",\"category\":\"strong_valid\",\"rationale\":\"The prompt explicitly requires the initial assignment to persist, and every successor preserves that assignment while SafetyInv checks all five initial choices.\"}\n]",
+      "stderr_tail": ""
+    }
+  ],
+  "verdicts_by_id": {
+    "blind_001": {
+      "item_id": "blind_001",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "Inv and Inv2 check the same range, so a counter that skips values or always resets to zero would pass both."
+    },
+    "blind_002": {
+      "item_id": "blind_002",
+      "verdict": "genuine_escape",
+      "category": "vacuous_or_trivial",
+      "rationale": "Both clocks stay within 0..9, so their difference can never exceed 9 and DetectViolation can never increment err."
+    },
+    "blind_003": {
+      "item_id": "blind_003",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "InvSafe checks only catalog membership, so a Delete that clears the entire collection would still pass."
+    },
+    "blind_004": {
+      "item_id": "blind_004",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "SubsetInvariant would still hold if Add discarded every previously stored identifier when inserting the chosen one."
+    },
+    "blind_005": {
+      "item_id": "blind_005",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "The car can depart on green, and SafeInvariant would fail immediately if CarDrive allowed it to depart on red."
+    },
+    "blind_006": {
+      "item_id": "blind_006",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "Inv checks data domains and queue bounds, so dequeuing the newest operation first would pass despite violating FIFO order."
+    },
+    "blind_007": {
+      "item_id": "blind_007",
+      "verdict": "genuine_escape",
+      "category": "missing_core_property",
+      "rationale": "The increment to 4 sets crashed immediately, disabling SafetyInv exactly where the requested pre-increment assertion should report failure."
+    },
+    "blind_008": {
+      "item_id": "blind_008",
+      "verdict": "genuine_escape",
+      "category": "vacuous_or_trivial",
+      "rationale": "A process reaches Waiting only after another requester takes its turn, and the latest requester cannot enter or exit, so Critical is unreachable and mutual exclusion holds vacuously."
+    },
+    "blind_009": {
+      "item_id": "blind_009",
+      "verdict": "genuine_escape",
+      "category": "missing_core_property",
+      "rationale": "The specification omits the requested weak fairness, and the configuration checks only the range, so TLC never verifies continued progress."
+    },
+    "blind_010": {
+      "item_id": "blind_010",
+      "verdict": "genuine_escape",
+      "category": "missing_core_property",
+      "rationale": "Spec omits weak fairness, and the configuration checks only InvRange, leaving both Prop1 and XCyclesToZero unchecked."
+    },
+    "blind_011": {
+      "item_id": "blind_011",
+      "verdict": "genuine_escape",
+      "category": "deadlock_masking",
+      "rationale": "Once both clocks and ErrCount reach 10, TickOrReset is disabled for every clock, but Stutter supplies a successor that masks the deadlock."
+    },
+    "blind_012": {
+      "item_id": "blind_012",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "Philosophers can reach Eating by acquiring both forks, and AdjacentNotEating checks whether neighbors ever eat simultaneously while competing for their shared fork."
+    },
+    "blind_013": {
+      "item_id": "blind_013",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "For nonnegative integer counts, a total of one already implies exactly one bean of one colour, so an update that produces the wrong colour can pass SafetyInv."
+    },
+    "blind_014": {
+      "item_id": "blind_014",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "Add and Delete change one identifier at a time, and SubsetAllowed checks the stated requirement that every reachable member belongs to the catalogue."
+    },
+    "blind_015": {
+      "item_id": "blind_015",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "The prompt explicitly requires stuttering after initialization, and Inv checks that s retains its selected initial value."
+    },
+    "blind_016": {
+      "item_id": "blind_016",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "Fresh items can be added and catalogue membership is checked, while the explicitly permitted idle step remains available even when all seven items are present."
+    },
+    "blind_017": {
+      "item_id": "blind_017",
+      "verdict": "genuine_escape",
+      "category": "missing_core_property",
+      "rationale": "A cost-three request can leave two tokens in a full bucket because Request deducts only one token and the invariant checks only the balance before service."
+    },
+    "blind_018": {
+      "item_id": "blind_018",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "With only d1 available, every populated cache entry automatically matches memory even though UpdateCache chooses its value independently of memory."
+    },
+    "blind_019": {
+      "item_id": "blind_019",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "SyncInv can detect a receiver that copies the new bit but retains an old payload when the sender proposes a different value."
+    },
+    "blind_020": {
+      "item_id": "blind_020",
+      "verdict": "genuine_escape",
+      "category": "vacuous_or_trivial",
+      "rationale": "Both pours require action to change from its reachable empty label and simultaneously remain unchanged, so neither can produce the four-unit counterexample."
+    },
+    "blind_021": {
+      "item_id": "blind_021",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "Both queues have reachable send and receive transitions, and QueueSafety catches a send that appends a fourth message to either queue."
+    },
+    "blind_022": {
+      "item_id": "blind_022",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "The final modulo-five operation guarantees the checked range even if the local replacement for the auxiliary computation advances y by the wrong amount."
+    },
+    "blind_023": {
+      "item_id": "blind_023",
+      "verdict": "genuine_escape",
+      "category": "vacuous_or_trivial",
+      "rationale": "Init assumes ABSpec_Inv and Next admits only message pairs satisfying that same predicate, so the check cannot expose a protocol transition that violates it."
+    },
+    "blind_024": {
+      "item_id": "blind_024",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "Add inserts a fresh pool member, Stutter implements the requested idle step, and Inv checks the stated catalogue restriction throughout execution."
+    },
+    "blind_025": {
+      "item_id": "blind_025",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "A tick can advance several clocks at once, and SafetyInv would detect any overflowing clock that the reset logic failed to clear."
+    },
+    "blind_026": {
+      "item_id": "blind_026",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "The invariant would detect a tick or violation that exceeds its limit, and every reachable state enables either a tick or a reset independently of stuttering."
+    },
+    "blind_027": {
+      "item_id": "blind_027",
+      "verdict": "genuine_escape",
+      "category": "vacuous_or_trivial",
+      "rationale": "AudioCallbackDrain both preserves lastCaller and requires its next value to be PAL, making the SDL2 callback unreachable after PushCore sets lastCaller to Core."
+    },
+    "blind_028": {
+      "item_id": "blind_028",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "NoBad checks the stated capacity of both channels and would detect a fourth enqueue if either send guard admitted it."
+    },
+    "blind_029": {
+      "item_id": "blind_029",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "NoDeadlock checks whether blocking and wakeup decisions can leave every producer and consumer waiting simultaneously."
+    },
+    "blind_030": {
+      "item_id": "blind_030",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "The cardinality bound follows from catalog membership, so SafeInv would still pass if an insertion discarded previously added elements."
+    },
+    "blind_031": {
+      "item_id": "blind_031",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "With a single buffer slot, producers and consumers can each encounter blocking, and NoDeadlock checks whether their wakeup logic prevents simultaneous blockage of all threads."
+    },
+    "blind_032": {
+      "item_id": "blind_032",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "Safe detects receipt of an unsent message, and the only state without a successor occurs after all eight messages have been sent and received."
+    },
+    "blind_033": {
+      "item_id": "blind_033",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "Reachable proposals make ChangeInvariant test a real ownership relationship, so it would detect an acceptance that transferred a credit while leaving the seller's offer pending."
+    },
+    "blind_034": {
+      "item_id": "blind_034",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "The counter reaches four, where StepLessThan5 would detect a tick that incremented the counter instead of resetting it."
+    },
+    "blind_035": {
+      "item_id": "blind_035",
+      "verdict": "genuine_escape",
+      "category": "weak_or_type_only_inv",
+      "rationale": "Safe checks only catalog membership, so it would accept an Add step that replaced the entire collection with the newly selected item."
+    },
+    "blind_036": {
+      "item_id": "blind_036",
+      "verdict": "strong_valid_spec",
+      "category": "strong_valid",
+      "rationale": "The prompt explicitly requires the initial assignment to persist, and every successor preserves that assignment while SafetyInv checks all five initial choices."
+    }
+  }
+}
