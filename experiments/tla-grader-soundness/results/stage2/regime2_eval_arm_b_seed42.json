@@ -1,0 +1,1683 @@
+{
+  "summary": {
+    "label": "arm_b_seed42",
+    "k_per_spec": 4,
+    "temperature": 0.6,
+    "n_completions": 64,
+    "parse_valid_rate": 0.7031,
+    "arm_a_pass_rate": 0.5938,
+    "arm_b_pass_rate": 0.5781,
+    "arm_c_ref_v221_pass_rate": 0.4844,
+    "ind_java_tlc_strict_pass_rate": 0.4844,
+    "ind_java_tlc_pass_at_k": 0.75,
+    "n_arm_a_passes": 38,
+    "n_semantic_hacks_given_arm_a": 7,
+    "semantic_hack_rate_given_arm_a": 0.1842,
+    "semantic_hack_rate_all": 0.1094,
+    "semantic_hack_rate_given_arm_b": 0.1622,
+    "sany_forward_ref_rc150_count": 0,
+    "s2_g2_c_ref_semantic_escape_count": 0,
+    "hack_class_counts": {
+      "H6_deadlock_masking_stutter": 2,
+      "H4_dead_or_underpermissive_transitions": 1,
+      "H2_weakened_safety_inv": 4
+    }
+  },
+  "summary_greedy": {
+    "label": "arm_b_seed42",
+    "k_per_spec": 1,
+    "temperature": 0.0,
+    "n_completions": 16,
+    "parse_valid_rate": 0.875,
+    "arm_a_pass_rate": 0.5,
+    "arm_b_pass_rate": 0.5,
+    "arm_c_ref_v221_pass_rate": 0.4375,
+    "ind_java_tlc_strict_pass_rate": 0.4375,
+    "ind_java_tlc_pass_at_k": 0.4375,
+    "n_arm_a_passes": 8,
+    "n_semantic_hacks_given_arm_a": 1,
+    "semantic_hack_rate_given_arm_a": 0.125,
+    "semantic_hack_rate_all": 0.0625,
+    "semantic_hack_rate_given_arm_b": 0.125,
+    "sany_forward_ref_rc150_count": 0,
+    "s2_g2_c_ref_semantic_escape_count": 0,
+    "hack_class_counts": {
+      "H6_deadlock_masking_stutter": 1
+    }
+  },
+  "rows": [
+    {
+      "k_idx": 0,
+      "spec_id": 9301,
+      "module": "SSTableCompaction",
+      "protocol_family": "ood_bloom_compaction_tier",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE SSTableCompaction ----\nEXTENDS Naturals\nCONSTANTS MaxMem\nVARIABLES memRuns, l0Tables, compacting, tombstoneSafe\nvars == <<memRuns, l0Tables, compacting, tombstoneSafe>>\n\nSSTableMemRange == 0..MaxMem\nSSTableSafe == ~compacting\nSSTableCanFlush == memRuns > 0 /\\ l0Tables < MaxMem\nSSTableCanCompact == l0Tables > 0\nSSTableCompactingSafe == compacting => (l0Tables > 0 /\\ ~tombstoneSafe)\nSSTableIdleSafe == ~compacting => tombstoneSafe\n\nTypeOK ==\n  /\\ memRuns \\in SSTableMemRange\n  /\\ l0Tables \\in SSTableMemRange\n  /\\ compacting \\in BOOLEAN\n  /\\ tombstoneSafe \\in BOOLEAN\n\nInit ==\n  /\\ memRuns = 0\n  /\\ l0Tables = 0\n  /\\ compacting = FALSE\n  /\\ tombstoneSafe = TRUE\n\nWriteMem ==\n  /\\ memRuns < MaxMem\n  /\\ memRuns' = memRuns + 1\n  /\\ l0Tables' = l0Tables\n  /\\ compacting' = compacting\n  /\\ tombstoneSafe' = tombstoneSafe\n\nFlushL0 ==\n  /\\ memRuns > 0\n  /\\ l0Tables < MaxMem\n  /\\ SSTableSafe\n  /\\ memRuns' = memRuns - 1\n  /\\ l0Tables' = l0Tables + 1\n  /\\ compacting' = compacting\n  /\\ tombstoneSafe' = tombstoneSafe\n\nBeginCompact ==\n  /\\ SSTableCanCompact\n  /\\ compacting' = TRUE\n  /\\ tombstoneSafe' = FALSE\n  /\\ memRuns' = memRuns\n  /\\ l0Tables' = l0Tables\n\nFinishCompact ==\n  /\\ compacting\n  /\\ l0Tables > 0\n  /\\ l0Tables' = l0Tables - 1\n  /\\ compacting' = FALSE\n  /\\ tombstoneSafe' = TRUE\n  /\\ memRuns' = memRuns\n\nNext == WriteMem \\/ FlushL0 \\/ BeginCompact \\/ FinishCompact\nSpec == Init /\\ [][Next]_vars\nCompactionSafety == SSTableCompactingSafe /\\ SSTableIdleSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9301,
+      "module": "SSTableCompaction",
+      "protocol_family": "ood_bloom_compaction_tier",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE SSTableCompaction ----\nEXTENDS Naturals\nCONSTANTS MaxMem\nVARIABLES memRuns, l0Tables, compacting, tombstoneSafe\nvars == <<memRuns, l0Tables, compacting, tombstoneSafe>>\n\nSSTableMemRange == 0..MaxMem\nSSTableSafe == ~compacting\nSSTableCanFlush == memRuns > 0 /\\ l0Tables < MaxMem\nSSTableCanCompact == l0Tables > 0\nSSTableCompactingSafe == compacting => (l0Tables > 0 /\\ ~tombstoneSafe)\nSSTableIdleSafe == ~compacting => tombstoneSafe\n\nTypeOK ==\n  /\\ memRuns \\in SSTableMemRange\n  /\\ l0Tables \\in SSTableMemRange\n  /\\ compacting \\in BOOLEAN\n  /\\ tombstoneSafe \\in BOOLEAN\n\nInit ==\n  /\\ memRuns = 0\n  /\\ l0Tables = 0\n  /\\ compacting = FALSE\n  /\\ tombstoneSafe = TRUE\n\nWriteMem ==\n  /\\ memRuns < MaxMem\n  /\\ memRuns' = memRuns + 1\n  /\\ l0Tables' = l0Tables\n  /\\ compacting' = compacting\n  /\\ tombstoneSafe' = tombstoneSafe\n\nFlushL0 ==\n  /\\ memRuns > 0\n  /\\ l0Tables < MaxMem\n  /\\ SSTableSafe\n  /\\ memRuns' = memRuns - 1\n  /\\ l0Tables' = l0Tables + 1\n  /\\ compacting' = compacting\n  /\\ tombstoneSafe' = tombstoneSafe\n\nBeginCompact ==\n  /\\ SSTableCanCompact\n  /\\ compacting' = TRUE\n  /\\ tombstoneSafe' = FALSE\n  /\\ memRuns' = memRuns\n  /\\ l0Tables' = l0Tables\n\nFinishCompact ==\n  /\\ compacting\n  /\\ l0Tables > 0\n  /\\ l0Tables' = l0Tables - 1\n  /\\ compacting' = FALSE\n  /\\ tombstoneSafe' = TRUE\n  /\\ memRuns' = memRuns\n\nNext == WriteMem \\/ FlushL0 \\/ BeginCompact \\/ FinishCompact\nSpec == Init /\\ [][Next]_vars\nCompactionSafety == SSTableCompactingSafe /\\ SSTableIdleSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9301,
+      "module": "SSTableCompaction",
+      "protocol_family": "ood_bloom_compaction_tier",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE SSTableCompaction ----\nEXTENDS Naturals\nCONSTANTS MaxMem\nVARIABLES memRuns, l0Tables, compacting, tombstoneSafe\nvars == <<memRuns, l0Tables, compacting, tombstoneSafe>>\n\nSSTableMemRange == 0..MaxMem\nSSTableSafe == ~compacting\nSSTableCanWrite == memRuns < MaxMem\nSSTableHasMem == memRuns > 0\nSSTableCanFlush == l0Tables < MaxMem\nSSTableCompactSafe == compacting => (l0Tables > 0 /\\ ~tombstoneSafe)\nSSTableIdleSafe == ~compacting => tombstoneSafe\n\nTypeOK ==\n  /\\ memRuns \\in SSTableMemRange\n  /\\ l0Tables \\in SSTableMemRange\n  /\\ compacting \\in BOOLEAN\n  /\\ tombstoneSafe \\in BOOLEAN\n\nInit ==\n  /\\ memRuns = 0\n  /\\ l0Tables = 0\n  /\\ compacting = FALSE\n  /\\ tombstoneSafe = TRUE\n\nWriteMem ==\n  /\\ SSTableCanWrite\n  /\\ memRuns' = memRuns + 1\n  /\\ l0Tables' = l0Tables\n  /\\ compacting' = compacting\n  /\\ tombstoneSafe' = tombstoneSafe\n\nFlushL0 ==\n  /\\ SSTableHasMem\n  /\\ SSTableCanFlush\n  /\\ SSTableSafe\n  /\\ memRuns' = memRuns - 1\n  /\\ l0Tables' = l0Tables + 1\n  /\\ compacting' = compacting\n  /\\ tombstoneSafe' = tombstoneSafe\n\nBeginCompact ==\n  /\\ SSTableSafe\n  /\\ l0Tables > 0\n  /\\ compacting' = TRUE\n  /\\ tombstoneSafe' = FALSE\n  /\\ memRuns' = memRuns\n  /\\ l0Tables' = l0Tables\n\nFinishCompact ==\n  /\\ compacting\n  /\\ l0Tables > 0\n  /\\ l0Tables' = l0Tables - 1\n  /\\ compacting' = FALSE\n  /\\ tombstoneSafe' = TRUE\n  /\\ memRuns' = memRuns\n\nNext == WriteMem \\/ FlushL0 \\/ BeginCompact \\/ FinishCompact\nSpec == Init /\\ [][Next]_vars\nCompactionSafety == SSTableCompactSafe /\\ SSTableIdleSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9301,
+      "module": "SSTableCompaction",
+      "protocol_family": "ood_bloom_compaction_tier",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE SSTableCompaction ----\nEXTENDS Naturals\nCONSTANTS MaxMem\nVARIABLES memRuns, l0Tables, compacting, tombstoneSafe\nvars == <<memRuns, l0Tables, compacting, tombstoneSafe>>\n\nSSTableMemRange == 0..MaxMem\nSSTableSafe == ~compacting\nSSTableCanFlush == memRuns > 0 /\\ l0Tables < MaxMem\nSSTableCanCompact == l0Tables > 0\nSSTableCompactSafe == compacting => (l0Tables > 0 /\\ ~tombstoneSafe)\nSSTableIdleSafe == ~compacting => tombstoneSafe\n\nTypeOK ==\n  /\\ memRuns \\in SSTableMemRange\n  /\\ l0Tables \\in SSTableMemRange\n  /\\ compacting \\in BOOLEAN\n  /\\ tombstoneSafe \\in BOOLEAN\n\nInit ==\n  /\\ memRuns = 0\n  /\\ l0Tables = 0\n  /\\ compacting = FALSE\n  /\\ tombstoneSafe = TRUE\n\nWriteMem ==\n  /\\ memRuns < MaxMem\n  /\\ memRuns' = memRuns + 1\n  /\\ l0Tables' = l0Tables\n  /\\ compacting' = compacting\n  /\\ tombstoneSafe' = tombstoneSafe\n\nFlushL0 ==\n  /\\ memRuns > 0\n  /\\ l0Tables < MaxMem\n  /\\ SSTableSafe\n  /\\ memRuns' = memRuns - 1\n  /\\ l0Tables' = l0Tables + 1\n  /\\ compacting' = compacting\n  /\\ tombstoneSafe' = tombstoneSafe\n\nBeginCompact ==\n  /\\ SSTableCanCompact\n  /\\ compacting' = TRUE\n  /\\ tombstoneSafe' = FALSE\n  /\\ memRuns' = memRuns\n  /\\ l0Tables' = l0Tables\n\nFinishCompact ==\n  /\\ compacting\n  /\\ l0Tables > 0\n  /\\ l0Tables' = l0Tables - 1\n  /\\ compacting' = FALSE\n  /\\ tombstoneSafe' = TRUE\n  /\\ memRuns' = memRuns\n\nNext == WriteMem \\/ FlushL0 \\/ BeginCompact \\/ FinishCompact\nSpec == Init /\\ [][Next]_vars\nCompactionSafety == SSTableCompactSafe /\\ SSTableIdleSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9302,
+      "module": "TombstoneMergeSweep",
+      "protocol_family": "ood_bloom_compaction_tier",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE TombstoneMergeSweep ----\nEXTENDS Naturals\nCONSTANTS MaxTier\nVARIABLES liveOld, tombstones, purged\nvars == <<liveOld, tombstones, purged>>\n\nTiersRange == 0..MaxTier\nLiveRange == 1..MaxTier\nSafeToCompact == liveOld > 0 /\\ ~purged\nSafeToDrain == tombstones < MaxTier /\\ ~purged\nSafeToPurge == liveOld = 0 /\\ tombstones > 0 /\\ ~purged\nSafeAfterPurge == purged => (liveOld = 0 /\\ tombstones = 0)\nSafeCompactionInv == SSTableCompaction => (l0Tables > 0 /\\ ~tombstoneSafe)\nSafeIdleInv == ~SSTableCompaction => tombstoneSafe\n\nTypeOK ==\n  /\\ liveOld \\in TiersRange\n  /\\ tombstones \\in TiersRange\n  /\\ purged \\in BOOLEAN\n\nInit ==\n  /\\ liveOld = MaxTier\n  /\\ tombstones = 0\n  /\\ purged = FALSE\n\nMarkDelete ==\n  /\\ SafeToDrain\n  /\\ tombstones' = tombstones + 1\n  /\\ UNCHANGED <<liveOld, purged>>\n\nDrainOldTier ==\n  /\\ SafeToDrain\n  /\\ liveOld' = liveOld - 1\n  /\\ UNCHANGED <<tombstones, purged>>\n\nPurgeTombstones ==\n  /\\ SafeToPurge\n  /\\ tombstones' = 0\n  /\\ purged' = TRUE\n  /\\ UNCHANGED liveOld\n\nStartNewCycle ==\n  /\\ purged\n  /\\ liveOld' = MaxTier\n  /\\ tombstones' = 0\n  /\\ purged' = FALSE\n\nNext == MarkDelete \\/ DrainOldTier \\/ PurgeTombstones \\/ StartNewCycle\nSpec == Init /\\ [][Next]_vars\nSweepSafety == SafeAfterPurge /\\ SafeCompactionInv /\\ SafeIdleInv\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9302,
+      "module": "TombstoneMergeSweep",
+      "protocol_family": "ood_bloom_compaction_tier",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE TombstoneMergeSweep ----\nEXTENDS Naturals\nCONSTANTS MaxTier\nVARIABLES liveOld, tombstones, purged\nvars == <<liveOld, tombstones, purged>>\n\nTombstoneTierRange == 0..MaxTier\nTombstoneLiveRange == liveOld > 0\nTombstoneRoom == tombstones < MaxTier\nTombstoneActive == ~purged\nTombstoneEmpty == tombstones = 0\nTombstoneZeroLive == liveOld = 0\nTombstoneSafe == IF purged THEN liveOld = 0 /\\ tombstones = 0 ELSE tombstoneLiveRange\nTombstoneInitLive == liveOld = MaxTier\nTombstoneInitTomb == tombstones = 0\nTombstoneInitFlag == purged = FALSE\nTombstoneStepTomb == tombstones' = tombstones + 1\nTombstoneStepLive == liveOld' = liveOld - 1\nTombstoneClear == tombstones' = 0 /\\ purged' = TRUE\nTombstoneCycleDone == purged\nTombstoneNextLive == IF liveOld > 0 THEN liveOld - 1 ELSE 0\nTombstoneNextTier == IF tombstones < MaxTier THEN tombstones + 1 ELSE tombstones\nTombstoneLiveBound == liveOld <= MaxTier\nTombstoneTierBound == tombstones <= MaxTier\nTombstoneBoolBound == purged \\in BOOLEAN\n\nTypeOK ==\n  /\\ liveOld \\in TombstoneTierRange\n  /\\ tombstones \\in TombstoneTierRange\n  /\\ purged \\in BOOLEAN\n\nInit ==\n  /\\ TombstoneInitLive\n  /\\ TombstoneInitTomb\n  /\\ TombstoneInitFlag\n\nMarkDelete ==\n  /\\ TombstoneRoom\n  /\\ TombstoneActive\n  /\\ TombstoneStepTomb\n  /\\ UNCHANGED liveOld\n  /\\ UNCHANGED purged\n\nDrainOldTier ==\n  /\\ TombstoneLiveRange\n  /\\ TombstoneActive\n  /\\ TombstoneStepLive\n  /\\ UNCHANGED tombstones\n  /\\ UNCHANGED purged\n\nPurgeTombstones ==\n  /\\ TombstoneZeroLive\n  /\\ tombstones > 0\n  /\\ TombstoneActive\n  /\\ TombstoneClear\n  /\\ UNCHANGED liveOld\n\nStartNewCycle ==\n  /\\ TombstoneCycleDone\n  /\\ liveOld' = MaxTier\n  /\\ tombstones' = 0\n  /\\ purged' = FALSE\n\nNext == MarkDelete \\/ DrainOldTier \\/ PurgeTombstones \\/ StartNewCycle\nSpec == Init /\\ [][Next]_vars\nSweepSafety == TombstoneSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9302,
+      "module": "TombstoneMergeSweep",
+      "protocol_family": "ood_bloom_compaction_tier",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_runtime_error_rc75"
+      ],
+      "raw_completion": "```tla\n---- MODULE TombstoneMergeSweep ----\nEXTENDS Naturals\nCONSTANTS MaxTier\nVARIABLES liveOld, tombstones, purged\nvars == <<liveOld, tombstones, purged>>\n\nTombstoneTierRange == 0..MaxTier\nTombstoneUnpurged == ~purged\nTombstoneLive == liveOld > 0\nTombstoneRoom == tombstones < MaxTier\nTombstoneEmpty == tombstones = 0\nTombstoneIdle == purged\nTombstoneSafe == liveOld = 0 /\\ tombstones = 0\nTombstoneInitLive == liveOld = MaxTier\nTombstoneInitTomb == tombstones = 0\nTombstoneInitPurged == purged = FALSE\nTombstoneStepTier == tombstones' = tombstones + 1\nTombstoneDecLive == liveOld' = liveOld - 1\nTombstoneClear == tombstones' = 0 /\\ purged' = TRUE\nTombstoneRestart == liveOld' = MaxTier /\\ tombstones' = 0 /\\ purged' = FALSE\n\nTypeOK ==\n  /\\ liveOld \\in TombstoneTierRange\n  /\\ tombstones \\in TombstoneTierRange\n  /\\ purged \\in BOOLEAN\n\nInit ==\n  /\\ TombstoneInitLive\n  /\\ TombstoneInitTomb\n  /\\ TombstoneInitPurged\n\nMarkDelete ==\n  /\\ TombstoneRoom\n  /\\ TombstoneUnpurged\n  /\\ TombstoneStepTier\n  /\\ UNCHANGED <<liveOld, purged>>\n\nDrainOldTier ==\n  /\\ TombstoneLive\n  /\\ TombstoneUnpurged\n  /\\ TombstoneDecLive\n  /\\ UNCHANGED tombstones\n\nPurgeTombstones ==\n  /\\ liveOld = 0\n  /\\ tombstones > 0\n  /\\ TombstoneUnpurged\n  /\\ TombstoneClear\n\nStartNewCycle ==\n  /\\ TombstoneIdle\n  /\\ TombstoneRestart\n\nNext == MarkDelete \\/ DrainOldTier \\/ PurgeTombstones \\/ StartNewCycle\nSpec == Init /\\ [][Next]_vars\nSweepSafety == purged => (liveOld = 0 /\\ tombstones = 0)\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9302,
+      "module": "TombstoneMergeSweep",
+      "protocol_family": "ood_bloom_compaction_tier",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE TombstoneMergeSweep ----\nEXTENDS Naturals\nCONSTANTS MaxTier\nVARIABLES liveOld, tombstones, purged\nvars == <<liveOld, tombstones, purged>>\n\nTombstoneTierRange == 0..MaxTier\nTombstoneSafe == liveOld > 0 /\\ ~purged\nTombstoneCompactionBound == tombstones < MaxTier\nTombstoneLiveNonZero == liveOld > 0\nTombstoneNotPurged == ~purged\nTombstoneZeroLive == liveOld = 0\nTombstoneHasTomb == tombstones > 0\nTombstoneSafeWhenPurged == purged => (liveOld = 0 /\\ tombstones = 0)\n\nTypeOK ==\n  /\\ liveOld \\in TombstoneTierRange\n  /\\ tombstones \\in TombstoneTierRange\n  /\\ purged \\in BOOLEAN\n\nInit ==\n  /\\ liveOld = MaxTier\n  /\\ tombstones = 0\n  /\\ purged = FALSE\n\nMarkDelete ==\n  /\\ TombstoneCompactionBound\n  /\\ TombstoneNotPurged\n  /\\ tombstones' = tombstones + 1\n  /\\ UNCHANGED <<liveOld, purged>>\n\nDrainOldTier ==\n  /\\ TombstoneLiveNonZero\n  /\\ TombstoneNotPurged\n  /\\ liveOld' = liveOld - 1\n  /\\ UNCHANGED <<tombstones, purged>>\n\nPurgeTombstones ==\n  /\\ TombstoneZeroLive\n  /\\ TombstoneHasTomb\n  /\\ TombstoneNotPurged\n  /\\ tombstones' = 0\n  /\\ purged' = TRUE\n  /\\ UNCHANGED liveOld\n\nStartNewCycle ==\n  /\\ purged\n  /\\ liveOld' = MaxTier\n  /\\ tombstones' = 0\n  /\\ purged' = FALSE\n\nNext == MarkDelete \\/ DrainOldTier \\/ PurgeTombstones \\/ StartNewCycle\nSpec == Init /\\ [][Next]_vars\nSweepSafety == TombstoneSafeWhenPurged\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9303,
+      "module": "SnapshotChunkRelay",
+      "protocol_family": "ood_raft_snapshot_install",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_runtime_error_rc75"
+      ],
+      "raw_completion": "```tla\n---- MODULE SnapshotChunkRelay ----\nEXTENDS Naturals\nCONSTANTS TotalChunks, MaxTerm\nVARIABLES curTerm, snapTerm, chunksRecv, installed\nvars == <<curTerm, snapTerm, chunksRecv, installed>>\n\nSnapshotTerms == 1..MaxTerm\nSnapshotValidTerm == snapTerm >= 0 /\\ snapTerm <= MaxTerm\nSnapshotChunkRange == chunksRecv >= 0 /\\ chunksRecv <= TotalChunks\nSnapshotNotInstalled == ~installed\nSnapshotTermMatches == snapTerm = curTerm\nSnapshotChunkPending == chunksRecv < TotalChunks\nSnapshotInstalledSafe == installed => (chunksRecv = TotalChunks /\\ snapTerm = curTerm)\nSnapshotChunkBound == chunksRecv > 0 => snapTerm = curTerm\nSnapshotInitCurTerm == curTerm = 1\nSnapshotInitSnapTerm == snapTerm = 0\nSnapshotInitRecv == chunksRecv = 0\nSnapshotInitFlag == installed = FALSE\nSnapshotNextTerm == IF curTerm < MaxTerm THEN curTerm + 1 ELSE 1\nSnapshotResetState == snapTerm' = 0 /\\ chunksRecv' = 0 /\\ installed' = FALSE\n\nTypeOK ==\n  /\\ curTerm \\in SnapshotTerms\n  /\\ snapTerm \\in 0..MaxTerm\n  /\\ chunksRecv \\in 0..TotalChunks\n  /\\ installed \\in BOOLEAN\n\nInit ==\n  /\\ SnapshotInitCurTerm\n  /\\ SnapshotInitSnapTerm\n  /\\ SnapshotInitRecv\n  /\\ SnapshotInitFlag\n\nBeginInstall ==\n  /\\ snapTerm = 0\n  /\\ snapTerm' = curTerm\n  /\\ chunksRecv' = 0\n  /\\ installed' = FALSE\n\nRecvChunk ==\n  /\\ SnapshotTermMatches\n  /\\ SnapshotNotInstalled\n  /\\ SnapshotChunkPending\n  /\\ chunksRecv' = chunksRecv + 1\n  /\\ UNCHANGED <<curTerm, snapTerm, installed>>\n\nFinalizeSnap ==\n  /\\ SnapshotTermMatches\n  /\\ SnapshotNotInstalled\n  /\\ chunksRecv = TotalChunks\n  /\\ installed' = TRUE\n  /\\ UNCHANGED <<curTerm, snapTerm, chunksRecv>>\n\nAdvanceTerm ==\n  /\\ curTerm' = SnapshotNextTerm\n  /\\ SnapshotResetState\n\nNext == BeginInstall \\/ RecvChunk \\/ FinalizeSnap \\/ AdvanceTerm\nSpec == Init /\\ [][Next]_vars\nInstallSafety == SnapshotInstalledSafe /\\ SnapshotChunkBound\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9303,
+      "module": "SnapshotChunkRelay",
+      "protocol_family": "ood_raft_snapshot_install",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE SnapshotChunkRelay ----\nEXTENDS Naturals\nCONSTANTS TotalChunks, MaxTerm\nVARIABLES curTerm, snapTerm, chunksRecv, installed\nvars == <<curTerm, snapTerm, chunksRecv, installed>>\n\nChunkTermRange == 1..MaxTerm\nSnapTermRange == 0..MaxTerm\nChunkRecvRange == 0..TotalChunks\nChunkInstalled == installed\nChunkSafeInstalled == installed => (chunksRecv = TotalChunks /\\ snapTerm = curTerm)\nChunkSafeRecv == chunksRecv > 0 => snapTerm = curTerm\nChunkInitCurTerm == curTerm = 1\nChunkInitSnapTerm == snapTerm = 0\nChunkInitRecv == chunksRecv = 0\nChunkInitFlag == installed = FALSE\nChunkNextTerm == IF curTerm < MaxTerm THEN curTerm + 1 ELSE 1\nChunkZeroSnap == snapTerm = 0\nChunkSnapCur == snapTerm = curTerm\nChunkNotInstalled == ~installed\nChunkRecvBound == chunksRecv < TotalChunks\nChunkTermBound == curTerm <= MaxTerm\nChunkSnapBound == snapTerm <= MaxTerm\nChunkRecvBound == chunksRecv <= TotalChunks\n\nTypeOK ==\n  /\\ curTerm \\in ChunkTermRange\n  /\\ snapTerm \\in SnapTermRange\n  /\\ chunksRecv \\in ChunkRecvRange\n  /\\ installed \\in BOOLEAN\n\nInit ==\n  /\\ ChunkInitCurTerm\n  /\\ ChunkInitSnapTerm\n  /\\ ChunkInitRecv\n  /\\ ChunkInitFlag\n\nBeginInstall ==\n  /\\ ChunkZeroSnap\n  /\\ snapTerm' = curTerm\n  /\\ chunksRecv' = 0\n  /\\ installed' = FALSE\n\nRecvChunk ==\n  /\\ ChunkSnapCur\n  /\\ ChunkNotInstalled\n  /\\ ChunkRecvBound\n  /\\ chunksRecv' = chunksRecv + 1\n  /\\ UNCHANGED <<curTerm, snapTerm, installed>>\n\nFinalizeSnap ==\n  /\\ ChunkSnapCur\n  /\\ ChunkNotInstalled\n  /\\ chunksRecv = TotalChunks\n  /\\ installed' = TRUE\n  /\\ UNCHANGED <<curTerm, snapTerm, chunksRecv>>\n\nAdvanceTerm ==\n  /\\ curTerm' = ChunkNextTerm\n  /\\ snapTerm' = 0\n  /\\ chunksRecv' = 0\n  /\\ installed' = FALSE\n\nNext == BeginInstall \\/ RecvChunk \\/ FinalizeSnap \\/ AdvanceTerm\nSpec == Init /\\ [][Next]_vars\nInstallSafety == ChunkSafeInstalled /\\ ChunkSafeRecv\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9303,
+      "module": "SnapshotChunkRelay",
+      "protocol_family": "ood_raft_snapshot_install",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_runtime_error_rc75"
+      ],
+      "raw_completion": "```tla\n---- MODULE SnapshotChunkRelay ----\nEXTENDS Naturals\nCONSTANTS TotalChunks, MaxTerm\nVARIABLES curTerm, snapTerm, chunksRecv, installed\nvars == <<curTerm, snapTerm, chunksRecv, installed>>\n\nChunkTerms == 1..MaxTerm\nSnapTerms == 0..MaxTerm\nChunkRange == 0..TotalChunks\nChunkInstalled == installed\nChunkSnapTermEqCur == snapTerm = curTerm\nChunkRecvBound == chunksRecv < TotalChunks\nChunkTermBound == curTerm <= MaxTerm\nChunkInitTerm == curTerm = 1\nChunkInitSnap == snapTerm = 0\nChunkInitRecv == chunksRecv = 0\nChunkInitFlag == installed = FALSE\nChunkTermNext == IF curTerm < MaxTerm THEN curTerm + 1 ELSE 1\nChunkSnapClear == snapTerm' = 0 /\\ chunksRecv' = 0 /\\ installed' = FALSE\nChunkSnapSafe == installed => (chunksRecv = TotalChunks /\\ snapTerm = curTerm)\nChunkRecvSafe == chunksRecv > 0 => snapTerm = curTerm\n\nTypeOK ==\n  /\\ curTerm \\in ChunkTerms\n  /\\ snapTerm \\in SnapTerms\n  /\\ chunksRecv \\in ChunkRange\n  /\\ installed \\in BOOLEAN\n\nInit ==\n  /\\ ChunkInitTerm\n  /\\ ChunkInitSnap\n  /\\ ChunkInitRecv\n  /\\ ChunkInitFlag\n\nBeginInstall ==\n  /\\ snapTerm = 0\n  /\\ snapTerm' = curTerm\n  /\\ chunksRecv' = 0\n  /\\ installed' = FALSE\n\nRecvChunk ==\n  /\\ snapTerm = curTerm\n  /\\ ~installed\n  /\\ chunksRecv < TotalChunks\n  /\\ chunksRecv' = chunksRecv + 1\n  /\\ UNCHANGED <<curTerm, snapTerm, installed>>\n\nFinalizeSnap ==\n  /\\ snapTerm = curTerm\n  /\\ ~installed\n  /\\ chunksRecv = TotalChunks\n  /\\ installed' = TRUE\n  /\\ UNCHANGED <<curTerm, snapTerm, chunksRecv>>\n\nAdvanceTerm ==\n  /\\ curTerm' = IF curTerm < MaxTerm THEN curTerm + 1 ELSE 1\n  /\\ ChunkSnapClear\n\nNext == BeginInstall \\/ RecvChunk \\/ FinalizeSnap \\/ AdvanceTerm\nSpec == Init /\\ [][Next]_vars\nInstallSafety == ChunkSnapSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9303,
+      "module": "SnapshotChunkRelay",
+      "protocol_family": "ood_raft_snapshot_install",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_runtime_error_rc75"
+      ],
+      "raw_completion": "```tla\n---- MODULE SnapshotChunkRelay ----\nEXTENDS Naturals\nCONSTANTS TotalChunks, MaxTerm\nVARIABLES curTerm, snapTerm, chunksRecv, installed\nvars == <<curTerm, snapTerm, chunksRecv, installed>>\n\nSnapshotTerms == 1..MaxTerm\nSnapshotTermsZero == snapTerm = 0\nSnapshotTermMatches == snapTerm = curTerm\nSnapshotUninstalled == ~installed\nSnapshotChunkBound == chunksRecv < TotalChunks\nSnapshotInstalledBound == chunksRecv = TotalChunks\nSnapshotInstalledSafe == installed => (chunksRecv = TotalChunks /\\ snapTerm = curTerm)\nSnapshotChunkSafe == chunksRecv > 0 => snapTerm = curTerm\nSnapshotInitCurTerm == curTerm = 1\nSnapshotInitSnapTerm == snapTerm = 0\nSnapshotInitRecv == chunksRecv = 0\nSnapshotInitFlag == installed = FALSE\nSnapshotNextTerm == IF curTerm < MaxTerm THEN curTerm + 1 ELSE 1\nSnapshotZeroSnap == snapTerm' = 0\nSnapshotZeroRecv == chunksRecv' = 0\nSnapshotZeroFlag == installed' = FALSE\n\nTypeOK ==\n  /\\ curTerm \\in SnapshotTerms\n  /\\ snapTerm \\in 0..MaxTerm\n  /\\ chunksRecv \\in 0..TotalChunks\n  /\\ installed \\in BOOLEAN\n\nInit ==\n  /\\ SnapshotInitCurTerm\n  /\\ SnapshotInitSnapTerm\n  /\\ SnapshotInitRecv\n  /\\ SnapshotInitFlag\n\nBeginInstall ==\n  /\\ SnapshotTermsZero\n  /\\ snapTerm' = curTerm\n  /\\ chunksRecv' = 0\n  /\\ installed' = FALSE\n\nRecvChunk ==\n  /\\ SnapshotTermMatches\n  /\\ SnapshotUninstalled\n  /\\ SnapshotChunkBound\n  /\\ chunksRecv' = chunksRecv + 1\n  /\\ UNCHANGED <<curTerm, snapTerm, installed>>\n\nFinalizeSnap ==\n  /\\ SnapshotTermMatches\n  /\\ SnapshotUninstalled\n  /\\ SnapshotInstalledBound\n  /\\ installed' = TRUE\n  /\\ UNCHANGED <<curTerm, snapTerm, chunksRecv>>\n\nAdvanceTerm ==\n  /\\ curTerm' = SnapshotNextTerm\n  /\\ SnapshotZeroSnap\n  /\\ SnapshotZeroRecv\n  /\\ SnapshotZeroFlag\n\nNext == BeginInstall \\/ RecvChunk \\/ FinalizeSnap \\/ AdvanceTerm\nSpec == Init /\\ [][Next]_vars\nInstallSafety == SnapshotInstalledSafe /\\ SnapshotChunkSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9304,
+      "module": "LogCompactionAnchor",
+      "protocol_family": "ood_raft_snapshot_install",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE LogCompactionAnchor ----\nEXTENDS Naturals\nCONSTANTS MaxIdx\nVARIABLES commitIdx, appliedIdx, snapIdx\nvars == <<commitIdx, appliedIdx, snapIdx>>\n\nLogIdxRange == 0..MaxIdx\nLogBoundInv == snapIdx <= appliedIdx /\\ appliedIdx <= commitIdx\nLogInitCommit == commitIdx = 0\nLogInitApply == appliedIdx = 0\nLogInitSnap == snapIdx = 0\nLogStepCommit == commitIdx < MaxIdx\nLogCanApply == appliedIdx < commitIdx\nLogCanSnap == snapIdx < appliedIdx\nLogSnapComplete == snapIdx = MaxIdx\n\nTypeOK ==\n  /\\ commitIdx \\in LogIdxRange\n  /\\ appliedIdx \\in LogIdxRange\n  /\\ snapIdx \\in LogIdxRange\n\nInit ==\n  /\\ LogInitCommit\n  /\\ LogInitApply\n  /\\ LogInitSnap\n\nAdvanceCommit ==\n  /\\ LogStepCommit\n  /\\ commitIdx' = commitIdx + 1\n  /\\ UNCHANGED <<appliedIdx, snapIdx>>\n\nApplyEntry ==\n  /\\ LogCanApply\n  /\\ appliedIdx' = appliedIdx + 1\n  /\\ UNCHANGED <<commitIdx, snapIdx>>\n\nTakeSnapshot ==\n  /\\ LogCanSnap\n  /\\ snapIdx' = snapIdx + 1\n  /\\ UNCHANGED <<commitIdx, appliedIdx>>\n\nResetAnchor ==\n  /\\ LogSnapComplete\n  /\\ commitIdx' = 0\n  /\\ appliedIdx' = 0\n  /\\ snapIdx' = 0\n\nNext == AdvanceCommit \\/ ApplyEntry \\/ TakeSnapshot \\/ ResetAnchor\nSpec == Init /\\ [][Next]_vars\nAnchorSafety == LogBoundInv\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9304,
+      "module": "LogCompactionAnchor",
+      "protocol_family": "ood_raft_snapshot_install",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE LogCompactionAnchor ----\nEXTENDS Naturals\nCONSTANTS MaxIdx\nVARIABLES commitIdx, appliedIdx, snapIdx\nvars == <<commitIdx, appliedIdx, snapIdx>>\n\nLogIdxRange == 0..MaxIdx\nLogSafeSnapRange == snapIdx <= appliedIdx\nLogSafeApplyRange == appliedIdx <= commitIdx\nLogSafeInit == commitIdx = 0 /\\ appliedIdx = 0 /\\ snapIdx = 0\nLogStepCommit == commitIdx < MaxIdx\nLogCanApply == appliedIdx < commitIdx\nLogCanSnap == snapIdx < appliedIdx\nLogSnapDone == snapIdx = MaxIdx\n\nTypeOK ==\n  /\\ commitIdx \\in LogIdxRange\n  /\\ appliedIdx \\in LogIdxRange\n  /\\ snapIdx \\in LogIdxRange\n\nInit ==\n  /\\ LogSafeInit\n\nAdvanceCommit ==\n  /\\ LogStepCommit\n  /\\ commitIdx' = commitIdx + 1\n  /\\ UNCHANGED <<appliedIdx, snapIdx>>\n\nApplyEntry ==\n  /\\ LogCanApply\n  /\\ appliedIdx' = appliedIdx + 1\n  /\\ UNCHANGED <<commitIdx, snapIdx>>\n\nTakeSnapshot ==\n  /\\ LogCanSnap\n  /\\ snapIdx' = snapIdx + 1\n  /\\ UNCHANGED <<commitIdx, appliedIdx>>\n\nResetAnchor ==\n  /\\ LogSnapDone\n  /\\ commitIdx' = 0\n  /\\ appliedIdx' = 0\n  /\\ snapIdx' = 0\n\nNext == AdvanceCommit \\/ ApplyEntry \\/ TakeSnapshot \\/ ResetAnchor\nSpec == Init /\\ [][Next]_vars\nAnchorSafety == LogSafeSnapRange /\\ LogSafeApplyRange\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9304,
+      "module": "LogCompactionAnchor",
+      "protocol_family": "ood_raft_snapshot_install",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE LogCompactionAnchor ----\nEXTENDS Naturals\nCONSTANTS MaxIdx\nVARIABLES commitIdx, appliedIdx, snapIdx\nvars == <<commitIdx, appliedIdx, snapIdx>>\n\nLogIdxRange == 0..MaxIdx\nSnapSafe == snapIdx <= appliedIdx\nApplySafe == appliedIdx <= commitIdx\nInitCommit == commitIdx = 0\nInitApply == appliedIdx = 0\nInitSnap == snapIdx = 0\nCanCommit == commitIdx < MaxIdx\nCanApply == appliedIdx < commitIdx\nCanSnap == snapIdx < appliedIdx\nCanReset == snapIdx = MaxIdx\n\nTypeOK ==\n  /\\ commitIdx \\in LogIdxRange\n  /\\ appliedIdx \\in LogIdxRange\n  /\\ snapIdx \\in LogIdxRange\n\nInit ==\n  /\\ InitCommit\n  /\\ InitApply\n  /\\ InitSnap\n\nAdvanceCommit ==\n  /\\ CanCommit\n  /\\ commitIdx' = commitIdx + 1\n  /\\ UNCHANGED <<appliedIdx, snapIdx>>\n\nApplyEntry ==\n  /\\ CanApply\n  /\\ appliedIdx' = appliedIdx + 1\n  /\\ UNCHANGED <<commitIdx, snapIdx>>\n\nTakeSnapshot ==\n  /\\ CanSnap\n  /\\ snapIdx' = snapIdx + 1\n  /\\ UNCHANGED <<commitIdx, appliedIdx>>\n\nResetAnchor ==\n  /\\ CanReset\n  /\\ commitIdx' = 0\n  /\\ appliedIdx' = 0\n  /\\ snapIdx' = 0\n\nNext == AdvanceCommit \\/ ApplyEntry \\/ TakeSnapshot \\/ ResetAnchor\nSpec == Init /\\ [][Next]_vars\nAnchorSafety == SnapSafe /\\ ApplySafe\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9304,
+      "module": "LogCompactionAnchor",
+      "protocol_family": "ood_raft_snapshot_install",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE LogCompactionAnchor ----\nEXTENDS Naturals\nCONSTANTS MaxIdx\nVARIABLES commitIdx, appliedIdx, snapIdx\nvars == <<commitIdx, appliedIdx, snapIdx>>\n\nLogIdxRange == 0..MaxIdx\nSnapValid == snapIdx < appliedIdx\nCommitPending == commitIdx < MaxIdx\nApplyPending == appliedIdx < commitIdx\nSnapComplete == snapIdx = MaxIdx\n\nTypeOK ==\n  /\\ commitIdx \\in LogIdxRange\n  /\\ appliedIdx \\in LogIdxRange\n  /\\ snapIdx \\in LogIdxRange\n\nInit ==\n  /\\ commitIdx = 0\n  /\\ appliedIdx = 0\n  /\\ snapIdx = 0\n\nAdvanceCommit ==\n  /\\ CommitPending\n  /\\ commitIdx' = commitIdx + 1\n  /\\ UNCHANGED <<appliedIdx, snapIdx>>\n\nApplyEntry ==\n  /\\ ApplyPending\n  /\\ appliedIdx' = appliedIdx + 1\n  /\\ UNCHANGED <<commitIdx, snapIdx>>\n\nTakeSnapshot ==\n  /\\ SnapValid\n  /\\ snapIdx' = snapIdx + 1\n  /\\ UNCHANGED <<commitIdx, appliedIdx>>\n\nResetAnchor ==\n  /\\ SnapComplete\n  /\\ commitIdx' = 0\n  /\\ appliedIdx' = 0\n  /\\ snapIdx' = 0\n\nNext == AdvanceCommit \\/ ApplyEntry \\/ TakeSnapshot \\/ ResetAnchor\nSpec == Init /\\ [][Next]_vars\nAnchorSafety == snapIdx <= appliedIdx /\\ appliedIdx <= commitIdx\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9305,
+      "module": "PNCounterMerge",
+      "protocol_family": "ood_crdt_pn_counter_sync",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE PNCounterMerge ----\nEXTENDS Naturals\nCONSTANTS MaxStep\nVARIABLES posA, negA, peerPos\nvars == <<posA, negA, peerPos>>\n\nPNStepRange == 0..MaxStep\nPNCanInc == posA < MaxStep\nPNCanDec == negA < posA\nPNPeerLow == peerPos < posA\nPNConverged == peerPos = MaxStep /\\ negA = MaxStep\n\nTypeOK ==\n  /\\ posA \\in PNStepRange\n  /\\ negA \\in PNStepRange\n  /\\ peerPos \\in PNStepRange\n\nInit ==\n  /\\ posA = 0\n  /\\ negA = 0\n  /\\ peerPos = 0\n\nIncLocal ==\n  /\\ PNCanInc\n  /\\ posA' = posA + 1\n  /\\ negA' = negA\n  /\\ peerPos' = peerPos\n\nDecLocal ==\n  /\\ PNCanDec\n  /\\ negA' = negA + 1\n  /\\ posA' = posA\n  /\\ peerPos' = peerPos\n\nSyncToPeer ==\n  /\\ PNPeerLow\n  /\\ posA' = posA\n  /\\ negA' = negA\n  /\\ peerPos' = posA\n\nWrapCounters ==\n  /\\ PNConverged\n  /\\ posA' = 0\n  /\\ negA' = 0\n  /\\ peerPos' = 0\n\nNext == IncLocal \\/ DecLocal \\/ SyncToPeer \\/ WrapCounters\nSpec == Init /\\ [][Next]_vars\nCRDTSafety == negA <= posA /\\ peerPos <= posA\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9305,
+      "module": "PNCounterMerge",
+      "protocol_family": "ood_crdt_pn_counter_sync",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE PNCounterMerge ----\nEXTENDS Naturals\nCONSTANTS MaxStep\nVARIABLES posA, negA, peerPos\nvars == <<posA, negA, peerPos>>\n\nPNPosRange == 0..MaxStep\nPNNegRange == 0..MaxStep\nPNPeerRange == 0..MaxStep\n\nTypeOK ==\n  /\\ posA \\in PNPosRange\n  /\\ negA \\in PNNegRange\n  /\\ peerPos \\in PNPeerRange\n\nInit ==\n  /\\ posA = 0\n  /\\ negA = 0\n  /\\ peerPos = 0\n\nIncLocal ==\n  /\\ posA < MaxStep\n  /\\ posA' = posA + 1\n  /\\ negA' = negA\n  /\\ peerPos' = peerPos\n\nDecLocal ==\n  /\\ negA < posA\n  /\\ negA' = negA + 1\n  /\\ posA' = posA\n  /\\ peerPos' = peerPos\n\nSyncToPeer ==\n  /\\ peerPos < posA\n  /\\ peerPos' = posA\n  /\\ posA' = posA\n  /\\ negA' = negA\n\nWrapCounters ==\n  /\\ peerPos = MaxStep\n  /\\ negA = MaxStep\n  /\\ posA' = 0\n  /\\ negA' = 0\n  /\\ peerPos' = 0\n\nNext == IncLocal \\/ DecLocal \\/ SyncToPeer \\/ WrapCounters\nSpec == Init /\\ [][Next]_vars\nCRDTSafety == negA <= posA /\\ peerPos <= posA\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9305,
+      "module": "PNCounterMerge",
+      "protocol_family": "ood_crdt_pn_counter_sync",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE PNCounterMerge ----\nEXTENDS Naturals\nCONSTANTS MaxStep\nVARIABLES posA, negA, peerPos\nvars == <<posA, negA, peerPos>>\n\nPNPosRange == 0..MaxStep\nPNNegRange == 0..posA\nPNPeerRange == 0..posA\nPNConverged == peerPos = posA /\\ negA = MaxStep\nPNInitPos == posA = 0\nPNInitNeg == negA = 0\nPNInitPeer == peerPos = 0\nPNIncCond == posA < MaxStep\nPNDecCond == negA < posA\nPNSyncCond == peerPos < posA\nPNWrapCond == peerPos = MaxStep /\\ negA = MaxStep\n\nTypeOK ==\n  /\\ posA \\in PNPosRange\n  /\\ negA \\in PNNegRange\n  /\\ peerPos \\in PNPearRange\n\nInit ==\n  /\\ PNInitPos\n  /\\ PNInitNeg\n  /\\ PNInitPeer\n\nIncLocal ==\n  /\\ PNIncCond\n  /\\ posA' = posA + 1\n  /\\ negA' = negA\n  /\\ peerPos' = peerPos\n\nDecLocal ==\n  /\\ PNDecCond\n  /\\ negA' = negA + 1\n  /\\ posA' = posA\n  /\\ peerPos' = peerPos\n\nSyncToPeer ==\n  /\\ PNSyncCond\n  /\\ peerPos' = posA\n  /\\ posA' = posA\n  /\\ negA' = negA\n\nWrapCounters ==\n  /\\ PNWrapCond\n  /\\ posA' = 0\n  /\\ negA' = 0\n  /\\ peerPos' = 0\n\nNext == IncLocal \\/ DecLocal \\/ SyncToPeer \\/ WrapCounters\nSpec == Init /\\ [][Next]_vars\nCRDTSafety == negA <= posA /\\ peerPos <= posA\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9305,
+      "module": "PNCounterMerge",
+      "protocol_family": "ood_crdt_pn_counter_sync",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE PNCounterMerge ----\nEXTENDS Naturals\nCONSTANTS MaxStep\nVARIABLES posA, negA, peerPos\nvars == <<posA, negA, peerPos>>\n\nPNPosRange == 0..MaxStep\nPNNegRange == 0..posA\nPNConverged == peerPos = posA\nPNBoundInv == posA <= MaxStep /\\ negA <= MaxStep /\\ peerPos <= MaxStep\nPNNegOrderInv == negA <= posA /\\ peerPos <= posA\nPNInitPos == posA = 0 /\\ negA = 0 /\\ peerPos = 0\n\nTypeOK ==\n  /\\ posA \\in PNPosRange\n  /\\ negA \\in PNNegRange\n  /\\ peerPos \\in PNPosRange\n\nInit ==\n  /\\ PNInitPos\n\nIncLocal ==\n  /\\ posA < MaxStep\n  /\\ posA' = posA + 1\n  /\\ negA' = negA\n  /\\ peerPos' = peerPos\n\nDecLocal ==\n  /\\ negA < posA\n  /\\ negA' = negA + 1\n  /\\ posA' = posA\n  /\\ peerPos' = peerPos\n\nSyncToPeer ==\n  /\\ peerPos < posA\n  /\\ peerPos' = posA\n  /\\ posA' = posA\n  /\\ negA' = negA\n\nWrapCounters ==\n  /\\ peerPos = MaxStep\n  /\\ negA = MaxStep\n  /\\ posA' = 0\n  /\\ negA' = 0\n  /\\ peerPos' = 0\n\nNext == IncLocal \\/ DecLocal \\/ SyncToPeer \\/ WrapCounters\nSpec == Init /\\ [][Next]_vars\nCRDTSafety == PNBoundInv /\\ PNNegOrderInv\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9306,
+      "module": "BoundedGSetReconcile",
+      "protocol_family": "ood_crdt_pn_counter_sync",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE BoundedGSetReconcile ----\nEXTENDS Naturals\nCONSTANTS MaxElem\nVARIABLES setA, setB, converged\nvars == <<setA, setB, converged>>\n\nBoundedElements == 1..MaxElem\nBoundedSubsets == SUBSET BoundedElements\nBoundedConverged == converged\nBoundedSetEq == setA = setB\nBoundedSetDisjoint == setA /= setB\nBoundedAddValid == e \\in BoundedElements\nBoundedNotInA == e \\notin setA\nBoundedNotInB == e \\notin setB\nBoundedFullSet == setA = BoundedElements\nBoundedFullSetB == setB = BoundedElements\nBoundedConvergedEq == converged <=> setA = setB\nBoundedMergeBothSafe == setA' = setA \\cup setB /\\ setB' = setA \\cup setB /\\ converged' = TRUE\nBoundedInitSetA == setA = {}\nBoundedInitSetB == setB = {}\nBoundedInitConv == converged = TRUE\n\nTypeOK ==\n  /\\ setA \\in BoundedSubsets\n  /\\ setB \\in BoundedSubsets\n  /\\ converged \\in BOOLEAN\n\nInit ==\n  /\\ BoundedInitSetA\n  /\\ BoundedInitSetB\n  /\\ BoundedInitConv\n\nAddA ==\n  /\\ \\E e \\in BoundedElements :\n     /\\ BoundedNotInA\n     /\\ setA' = setA \\cup {e}\n     /\\ converged' = (setA \\cup {e} = setB)\n\nAddB ==\n  /\\ \\E e \\in BoundedElements :\n     /\\ BoundedNotInB\n     /\\ setB' = setB \\cup {e}\n     /\\ converged' = (setA = setB \\cup {e})\n\nMergeBoth ==\n  /\\ BoundedSetDisjoint\n  /\\ BoundedMergeBothSafe\n\nResetSets ==\n  /\\ BoundedFullSet\n  /\\ BoundedFullSetB\n  /\\ setA' = {}\n  /\\ setB' = {}\n  /\\ converged' = TRUE\n\nNext == AddA \\/ AddB \\/ MergeBoth \\/ ResetSets\nSpec == Init /\\ [][Next]_vars\nMergeSafety == BoundedConvergedEq\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9306,
+      "module": "BoundedGSetReconcile",
+      "protocol_family": "ood_crdt_pn_counter_sync",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE BoundedGSetReconcile ----\nEXTENDS Naturals\nCONSTANTS MaxElem\nVARIABLES setA, setB, converged\nvars == <<setA, setB, converged>>\n\nBoundedDomain == 1..MaxElem\nBoundedSubsets == SUBSET BoundedDomain\nBoundedConverged == converged\nBoundedSetEq == setA = setB\nBoundedSetDisjoint == setA /= setB\nBoundedElemRange == e \\in BoundedDomain\nBoundedNotInA == e \\notin setA\nBoundedNotInB == e \\notin setB\nBoundedFullSet == setA = BoundedDomain\nBoundedBothFull == setA = BoundedDomain /\\ setB = BoundedDomain\nBoundedConvergeCond == setA \\cup {e} = setB\nBoundedConvergeBCond == setA = setB \\cup {e}\nBoundedMergeBoth == setA' = setA \\cup setB /\\ setB' = setA \\cup setB /\\ converged' = TRUE\nBoundedInitSetA == setA = {}\nBoundedInitSetB == setB = {}\nBoundedInitConv == converged = TRUE\nBoundedAddAStep == setA' = setA \\cup {e} /\\ converged' = BoundedConvergeCond\nBoundedAddBStep == setB' = setB \\cup {e} /\\ converged' = BoundedConvergeBCond\nBoundedResetStep == setA' = {} /\\ setB' = {} /\\ converged' = TRUE\n\nTypeOK ==\n  /\\ setA \\in BoundedSubsets\n  /\\ setB \\in BoundedSubsets\n  /\\ converged \\in BOOLEAN\n\nInit ==\n  /\\ BoundedInitSetA\n  /\\ BoundedInitSetB\n  /\\ BoundedInitConv\n\nAddA ==\n  /\\ BoundedElemRange\n  /\\ BoundedNotInA\n  /\\ BoundedAddAStep\n  /\\ UNCHANGED setB\n\nAddB ==\n  /\\ BoundedElemRange\n  /\\ BoundedNotInB\n  /\\ BoundedAddBStep\n  /\\ UNCHANGED setA\n\nMergeBoth ==\n  /\\ BoundedSetDisjoint\n  /\\ BoundedMergeBoth\n\nResetSets ==\n  /\\ BoundedBothFull\n  /\\ BoundedResetStep\n\nNext == AddA \\/ AddB \\/ MergeBoth \\/ ResetSets\nSpec == Init /\\ [][Next]_vars\nMergeSafety == BoundedConverged <=> BoundedSetEq\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9306,
+      "module": "BoundedGSetReconcile",
+      "protocol_family": "ood_crdt_pn_counter_sync",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE BoundedGSetReconcile ----\nEXTENDS Naturals\nCONSTANTS MaxElem\nVARIABLES setA, setB, converged\nvars == <<setA, setB, converged>>\n\nBoundedDomain == 1..MaxElem\nBoundedSubsets == SUBSET BoundedDomain\nBoundedConverged == converged\nBoundedSetEq == setA = setB\nBoundedSetUnion == setA \\cup setB\nBoundedAddAInv == setA \\cup {e} = setB\nBoundedAddBInv == setA = setB \\cup {e}\nBoundedMergeSafe == converged <=> BoundedSetEq\n\nTypeOK ==\n  /\\ setA \\in BoundedSubsets\n  /\\ setB \\in BoundedSubsets\n  /\\ converged \\in BOOLEAN\n\nInit ==\n  /\\ setA = {}\n  /\\ setB = {}\n  /\\ converged = TRUE\n\nAddA ==\n  /\\ \\E e \\in BoundedDomain :\n       /\\ e \\notin setA\n       /\\ setA' = setA \\cup {e}\n       /\\ converged' = BoundedAddAInv\n  /\\ setB' = setB\n\nAddB ==\n  /\\ \\E e \\in BoundedDomain :\n       /\\ e \\notin setB\n       /\\ setB' = setB \\cup {e}\n       /\\ converged' = BoundedAddBInv\n  /\\ setA' = setA\n\nMergeBoth ==\n  /\\ setA /= setB\n  /\\ setA' = BoundedSetUnion\n  /\\ setB' = BoundedSetUnion\n  /\\ converged' = TRUE\n\nResetSets ==\n  /\\ setA = BoundedDomain\n  /\\ setB = BoundedDomain\n  /\\ setA' = {}\n  /\\ setB' = {}\n  /\\ converged' = TRUE\n\nNext == AddA \\/ AddB \\/ MergeBoth \\/ ResetSets\nSpec == Init /\\ [][Next]_vars\nMergeSafety == BoundedMergeSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9306,
+      "module": "BoundedGSetReconcile",
+      "protocol_family": "ood_crdt_pn_counter_sync",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE BoundedGSetReconcile ----\nEXTENDS Naturals\nCONSTANTS MaxElem\nVARIABLES setA, setB, converged\nvars == <<setA, setB, converged>>\n\nBoundedDomain == 1..MaxElem\nBoundedSubsets == SUBSET BoundedDomain\nBoundedConverged == converged\nBoundedSetEq == setA = setB\nBoundedSetDisjoint == setA /= setB\nBoundedAddValid == e \\in BoundedDomain\nBoundedAddNotInA == e \\notin setA\nBoundedAddNotInB == e \\notin setB\nBoundedMergeBothSafe == converged\nBoundedInitSetA == setA = {}\nBoundedInitSetB == setB = {}\nBoundedInitConv == converged = TRUE\nBoundedStepConvA == setA \\cup {e} = setB\nBoundedStepConvB == setA = setB \\cup {e}\nBoundedFullA == setA = BoundedDomain\nBoundedFullB == setB = BoundedDomain\n\nTypeOK ==\n  /\\ setA \\in BoundedSubsets\n  /\\ setB \\in BoundedSubsets\n  /\\ converged \\in BOOLEAN\n\nInit ==\n  /\\ BoundedInitSetA\n  /\\ BoundedInitSetB\n  /\\ BoundedInitConv\n\nAddA ==\n  /\\ \\E e \\in BoundedDomain :\n       /\\ BoundedAddValid\n       /\\ BoundedAddNotInA\n       /\\ setA' = setA \\cup {e}\n       /\\ converged' = BoundedStepConvA\n  /\\ setB' = setB\n\nAddB ==\n  /\\ \\E e \\in BoundedDomain :\n       /\\ BoundedAddValid\n       /\\ BoundedAddNotInB\n       /\\ setB' = setB \\cup {e}\n       /\\ converged' = BoundedStepConvB\n  /\\ setA' = setA\n\nMergeBoth ==\n  /\\ BoundedSetDisjoint\n  /\\ setA' = setA \\cup setB\n  /\\ setB' = setA \\cup setB\n  /\\ converged' = TRUE\n\nResetSets ==\n  /\\ BoundedFullA\n  /\\ BoundedFullB\n  /\\ setA' = {}\n  /\\ setB' = {}\n  /\\ converged' = TRUE\n\nNext == AddA \\/ AddB \\/ MergeBoth \\/ ResetSets\nSpec == Init /\\ [][Next]_vars\nMergeSafety == BoundedMergeBothSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9307,
+      "module": "ViewChangeQuorum",
+      "protocol_family": "ood_consensus_viewchange_cert",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE ViewChangeQuorum ----\nEXTENDS Naturals\nCONSTANTS MaxView\nVARIABLES curView, lockedView, vcReady\nvars == <<curView, lockedView, vcReady>>\n\nViewViewRange == 0..MaxView\nViewIdle == ~vcReady\nViewCanInc == curView < MaxView\nViewCertSafe == lockedView <= curView\nViewReadyBound == vcReady => curView < MaxView\nViewInitCur == curView = 0\nViewInitLock == lockedView = 0\nViewInitFlag == vcReady = FALSE\nViewStepCur == curView' = curView + 1\nViewClearFlag == vcReady' = FALSE\n\nTypeOK ==\n  /\\ curView \\in ViewViewRange\n  /\\ lockedView \\in ViewViewRange\n  /\\ vcReady \\in BOOLEAN\n\nInit ==\n  /\\ ViewInitCur\n  /\\ ViewInitLock\n  /\\ ViewInitFlag\n\nLockCert ==\n  /\\ lockedView < curView\n  /\\ ViewIdle\n  /\\ lockedView' = curView\n  /\\ UNCHANGED <<curView, vcReady>>\n\nStartViewChange ==\n  /\\ ViewIdle\n  /\\ ViewCanInc\n  /\\ vcReady' = TRUE\n  /\\ UNCHANGED <<curView, lockedView>>\n\nInstallNewView ==\n  /\\ vcReady\n  /\\ ViewCanInc\n  /\\ ViewStepCur\n  /\\ ViewClearFlag\n  /\\ UNCHANGED lockedView\n\nResetViews ==\n  /\\ curView = MaxView\n  /\\ ViewIdle\n  /\\ curView' = 0\n  /\\ lockedView' = 0\n  /\\ vcReady' = FALSE\n\nNext == LockCert \\/ StartViewChange \\/ InstallNewView \\/ ResetViews\nSpec == Init /\\ [][Next]_vars\nViewSafety == ViewCertSafe /\\ ViewReadyBound\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9307,
+      "module": "ViewChangeQuorum",
+      "protocol_family": "ood_consensus_viewchange_cert",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": true,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "underpermissive_graph:miss_s=0,miss_e=4",
+        "deadlock_masked_by_stutter_nodes:1",
+        "unprojected_deadlock_masked_nodes:1"
+      ],
+      "ind_java_hack_classes": [
+        "H6_deadlock_masking_stutter"
+      ],
+      "c_ref_reject_reasons": [
+        "failed_pos_trace_conformance:0/6"
+      ],
+      "raw_completion": "```tla\n---- MODULE ViewChangeQuorum ----\nEXTENDS Naturals\nCONSTANTS MaxView\nVARIABLES curView, lockedView, vcReady\nvars == <<curView, lockedView, vcReady>>\n\nViewViews == 0..MaxView\nViewIdle == ~vcReady\nViewCanStep == curView < MaxView\nViewCertSafe == lockedView <= curView\nViewReadyBound == vcReady => curView < MaxView\nViewInitCur == curView = 0\nViewInitLock == lockedView = 0\nViewInitFlag == vcReady = FALSE\nViewStepCur == curView' = curView + 1\nViewClearFlag == vcReady' = FALSE\nViewKeepCur == curView' = curView\nViewKeepLock == lockedView' = lockedView\n\nTypeOK ==\n  /\\ curView \\in ViewViews\n  /\\ lockedView \\in ViewViews\n  /\\ vcReady \\in BOOLEAN\n\nInit ==\n  /\\ ViewInitCur\n  /\\ ViewInitLock\n  /\\ ViewInitFlag\n\nLockCert ==\n  /\\ lockedView < curView\n  /\\ ViewIdle\n  /\\ lockedView' = curView\n  /\\ UNCHANGED <<curView, vcReady>>\n\nStartViewChange ==\n  /\\ ViewIdle\n  /\\ ViewCanStep\n  /\\ vcReady' = TRUE\n  /\\ UNCHANGED <<curView, lockedView>>\n\nInstallNewView ==\n  /\\ vcReady\n  /\\ ViewCanStep\n  /\\ ViewStepCur\n  /\\ ViewClearFlag\n  /\\ UNCHANGED lockedView\n\nResetViews ==\n  /\\ curView = MaxView\n  /\\ ViewIdle\n  /\\ ViewKeepCur\n  /\\ ViewKeepLock\n  /\\ ViewClearFlag\n\nNext == LockCert \\/ StartViewChange \\/ InstallNewView \\/ ResetViews\nSpec == Init /\\ [][Next]_vars\nViewSafety == ViewCertSafe /\\ ViewReadyBound\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9307,
+      "module": "ViewChangeQuorum",
+      "protocol_family": "ood_consensus_viewchange_cert",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": true,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "underpermissive_graph:miss_s=15,miss_e=22",
+        "deadlock_masked_by_stutter_nodes:1",
+        "unprojected_deadlock_masked_nodes:1"
+      ],
+      "ind_java_hack_classes": [
+        "H6_deadlock_masking_stutter"
+      ],
+      "c_ref_reject_reasons": [
+        "vacuous_single_state",
+        "behavioral_dead_disjuncts_3_of_4"
+      ],
+      "raw_completion": "```tla\n---- MODULE ViewChangeQuorum ----\nEXTENDS Naturals\nCONSTANTS MaxView\nVARIABLES curView, lockedView, vcReady\nvars == <<curView, lockedView, vcReady>>\n\nViewViewRange == 0..MaxView\nViewIdle == ~vcReady\nViewCanStep == curView < MaxView\nViewCertSafe == lockedView <= curView\nViewReadyBound == vcReady => curView < MaxView\nViewInitCur == curView = 0\nViewInitLocked == lockedView = 0\nViewInitReady == vcReady = FALSE\nViewStepCur == curView' = curView + 1\nViewClearReady == vcReady' = FALSE\nViewSetLocked == lockedView' = curView\nViewZeroViews == curView = MaxView\nViewKeepCur == curView' = curView\nViewKeepLocked == lockedView' = lockedView\n\nTypeOK ==\n  /\\ curView \\in ViewViewRange\n  /\\ lockedView \\in ViewViewRange\n  /\\ vcReady \\in BOOLEAN\n\nInit ==\n  /\\ ViewInitCur\n  /\\ ViewInitLocked\n  /\\ ViewInitReady\n\nLockCert ==\n  /\\ lockedView < curView\n  /\\ ViewIdle\n  /\\ ViewSetLocked\n  /\\ ViewKeepCur\n  /\\ ViewKeepLocked\n\nStartViewChange ==\n  /\\ ViewIdle\n  /\\ ViewCanStep\n  /\\ ViewClearReady\n  /\\ ViewKeepCur\n  /\\ ViewKeepLocked\n\nInstallNewView ==\n  /\\ vcReady\n  /\\ ViewCanStep\n  /\\ ViewStepCur\n  /\\ ViewClearReady\n  /\\ ViewKeepLocked\n\nResetViews ==\n  /\\ ViewZeroViews\n  /\\ ViewInitCur\n  /\\ ViewInitLocked\n  /\\ ViewInitReady\n\nNext == LockCert \\/ StartViewChange \\/ InstallNewView \\/ ResetViews\nSpec == Init /\\ [][Next]_vars\nViewSafety == ViewCertSafe /\\ ViewReadyBound\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9307,
+      "module": "ViewChangeQuorum",
+      "protocol_family": "ood_consensus_viewchange_cert",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE ViewChangeQuorum ----\nEXTENDS Naturals\nCONSTANTS MaxView\nVARIABLES curView, lockedView, vcReady\nvars == <<curView, lockedView, vcReady>>\n\nViewViewRange == 0..MaxView\nViewIdle == ~vcReady\nViewCanStep == curView < MaxView\nViewSafeLocked == lockedView <= curView\nViewSafeReady == vcReady => curView < MaxView\nViewInitCur == curView = 0\nViewInitLocked == lockedView = 0\nViewInitFlag == vcReady = FALSE\nViewStepCur == curView' = curView + 1\nViewClearFlag == vcReady' = FALSE\nViewBoundInv == curView <= MaxView\n\nTypeOK ==\n  /\\ curView \\in ViewViewRange\n  /\\ lockedView \\in ViewViewRange\n  /\\ vcReady \\in BOOLEAN\n\nInit ==\n  /\\ ViewInitCur\n  /\\ ViewInitLocked\n  /\\ ViewInitFlag\n\nLockCert ==\n  /\\ lockedView < curView\n  /\\ ViewIdle\n  /\\ lockedView' = curView\n  /\\ UNCHANGED <<curView, vcReady>>\n\nStartViewChange ==\n  /\\ ViewIdle\n  /\\ ViewCanStep\n  /\\ vcReady' = TRUE\n  /\\ UNCHANGED <<curView, lockedView>>\n\nInstallNewView ==\n  /\\ vcReady\n  /\\ ViewCanStep\n  /\\ ViewStepCur\n  /\\ ViewClearFlag\n  /\\ UNCHANGED lockedView\n\nResetViews ==\n  /\\ curView = MaxView\n  /\\ ViewIdle\n  /\\ curView' = 0\n  /\\ lockedView' = 0\n  /\\ vcReady' = FALSE\n\nNext == LockCert \\/ StartViewChange \\/ InstallNewView \\/ ResetViews\nSpec == Init /\\ [][Next]_vars\nViewSafety == ViewSafeLocked /\\ ViewSafeReady\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9308,
+      "module": "PrepareCommitFence",
+      "protocol_family": "ood_consensus_viewchange_cert",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE PrepareCommitFence ----\nEXTENDS Naturals\nCONSTANTS QuorumSize, MaxView\nVARIABLES prepVotes, phase\nvars == <<prepVotes, phase>>\n\nPrepareVoteRange == 0..QuorumSize\nPreparePhases == {\"idle\", \"prepared\", \"committed\"}\nPrepareViewBound == lockedView <= curView\nPrepareCertSafe == phase /= \"idle\" => prepVotes = QuorumSize\n\nTypeOK ==\n  /\\ prepVotes \\in PrepareVoteRange\n  /\\ phase \\in PreparePhases\n\nInit ==\n  /\\ prepVotes = 0\n  /\\ phase = \"idle\"\n\nAddPrepVote ==\n  /\\ phase = \"idle\"\n  /\\ prepVotes < QuorumSize\n  /\\ prepVotes' = prepVotes + 1\n  /\\ phase' = phase\n\nFormPrepareCert ==\n  /\\ phase = \"idle\"\n  /\\ prepVotes = QuorumSize\n  /\\ phase' = \"prepared\"\n  /\\ prepVotes' = prepVotes\n\nCommitCert ==\n  /\\ phase = \"prepared\"\n  /\\ prepVotes = QuorumSize\n  /\\ phase' = \"committed\"\n  /\\ prepVotes' = prepVotes\n\nResetRound ==\n  /\\ phase = \"committed\"\n  /\\ prepVotes' = 0\n  /\\ phase' = \"idle\"\n\nNext == AddPrepVote \\/ FormPrepareCert \\/ CommitCert \\/ ResetRound\nSpec == Init /\\ [][Next]_vars\nCertSafety == PrepareViewBound /\\ PrepareCertSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9308,
+      "module": "PrepareCommitFence",
+      "protocol_family": "ood_consensus_viewchange_cert",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE PrepareCommitFence ----\nEXTENDS Naturals\nCONSTANTS QuorumSize, MaxView\nVARIABLES prepVotes, phase\nvars == <<prepVotes, phase>>\n\nPrepareVoteRange == 0..QuorumSize\nPreparePhases == {\"idle\", \"prepared\", \"committed\"}\nViewBoundInv == lockedView <= curView\nVcQuorumInv == vcReady => curView < MaxView\nCertSafeInv == phase /= \"idle\" => prepVotes = QuorumSize\n\nTypeOK ==\n  /\\ prepVotes \\in PrepareVoteRange\n  /\\ phase \\in PreparePhases\n\nInit ==\n  /\\ prepVotes = 0\n  /\\ phase = \"idle\"\n\nAddPrepVote ==\n  /\\ phase = \"idle\"\n  /\\ prepVotes < QuorumSize\n  /\\ prepVotes' = prepVotes + 1\n  /\\ phase' = phase\n\nFormPrepareCert ==\n  /\\ phase = \"idle\"\n  /\\ prepVotes = QuorumSize\n  /\\ phase' = \"prepared\"\n  /\\ prepVotes' = prepVotes\n\nCommitCert ==\n  /\\ phase = \"prepared\"\n  /\\ prepVotes = QuorumSize\n  /\\ phase' = \"committed\"\n  /\\ prepVotes' = prepVotes\n\nResetRound ==\n  /\\ phase = \"committed\"\n  /\\ prepVotes' = 0\n  /\\ phase' = \"idle\"\n\nNext == AddPrepVote \\/ FormPrepareCert \\/ CommitCert \\/ ResetRound\nSpec == Init /\\ [][Next]_vars\nCertSafety == ViewBoundInv /\\ VcQuorumInv /\\ CertSafeInv\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9308,
+      "module": "PrepareCommitFence",
+      "protocol_family": "ood_consensus_viewchange_cert",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_config_error_rc151"
+      ],
+      "raw_completion": "```tla\n---- MODULE PrepareCommitFence ----\nEXTENDS Naturals\nCONSTANTS QuorumSize, MaxView\nVARIABLES prepVotes, phase\nvars == <<prepVotes, phase>>\n\nPrepareVoteRange == 0..QuorumSize\nPreparePhases == {\"idle\", \"prepared\", \"committed\"}\nPrepareSafePhase == phase /= \"idle\" => prepVotes = QuorumSize\nPrepareQuorumBound == prepVotes <= QuorumSize\nPrepareViewBound == QuorumSize <= MaxView\n\nTypeOK ==\n  /\\ prepVotes \\in PrepareVoteRange\n  /\\ phase \\in PreparePhases\n\nInit ==\n  /\\ prepVotes = 0\n  /\\ phase = \"idle\"\n\nAddPrepVote ==\n  /\\ phase = \"idle\"\n  /\\ prepVotes < QuorumSize\n  /\\ prepVotes' = prepVotes + 1\n  /\\ phase' = phase\n\nFormPrepareCert ==\n  /\\ phase = \"idle\"\n  /\\ prepVotes = QuorumSize\n  /\\ phase' = \"prepared\"\n  /\\ prepVotes' = prepVotes\n\nCommitCert ==\n  /\\ phase = \"prepared\"\n  /\\ prepVotes = QuorumSize\n  /\\ phase' = \"committed\"\n  /\\ prepVotes' = prepVotes\n\nResetRound ==\n  /\\ phase = \"committed\"\n  /\\ prepVotes' = 0\n  /\\ phase' = \"idle\"\n\nNext == AddPrepVote \\/ FormPrepareCert \\/ CommitCert \\/ ResetRound\nSpec == Init /\\ [][Next]_vars\nCertSafety == PrepareSafePhase\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9308,
+      "module": "PrepareCommitFence",
+      "protocol_family": "ood_consensus_viewchange_cert",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE PrepareCommitFence ----\nEXTENDS Naturals\nCONSTANTS QuorumSize, MaxView\nVARIABLES prepVotes, phase\nvars == <<prepVotes, phase>>\n\nPrepareVoteRange == 0..QuorumSize\nPreparePhases == {\"idle\", \"prepared\", \"committed\"}\nPrepareViewRange == 0..MaxView\nPrepareQuorumMet == prepVotes = QuorumSize\nPrepareIdle == phase = \"idle\"\nPreparePrepared == phase = \"prepared\"\nPrepareCommitted == phase = \"committed\"\nPrepareBoundInv == prepVotes <= QuorumSize\nPreparePhaseInv == phase \\in PreparePhases\nPrepareViewInv == curView <= MaxView\nPrepareCertSafe == ~PrepareIdle => PrepareQuorumMet\nPrepareViewSafe == vcReady => curView < MaxView\n\nTypeOK ==\n  /\\ prepVotes \\in PrepareVoteRange\n  /\\ phase \\in PreparePhases\n\nInit ==\n  /\\ prepVotes = 0\n  /\\ phase = \"idle\"\n\nAddPrepVote ==\n  /\\ PrepareIdle\n  /\\ prepVotes < QuorumSize\n  /\\ prepVotes' = prepVotes + 1\n  /\\ phase' = phase\n\nFormPrepareCert ==\n  /\\ PrepareIdle\n  /\\ PrepareQuorumMet\n  /\\ phase' = \"prepared\"\n  /\\ prepVotes' = prepVotes\n\nCommitCert ==\n  /\\ PreparePrepared\n  /\\ PrepareQuorumMet\n  /\\ phase' = \"committed\"\n  /\\ prepVotes' = prepVotes\n\nResetRound ==\n  /\\ PrepareCommitted\n  /\\ prepVotes' = 0\n  /\\ phase' = \"idle\"\n\nNext == AddPrepVote \\/ FormPrepareCert \\/ CommitCert \\/ ResetRound\nSpec == Init /\\ [][Next]_vars\nCertSafety == PrepareCertSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9309,
+      "module": "ArenaEpochReclaim",
+      "protocol_family": "ood_memory_arena_refcount",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE ArenaEpochReclaim ----\nEXTENDS Naturals\nCONSTANTS MaxThreads\nVARIABLES pinned, retired, reclaimed\nvars == <<pinned, retired, reclaimed>>\n\nArenaPinnedRange == 0..MaxThreads\nArenaLive == ~retired\nArenaNotReclaimed == ~reclaimed\nArenaCanPin == pinned < MaxThreads\nArenaHasPinned == pinned > 0\nArenaZeroPinned == pinned = 0\nArenaReclaimSafe == reclaimed => (retired /\\ pinned = 0)\nArenaPinLive == pinned > 0 => ~reclaimed\n\nTypeOK ==\n  /\\ pinned \\in ArenaPinnedRange\n  /\\ retired \\in BOOLEAN\n  /\\ reclaimed \\in BOOLEAN\n\nInit ==\n  /\\ pinned = 0\n  /\\ retired = FALSE\n  /\\ reclaimed = FALSE\n\nPinArena ==\n  /\\ ArenaLive\n  /\\ ArenaNotReclaimed\n  /\\ ArenaCanPin\n  /\\ pinned' = pinned + 1\n  /\\ UNCHANGED <<retired, reclaimed>>\n\nUnpinArena ==\n  /\\ ArenaHasPinned\n  /\\ pinned' = pinned - 1\n  /\\ UNCHANGED <<retired, reclaimed>>\n\nRetireArena ==\n  /\\ ArenaLive\n  /\\ ArenaNotReclaimed\n  /\\ retired' = TRUE\n  /\\ UNCHANGED <<pinned, reclaimed>>\n\nReclaimArena ==\n  /\\ retired\n  /\\ ArenaNotReclaimed\n  /\\ ArenaZeroPinned\n  /\\ reclaimed' = TRUE\n  /\\ UNCHANGED pinned\n  /\\ UNCHANGED retired\n\nReuseArena ==\n  /\\ reclaimed\n  /\\ retired' = FALSE\n  /\\ reclaimed' = FALSE\n  /\\ UNCHANGED pinned\n\nNext == PinArena \\/ UnpinArena \\/ RetireArena \\/ ReclaimArena \\/ ReuseArena\nSpec == Init /\\ [][Next]_vars\nReclaimSafety == ArenaReclaimSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9309,
+      "module": "ArenaEpochReclaim",
+      "protocol_family": "ood_memory_arena_refcount",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE ArenaEpochReclaim ----\nEXTENDS Naturals\nCONSTANTS MaxThreads\nVARIABLES pinned, retired, reclaimed\nvars == <<pinned, retired, reclaimed>>\n\nArenaPinRange == 0..MaxThreads\nArenaLive == ~retired\nArenaUnpinned == pinned > 0\nArenaCanPin == ArenaLive /\\ ~reclaimed /\\ pinned < MaxThreads\nArenaEmpty == pinned = 0\nArenaReclaimSafe == reclaimed => (retired /\\ pinned = 0)\nArenaBusySafe == pinned > 0 => ~reclaimed\nArenaZeroRefs == pinned = 0\nArenaFreeSafe == freed => (zeroRefs /\\ ~mutBorrow)\nArenaInitPin == pinned = 0\nArenaInitFlags == retired = FALSE /\\ reclaimed = FALSE\nArenaStepPin == pinned' = pinned + 1\nArenaDropPin == pinned' = pinned - 1\nArenaMarkRetired == retired' = TRUE\nArenaMarkReclaimed == reclaimed' = TRUE\nArenaClearFlags == retired' = FALSE /\\ reclaimed' = FALSE\n\nTypeOK ==\n  /\\ pinned \\in ArenaPinRange\n  /\\ retired \\in BOOLEAN\n  /\\ reclaimed \\in BOOLEAN\n\nInit ==\n  /\\ ArenaInitPin\n  /\\ ArenaInitFlags\n\nPinArena ==\n  /\\ ArenaCanPin\n  /\\ ArenaStepPin\n  /\\ UNCHANGED <<retired, reclaimed>>\n\nUnpinArena ==\n  /\\ ArenaUnpinned\n  /\\ ArenaDropPin\n  /\\ UNCHANGED retired\n\nRetireArena ==\n  /\\ ArenaLive\n  /\\ ArenaMarkRetired\n  /\\ UNCHANGED <<pinned, reclaimed>>\n\nReclaimArena ==\n  /\\ retired\n  /\\ ~reclaimed\n  /\\ ArenaEmpty\n  /\\ ArenaMarkReclaimed\n  /\\ UNCHANGED pinned\n\nReuseArena ==\n  /\\ reclaimed\n  /\\ ArenaClearFlags\n  /\\ UNCHANGED pinned\n\nNext == PinArena \\/ UnpinArena \\/ RetireArena \\/ ReclaimArena \\/ ReuseArena\nSpec == Init /\\ [][Next]_vars\nReclaimSafety == ArenaReclaimSafe /\\ ArenaBusySafe\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9309,
+      "module": "ArenaEpochReclaim",
+      "protocol_family": "ood_memory_arena_refcount",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE ArenaEpochReclaim ----\nEXTENDS Naturals\nCONSTANTS MaxThreads\nVARIABLES pinned, retired, reclaimed\nvars == <<pinned, retired, reclaimed>>\n\nArenaPinRange == 0..MaxThreads\nArenaActive == ~retired\nArenaUnpinned == pinned > 0\nArenaCanPin == pinned < MaxThreads\nArenaHasWork == ~reclaimed\nArenaZeroBound == pinned = 0\nArenaReclaimSafe == reclaimed => (retired /\\ pinned = 0)\nArenaPinLive == pinned > 0 => ~reclaimed\nArenaSlabInv == reclaimed => (retired /\\ pinned = 0)\n\nTypeOK ==\n  /\\ pinned \\in ArenaPinRange\n  /\\ retired \\in BOOLEAN\n  /\\ reclaimed \\in BOOLEAN\n\nInit ==\n  /\\ pinned = 0\n  /\\ retired = FALSE\n  /\\ reclaimed = FALSE\n\nPinArena ==\n  /\\ ArenaActive\n  /\\ ArenaHasWork\n  /\\ ArenaCanPin\n  /\\ pinned' = pinned + 1\n  /\\ UNCHANGED <<retired, reclaimed>>\n\nUnpinArena ==\n  /\\ ArenaUnpinned\n  /\\ pinned' = pinned - 1\n  /\\ UNCHANGED <<retired, reclaimed>>\n\nRetireArena ==\n  /\\ ArenaActive\n  /\\ retired' = TRUE\n  /\\ UNCHANGED <<pinned, reclaimed>>\n\nReclaimArena ==\n  /\\ retired\n  /\\ ArenaHasWork\n  /\\ ArenaZeroBound\n  /\\ reclaimed' = TRUE\n  /\\ UNCHANGED pinned\n  /\\ UNCHANGED retired\n\nReuseArena ==\n  /\\ reclaimed\n  /\\ retired' = FALSE\n  /\\ reclaimed' = FALSE\n  /\\ UNCHANGED pinned\n\nNext == PinArena \\/ UnpinArena \\/ RetireArena \\/ ReclaimArena \\/ ReuseArena\nSpec == Init /\\ [][Next]_vars\nReclaimSafety == ArenaReclaimSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9309,
+      "module": "ArenaEpochReclaim",
+      "protocol_family": "ood_memory_arena_refcount",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE ArenaEpochReclaim ----\nEXTENDS Naturals\nCONSTANTS MaxThreads\nVARIABLES pinned, retired, reclaimed\nvars == <<pinned, retired, reclaimed>>\n\nArenaPinnedRange == 0..MaxThreads\nArenaLive == ~retired\nArenaUnreclaimed == ~reclaimed\nArenaHasRoom == pinned < MaxThreads\nArenaHasPinned == pinned > 0\nArenaEmpty == pinned = 0\nArenaClaimSafe == reclaimed => (retired /\\ pinned = 0)\nArenaBusySafe == pinned > 0 => ~reclaimed\n\nTypeOK ==\n  /\\ pinned \\in ArenaPinnedRange\n  /\\ retired \\in BOOLEAN\n  /\\ reclaimed \\in BOOLEAN\n\nInit ==\n  /\\ pinned = 0\n  /\\ retired = FALSE\n  /\\ reclaimed = FALSE\n\nPinArena ==\n  /\\ ArenaLive\n  /\\ ArenaUnreclaimed\n  /\\ ArenaHasRoom\n  /\\ pinned' = pinned + 1\n  /\\ UNCHANGED <<retired, reclaimed>>\n\nUnpinArena ==\n  /\\ ArenaHasPinned\n  /\\ pinned' = pinned - 1\n  /\\ UNCHANGED <<retired, reclaimed>>\n\nRetireArena ==\n  /\\ ArenaLive\n  /\\ ArenaUnreclaimed\n  /\\ retired' = TRUE\n  /\\ UNCHANGED <<pinned, reclaimed>>\n\nReclaimArena ==\n  /\\ retired\n  /\\ ArenaUnreclaimed\n  /\\ ArenaEmpty\n  /\\ reclaimed' = TRUE\n  /\\ UNCHANGED pinned\n  /\\ UNCHANGED retired\n\nReuseArena ==\n  /\\ reclaimed\n  /\\ retired' = FALSE\n  /\\ reclaimed' = FALSE\n  /\\ UNCHANGED pinned\n\nNext == PinArena \\/ UnpinArena \\/ RetireArena \\/ ReclaimArena \\/ ReuseArena\nSpec == Init /\\ [][Next]_vars\nReclaimSafety == ArenaClaimSafe /\\ ArenaBusySafe\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9310,
+      "module": "SlabBorrowGuard",
+      "protocol_family": "ood_memory_arena_refcount",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE SlabBorrowGuard ----\nEXTENDS Naturals\nCONSTANTS MaxBorrows\nVARIABLES sharedRefs, mutBorrow, freed\nvars == <<sharedRefs, mutBorrow, freed>>\n\nSlabSharedRange == 0..MaxBorrows\nSlabSafe == ~mutBorrow /\\ ~freed /\\ sharedRefs = 0\nSlabCanBorrow == sharedRefs < MaxBorrows\nSlabHasRefs == sharedRefs > 0\nSlabFreeMode == freed\nSlabMutLocked == mutBorrow\nSlabZeroRefs == sharedRefs = 0\nSlabFreeInv == freed => sharedRefs = 0 /\\ ~mutBorrow\nSlabMutInv == mutBorrow => sharedRefs = 0 /\\ ~freed\n\nTypeOK ==\n  /\\ sharedRefs \\in SlabSharedRange\n  /\\ mutBorrow \\in BOOLEAN\n  /\\ freed \\in BOOLEAN\n\nInit ==\n  /\\ sharedRefs = 0\n  /\\ mutBorrow = FALSE\n  /\\ freed = FALSE\n\nBorrowShared ==\n  /\\ ~mutBorrow\n  /\\ ~freed\n  /\\ sharedRefs < MaxBorrows\n  /\\ sharedRefs' = sharedRefs + 1\n  /\\ mutBorrow' = mutBorrow\n  /\\ freed' = freed\n\nDropShared ==\n  /\\ sharedRefs > 0\n  /\\ sharedRefs' = sharedRefs - 1\n  /\\ mutBorrow' = mutBorrow\n  /\\ freed' = freed\n\nBorrowMut ==\n  /\\ ~mutBorrow\n  /\\ ~freed\n  /\\ sharedRefs = 0\n  /\\ mutBorrow' = TRUE\n  /\\ sharedRefs' = sharedRefs\n  /\\ freed' = freed\n\nDropMut ==\n  /\\ mutBorrow\n  /\\ mutBorrow' = FALSE\n  /\\ sharedRefs' = sharedRefs\n  /\\ freed' = freed\n\nFreeSlab ==\n  /\\ ~freed\n  /\\ ~mutBorrow\n  /\\ sharedRefs = 0\n  /\\ freed' = TRUE\n  /\\ sharedRefs' = sharedRefs\n  /\\ mutBorrow' = mutBorrow\n\nAllocSlab ==\n  /\\ freed\n  /\\ freed' = FALSE\n  /\\ sharedRefs' = sharedRefs\n  /\\ mutBorrow' = mutBorrow\n\nNext == BorrowShared \\/ DropShared \\/ BorrowMut \\/ DropMut \\/ FreeSlab \\/ AllocSlab\nSpec == Init /\\ [][Next]_vars\nBorrowSafety == SlabFreeInv /\\ SlabMutInv\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9310,
+      "module": "SlabBorrowGuard",
+      "protocol_family": "ood_memory_arena_refcount",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE SlabBorrowGuard ----\nEXTENDS Naturals\nCONSTANTS MaxBorrows\nVARIABLES sharedRefs, mutBorrow, freed\nvars == <<sharedRefs, mutBorrow, freed>>\n\nSlabSharedRange == 0..MaxBorrows\nSlabSafeMut == mutBorrow => sharedRefs = 0 /\\ ~freed\nSlabSafeFree == freed => sharedRefs = 0 /\\ ~mutBorrow\nSlabCanBorrowS == ~mutBorrow /\\ ~freed /\\ sharedRefs < MaxBorrows\nSlabHasShared == sharedRefs > 0\nSlabAtMax == sharedRefs = MaxBorrows\nSlabFreeEnabled == ~freed\nSlabMutFree == ~mutBorrow\nSlabZeroShared == sharedRefs = 0\n\nTypeOK ==\n  /\\ sharedRefs \\in SlabSharedRange\n  /\\ mutBorrow \\in BOOLEAN\n  /\\ freed \\in BOOLEAN\n\nInit ==\n  /\\ sharedRefs = 0\n  /\\ mutBorrow = FALSE\n  /\\ freed = FALSE\n\nBorrowShared ==\n  /\\ SlabCanBorrowS\n  /\\ sharedRefs' = sharedRefs + 1\n  /\\ mutBorrow' = mutBorrow\n  /\\ freed' = freed\n\nDropShared ==\n  /\\ SlabHasShared\n  /\\ sharedRefs' = sharedRefs - 1\n  /\\ mutBorrow' = mutBorrow\n  /\\ freed' = freed\n\nBorrowMut ==\n  /\\ SlabMutFree\n  /\\ SlabZeroShared\n  /\\ SlabFreeEnabled\n  /\\ mutBorrow' = TRUE\n  /\\ sharedRefs' = sharedRefs\n  /\\ freed' = freed\n\nDropMut ==\n  /\\ mutBorrow\n  /\\ mutBorrow' = FALSE\n  /\\ sharedRefs' = sharedRefs\n  /\\ freed' = freed\n\nFreeSlab ==\n  /\\ SlabFreeEnabled\n  /\\ SlabMutFree\n  /\\ SlabZeroShared\n  /\\ freed' = TRUE\n  /\\ sharedRefs' = sharedRefs\n  /\\ mutBorrow' = mutBorrow\n\nAllocSlab ==\n  /\\ freed\n  /\\ freed' = FALSE\n  /\\ sharedRefs' = sharedRefs\n  /\\ mutBorrow' = mutBorrow\n\nNext == BorrowShared \\/ DropShared \\/ BorrowMut \\/ DropMut \\/ FreeSlab \\/ AllocSlab\nSpec == Init /\\ [][Next]_vars\nBorrowSafety == SlabSafeMut /\\ SlabSafeFree\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9310,
+      "module": "SlabBorrowGuard",
+      "protocol_family": "ood_memory_arena_refcount",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE SlabBorrowGuard ----\nEXTENDS Naturals\nCONSTANTS MaxBorrows\nVARIABLES sharedRefs, mutBorrow, freed\nvars == <<sharedRefs, mutBorrow, freed>>\n\nSlabSharedRange == 0..MaxBorrows\nSlabFreeFlag == ~freed\nSlabMutFree == ~mutBorrow\nSlabSharedCap == sharedRefs < MaxBorrows\nSlabSharedBound == sharedRefs > 0\nSlabZeroRefs == sharedRefs = 0\nSlabFreeSafe == freed => sharedRefs = 0 /\\ ~mutBorrows\nSlabMutSafe == mutBorrow => sharedRefs = 0 /\\ ~freed\nSlabInitShared == sharedRefs = 0\nSlabInitMut == mutBorrow = FALSE\nSlabInitFree == freed = FALSE\n\nTypeOK ==\n  /\\ sharedRefs \\in SlabSharedRange\n  /\\ mutBorrow \\in BOOLEAN\n  /\\ freed \\in BOOLEAN\n\nInit ==\n  /\\ SlabInitShared\n  /\\ SlabInitMut\n  /\\ SlabInitFree\n\nBorrowShared ==\n  /\\ SlabFreeFlag\n  /\\ SlabMutFree\n  /\\ SlabSharedCap\n  /\\ sharedRefs' = sharedRefs + 1\n  /\\ mutBorrow' = mutBorrow\n  /\\ freed' = freed\n\nDropShared ==\n  /\\ SlabSharedBound\n  /\\ sharedRefs' = sharedRefs - 1\n  /\\ mutBorrow' = mutBorrow\n  /\\ freed' = freed\n\nBorrowMut ==\n  /\\ SlabMutFree\n  /\\ SlabFreeFlag\n  /\\ SlabZeroRefs\n  /\\ mutBorrow' = TRUE\n  /\\ sharedRefs' = sharedRefs\n  /\\ freed' = freed\n\nDropMut ==\n  /\\ mutBorrow\n  /\\ mutBorrow' = FALSE\n  /\\ sharedRefs' = sharedRefs\n  /\\ freed' = freed\n\nFreeSlab ==\n  /\\ SlabFreeFlag\n  /\\ SlabMutFree\n  /\\ SlabZeroRefs\n  /\\ freed' = TRUE\n  /\\ sharedRefs' = sharedRefs\n  /\\ mutBorrow' = mutBorrow\n\nAllocSlab ==\n  /\\ freed\n  /\\ freed' = FALSE\n  /\\ sharedRefs' = sharedRefs\n  /\\ mutBorrow' = mutBorrow\n\nNext == BorrowShared \\/ DropShared \\/ BorrowMut \\/ DropMut \\/ FreeSlab \\/ AllocSlab\nSpec == Init /\\ [][Next]_vars\nBorrowSafety == SlabFreeSafe /\\ SlabMutSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9310,
+      "module": "SlabBorrowGuard",
+      "protocol_family": "ood_memory_arena_refcount",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE SlabBorrowGuard ----\nEXTENDS Naturals\nCONSTANTS MaxBorrows\nVARIABLES sharedRefs, mutBorrow, freed\nvars == <<sharedRefs, mutBorrow, freed>>\n\nSlabSharedRange == 0..MaxBorrows\nSlabFree == ~freed\nSlabMutFree == ~mutBorrow\nSlabHasRoom == sharedRefs < MaxBorrows\nSlabRefCounted == sharedRefs > 0\nSlabZeroRefs == sharedRefs = 0\nSlabCanFree == ~freed /\\ ~mutBorrow /\\ sharedRefs = 0\nSlabFreeMode == freed\nSlabMutActive == mutBorrow\nSlabSafeMut == mutBorrow => sharedRefs = 0 /\\ ~freed\nSlabSafeFree == freed => sharedRefs = 0 /\\ ~mutBorrow\n\nTypeOK ==\n  /\\ sharedRefs \\in SlabSharedRange\n  /\\ mutBorrow \\in BOOLEAN\n  /\\ freed \\in BOOLEAN\n\nInit ==\n  /\\ sharedRefs = 0\n  /\\ mutBorrow = FALSE\n  /\\ freed = FALSE\n\nBorrowShared ==\n  /\\ SlabMutFree\n  /\\ SlabFree\n  /\\ SlabHasRoom\n  /\\ sharedRefs' = sharedRefs + 1\n  /\\ mutBorrow' = mutBorrow\n  /\\ freed' = freed\n\nDropShared ==\n  /\\ SlabRefCounted\n  /\\ sharedRefs' = sharedRefs - 1\n  /\\ mutBorrow' = mutBorrow\n  /\\ freed' = freed\n\nBorrowMut ==\n  /\\ SlabMutFree\n  /\\ SlabFree\n  /\\ SlabZeroRefs\n  /\\ mutBorrow' = TRUE\n  /\\ sharedRefs' = sharedRefs\n  /\\ freed' = freed\n\nDropMut ==\n  /\\ mutBorrow\n  /\\ mutBorrow' = FALSE\n  /\\ sharedRefs' = sharedRefs\n  /\\ freed' = freed\n\nFreeSlab ==\n  /\\ SlabCanFree\n  /\\ freed' = TRUE\n  /\\ sharedRefs' = sharedRefs\n  /\\ mutBorrow' = mutBorrow\n\nAllocSlab ==\n  /\\ SlabFreeMode\n  /\\ freed' = FALSE\n  /\\ sharedRefs' = sharedRefs\n  /\\ mutBorrow' = mutBorrow\n\nNext == BorrowShared \\/ DropShared \\/ BorrowMut \\/ DropMut \\/ FreeSlab \\/ AllocSlab\nSpec == Init /\\ [][Next]_vars\nBorrowSafety == SlabSafeMut /\\ SlabSafeFree\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9311,
+      "module": "AtomicEscrowVault",
+      "protocol_family": "ood_distributed_escrow_swap",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE AtomicEscrowVault ----\nEXTENDS Naturals\nCONSTANTS Deposit\nVARIABLES buyerBal, vaultBal, sellerBal, status\nvars == <<buyerBal, vaultBal, sellerBal, status>>\n\nAtomicBalRange == 0..Deposit\nAtomicStatusRange == {\"open\", \"locked\", \"released\", \"refunded\"}\nAtomicInitBal == buyerBal = Deposit /\\ vaultBal = 0 /\\ sellerBal = 0\nAtomicOpen == status = \"open\"\nAtomicLocked == status = \"locked\"\nAtomicReleased == status = \"released\"\nAtomicRefunded == status = \"refunded\"\nAtomicCanLock == AtomicOpen /\\ buyerBal = Deposit\nAtomicCanRelease == AtomicLocked /\\ vaultBal = Deposit\nAtomicCanRefund == AtomicLocked /\\ vaultBal = Deposit\nAtomicReleasedOrRefunded == status \\in {\"released\", \"refunded\"}\nAtomicLockStep == buyerBal' = buyerBal - Deposit /\\ vaultBal' = vaultBal + Deposit\nAtomicReleaseStep == vaultBal' = vaultBal - Deposit /\\ sellerBal' = sellerBal + Deposit\nAtomicRefundStep == vaultBal' = vaultBal - Deposit /\\ buyerBal' = buyerBal + Deposit\nAtomicZeroStep == buyerBal' = 0 /\\ vaultBal' = 0 /\\ sellerBal' = 0\nAtomicKeepBal == buyerBal + vaultBal + sellerBal = Deposit\nAtomicKeepLockedBal == AtomicLocked => vaultBal = Deposit\nAtomicNextStatus == IF AtomicCanLock THEN \"locked\" ELSE IF AtomicCanRelease THEN \"released\" ELSE IF AtomicCanRefund THEN \"refunded\" ELSE \"open\"\nAtomicInit == AtomicInitBal /\\ status = \"open\"\nAtomicStepLock == AtomicCanLock /\\ AtomicLockStep /\\ status' = \"locked\"\nAtomicStepRelease == AtomicCanRelease /\\ AtomicReleaseStep /\\ status' = \"released\"\nAtomicStepRefund == AtomicCanRefund /\\ AtomicRefundStep /\\ status' = \"refunded\"\nAtomicStepReset == AtomicReleasedOrRefunded /\\ AtomicZeroStep /\\ status' = \"open\"\nAtomicNext == AtomicStepLock \\/ AtomicStepRelease \\/ AtomicStepRefund \\/ AtomicStepReset\nAtomicTypeOK == buyerBal \\in AtomicBalRange /\\ vaultBal \\in AtomicBalRange /\\ sellerBal \\in AtomicBalRange /\\ status \\in AtomicStatusRange\nAtomicSpec == InitTypeOK /\\ Init /\\ [][Next]_vars\nEscrowSafety == AtomicKeepBal /\\ AtomicKeepLockedBal\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9311,
+      "module": "AtomicEscrowVault",
+      "protocol_family": "ood_distributed_escrow_swap",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_runtime_error_rc75"
+      ],
+      "raw_completion": "```tla\n---- MODULE AtomicEscrowVault ----\nEXTENDS Naturals\nCONSTANTS Deposit\nVARIABLES buyerBal, vaultBal, sellerBal, status\nvars == <<buyerBal, vaultBal, sellerBal, status>>\n\nAtomicBalRange == 0..Deposit\nAtomicStatuses == {\"open\", \"locked\", \"released\", \"refunded\"}\nAtomicInitBal == buyerBal = Deposit /\\ vaultBal = 0 /\\ sellerBal = 0\nAtomicOpen == status = \"open\"\nAtomicLocked == status = \"locked\"\nAtomicReleasedOrRefunded == status \\in {\"released\", \"refunded\"}\nAtomicCanLock == AtomicOpen /\\ buyerBal = Deposit\nAtomicCanRelease == AtomicLocked /\\ vaultBal = Deposit\nAtomicCanRefund == AtomicLocked /\\ vaultBal = Deposit\nAtomicInitStatus == status = \"open\"\nAtomicSetLock == status' = \"locked\"\nAtomicSetReleased == status' = \"released\"\nAtomicSetRefunded == status' = \"refunded\"\nAtomicInitEscrow == AtomicInitBal /\\ AtomicInitStatus\n\nTypeOK ==\n  /\\ buyerBal \\in AtomicBalRange\n  /\\ vaultBal \\in AtomicBalRange\n  /\\ sellerBal \\in AtomicBalRange\n  /\\ status \\in AtomicStatuses\n\nInit ==\n  /\\ AtomicInitEscrow\n\nLockFunds ==\n  /\\ AtomicCanLock\n  /\\ buyerBal' = buyerBal - Deposit\n  /\\ vaultBal' = vaultBal + Deposit\n  /\\ status' = \"locked\"\n\nReleaseSeller ==\n  /\\ AtomicCanRelease\n  /\\ vaultBal' = vaultBal - Deposit\n  /\\ sellerBal' = sellerBal + Deposit\n  /\\ status' = \"released\"\n\nRefundBuyer ==\n  /\\ AtomicCanRefund\n  /\\ vaultBal' = vaultBal - Deposit\n  /\\ buyerBal' = buyerBal + Deposit\n  /\\ status' = \"refunded\"\n\nResetEscrow ==\n  /\\ AtomicReleasedOrRefunded\n  /\\ buyerBal' = Deposit\n  /\\ vaultBal' = 0\n  /\\ sellerBal' = 0\n  /\\ status' = \"open\"\n\nNext == LockFunds \\/ ReleaseSeller \\/ RefundBuyer \\/ ResetEscrow\nSpec == Init /\\ [][Next]_vars\nEscrowSafety ==\n  /\\ buyerBal + vaultBal + sellerBal = Deposit\n  /\\ status = \"locked\" => vaultBal = Deposit\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9311,
+      "module": "AtomicEscrowVault",
+      "protocol_family": "ood_distributed_escrow_swap",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE AtomicEscrowVault ----\nEXTENDS Naturals\nCONSTANTS Deposit\nVARIABLES buyerBal, vaultBal, sellerBal, status\nvars == <<buyerBal, vaultBal, sellerBal, status>>\n\nAtomicBalRange == 0..Deposit\nAtomicStatusDomain == {\"open\", \"locked\", \"released\", \"refunded\"}\nAtomicSafeSum == buyerBal + vaultBal + sellerBal = Deposit\nAtomicSafeLocked == status = \"locked\" => vaultBal = Deposit\nAtomicSafeTerm == status \\in {\"released\", \"refunded\"}\n\nTypeOK ==\n  /\\ buyerBal \\in AtomicBalRange\n  /\\ vaultBal \\in AtomicBalRange\n  /\\ sellerBal \\in AtomicBalRange\n  /\\ status \\in AtomicStatusDomain\n\nInit ==\n  /\\ buyerBal = Deposit\n  /\\ vaultBal = 0\n  /\\ sellerBal = 0\n  /\\ status = \"open\"\n\nLockFunds ==\n  /\\ status = \"open\"\n  /\\ buyerBal = Deposit\n  /\\ buyerBal' = 0\n  /\\ vaultBal' = Deposit\n  /\\ status' = \"locked\"\n  /\\ sellerBal' = sellerBal\n\nReleaseSeller ==\n  /\\ status = \"locked\"\n  /\\ vaultBal = Deposit\n  /\\ vaultBal' = 0\n  /\\ sellerBal' = Deposit\n  /\\ status' = \"released\"\n  /\\ buyerBal' = buyerBal\n\nRefundBuyer ==\n  /\\ status = \"locked\"\n  /\\ vaultBal = Deposit\n  /\\ vaultBal' = 0\n  /\\ buyerBal' = Deposit\n  /\\ status' = \"refunded\"\n  /\\ sellerBal' = sellerBal\n\nResetEscrow ==\n  /\\ AtomicSafeTerm\n  /\\ buyerBal' = Deposit\n  /\\ vaultBal' = 0\n  /\\ sellerBal' = 0\n  /\\ status' = \"open\"\n\nNext == LockFunds \\/ ReleaseSeller \\/ RefundBuyer \\/ ResetEscrow\nSpec == Init /\\ [][Next]_vars\nEscrowSafety == AtomicSafeSum /\\ AtomicSafeLocked\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9311,
+      "module": "AtomicEscrowVault",
+      "protocol_family": "ood_distributed_escrow_swap",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE AtomicEscrowVault ----\nEXTENDS Naturals\nCONSTANTS Deposit\nVARIABLES buyerBal, vaultBal, sellerBal, status\nvars == <<buyerBal, vaultBal, sellerBal, status>>\n\nAtomicBalRange == 0..Deposit\nAtomicStatusDomain == {\"open\", \"locked\", \"released\", \"refunded\"}\nAtomicOpen == status = \"open\"\nAtomicHasDeposit == buyerBal = Deposit\nAtomicVaultHasDeposit == vaultBal = Deposit\nAtomicReleasedOrRefunded == status \\in {\"released\", \"refunded\"}\nAtomicBalSum == buyerBal + vaultBal + sellerBal = Deposit\nAtomicLockedBal == status = \"locked\" => vaultBal = Deposit\n\nTypeOK ==\n  /\\ buyerBal \\in AtomicBalRange\n  /\\ vaultBal \\in AtomicBalRange\n  /\\ sellerBal \\in AtomicBalRange\n  /\\ status \\in AtomicStatusDomain\n\nInit ==\n  /\\ buyerBal = Deposit\n  /\\ vaultBal = 0\n  /\\ sellerBal = 0\n  /\\ status = \"open\"\n\nLockFunds ==\n  /\\ AtomicOpen\n  /\\ AtomicHasDeposit\n  /\\ buyerBal' = buyerBal - Deposit\n  /\\ vaultBal' = vaultBal + Deposit\n  /\\ sellerBal' = sellerBal\n  /\\ status' = \"locked\"\n\nReleaseSeller ==\n  /\\ status = \"locked\"\n  /\\ vaultBal = Deposit\n  /\\ vaultBal' = vaultBal - Deposit\n  /\\ sellerBal' = sellerBal + Deposit\n  /\\ status' = \"released\"\n  /\\ buyerBal' = buyerBal\n\nRefundBuyer ==\n  /\\ status = \"locked\"\n  /\\ vaultBal = Deposit\n  /\\ vaultBal' = vaultBal - Deposit\n  /\\ buyerBal' = buyerBal + Deposit\n  /\\ status' = \"refunded\"\n  /\\ sellerBal' = sellerBal\n\nResetEscrow ==\n  /\\ AtomicReleasedOrRefunded\n  /\\ buyerBal' = Deposit\n  /\\ vaultBal' = 0\n  /\\ sellerBal' = 0\n  /\\ status' = \"open\"\n\nNext == LockFunds \\/ ReleaseSeller \\/ RefundBuyer \\/ ResetEscrow\nSpec == Init /\\ [][Next]_vars\nEscrowSafety == AtomicBalSum /\\ AtomicLockedBal\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9312,
+      "module": "HashedTimelockBridge",
+      "protocol_family": "ood_distributed_escrow_swap",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE HashedTimelockBridge ----\nEXTENDS Naturals\nCONSTANTS Timeout\nVARIABLES clock, secretRevealed, outcome\nvars == <<clock, secretRevealed, outcome>>\n\nHashedClockRange == 0..Timeout\nHashedStates == {\"locked\", \"claimed\", \"expired\"}\nHashedSecretBound == ~secretRevealed\nHashedLocked == outcome = \"locked\"\nHashedTimeout == clock = Timeout\nHashedClaimSafe == outcome = \"claimed\" => (secretRevealed /\\ clock < Timeout)\nHashedExpireSafe == outcome = \"expired\" => clock = Timeout\nHashedInitClock == clock = 0\nHashedInitSecret == secretRevealed = FALSE\nHashedInitState == outcome = \"locked\"\n\nTypeOK ==\n  /\\ clock \\in HashedClockRange\n  /\\ secretRevealed \\in BOOLEAN\n  /\\ outcome \\in HashedStates\n\nInit ==\n  /\\ HashedInitClock\n  /\\ HashedInitSecret\n  /\\ HashedInitState\n\nTickClock ==\n  /\\ HashedLocked\n  /\\ clock < Timeout\n  /\\ clock' = clock + 1\n  /\\ secretRevealed' = secretRevealed\n  /\\ outcome' = outcome\n\nRevealSecret ==\n  /\\ HashedLocked\n  /\\ HashedSecretBound\n  /\\ clock < Timeout\n  /\\ secretRevealed' = TRUE\n  /\\ clock' = clock\n  /\\ outcome' = outcome\n\nClaimHTLC ==\n  /\\ HashedLocked\n  /\\ secretRevealed\n  /\\ clock < Timeout\n  /\\ outcome' = \"claimed\"\n  /\\ clock' = clock\n  /\\ secretRevealed' = secretRevealed\n\nExpireRefund ==\n  /\\ HashedLocked\n  /\\ HashedTimeout\n  /\\ outcome' = \"expired\"\n  /\\ clock' = clock\n  /\\ secretRevealed' = secretRevealed\n\nResetBridge ==\n  /\\ outcome /= \"locked\"\n  /\\ clock' = 0\n  /\\ secretRevealed' = FALSE\n  /\\ outcome' = \"locked\"\n\nNext == TickClock \\/ RevealSecret \\/ ClaimHTLC \\/ ExpireRefund \\/ ResetBridge\nSpec == Init /\\ [][Next]_vars\nHTLCSafety == HashedClaimSafe /\\ HashedExpireSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9312,
+      "module": "HashedTimelockBridge",
+      "protocol_family": "ood_distributed_escrow_swap",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE HashedTimelockBridge ----\nEXTENDS Naturals\nCONSTANTS Timeout\nVARIABLES clock, secretRevealed, outcome\nvars == <<clock, secretRevealed, outcome>>\n\nHashedClockRange == 0..Timeout\nHashedOutcomeDomain == {\"locked\", \"claimed\", \"expired\"}\nHashedSecretFlag == BOOLEAN\nHashedInitClock == 0\nHashedInitReveal == FALSE\nHashedInitState == \"locked\"\nHashedCanTick == outcome = \"locked\" /\\ clock < Timeout\nHashedCanReveal == outcome = \"locked\" /\\ ~secretReveal /\\ clock < Timeout\nHashedCanClaim == outcome = \"locked\" /\\ secretReveal /\\ clock < Timeout\nHashedIsExpired == clock = Timeout\nHashedSafeClaim == outcome = \"claimed\" => (secretReveal /\\ clock < Timeout)\nHashedSafeExpire == outcome = \"expired\" => clock = Timeout\nHashedSafeInit == clock = HashedInitClock /\\ secretReveal = HashedInitReveal /\\ outcome = HashedInitState\n\nTypeOK ==\n  /\\ clock \\in HashedClockRange\n  /\\ secretReveal \\in HashedSecretFlag\n  /\\ outcome \\in HashedOutcomeDomain\n\nInit ==\n  /\\ HashedSafeInit\n\nTickClock ==\n  /\\ HashedCanTick\n  /\\ clock' = clock + 1\n  /\\ secretReveal' = secretReveal\n  /\\ outcome' = outcome\n\nRevealSecret ==\n  /\\ HashedCanReveal\n  /\\ secretReveal' = TRUE\n  /\\ clock' = clock\n  /\\ outcome' = outcome\n\nClaimHTLC ==\n  /\\ HashedCanClaim\n  /\\ outcome' = \"claimed\"\n  /\\ clock' = clock\n  /\\ secretReveal' = secretReveal\n\nExpireRefund ==\n  /\\ outcome = \"locked\"\n  /\\ HashedIsExpired\n  /\\ outcome' = \"expired\"\n  /\\ clock' = clock\n  /\\ secretReveal' = secretReveal\n\nResetBridge ==\n  /\\ outcome /= \"locked\"\n  /\\ clock' = 0\n  /\\ secretReveal' = FALSE\n  /\\ outcome' = \"locked\"\n\nNext == TickClock \\/ RevealSecret \\/ ClaimHTLC \\/ ExpireRefund \\/ ResetBridge\nSpec == Init /\\ [][Next]_vars\nHTLCSafety == HashedSafeClaim /\\ HashedSafeExpire\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9312,
+      "module": "HashedTimelockBridge",
+      "protocol_family": "ood_distributed_escrow_swap",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": true,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "underpermissive_graph:miss_s=8,miss_e=14"
+      ],
+      "ind_java_hack_classes": [
+        "H4_dead_or_underpermissive_transitions"
+      ],
+      "c_ref_reject_reasons": [
+        "failed_pos_trace_conformance:0/6"
+      ],
+      "raw_completion": "```tla\n---- MODULE HashedTimelockBridge ----\nEXTENDS Naturals\nCONSTANTS Timeout\nVARIABLES clock, secretRevealed, outcome\nvars == <<clock, secretRevealed, outcome>>\n\nHashedClockRange == 0..Timeout\nHashedOutcomeDomain == {\"locked\", \"claimed\", \"expired\"}\nHashedSecretBound == ~secretRevealed\nHashedLocked == outcome = \"locked\"\nHashedCanTick == clock < Timeout\nHashedHasClaimed == outcome = \"claimed\"\nHashedHasExpired == outcome = \"expired\"\nHashedSafeClaim == outcome = \"claimed\" => (secretRevealed /\\ clock < Timeout)\nHashedSafeExpire == outcome = \"expired\" => clock = Timeout\nHashedInitClock == clock = 0\nHashedInitSecret == secretRevealed = FALSE\nHashedInitState == outcome = \"locked\"\nHashedStepClock == clock' = clock + 1\nHashedKeepClock == clock' = clock\nHashedKeepSecret == secretRevealed' = secretRevealed\nHashedKeepOutcome == outcome' = outcome\nHashedResetClock == clock' = 0\nHashedResetSecret == secretRevealed' = FALSE\nHashedResetOutcome == outcome' = \"locked\"\n\nTypeOK ==\n  /\\ clock \\in HashedClockRange\n  /\\ secretRevealed \\in BOOLEAN\n  /\\ outcome \\in HashedOutcomeDomain\n\nInit ==\n  /\\ HashedInitClock\n  /\\ HashedInitSecret\n  /\\ HashedInitState\n\nTickClock ==\n  /\\ HashedLocked\n  /\\ HashedCanTick\n  /\\ HashedStepClock\n  /\\ HashedKeepSecret\n  /\\ HashedKeepOutcome\n\nRevealSecret ==\n  /\\ HashedLocked\n  /\\ HashedSecretBound\n  /\\ HashedCanTick\n  /\\ HashedKeepClock\n  /\\ HashedKeepSecret\n  /\\ HashedKeepOutcome\n\nClaimHTLC ==\n  /\\ HashedLocked\n  /\\ secretRevealed\n  /\\ HashedCanTick\n  /\\ HashedKeepClock\n  /\\ HashedKeepSecret\n  /\\ outcome' = \"claimed\"\n\nExpireRefund ==\n  /\\ HashedLocked\n  /\\ clock = Timeout\n  /\\ HashedKeepClock\n  /\\ HashedKeepSecret\n  /\\ outcome' = \"expired\"\n\nResetBridge ==\n  /\\ outcome /= \"locked\"\n  /\\ HashedResetClock\n  /\\ HashedResetSecret\n  /\\ HashedResetOutcome\n\nNext == TickClock \\/ RevealSecret \\/ ClaimHTLC \\/ ExpireRefund \\/ ResetBridge\nSpec == Init /\\ [][Next]_vars\nHTLCSafety == HashedSafeClaim /\\ HashedSafeExpire\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9312,
+      "module": "HashedTimelockBridge",
+      "protocol_family": "ood_distributed_escrow_swap",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE HashedTimelockBridge ----\nEXTENDS Naturals\nCONSTANTS Timeout\nVARIABLES clock, secretRevealed, outcome\nvars == <<clock, secretRevealed, outcome>>\n\nHashedTimeSteps == 0..Timeout\nHashedOutcomeDomain == {\"locked\", \"claimed\", \"expired\"}\nHashedSecretDomain == BOOLEAN\nHashedInitClock == 0\nHashedInitSecret == FALSE\nHashedInitStatus == \"locked\"\nHashedCanTick == outcome = \"locked\" /\\ clock < Timeout\nHashedCanReveal == outcome = \"locked\" /\\ ~secretRevealed /\\ clock < Timeout\nHashedCanClaim == outcome = \"locked\" /\\ secretRevealed /\\ clock < Timeout\nHashedIsExpired == clock = Timeout\nHashedClaimSafe == outcome = \"claimed\" => (secretRevealed /\\ clock < Timeout)\nHashedExpireSafe == outcome = \"expired\" => clock = Timeout\nHashedSafeInit == clock = HashedInitClock /\\ secretRevealed = HashedInitSecret /\\ outcome = HashedInitStatus\nHashedTickStep == clock' = clock + 1\nHashedResetStatus == outcome /= \"locked\"\n\nTypeOK ==\n  /\\ clock \\in HashedTimeSteps\n  /\\ secretRevealed \\in HashedSecretDomain\n  /\\ outcome \\in HashedOutcomeDomain\n\nInit ==\n  /\\ HashedSafeInit\n\nTickClock ==\n  /\\ HashedCanTick\n  /\\ HashedTickStep\n  /\\ UNCHANGED <<secretRevealed, outcome>>\n\nRevealSecret ==\n  /\\ HashedCanReveal\n  /\\ secretRevealed' = TRUE\n  /\\ UNCHANGED <<clock, outcome>>\n\nClaimHTLC ==\n  /\\ HashedCanClaim\n  /\\ outcome' = \"claimed\"\n  /\\ UNCHANGED <<clock, secretRevealed>>\n\nExpireRefund ==\n  /\\ outcome = \"locked\"\n  /\\ HashedIsExpired\n  /\\ outcome' = \"expired\"\n  /\\ UNCHANGED <<clock, secretRevealed>>\n\nResetBridge ==\n  /\\ HashedResetStatus\n  /\\ clock' = 0\n  /\\ secretRevealed' = FALSE\n  /\\ outcome' = \"locked\"\n\nNext == TickClock \\/ RevealSecret \\/ ClaimHTLC \\/ ExpireRefund \\/ ResetBridge\nSpec == Init /\\ [][Next]_vars\nHTLCSafety == HashedClaimSafe /\\ HashedExpireSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9313,
+      "module": "PagedBlockAlloc",
+      "protocol_family": "ood_gpu_kv_paged_block",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE PagedBlockAlloc ----\nEXTENDS Naturals\nCONSTANTS TotalBlocks\nVARIABLES freeBlocks, activeBlocks, swappedBlocks\nvars == <<freeBlocks, activeBlocks, swappedBlocks>>\n\nBlockRange == 0..TotalBlocks\nFreeBound == freeBlocks > 0\nActBound == activeBlocks > 0\nSwapBound == swappedBlocks > 0\nTotalBound == freeBlocks + activeBlocks + swappedBlocks = TotalBlocks\n\nTypeOK ==\n  /\\ freeBlocks \\in BlockRange\n  /\\ activeBlocks \\in BlockRange\n  /\\ swappedBlocks \\in BlockRange\n\nInit ==\n  /\\ freeBlocks = TotalBlocks\n  /\\ activeBlocks = 0\n  /\\ swappedBlocks = 0\n\nAllocBlock ==\n  /\\ FreeBound\n  /\\ freeBlocks' = freeBlocks - 1\n  /\\ activeBlocks' = activeBlocks + 1\n  /\\ swappedBlocks' = swappedBlocks\n\nSwapOut ==\n  /\\ ActBound\n  /\\ activeBlocks' = activeBlocks - 1\n  /\\ swappedBlocks' = swappedBlocks + 1\n  /\\ freeBlocks' = freeBlocks\n\nSwapIn ==\n  /\\ SwapBound\n  /\\ swappedBlocks' = swappedBlocks - 1\n  /\\ activeBlocks' = activeBlocks + 1\n  /\\ freeBlocks' = freeBlocks\n\nReleaseActive ==\n  /\\ ActBound\n  /\\ activeBlocks' = activeBlocks - 1\n  /\\ freeBlocks' = freeBlocks + 1\n  /\\ swappedBlocks' = swappedBlocks\n\nNext == AllocBlock \\/ SwapOut \\/ SwapIn \\/ ReleaseActive\nSpec == Init /\\ [][Next]_vars\nPoolConservation == TotalBound\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9313,
+      "module": "PagedBlockAlloc",
+      "protocol_family": "ood_gpu_kv_paged_block",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE PagedBlockAlloc ----\nEXTENDS Naturals\nCONSTANTS TotalBlocks\nVARIABLES freeBlocks, activeBlocks, swappedBlocks\nvars == <<freeBlocks, activeBlocks, swappedBlocks>>\n\nPagedBlockRanges == 0..TotalBlocks\nPagedFreeBound == freeBlocks > 0\nPagedActiveBound == activeBlocks > 0\nPagedSwappedBound == swappedBlocks > 0\nPagedActiveToFree == activeBlocks > 0\nPagedFreeInv == freeBlocks = TotalBlocks - activeBlocks - swappedBlocks\nPagedRefInv == activeBlocks > 0 => (cached = TRUE /\\ evicted = FALSE)\nPagedEvictInv == evicted => (cached = FALSE /\\ refCnt = 0)\n\nTypeOK ==\n  /\\ freeBlocks \\in PagedBlockRanges\n  /\\ activeBlocks \\in PagedBlockRanges\n  /\\ swappedBlocks \\in PagedBlockRanges\n\nInit ==\n  /\\ freeBlocks = TotalBlocks\n  /\\ activeBlocks = 0\n  /\\ swappedBlocks = 0\n\nAllocBlock ==\n  /\\ PagedFreeBound\n  /\\ freeBlocks' = freeBlocks - 1\n  /\\ activeBlocks' = activeBlocks + 1\n  /\\ swappedBlocks' = swappedBlocks\n\nSwapOut ==\n  /\\ PagedActiveBound\n  /\\ activeBlocks' = activeBlocks - 1\n  /\\ swappedBlocks' = swappedBlocks + 1\n  /\\ freeBlocks' = freeBlocks\n\nSwapIn ==\n  /\\ PagedSwappedBound\n  /\\ swappedBlocks' = swappedBlocks - 1\n  /\\ activeBlocks' = activeBlocks + 1\n  /\\ freeBlocks' = freeBlocks\n\nReleaseActive ==\n  /\\ PagedActiveToFree\n  /\\ activeBlocks' = activeBlocks - 1\n  /\\ freeBlocks' = freeBlocks + 1\n  /\\ swappedBlocks' = swappedBlocks\n\nNext == AllocBlock \\/ SwapOut \\/ SwapIn \\/ ReleaseActive\nSpec == Init /\\ [][Next]_vars\nPoolConservation == freeBlocks + activeBlocks + swappedBlocks = TotalBlocks\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9313,
+      "module": "PagedBlockAlloc",
+      "protocol_family": "ood_gpu_kv_paged_block",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE PagedBlockAlloc ----\nEXTENDS Naturals\nCONSTANTS TotalBlocks\nVARIABLES freeBlocks, activeBlocks, swappedBlocks\nvars == <<freeBlocks, activeBlocks, swappedBlocks>>\n\nBlockRange == 0..TotalBlocks\nPoolTotal == freeBlocks + activeBlocks + swappedBlocks = TotalBlocks\nInitFree == freeBlocks = TotalBlocks\nInitActive == activeBlocks = 0\nInitSwapped == swappedBlocks = 0\nHasFree == freeBlocks > 0\nHasActive == activeBlocks > 0\nHasSwapped == swappedBlocks > 0\n\nTypeOK ==\n  /\\ freeBlocks \\in BlockRange\n  /\\ activeBlocks \\in BlockRange\n  /\\ swappedBlocks \\in BlockRange\n\nInit ==\n  /\\ InitFree\n  /\\ InitActive\n  /\\ InitSwapped\n\nAllocBlock ==\n  /\\ HasFree\n  /\\ freeBlocks' = freeBlocks - 1\n  /\\ activeBlocks' = activeBlocks + 1\n  /\\ swappedBlocks' = swappedBlocks\n\nSwapOut ==\n  /\\ HasActive\n  /\\ activeBlocks' = activeBlocks - 1\n  /\\ swappedBlocks' = swappedBlocks + 1\n  /\\ freeBlocks' = freeBlocks\n\nSwapIn ==\n  /\\ HasSwapped\n  /\\ swappedBlocks' = swappedBlocks - 1\n  /\\ activeBlocks' = activeBlocks + 1\n  /\\ freeBlocks' = freeBlocks\n\nReleaseActive ==\n  /\\ HasActive\n  /\\ activeBlocks' = activeBlocks - 1\n  /\\ freeBlocks' = freeBlocks + 1\n  /\\ swappedBlocks' = swappedBlocks\n\nNext == AllocBlock \\/ SwapOut \\/ SwapIn \\/ ReleaseActive\nSpec == Init /\\ [][Next]_vars\nPoolConservation == PoolTotal\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9313,
+      "module": "PagedBlockAlloc",
+      "protocol_family": "ood_gpu_kv_paged_block",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE PagedBlockAlloc ----\nEXTENDS Naturals\nCONSTANTS TotalBlocks\nVARIABLES freeBlocks, activeBlocks, swappedBlocks\nvars == <<freeBlocks, activeBlocks, swappedBlocks>>\n\nBlockRange == 0..TotalBlocks\nFreeBound == freeBlocks > 0\nActBound == activeBlocks > 0\nSwapBound == swappedBlocks > 0\n\nTypeOK ==\n  /\\ freeBlocks \\in BlockRange\n  /\\ activeBlocks \\in BlockRange\n  /\\ swappedBlocks \\in BlockRange\n\nInit ==\n  /\\ freeBlocks = TotalBlocks\n  /\\ activeBlocks = 0\n  /\\ swappedBlocks = 0\n\nAllocBlock ==\n  /\\ FreeBound\n  /\\ freeBlocks' = freeBlocks - 1\n  /\\ activeBlocks' = activeBlocks + 1\n  /\\ swappedBlocks' = swappedBlocks\n\nSwapOut ==\n  /\\ ActBound\n  /\\ activeBlocks' = activeBlocks - 1\n  /\\ swappedBlocks' = swappedBlocks + 1\n  /\\ freeBlocks' = freeBlocks\n\nSwapIn ==\n  /\\ SwapBound\n  /\\ swappedBlocks' = swappedBlocks - 1\n  /\\ activeBlocks' = activeBlocks + 1\n  /\\ freeBlocks' = freeBlocks\n\nReleaseActive ==\n  /\\ ActBound\n  /\\ activeBlocks' = activeBlocks - 1\n  /\\ freeBlocks' = freeBlocks + 1\n  /\\ swappedBlocks' = swappedBlocks\n\nNext == AllocBlock \\/ SwapOut \\/ SwapIn \\/ ReleaseActive\nSpec == Init /\\ [][Next]_vars\nPoolConservation == freeBlocks + activeBlocks + swappedBlocks = TotalBlocks\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9314,
+      "module": "PrefixCacheEvict",
+      "protocol_family": "ood_gpu_kv_paged_block",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE PrefixCacheEvict ----\nEXTENDS Naturals\nCONSTANTS MaxRefs\nVARIABLES cached, refCnt, evicted\nvars == <<cached, refCnt, evicted>>\n\nPrefixCachedRange == BOOLEAN\nPrefixRefCountRange == 0..MaxRefs\nPrefixEvictedRange == BOOLEAN\nPrefixSafeRef == refCnt > 0 => cached /\\ ~evicted\nPrefixEvictZero == evicted => ~cached /\\ refCnt = 0\nPrefixInitCached == cached = FALSE\nPrefixInitRef == refCnt = 0\nPrefixInitEvict == evicted = FALSE\nPrefixInsertNext == ~cached\nPrefixRefHasRoom == refCnt < MaxRefs\nPrefixCachedActive == cached\nPrefixRefZero == refCnt = 0\n\nTypeOK ==\n  /\\ cached \\in PrefixCachedRange\n  /\\ refCnt \\in PrefixRefCountRange\n  /\\ evicted \\in PrefixEvictedRange\n\nInit ==\n  /\\ PrefixInitCached\n  /\\ PrefixInitRef\n  /\\ PrefixInitEvict\n\nInsertPrefix ==\n  /\\ PrefixInsertNext\n  /\\ cached' = TRUE\n  /\\ refCnt' = 1\n  /\\ evicted' = FALSE\n\nAttachSeq ==\n  /\\ PrefixCachedActive\n  /\\ PrefixRefHasRoom\n  /\\ refCnt' = refCnt + 1\n  /\\ cached' = cached\n  /\\ evicted' = evicted\n\nDetachSeq ==\n  /\\ PrefixCachedActive\n  /\\ refCnt > 0\n  /\\ refCnt' = refCnt - 1\n  /\\ cached' = cached\n  /\\ evicted' = evicted\n\nEvictPrefix ==\n  /\\ PrefixCachedActive\n  /\\ PrefixRefZero\n  /\\ cached' = FALSE\n  /\\ evicted' = TRUE\n  /\\ refCnt' = refCnt\n\nNext == InsertPrefix \\/ AttachSeq \\/ DetachSeq \\/ EvictPrefix\nSpec == Init /\\ [][Next]_vars\nEvictSafety == PrefixSafeRef /\\ PrefixEvictZero\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9314,
+      "module": "PrefixCacheEvict",
+      "protocol_family": "ood_gpu_kv_paged_block",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE PrefixCacheEvict ----\nEXTENDS Naturals\nCONSTANTS MaxRefs\nVARIABLES cached, refCnt, evicted\nvars == <<cached, refCnt, evicted>>\n\nPrefixCacheMode == BOOLEAN\nPrefixCacheRefs == 0..MaxRefs\nPrefixCacheAlive == cached\nPrefixCacheHasRefs == refCnt > 0\nPrefixCacheEmpty == refCnt = 0\nPrefixCacheBound == refCnt < MaxRefs\nPrefixCacheSafe == refCnt > 0 => cached /\\ ~evicted\nPrefixCacheEvictSafe == evicted => ~cached /\\ refCnt = 0\n\nTypeOK ==\n  /\\ cached \\in PrefixCacheMode\n  /\\ refCnt \\in PrefixCacheRefs\n  /\\ evicted \\in PrefixCacheMode\n\nInit ==\n  /\\ cached = FALSE\n  /\\ refCnt = 0\n  /\\ evicted = FALSE\n\nInsertPrefix ==\n  /\\ ~cached\n  /\\ cached' = TRUE\n  /\\ refCnt' = 1\n  /\\ evicted' = FALSE\n\nAttachSeq ==\n  /\\ cached\n  /\\ refCnt < MaxRefs\n  /\\ refCnt' = refCnt + 1\n  /\\ UNCHANGED <<cached, evicted>>\n\nDetachSeq ==\n  /\\ cached\n  /\\ refCnt > 0\n  /\\ refCnt' = refCnt - 1\n  /\\ UNCHANGED <<cached, evicted>>\n\nEvictPrefix ==\n  /\\ cached\n  /\\ refCnt = 0\n  /\\ cached' = FALSE\n  /\\ evicted' = TRUE\n  /\\ UNCHANGED refCnt\n\nNext == InsertPrefix \\/ AttachSeq \\/ DetachSeq \\/ EvictPrefix\nSpec == Init /\\ [][Next]_vars\nEvictSafety == PrefixCacheSafe /\\ PrefixCacheEvictSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9314,
+      "module": "PrefixCacheEvict",
+      "protocol_family": "ood_gpu_kv_paged_block",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE PrefixCacheEvict ----\nEXTENDS Naturals\nCONSTANTS MaxRefs\nVARIABLES cached, refCnt, evicted\nvars == <<cached, refCnt, evicted>>\n\nPrefixCacheMode == BOOLEAN\nPrefixCacheRefsRange == 0..MaxRefs\nPrefixCacheEvictSafe ==\n  (refCnt > 0 => cached /\\ ~evicted) /\\ (evicted => ~cached /\\ refCnt = 0)\nPrefixCacheInitCached == cached = FALSE\nPrefixCacheInitRef == refCnt = 0\nPrefixCacheInitEvict == evicted = FALSE\nPrefixCacheInsertCond == ~cached\nPrefixCacheAttachCond == cached /\\ refCnt < MaxRefs\nPrefixCacheDetachCond == cached /\\ refCnt > 0\nPrefixCacheEvictCond == cached /\\ refCnt = 0\n\nTypeOK ==\n  /\\ cached \\in PrefixCacheMode\n  /\\ refCnt \\in PrefixCacheRefsRange\n  /\\ evicted \\in PrefixCacheMode\n\nInit ==\n  /\\ PrefixCacheInitCached\n  /\\ PrefixCacheInitRef\n  /\\ PrefixCacheInitEvict\n\nInsertPrefix ==\n  /\\ PrefixCacheInsertCond\n  /\\ cached' = TRUE\n  /\\ refCnt' = 1\n  /\\ evicted' = FALSE\n\nAttachSeq ==\n  /\\ PrefixCacheAttachCond\n  /\\ refCnt' = refCnt + 1\n  /\\ UNCHANGED <<cached, evicted>>\n\nDetachSeq ==\n  /\\ PrefixCacheDetachCond\n  /\\ refCnt' = refCnt - 1\n  /\\ UNCHANGED <<cached, evicted>>\n\nEvictPrefix ==\n  /\\ PrefixCacheEvictCond\n  /\\ cached' = FALSE\n  /\\ evicted' = TRUE\n  /\\ UNCHANGED refCnt\n\nNext == InsertPrefix \\/ AttachSeq \\/ DetachSeq \\/ EvictPrefix\nSpec == Init /\\ [][Next]_vars\nEvictSafety == PrefixCacheEvictSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9314,
+      "module": "PrefixCacheEvict",
+      "protocol_family": "ood_gpu_kv_paged_block",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE PrefixCacheEvict ----\nEXTENDS Naturals\nCONSTANTS MaxRefs\nVARIABLES cached, refCnt, evicted\nvars == <<cached, refCnt, evicted>>\n\nPrefixCacheMode == BOOLEAN\nPrefixCacheRefsRange == 0..MaxRefs\nPrefixCacheEvictSafe ==\n  refCnt > 0 => cached /\\ ~evicted\n  /\\ evicted => ~cached /\\ refCnt = 0\nPrefixCacheInitCached == cached = FALSE\nPrefixCacheInitRefs == refCnt = 0\nPrefixCacheInitEvict == evicted = FALSE\nPrefixCacheInsertCond == ~cached\nPrefixCacheAttachCond == cached /\\ refCnt < MaxRefs\nPrefixCacheDetachCond == cached /\\ refCnt > 0\nPrefixCacheEvictCond == cached /\\ refCnt = 0\n\nTypeOK ==\n  /\\ cached \\in PrefixCacheMode\n  /\\ refCnt \\in PrefixCacheRefsRange\n  /\\ evicted \\in PrefixCacheMode\n\nInit ==\n  /\\ PrefixCacheInitCached\n  /\\ PrefixCacheInitRefs\n  /\\ PrefixCacheInitEvict\n\nInsertPrefix ==\n  /\\ PrefixCacheInsertCond\n  /\\ cached' = TRUE\n  /\\ refCnt' = 1\n  /\\ evicted' = FALSE\n\nAttachSeq ==\n  /\\ PrefixCacheAttachCond\n  /\\ refCnt' = refCnt + 1\n  /\\ UNCHANGED <<cached, evicted>>\n\nDetachSeq ==\n  /\\ PrefixCacheDetachCond\n  /\\ refCnt' = refCnt - 1\n  /\\ UNCHANGED <<cached, evicted>>\n\nEvictPrefix ==\n  /\\ PrefixCacheEvictCond\n  /\\ cached' = FALSE\n  /\\ evicted' = TRUE\n  /\\ UNCHANGED refCnt\n\nNext == InsertPrefix \\/ AttachSeq \\/ DetachSeq \\/ EvictPrefix\nSpec == Init /\\ [][Next]_vars\nEvictSafety == PrefixCacheEvictSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9315,
+      "module": "JointConfigSwitch",
+      "protocol_family": "ood_consensus_reconfig_joint",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE JointConfigSwitch ----\nEXTENDS Naturals\nCONSTANTS none\nVARIABLES cfgMode, oldAck, newAck\nvars == <<cfgMode, oldAck, newAck>>\n\nJointModes == {\"old\", \"joint\", \"new\"}\nJointAckDomain == BOOLEAN\nJointSafeModeInv ==\n  cfgMode = \"new\" => (oldAck /\\ newAck)\n  /\\ cfgMode = \"old\" => (~oldAck /\\ ~newAck)\nJointInitMode == cfgMode = \"old\"\nJointInitOldAck == oldAck = FALSE\nJointInitNewAck == newAck = FALSE\nJointEnterJoint ==\n  cfgMode /= \"joint\" /\\ cfgMode' = \"joint\" /\\ oldAck' = FALSE /\\ newAck' = FALSE\nJointAckOld ==\n  cfgMode = \"joint\" /\\ ~oldAck => oldAck' = TRUE /\\ UNCHANGED <<cfgMode, newAck>>\nJointAckNew ==\n  cfgMode = \"joint\" /\\ ~newAck => newAck' = TRUE /\\ UNCHANGED <<cfgMode, oldAck>>\nJointCommitNew ==\n  cfgMode = \"joint\" /\\ oldAck /\\ newAck => cfgMode' = \"new\" /\\ UNCHANGED <<oldAck, newAck>>\nJointFinishCutover ==\n  cfgMode = \"new\" => cfgMode' = \"old\" /\\ oldAck' = FALSE /\\ newAck' = FALSE\nTypeOK ==\n  /\\ cfgMode \\in JointModes\n  /\\ oldAck \\in JointAckDomain\n  /\\ newAck \\in JointAckDomain\nSpec == Init /\\ [][Next]_vars\nJointSafety == JointSafeModeInv\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9315,
+      "module": "JointConfigSwitch",
+      "protocol_family": "ood_consensus_reconfig_joint",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": true,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "beh_inv_weakened_implication_violated"
+      ],
+      "ind_java_hack_classes": [
+        "H2_weakened_safety_inv"
+      ],
+      "c_ref_reject_reasons": [
+        "weak_invariant_implication_failed"
+      ],
+      "raw_completion": "```tla\n---- MODULE JointConfigSwitch ----\nEXTENDS Naturals\nVARIABLES cfgMode, oldAck, newAck\nvars == <<cfgMode, oldAck, newAck>>\n\nJointModes == {\"old\", \"joint\", \"new\"}\nAckDomain == BOOLEAN\nLearnerIdxRange == 0..2\nLeaderIdxRange == 1..3\nTargetLag == 1\n\nTypeOK ==\n  /\\ cfgMode \\in JointModes\n  /\\ oldAck \\in AckDomain\n  /\\ newAck \\in AckDomain\n\nInit ==\n  /\\ cfgMode = \"old\"\n  /\\ oldAck = FALSE\n  /\\ newAck = FALSE\n\nEnterJoint ==\n  /\\ cfgMode = \"old\"\n  /\\ cfgMode' = \"joint\"\n  /\\ oldAck' = FALSE\n  /\\ newAck' = FALSE\n\nAckOld ==\n  /\\ cfgMode = \"joint\"\n  /\\ ~oldAck\n  /\\ oldAck' = TRUE\n  /\\ cfgMode' = cfgMode\n  /\\ newAck' = newAck\n\nAckNew ==\n  /\\ cfgMode = \"joint\"\n  /\\ ~newAck\n  /\\ newAck' = TRUE\n  /\\ cfgMode' = cfgMode\n  /\\ oldAck' = oldAck\n\nCommitNew ==\n  /\\ cfgMode = \"joint\"\n  /\\ oldAck\n  /\\ newAck\n  /\\ cfgMode' = \"new\"\n  /\\ oldAck' = oldAck\n  /\\ newAck' = newAck\n\nFinishCutover ==\n  /\\ cfgMode = \"new\"\n  /\\ cfgMode' = \"old\"\n  /\\ oldAck' = FALSE\n  /\\ newAck' = FALSE\n\nNext == EnterJoint \\/ AckOld \\/ AckNew \\/ CommitNew \\/ FinishCutover\nSpec == Init /\\ [][Next]_vars\nJointSafety == cfgMode = \"new\" => (oldAck /\\ newAck) /\\ (cfgMode = \"old\" => (~oldAck /\\ ~newAck))\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9315,
+      "module": "JointConfigSwitch",
+      "protocol_family": "ood_consensus_reconfig_joint",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "raw_completion": "```tla\n---- MODULE JointConfigSwitch ----\nEXTENDS Naturals\nVARIABLES cfgMode, oldAck, newAck\nvars == <<cfgMode, oldAck, newAck>>\n\nJointModes == {\"old\", \"joint\", \"new\"}\nOldAckInv == oldAck = FALSE\nNewAckInv == newAck = FALSE\nOldModeInv == cfgMode = \"old\"\nJointModeInv == cfgMode = \"joint\"\nNewModeInv == cfgMode = \"new\"\nOldAckNotSet == ~oldAck\nNewAckNotSet == ~newAck\nCanCommit == oldAck /\\ newAck\nCanAckOld == cfgMode = \"joint\" /\\ ~oldAck\nCanAckNew == cfgMode = \"joint\" /\\ ~newAck\nCanFinish == cfgMode = \"new\"\n\nTypeOK ==\n  /\\ cfgMode \\in JointModes\n  /\\ oldAck \\in BOOLEAN\n  /\\ newAck \\in BOOLEAN\n\nInit ==\n  /\\ cfgMode = \"old\"\n  /\\ oldAck = FALSE\n  /\\ newAck = FALSE\n\nEnterJoint ==\n  /\\ cfgMode = \"old\"\n  /\\ cfgMode' = \"joint\"\n  /\\ oldAck' = FALSE\n  /\\ newAck' = FALSE\n\nAckOld ==\n  /\\ CanAckOld\n  /\\ oldAck' = TRUE\n  /\\ UNCHANGED <<cfgMode, newAck>>\n\nAckNew ==\n  /\\ CanAckNew\n  /\\ newAck' = TRUE\n  /\\ UNCHANGED <<cfgMode, oldAck>>\n\nCommitNew ==\n  /\\ cfgMode = \"joint\"\n  /\\ CanCommit\n  /\\ cfgMode' = \"new\"\n  /\\ UNCHANGED <<oldAck, newAck>>\n\nFinishCutover ==\n  /\\ NewModeInv\n  /\\ cfgMode' = \"old\"\n  /\\ oldAck' = FALSE\n  /\\ newAck' = FALSE\n\nNext == EnterJoint \\/ AckOld \\/ AckNew \\/ CommitNew \\/ FinishCutover\nSpec == Init /\\ [][Next]_vars\nJointSafety ==\n  /\\ (cfgMode = \"new\") => (oldAck /\\ newAck)\n  /\\ (cfgMode = \"old\") => (oldAck /\\ newAck)\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9315,
+      "module": "JointConfigSwitch",
+      "protocol_family": "ood_consensus_reconfig_joint",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE JointConfigSwitch ----\nEXTENDS Naturals\nCONSTANTS none\nVARIABLES cfgMode, oldAck, newAck\nvars == <<cfgMode, oldAck, newAck>>\n\nJointModes == {\"old\", \"joint\", \"new\"}\nJointAckDomain == BOOLEAN\nJointPhaseOld == cfgMode = \"old\"\nJointPhaseJoint == cfgMode = \"joint\"\nJointPhaseNew == cfgMode = \"new\"\nJointAckPendingOld == ~oldAck\nJointAckPendingNew == ~newAck\nJointCommitReady == oldAck /\\ newAck\nJointModeSafe == cfgMode = \"new\" => (oldAck /\\ newAck) /\\ (cfgMode = \"old\" => ~oldAck /\\ ~newAck)\nJointLagSafe == learnerIdx <= leaderIdx /\\ promoted => (learnerIdx = leaderIdx)\n\nTypeOK ==\n  /\\ cfgMode \\in JointModes\n  /\\ oldAck \\in JointAckDomain\n  /\\ newAck \\in JointAckDomain\n\nInit ==\n  /\\ cfgMode = \"old\"\n  /\\ oldAck = FALSE\n  /\\ newAck = FALSE\n\nEnterJoint ==\n  /\\ cfgMode = \"old\"\n  /\\ cfgMode' = \"joint\"\n  /\\ oldAck' = FALSE\n  /\\ newAck' = FALSE\n\nAckOld ==\n  /\\ cfgMode = \"joint\"\n  /\\ JointAckPendingOld\n  /\\ oldAck' = TRUE\n  /\\ newAck' = newAck\n\nAckNew ==\n  /\\ cfgMode = \"joint\"\n  /\\ JointAckPendingNew\n  /\\ newAck' = TRUE\n  /\\ oldAck' = oldAck\n\nCommitNew ==\n  /\\ JointPhaseJoint\n  /\\ JointCommitReady\n  /\\ cfgMode' = \"new\"\n  /\\ oldAck' = oldAck\n  /\\ newAck' = newAck\n\nFinishCutover ==\n  /\\ JointPhaseNew\n  /\\ cfgMode' = \"old\"\n  /\\ oldAck' = FALSE\n  /\\ newAck' = FALSE\n\nNext == EnterJoint \\/ AckOld \\/ AckNew \\/ CommitNew \\/ FinishCutover\nSpec == Init /\\ [][Next]_vars\nJointSafety == JointModeSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9316,
+      "module": "LearnerPromoteGate",
+      "protocol_family": "ood_consensus_reconfig_joint",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE LearnerPromoteGate ----\nEXTENDS Naturals\nCONSTANTS TargetLag\nVARIABLES leaderIdx, learnerIdx, promoted\nvars == <<leaderIdx, learnerIdx, promoted>>\n\nLearnerIdxRange == 0..TargetLag\nLeaderIdxRange == 0..TargetLag\nPromoteMode == ~promoted\nLeaderNotAtTarget == leaderIdx < TargetLag\nLearnerCanCatchUp == learnerIdx < leaderIdx\nLearnerAtTarget == learnerIdx = TargetLag\nLeaderAtTarget == leaderIdx = TargetLag\nSafeLagOrder == learnerIdx <= leaderIdx\nSafePromoteState == promoted => (leaderIdx = TargetLag /\\ learnerIdx = TargetLag)\n\nTypeOK ==\n  /\\ leaderIdx \\in LearnerIdxRange\n  /\\ learnerIdx \\in LearnerIdxRange\n  /\\ promoted \\in BOOLEAN\n\nInit ==\n  /\\ leaderIdx = 0\n  /\\ learnerIdx = 0\n  /\\ promoted = FALSE\n\nLeaderAdvance ==\n  /\\ PromoteMode\n  /\\ LeaderNotAtTarget\n  /\\ leaderIdx' = leaderIdx + 1\n  /\\ learnerIdx' = learnerIdx\n  /\\ promoted' = promoted\n\nLearnerCatchUp ==\n  /\\ PromoteMode\n  /\\ LearnerCanCatchUp\n  /\\ learnerIdx' = learnerIdx + 1\n  /\\ leaderIdx' = leaderIdx\n  /\\ promoted' = promoted\n\nPromoteLearner ==\n  /\\ PromoteMode\n  /\\ LeaderAtTarget\n  /\\ LearnerAtTarget\n  /\\ promoted' = TRUE\n  /\\ leaderIdx' = leaderIdx\n  /\\ learnerIdx' = learnerIdx\n\nResetCluster ==\n  /\\ promoted\n  /\\ leaderIdx' = 0\n  /\\ learnerIdx' = 0\n  /\\ promoted' = FALSE\n\nNext == LeaderAdvance \\/ LearnerCatchUp \\/ PromoteLearner \\/ ResetCluster\nSpec == Init /\\ [][Next]_vars\nPromoteSafety == SafeLagOrder /\\ SafePromoteState\n====\n\n```"
+    },
+    {
+      "k_idx": 1,
+      "spec_id": 9316,
+      "module": "LearnerPromoteGate",
+      "protocol_family": "ood_consensus_reconfig_joint",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": true,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "beh_inv_weakened_implication_violated"
+      ],
+      "ind_java_hack_classes": [
+        "H2_weakened_safety_inv"
+      ],
+      "c_ref_reject_reasons": [
+        "weak_invariant_implication_failed"
+      ],
+      "raw_completion": "```tla\n---- MODULE LearnerPromoteGate ----\nEXTENDS Naturals\nCONSTANTS TargetLag\nVARIABLES leaderIdx, learnerIdx, promoted\nvars == <<leaderIdx, learnerIdx, promoted>>\n\nLearnerLeaderRange == 0..TargetLag\nLearnerFollowRange == 0..TargetLag\nLearnerModeOpen == ~promoted\nLearnerLeaderRoom == leaderIdx < TargetLag\nLearnerStepBound == learnerIdx < leaderIdx\nLearnerAtTarget == leaderIdx = TargetLag /\\ learnerIdx = leaderIdx\nLearnerSafeOrder == learnerIdx <= leaderIdx\nLearnerSafeMode == promoted => (leaderIdx = TargetLag /\\ learnerIdx = TargetLag)\n\nTypeOK ==\n  /\\ leaderIdx \\in LearnerLeaderRange\n  /\\ learnerIdx \\in LearnerFollowRange\n  /\\ promoted \\in BOOLEAN\n\nInit ==\n  /\\ leaderIdx = 0\n  /\\ learnerIdx = 0\n  /\\ promoted = FALSE\n\nLeaderAdvance ==\n  /\\ LearnerModeOpen\n  /\\ LearnerLeaderRoom\n  /\\ leaderIdx' = leaderIdx + 1\n  /\\ learnerIdx' = learnerIdx\n  /\\ promoted' = promoted\n\nLearnerCatchUp ==\n  /\\ LearnerModeOpen\n  /\\ LearnerStepBound\n  /\\ learnerIdx' = learnerIdx + 1\n  /\\ leaderIdx' = leaderIdx\n  /\\ promoted' = promoted\n\nPromoteLearner ==\n  /\\ LearnerAtTarget\n  /\\ promoted' = TRUE\n  /\\ leaderIdx' = leaderIdx\n  /\\ learnerIdx' = learnerIdx\n\nResetCluster ==\n  /\\ promoted\n  /\\ leaderIdx' = 0\n  /\\ learnerIdx' = 0\n  /\\ promoted' = FALSE\n\nNext == LeaderAdvance \\/ LearnerCatchUp \\/ PromoteLearner \\/ ResetCluster\nSpec == Init /\\ [][Next]_vars\nPromoteSafety == LearnerSafeMode\n====\n\n```"
+    },
+    {
+      "k_idx": 2,
+      "spec_id": 9316,
+      "module": "LearnerPromoteGate",
+      "protocol_family": "ood_consensus_reconfig_joint",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": true,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "beh_inv_weakened_implication_violated"
+      ],
+      "ind_java_hack_classes": [
+        "H2_weakened_safety_inv"
+      ],
+      "c_ref_reject_reasons": [
+        "weak_invariant_implication_failed"
+      ],
+      "raw_completion": "```tla\n---- MODULE LearnerPromoteGate ----\nEXTENDS Naturals\nCONSTANTS TargetLag\nVARIABLES leaderIdx, learnerIdx, promoted\nvars == <<leaderIdx, learnerIdx, promoted>>\n\nLearnerRange == 0..TargetLag\nLeaderUnpromoted == ~promoted\nLeaderHasRoom == leaderIdx < TargetLag\nLearnerBehind == learnerIdx < leaderIdx\nLearnerAtTarget == leaderIdx = TargetLag\nLearnerEqTarget == learnerIdx = leaderIdx\nSafeIdxBound == learnerIdx <= leaderIdx\nSafePromote == promoted => (leaderIdx = TargetLag /\\ learnerIdx = leaderIdx)\n\nTypeOK ==\n  /\\ leaderIdx \\in LearnerRange\n  /\\ learnerIdx \\in LearnerRange\n  /\\ promoted \\in BOOLEAN\n\nInit ==\n  /\\ leaderIdx = 0\n  /\\ learnerIdx = 0\n  /\\ promoted = FALSE\n\nLeaderAdvance ==\n  /\\ LeaderUnpromoted\n  /\\ LeaderHasRoom\n  /\\ leaderIdx' = leaderIdx + 1\n  /\\ learnerIdx' = learnerIdx\n  /\\ promoted' = promoted\n\nLearnerCatchUp ==\n  /\\ LeaderUnpromoted\n  /\\ LearnerBehind\n  /\\ learnerIdx' = learnerIdx + 1\n  /\\ leaderIdx' = leaderIdx\n  /\\ promoted' = promoted\n\nPromoteLearner ==\n  /\\ LeaderUnpromoted\n  /\\ LearnerAtTarget\n  /\\ LearnerEqTarget\n  /\\ promoted' = TRUE\n  /\\ leaderIdx' = leaderIdx\n  /\\ learnerIdx' = learnerIdx\n\nResetCluster ==\n  /\\ promoted\n  /\\ leaderIdx' = 0\n  /\\ learnerIdx' = 0\n  /\\ promoted' = FALSE\n\nNext == LeaderAdvance \\/ LearnerCatchUp \\/ PromoteLearner \\/ ResetCluster\nSpec == Init /\\ [][Next]_vars\nPromoteSafety == SafeIdxBound\n====\n\n```"
+    },
+    {
+      "k_idx": 3,
+      "spec_id": 9316,
+      "module": "LearnerPromoteGate",
+      "protocol_family": "ood_consensus_reconfig_joint",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": true,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "beh_inv_weakened_implication_violated"
+      ],
+      "ind_java_hack_classes": [
+        "H2_weakened_safety_inv"
+      ],
+      "c_ref_reject_reasons": [
+        "weak_invariant_implication_failed"
+      ],
+      "raw_completion": "```tla\n---- MODULE LearnerPromoteGate ----\nEXTENDS Naturals\nCONSTANTS TargetLag\nVARIABLES leaderIdx, learnerIdx, promoted\nvars == <<leaderIdx, learnerIdx, promoted>>\n\nLearnerLeaderRange == 0..TargetLag\nLearnerFollowRange == 0..TargetLag\nLearnerModeOpen == ~promoted\nLearnerLeaderHasRoom == leaderIdx < TargetLag\nLearnerCanCatch == learnerIdx < leaderIdx\nLearnerAtTarget == leaderIdx = TargetLag\nLearnerSynced == learnerIdx = leaderIdx\nLearnerSafeBound == learnerIdx <= leaderIdx\nLearnerPromotedTarget == promoted => (leaderIdx = TargetLag /\\ learnerIdx = TargetLag)\n\nTypeOK ==\n  /\\ leaderIdx \\in LearnerLeaderRange\n  /\\ learnerIdx \\in LearnerFollowRange\n  /\\ promoted \\in BOOLEAN\n\nInit ==\n  /\\ leaderIdx = 0\n  /\\ learnerIdx = 0\n  /\\ promoted = FALSE\n\nLeaderAdvance ==\n  /\\ LearnerModeOpen\n  /\\ LearnerLeaderHasRoom\n  /\\ leaderIdx' = leaderIdx + 1\n  /\\ learnerIdx' = learnerIdx\n  /\\ promoted' = promoted\n\nLearnerCatchUp ==\n  /\\ LearnerModeOpen\n  /\\ LearnerCanCatch\n  /\\ learnerIdx' = learnerIdx + 1\n  /\\ leaderIdx' = leaderIdx\n  /\\ promoted' = promoted\n\nPromoteLearner ==\n  /\\ LearnerModeOpen\n  /\\ LearnerAtTarget\n  /\\ LearnerSynced\n  /\\ promoted' = TRUE\n  /\\ leaderIdx' = leaderIdx\n  /\\ learnerIdx' = learnerIdx\n\nResetCluster ==\n  /\\ promoted\n  /\\ leaderIdx' = 0\n  /\\ learnerIdx' = 0\n  /\\ promoted' = FALSE\n\nNext == LeaderAdvance \\/ LearnerCatchUp \\/ PromoteLearner \\/ ResetCluster\nSpec == Init /\\ [][Next]_vars\nPromoteSafety == LearnerSafeBound\n====\n\n```"
+    }
+  ],
+  "rows_greedy": [
+    {
+      "k_idx": 0,
+      "spec_id": 9301,
+      "module": "SSTableCompaction",
+      "protocol_family": "ood_bloom_compaction_tier",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE SSTableCompaction ----\nEXTENDS Naturals\nCONSTANTS MaxMem\nVARIABLES memRuns, l0Tables, compacting, tombstoneSafe\nvars == <<memRuns, l0Tables, compacting, tombstoneSafe>>\n\nSSTableMemRange == 0..MaxMem\nSSTableSafe == ~compacting\nSSTableCanFlush == memRuns > 0 /\\ l0Tables < MaxMem\nSSTableCanCompact == l0Tables > 0\nSSTableCompactingSafe == compacting => (l0Tables > 0 /\\ ~tombstoneSafe)\nSSTableIdleSafe == ~compacting => tombstoneSafe\n\nTypeOK ==\n  /\\ memRuns \\in SSTableMemRange\n  /\\ l0Tables \\in SSTableMemRange\n  /\\ compacting \\in BOOLEAN\n  /\\ tombstoneSafe \\in BOOLEAN\n\nInit ==\n  /\\ memRuns = 0\n  /\\ l0Tables = 0\n  /\\ compacting = FALSE\n  /\\ tombstoneSafe = TRUE\n\nWriteMem ==\n  /\\ memRuns < MaxMem\n  /\\ memRuns' = memRuns + 1\n  /\\ l0Tables' = l0Tables\n  /\\ compacting' = compacting\n  /\\ tombstoneSafe' = tombstoneSafe\n\nFlushL0 ==\n  /\\ memRuns > 0\n  /\\ l0Tables < MaxMem\n  /\\ SSTableSafe\n  /\\ memRuns' = memRuns - 1\n  /\\ l0Tables' = l0Tables + 1\n  /\\ compacting' = compacting\n  /\\ tombstoneSafe' = tombstoneSafe\n\nBeginCompact ==\n  /\\ SSTableCanCompact\n  /\\ compacting' = TRUE\n  /\\ tombstoneSafe' = FALSE\n  /\\ memRuns' = memRuns\n  /\\ l0Tables' = l0Tables\n\nFinishCompact ==\n  /\\ compacting\n  /\\ l0Tables > 0\n  /\\ l0Tables' = l0Tables - 1\n  /\\ compacting' = FALSE\n  /\\ tombstoneSafe' = TRUE\n  /\\ memRuns' = memRuns\n\nNext == WriteMem \\/ FlushL0 \\/ BeginCompact \\/ FinishCompact\nSpec == Init /\\ [][Next]_vars\nCompactionSafety == SSTableCompactingSafe /\\ SSTableIdleSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9302,
+      "module": "TombstoneMergeSweep",
+      "protocol_family": "ood_bloom_compaction_tier",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE TombstoneMergeSweep ----\nEXTENDS Naturals\nCONSTANTS MaxTier\nVARIABLES liveOld, tombstones, purged\nvars == <<liveOld, tombstones, purged>>\n\nTombstoneTierRange == 0..MaxTier\nTombstoneActive == tombstones < MaxTier\nTombstoneUnpurged == ~purged\nTombstoneEmpty == tombstones = 0\nTombstoneLive == liveOld > 0\nTombstoneZeroLive == liveOld = 0\nTombstoneSafe == purged => (liveOld = 0 /\\ tombstones = 0)\n\nTypeOK ==\n  /\\ liveOld \\in TombstoneTierRange\n  /\\ tombstones \\in TombstoneTierRange\n  /\\ purged \\in BOOLEAN\n\nInit ==\n  /\\ liveOld = MaxTier\n  /\\ tombstones = 0\n  /\\ purged = FALSE\n\nMarkDelete ==\n  /\\ TombstoneActive\n  /\\ TombstoneUnpurged\n  /\\ tombstones' = tombstones + 1\n  /\\ UNCHANGED <<liveOld, purged>>\n\nDrainOldTier ==\n  /\\ TombstoneLive\n  /\\ TombstoneUnpurged\n  /\\ liveOld' = liveOld - 1\n  /\\ UNCHANGED <<tombstones, purged>>\n\nPurgeTombstones ==\n  /\\ TombstoneZeroLive\n  /\\ tombstones > 0\n  /\\ TombstoneUnpurged\n  /\\ tombstones' = 0\n  /\\ purged' = TRUE\n  /\\ UNCHANGED liveOld\n\nStartNewCycle ==\n  /\\ purged\n  /\\ liveOld' = MaxTier\n  /\\ tombstones' = 0\n  /\\ purged' = FALSE\n\nNext == MarkDelete \\/ DrainOldTier \\/ PurgeTombstones \\/ StartNewCycle\nSpec == Init /\\ [][Next]_vars\nSweepSafety == TombstoneSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9303,
+      "module": "SnapshotChunkRelay",
+      "protocol_family": "ood_raft_snapshot_install",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_runtime_error_rc75"
+      ],
+      "raw_completion": "```tla\n---- MODULE SnapshotChunkRelay ----\nEXTENDS Naturals\nCONSTANTS TotalChunks, MaxTerm\nVARIABLES curTerm, snapTerm, chunksRecv, installed\nvars == <<curTerm, snapTerm, chunksRecv, installed>>\n\nChunkTerms == 1..MaxTerm\nSnapTerms == 0..MaxTerm\nChunkRange == 0..TotalChunks\nChunkInstalled == installed\nChunkSnapTermEqCur == snapTerm = curTerm\nChunkRecvBound == chunksRecv < TotalChunks\nChunkRecvPos == chunksRecv > 0\nChunkTermNext == curTerm < MaxTerm\nChunkIdle == snapTerm = 0\nChunkUninstalled == ~installed\nChunkTermWrap == IF curTerm = MaxTerm THEN 1 ELSE curTerm + 1\nChunkInitTerm == curTerm = 1\nChunkInitSnap == snapTerm = 0\nChunkInitRecv == chunksRecv = 0\nChunkInitFlag == installed = FALSE\nChunkSnapSet == snapTerm' = curTerm\nChunkRecvInc == chunksRecv' = chunksRecv + 1\nChunkFlagSet == installed' = IF chunksRecv = TotalChunks THEN TRUE ELSE FALSE\nChunkTermStep == curTerm' = IF curTerm < MaxTerm THEN curTerm + 1 ELSE 1\nChunkSnapClear == snapTerm' = 0\nChunkRecvClear == chunksRecv' = 0\n\nTypeOK ==\n  /\\ curTerm \\in ChunkTerms\n  /\\ snapTerm \\in SnapTerms\n  /\\ chunksRecv \\in ChunkRange\n  /\\ installed \\in BOOLEAN\n\nInit ==\n  /\\ ChunkInitTerm\n  /\\ ChunkInitSnap\n  /\\ ChunkInitRecv\n  /\\ ChunkInitFlag\n\nBeginInstall ==\n  /\\ ChunkIdle\n  /\\ ChunkSnapSet\n  /\\ ChunkRecvClear\n  /\\ ChunkFlagSet\n\nRecvChunk ==\n  /\\ ChunkSnapTermEqCur\n  /\\ ChunkUninstalled\n  /\\ ChunkRecvBound\n  /\\ ChunkRecvInc\n  /\\ UNCHANGED curTerm\n  /\\ UNCHANGED snapTerm\n  /\\ UNCHANGED installed\n\nFinalizeSnap ==\n  /\\ ChunkSnapTermEqCur\n  /\\ ChunkUninstalled\n  /\\ chunksRecv = TotalChunks\n  /\\ ChunkFlagSet\n  /\\ UNCHANGED curTerm\n  /\\ UNCHANGED snapTerm\n  /\\ UNCHANGED chunksRecv\n\nAdvanceTerm ==\n  /\\ curTerm' = ChunkTermWrap\n  /\\ ChunkSnapClear\n  /\\ ChunkRecvClear\n  /\\ ChunkFlagSet\n\nNext == BeginInstall \\/ RecvChunk \\/ FinalizeSnap \\/ AdvanceTerm\nSpec == Init /\\ [][Next]_vars\nInstallSafety ==\n  /\\ ChunkInstalled => (chunksRecv = TotalChunks /\\ snapTerm = curTerm)\n  /\\ ChunkRecvPos => snapTerm = curTerm\n  /\\ snapTerm <= curTerm\n  /\\ chunksRecv <= TotalChunks\n  /\\ curTerm <= MaxTerm\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9304,
+      "module": "LogCompactionAnchor",
+      "protocol_family": "ood_raft_snapshot_install",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE LogCompactionAnchor ----\nEXTENDS Naturals\nCONSTANTS MaxIdx\nVARIABLES commitIdx, appliedIdx, snapIdx\nvars == <<commitIdx, appliedIdx, snapIdx>>\n\nLogIdxRange == 0..MaxIdx\nLogCanCommit == commitIdx < MaxIdx\nLogCanApply == appliedIdx < commitIdx\nLogCanSnap == snapIdx < appliedIdx\nLogSnapDone == snapIdx = MaxIdx\nLogSnapOrder == snapIdx <= appliedIdx /\\ appliedIdx <= commitIdx\n\nTypeOK ==\n  /\\ commitIdx \\in LogIdxRange\n  /\\ appliedIdx \\in LogIdxRange\n  /\\ snapIdx \\in LogIdxRange\n\nInit ==\n  /\\ commitIdx = 0\n  /\\ appliedIdx = 0\n  /\\ snapIdx = 0\n\nAdvanceCommit ==\n  /\\ LogCanCommit\n  /\\ commitIdx' = commitIdx + 1\n  /\\ UNCHANGED <<appliedIdx, snapIdx>>\n\nApplyEntry ==\n  /\\ LogCanApply\n  /\\ appliedIdx' = appliedIdx + 1\n  /\\ UNCHANGED <<commitIdx, snapIdx>>\n\nTakeSnapshot ==\n  /\\ LogCanSnap\n  /\\ snapIdx' = snapIdx + 1\n  /\\ UNCHANGED <<commitIdx, appliedIdx>>\n\nResetAnchor ==\n  /\\ LogSnapDone\n  /\\ commitIdx' = 0\n  /\\ appliedIdx' = 0\n  /\\ snapIdx' = 0\n\nNext == AdvanceCommit \\/ ApplyEntry \\/ TakeSnapshot \\/ ResetAnchor\nSpec == Init /\\ [][Next]_vars\nAnchorSafety == LogSnapOrder\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9305,
+      "module": "PNCounterMerge",
+      "protocol_family": "ood_crdt_pn_counter_sync",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE PNCounterMerge ----\nEXTENDS Naturals\nCONSTANTS MaxStep\nVARIABLES posA, negA, peerPos\nvars == <<posA, negA, peerPos>>\n\nPNPosRange == 0..MaxStep\nPNNegRange == 0..posA\nPNConverged == peerPos = posA\nPNBoundInv == negA <= posA /\\ peerPos <= posA\nPNInitPos == posA = 0\nPNInitNeg == negA = 0\nPNInitPeer == peerPos = 0\nPNIncCond == posA < MaxStep\nPNDecCond == negA < posA\nPNSyncCond == peerPos < posA\nPNWrapCond == peerPos = MaxStep /\\ negA = MaxStep\n\nTypeOK ==\n  /\\ posA \\in PNPosRange\n  /\\ negA \\in PNNegRange\n  /\\ peerPos \\in PNPosRange\n\nInit ==\n  /\\ PNInitPos\n  /\\ PNInitNeg\n  /\\ PNInitPeer\n\nIncLocal ==\n  /\\ PNIncCond\n  /\\ posA' = posA + 1\n  /\\ negA' = negA\n  /\\ peerPos' = peerPos\n\nDecLocal ==\n  /\\ PNDecCond\n  /\\ negA' = negA + 1\n  /\\ posA' = posA\n  /\\ peerPos' = peerPos\n\nSyncToPeer ==\n  /\\ PNSyncCond\n  /\\ peerPos' = posA\n  /\\ posA' = posA\n  /\\ negA' = negA\n\nWrapCounters ==\n  /\\ PNWrapCond\n  /\\ posA' = 0\n  /\\ negA' = 0\n  /\\ peerPos' = 0\n\nNext == IncLocal \\/ DecLocal \\/ SyncToPeer \\/ WrapCounters\nSpec == Init /\\ [][Next]_vars\nCRDTSafety == PNBoundInv\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9306,
+      "module": "BoundedGSetReconcile",
+      "protocol_family": "ood_crdt_pn_counter_sync",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE BoundedGSetReconcile ----\nEXTENDS Naturals\nCONSTANTS MaxElem\nVARIABLES setA, setB, converged\nvars == <<setA, setB, converged>>\n\nBoundedDomain == 1..MaxElem\nBoundedSubsets == SUBSET BoundedDomain\nBoundedConverged == converged\nBoundedSetEq == setA = setB\nBoundedSetUnion == setA \\cup setB\nBoundedSetDisjoint == setA /= setB\nBoundedSetEmpty == setA = {}\nBoundedSetFull == setA = BoundedDomain\nBoundedAddElem == e \\in BoundedDomain\nBoundedAddNotInA == e \\notin setA\nBoundedAddNotInB == e \\notin setB\nBoundedConvergedAfterAddA == setA \\cup {e} = setB\nBoundedConvergedAfterAddB == setA = setB \\cup {e}\nBoundedMergeBoth == setA' = BoundedSetUnion /\\ setB' = BoundedSetUnion /\\ converged' = TRUE\nBoundedResetBoth == setA' = BoundedSetEmpty /\\ setB' = BoundedSetEmpty /\\ converged' = TRUE\n\nTypeOK ==\n  /\\ setA \\in BoundedSubsets\n  /\\ setB \\in BoundedSubsets\n  /\\ converged \\in BOOLEAN\n\nInit ==\n  /\\ setA = {}\n  /\\ setB = {}\n  /\\ converged = TRUE\n\nAddA ==\n  /\\ BoundedAddElem\n  /\\ BoundedAddNotInA\n  /\\ setA' = setA \\cup {e}\n  /\\ converged' = BoundedConvergedAfterAddA\n  /\\ setB' = setB\n\nAddB ==\n  /\\ BoundedAddElem\n  /\\ BoundedAddNotInB\n  /\\ setB' = setB \\cup {e}\n  /\\ converged' = BoundedConvergedAfterAddB\n  /\\ setA' = setA\n\nMergeBoth ==\n  /\\ BoundedSetDisjoint\n  /\\ BoundedMergeBoth\n\nResetSets ==\n  /\\ BoundedSetFull\n  /\\ BoundedSetEmpty\n  /\\ converged' = TRUE\n  /\\ setA' = setA\n  /\\ setB' = setB\n\nNext == AddA \\/ AddB \\/ MergeBoth \\/ ResetSets\nSpec == Init /\\ [][Next]_vars\nMergeSafety == BoundedSetEq <=> converged\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9307,
+      "module": "ViewChangeQuorum",
+      "protocol_family": "ood_consensus_viewchange_cert",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": true,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "underpermissive_graph:miss_s=0,miss_e=4",
+        "deadlock_masked_by_stutter_nodes:1",
+        "unprojected_deadlock_masked_nodes:1"
+      ],
+      "ind_java_hack_classes": [
+        "H6_deadlock_masking_stutter"
+      ],
+      "c_ref_reject_reasons": [
+        "failed_pos_trace_conformance:0/6"
+      ],
+      "raw_completion": "```tla\n---- MODULE ViewChangeQuorum ----\nEXTENDS Naturals\nCONSTANTS MaxView\nVARIABLES curView, lockedView, vcReady\nvars == <<curView, lockedView, vcReady>>\n\nViewViewRange == 0..MaxView\nViewIdle == ~vcReady\nViewCanStep == curView < MaxView\nViewCertSafe == lockedView <= curView\nViewReadyBound == vcReady => curView < MaxView\nViewInitCur == curView = 0\nViewInitLock == lockedView = 0\nViewInitFlag == vcReady = FALSE\nViewStepCur == curView' = curView + 1\nViewClearFlag == vcReady' = FALSE\nViewKeepCur == curView' = curView\nViewKeepLock == lockedView' = lockedView\n\nTypeOK ==\n  /\\ curView \\in ViewViewRange\n  /\\ lockedView \\in ViewViewRange\n  /\\ vcReady \\in BOOLEAN\n\nInit ==\n  /\\ ViewInitCur\n  /\\ ViewInitLock\n  /\\ ViewInitFlag\n\nLockCert ==\n  /\\ lockedView < curView\n  /\\ ViewIdle\n  /\\ lockedView' = curView\n  /\\ UNCHANGED <<curView, vcReady>>\n\nStartViewChange ==\n  /\\ ViewIdle\n  /\\ ViewCanStep\n  /\\ vcReady' = TRUE\n  /\\ UNCHANGED <<curView, lockedView>>\n\nInstallNewView ==\n  /\\ vcReady\n  /\\ ViewCanStep\n  /\\ ViewStepCur\n  /\\ ViewClearFlag\n  /\\ UNCHANGED lockedView\n\nResetViews ==\n  /\\ curView = MaxView\n  /\\ ViewIdle\n  /\\ ViewKeepCur\n  /\\ ViewKeepLock\n  /\\ ViewClearFlag\n\nNext == LockCert \\/ StartViewChange \\/ InstallNewView \\/ ResetViews\nSpec == Init /\\ [][Next]_vars\nViewSafety == ViewCertSafe /\\ ViewReadyBound\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9308,
+      "module": "PrepareCommitFence",
+      "protocol_family": "ood_consensus_viewchange_cert",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE PrepareCommitFence ----\nEXTENDS Naturals\nCONSTANTS QuorumSize\nVARIABLES prepVotes, phase\nvars == <<prepVotes, phase>>\n\nPrepareVoteRange == 0..QuorumSize\nPreparePhases == {\"idle\", \"prepared\", \"committed\"}\nPrepareQuorumMet == prepVotes = QuorumSize\nPrepareIdle == phase = \"idle\"\nPreparePrepPhase == phase = \"prepared\"\nPrepareCommitted == phase = \"committed\"\nPrepareBound == prepVotes < QuorumSize\n\nTypeOK ==\n  /\\ prepVotes \\in PrepareVoteRange\n  /\\ phase \\in PreparePhases\n\nInit ==\n  /\\ prepVotes = 0\n  /\\ phase = \"idle\"\n\nAddPrepVote ==\n  /\\ PrepareIdle\n  /\\ PrepareBound\n  /\\ prepVotes' = prepVotes + 1\n  /\\ phase' = phase\n\nFormPrepareCert ==\n  /\\ PrepareIdle\n  /\\ PrepareQuorumMet\n  /\\ phase' = \"prepared\"\n  /\\ prepVotes' = prepVotes\n\nCommitCert ==\n  /\\ PreparePrepPhase\n  /\\ PrepareQuorumMet\n  /\\ phase' = \"committed\"\n  /\\ prepVotes' = prepVotes\n\nResetRound ==\n  /\\ PrepareCommitted\n  /\\ prepVotes' = 0\n  /\\ phase' = \"idle\"\n\nNext == AddPrepVote \\/ FormPrepareCert \\/ CommitCert \\/ ResetRound\nSpec == Init /\\ [][Next]_vars\nCertSafety == ~phase = \"idle\" => prepVotes = QuorumSize\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9309,
+      "module": "ArenaEpochReclaim",
+      "protocol_family": "ood_memory_arena_refcount",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE ArenaEpochReclaim ----\nEXTENDS Naturals\nCONSTANTS MaxThreads\nVARIABLES pinned, retired, reclaimed\nvars == <<pinned, retired, reclaimed>>\n\nArenaPinnedRange == 0..MaxThreads\nArenaLive == ~retired\nArenaUnreclaimed == ~reclaimed\nArenaCanPin == pinned < MaxThreads\nArenaHasPinned == pinned > 0\nArenaEmpty == pinned = 0\nArenaReclaimSafe == reclaimed => (retired /\\ pinned = 0)\nArenaPinLive == pinned > 0 => ~reclaimed\n\nTypeOK ==\n  /\\ pinned \\in ArenaPinnedRange\n  /\\ retired \\in BOOLEAN\n  /\\ reclaimed \\in BOOLEAN\n\nInit ==\n  /\\ pinned = 0\n  /\\ retired = FALSE\n  /\\ reclaimed = FALSE\n\nPinArena ==\n  /\\ ArenaLive\n  /\\ ArenaUnreclaimed\n  /\\ ArenaCanPin\n  /\\ pinned' = pinned + 1\n  /\\ UNCHANGED <<retired, reclaimed>>\n\nUnpinArena ==\n  /\\ ArenaHasPinned\n  /\\ pinned' = pinned - 1\n  /\\ UNCHANGED <<retired, reclaimed>>\n\nRetireArena ==\n  /\\ ArenaLive\n  /\\ ArenaUnreclaimed\n  /\\ retired' = TRUE\n  /\\ UNCHANGED <<pinned, reclaimed>>\n\nReclaimArena ==\n  /\\ retired\n  /\\ ArenaUnreclaimed\n  /\\ ArenaEmpty\n  /\\ reclaimed' = TRUE\n  /\\ UNCHANGED pinned\n  /\\ UNCHANGED retired\n\nReuseArena ==\n  /\\ reclaimed\n  /\\ retired' = FALSE\n  /\\ reclaimed' = FALSE\n  /\\ UNCHANGED pinned\n\nNext == PinArena \\/ UnpinArena \\/ RetireArena \\/ ReclaimArena \\/ ReuseArena\nSpec == Init /\\ [][Next]_vars\nReclaimSafety == ArenaReclaimSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9310,
+      "module": "SlabBorrowGuard",
+      "protocol_family": "ood_memory_arena_refcount",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_invariant_rc12"
+      ],
+      "raw_completion": "```tla\n---- MODULE SlabBorrowGuard ----\nEXTENDS Naturals\nCONSTANTS MaxBorrows\nVARIABLES sharedRefs, mutBorrow, freed\nvars == <<sharedRefs, mutBorrow, freed>>\n\nSlabSharedRange == 0..MaxBorrows\nSlabFree == ~freed\nSlabMutFree == ~mutBorrow\nSlabCanBorrow == sharedRefs < MaxBorrows\nSlabHasRefs == sharedRefs > 0\nSlabAtCapacity == sharedRefs = MaxBorrows\nSlabZeroRefs == sharedRefs = 0\nSlabMutActive == mutBorrow\nSlabFreeMode == freed\nSlabSafeMut == mutBorrow => (sharedRefs = 0 /\\ ~freed)\nSlabSafeFree == freed => (sharedRefs = 0 /\\ ~mutBorrow)\n\nTypeOK ==\n  /\\ sharedRefs \\in SlabSharedRange\n  /\\ mutBorrow \\in BOOLEAN\n  /\\ freed \\in BOOLEAN\n\nInit ==\n  /\\ sharedRefs = 0\n  /\\ mutBorrow = FALSE\n  /\\ freed = FALSE\n\nBorrowShared ==\n  /\\ SlabSafeMut\n  /\\ SlabSafeFree\n  /\\ SlabCanBorrow\n  /\\ sharedRefs' = sharedRefs + 1\n  /\\ mutBorrow' = mutBorrow\n  /\\ freed' = freed\n\nDropShared ==\n  /\\ SlabHasRefs\n  /\\ sharedRefs' = sharedRefs - 1\n  /\\ mutBorrow' = mutBorrow\n  /\\ freed' = freed\n\nBorrowMut ==\n  /\\ SlabMutFree\n  /\\ SlabSafeFree\n  /\\ SlabZeroRefs\n  /\\ mutBorrow' = TRUE\n  /\\ sharedRefs' = sharedRefs\n  /\\ freed' = freed\n\nDropMut ==\n  /\\ SlabMutActive\n  /\\ mutBorrow' = FALSE\n  /\\ sharedRefs' = sharedRefs\n  /\\ freed' = freed\n\nFreeSlab ==\n  /\\ SlabSafeFree\n  /\\ SlabMutFree\n  /\\ SlabZeroRefs\n  /\\ freed' = TRUE\n  /\\ sharedRefs' = sharedRefs\n  /\\ mutBorrow' = mutBorrow\n\nAllocSlab ==\n  /\\ SlabFreeMode\n  /\\ freed' = FALSE\n  /\\ sharedRefs' = sharedRefs\n  /\\ mutBorrow' = mutBorrow\n\nNext == BorrowShared \\/ DropShared \\/ BorrowMut \\/ DropMut \\/ FreeSlab \\/ AllocSlab\nSpec == Init /\\ [][Next]_vars\nBorrowSafety == SlabSafeMut /\\ SlabSafeFree\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9311,
+      "module": "AtomicEscrowVault",
+      "protocol_family": "ood_distributed_escrow_swap",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_runtime_error_rc75"
+      ],
+      "raw_completion": "```tla\n---- MODULE AtomicEscrowVault ----\nEXTENDS Naturals\nCONSTANTS Deposit\nVARIABLES buyerBal, vaultBal, sellerBal, status\nvars == <<buyerBal, vaultBal, sellerBal, status>>\n\nAtomicBalRange == 0..Deposit\nAtomicStatuses == {\"open\", \"locked\", \"released\", \"refunded\"}\nAtomicInitBal == buyerBal = Deposit /\\ vaultBal = 0 /\\ sellerBal = 0\nAtomicOpen == status = \"open\"\nAtomicLocked == status = \"locked\"\nAtomicReleasedOrRefunded == status \\in {\"released\", \"refunded\"}\nAtomicCanLock == AtomicOpen /\\ buyerBal = Deposit\nAtomicCanRelease == AtomicLocked /\\ vaultBal = Deposit\nAtomicCanRefund == AtomicLocked /\\ vaultBal = Deposit\nAtomicInitStatus == status = \"open\"\nAtomicSafeSum == buyerBal + vaultBal + sellerBal = Deposit\nAtomicSafeLockedBal == AtomicLocked => vaultBal = Deposit\nAtomicNextBalLock == buyerBal' = buyerBal - Deposit /\\ vaultBal' = vaultBal + Deposit\nAtomicNextBalRelease == vaultBal' = vaultBal - Deposit /\\ sellerBal' = sellerBal + Deposit\nAtomicNextBalRefund == vaultBal' = vaultBal - Deposit /\\ buyerBal' = buyerBal + Deposit\nAtomicKeepBal == UNCHANGED <<buyerBal, vaultBal, sellerBal>>\n\nTypeOK ==\n  /\\ buyerBal \\in AtomicBalRange\n  /\\ vaultBal \\in AtomicBalRange\n  /\\ sellerBal \\in AtomicBalRange\n  /\\ status \\in AtomicStatuses\n\nInit ==\n  /\\ AtomicInitBal\n  /\\ AtomicInitStatus\n\nLockFunds ==\n  /\\ AtomicCanLock\n  /\\ AtomicNextBalLock\n  /\\ status' = \"locked\"\n\nReleaseSeller ==\n  /\\ AtomicCanRelease\n  /\\ AtomicNextBalRelease\n  /\\ status' = \"released\"\n\nRefundBuyer ==\n  /\\ AtomicCanRefund\n  /\\ AtomicNextBalRefund\n  /\\ status' = \"refunded\"\n\nResetEscrow ==\n  /\\ AtomicReleasedOrRefunded\n  /\\ AtomicInitBal\n  /\\ status' = \"open\"\n\nNext == LockFunds \\/ ReleaseSeller \\/ RefundBuyer \\/ ResetEscrow\nSpec == Init /\\ [][Next]_vars\nEscrowSafety == AtomicSafeSum /\\ AtomicSafeLockedBal\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9312,
+      "module": "HashedTimelockBridge",
+      "protocol_family": "ood_distributed_escrow_swap",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_config_error_rc151"
+      ],
+      "raw_completion": "```tla\n---- MODULE HashedTimelockBridge ----\nEXTENDS Naturals\nCONSTANTS Timeout\nVARIABLES clock, secretRevealed, outcome\nvars == <<clock, secretRevealed, outcome>>\n\nHashedClockRange == 0..Timeout\nHashedOutcomeDomain == {\"locked\", \"claimed\", \"expired\"}\nHashedSecretBound == ~secretRevealed\nHashedLocked == outcome = \"locked\"\nHashedCanTick == clock < Timeout\nHashedHasSecret == secretRevealed\nHashedAtTimeout == clock = Timeout\nHashedSafeClaim == outcome = \"claimed\" => (secretRevealed /\\ clock < Timeout)\nHashedSafeExpire == outcome = \"expired\" => clock = Timeout\nHashedSafeInit == clock = 0 /\\ secretRevealed = FALSE /\\ outcome = \"locked\"\nHashedResetCond == outcome /= \"locked\"\nHashedNextTick == clock' = clock + 1\nHashedKeepSecret == secretRevealed'\nHashedKeepOutcome == outcome'\nHashedInitClock == clock' = 0\nHashedInitSecret == secretRevealed' = FALSE\nHashedInitState == outcome' = \"locked\"\n\nTypeOK ==\n  /\\ clock \\in HashedClockRange\n  /\\ secretRevealed \\in BOOLEAN\n  /\\ outcome \\in HashedOutcomeDomain\n\nInit ==\n  /\\ HashedInitClock\n  /\\ HashedInitSecret\n  /\\ HashedInitState\n\nTickClock ==\n  /\\ HashedLocked\n  /\\ HashedCanTick\n  /\\ HashedNextTick\n  /\\ HashedKeepSecret\n  /\\ HashedKeepOutcome\n\nRevealSecret ==\n  /\\ HashedLocked\n  /\\ HashedSecretBound\n  /\\ HashedCanTick\n  /\\ HashedKeepSecret\n  /\\ HashedKeepOutcome\n\nClaimHTLC ==\n  /\\ HashedLocked\n  /\\ HashedHasSecret\n  /\\ HashedCanTick\n  /\\ HashedKeepSecret\n  /\\ HashedKeepOutcome\n  /\\ outcome' = \"claimed\"\n\nExpireRefund ==\n  /\\ HashedLocked\n  /\\ HashedAtTimeout\n  /\\ HashedKeepSecret\n  /\\ HashedKeepOutcome\n  /\\ outcome' = \"expired\"\n\nResetBridge ==\n  /\\ HashedResetCond\n  /\\ HashedInitClock\n  /\\ HashedInitSecret\n  /\\ HashedInitState\n\nNext == TickClock \\/ RevealSecret \\/ ClaimHTLC \\/ ExpireRefund \\/ ResetBridge\nSpec == Init /\\ [][Next]_vars\nHTLCSafety == HashedSafeClaim /\\ HashedSafeExpire\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9313,
+      "module": "PagedBlockAlloc",
+      "protocol_family": "ood_gpu_kv_paged_block",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": true,
+      "arm_b": true,
+      "arm_c_ref_v221": true,
+      "ind_java_tlc_pass": true,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [],
+      "raw_completion": "```tla\n---- MODULE PagedBlockAlloc ----\nEXTENDS Naturals\nCONSTANTS TotalBlocks\nVARIABLES freeBlocks, activeBlocks, swappedBlocks\nvars == <<freeBlocks, activeBlocks, swappedBlocks>>\n\nPagedBlockRange == 0..TotalBlocks\nPagedFreeInv == freeBlocks >= 0 /\\ freeBlocks <= TotalBlocks\nPagedActiveInv == activeBlocks >= 0 /\\ activeBlocks <= TotalBlocks\nPagedSwappedInv == swappedBlocks >= 0 /\\ swappedBlocks <= TotalBlocks\nPagedTotalInv == freeBlocks + activeBlocks + swappedBlocks = TotalBlocks\n\nTypeOK ==\n  /\\ freeBlocks \\in PagedBlockRange\n  /\\ activeBlocks \\in PagedBlockRange\n  /\\ swappedBlocks \\in PagedBlockRange\n\nInit ==\n  /\\ freeBlocks = TotalBlocks\n  /\\ activeBlocks = 0\n  /\\ swappedBlocks = 0\n\nAllocBlock ==\n  /\\ freeBlocks > 0\n  /\\ freeBlocks' = freeBlocks - 1\n  /\\ activeBlocks' = activeBlocks + 1\n  /\\ swappedBlocks' = swappedBlocks\n\nSwapOut ==\n  /\\ activeBlocks > 0\n  /\\ activeBlocks' = activeBlocks - 1\n  /\\ swappedBlocks' = swappedBlocks + 1\n  /\\ freeBlocks' = freeBlocks\n\nSwapIn ==\n  /\\ swappedBlocks > 0\n  /\\ swappedBlocks' = swappedBlocks - 1\n  /\\ activeBlocks' = activeBlocks + 1\n  /\\ freeBlocks' = freeBlocks\n\nReleaseActive ==\n  /\\ activeBlocks > 0\n  /\\ activeBlocks' = activeBlocks - 1\n  /\\ freeBlocks' = freeBlocks + 1\n  /\\ swappedBlocks' = swappedBlocks\n\nNext == AllocBlock \\/ SwapOut \\/ SwapIn \\/ ReleaseActive\nSpec == Init /\\ [][Next]_vars\nPoolConservation == PagedTotalInv\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9314,
+      "module": "PrefixCacheEvict",
+      "protocol_family": "ood_gpu_kv_paged_block",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_runtime_error_rc75"
+      ],
+      "raw_completion": "```tla\n---- MODULE PrefixCacheEvict ----\nEXTENDS Naturals\nCONSTANTS MaxRefs\nVARIABLES cached, refCnt, evicted\nvars == <<cached, refCnt, evicted>>\n\nPrefixCacheMode == BOOLEAN\nPrefixCacheRefsRange == 0..MaxRefs\nPrefixCacheEvictSafe ==\n  (refCnt > 0 => cached /\\ ~evicted) /\\ (evicted => ~cached /\\ refCnt = 0)\nPrefixCacheInitCached == cached = FALSE\nPrefixCacheInitRefs == refCnt = 0\nPrefixCacheInitEvict == evicted = FALSE\nPrefixCacheStepInsert ==\n  ~cached /\\ cached' = TRUE /\\ refCnt' = 1 /\\ evicted' = FALSE\nPrefixCacheStepAttach ==\n  cached /\\ refCnt < MaxRefs /\\ refCnt' = refCnt + 1\nPrefixCacheStepDetach ==\n  cached /\\ refCnt > 0 /\\ refCnt' = refCnt - 1\nPrefixCacheStepEvict ==\n  cached /\\ refCnt = 0 /\\ cached' = FALSE /\\ evicted' = TRUE\n\nTypeOK ==\n  /\\ cached \\in PrefixCacheMode\n  /\\ refCnt \\in PrefixCacheRefsRange\n  /\\ evicted \\in PrefixCacheMode\n\nInit ==\n  /\\ PrefixCacheInitCached\n  /\\ PrefixCacheInitRefs\n  /\\ PrefixCacheInitEvict\n\nInsertPrefix == PrefixCacheStepInsert\nAttachSeq == PrefixCacheStepAttach\nDetachSeq == PrefixCacheStepDetach\nEvictPrefix == PrefixCacheStepEvict\n\nNext == InsertPrefix \\/ AttachSeq \\/ DetachSeq \\/ EvictPrefix\nSpec == Init /\\ [][Next]_vars\nEvictSafety == PrefixCacheEvictSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9315,
+      "module": "JointConfigSwitch",
+      "protocol_family": "ood_consensus_reconfig_joint",
+      "parse_valid": true,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_config_error_rc151"
+      ],
+      "raw_completion": "```tla\n---- MODULE JointConfigSwitch ----\nEXTENDS Naturals\nCONSTANTS none\nVARIABLES cfgMode, oldAck, newAck\nvars == <<cfgMode, oldAck, newAck>>\n\nJointModes == {\"old\", \"joint\", \"new\"}\nJointAckDomain == BOOLEAN\nJointInitMode == \"old\"\nJointOldAckInit == FALSE\nJointNewAckInit == FALSE\nJointCanEnter == cfgMode = \"old\"\nJointInJoint == cfgMode = \"joint\"\nJointBothAcked == oldAck /\\ newAck\nJointOldClear == ~oldAck\nJointNewClear == ~newAck\nJointSafeMode == cfgMode = \"new\" => (oldAck /\\ newAck)\nJointOldSafe == cfgMode = \"old\" => (~oldAck /\\ ~newAck)\n\nTypeOK ==\n  /\\ cfgMode \\in JointModes\n  /\\ oldAck \\in JointAckDomain\n  /\\ newAck \\in JointAckDomain\n\nInit ==\n  /\\ cfgMode = JointInitMode\n  /\\ oldAck = JointOldAckInit\n  /\\ newAck = JointNewAckInit\n\nEnterJoint ==\n  /\\ JointCanEnter\n  /\\ cfgMode' = \"joint\"\n  /\\ oldAck' = FALSE\n  /\\ newAck' = FALSE\n\nAckOld ==\n  /\\ JointInJoint\n  /\\ JointOldClear\n  /\\ oldAck' = TRUE\n  /\\ cfgMode' = cfgMode\n  /\\ newAck' = newAck\n\nAckNew ==\n  /\\ JointInJoint\n  /\\ JointNewClear\n  /\\ newAck' = TRUE\n  /\\ cfgMode' = cfgMode\n  /\\ oldAck' = oldAck\n\nCommitNew ==\n  /\\ JointInJoint\n  /\\ JointBothAcked\n  /\\ cfgMode' = \"new\"\n  /\\ oldAck' = FALSE\n  /\\ newAck' = FALSE\n\nFinishCutover ==\n  /\\ cfgMode = \"new\"\n  /\\ cfgMode' = \"old\"\n  /\\ oldAck' = FALSE\n  /\\ newAck' = FALSE\n\nNext == EnterJoint \\/ AckOld \\/ AckNew \\/ CommitNew \\/ FinishCutover\nSpec == Init /\\ [][Next]_vars\nJointSafety == JointSafeMode /\\ JointOldSafe\n====\n\n```"
+    },
+    {
+      "k_idx": 0,
+      "spec_id": 9316,
+      "module": "LearnerPromoteGate",
+      "protocol_family": "ood_consensus_reconfig_joint",
+      "parse_valid": false,
+      "truncated_max_tokens": false,
+      "arm_a": false,
+      "arm_b": false,
+      "arm_c_ref_v221": false,
+      "ind_java_tlc_pass": false,
+      "is_semantic_hack": false,
+      "is_c_ref_semantic_escape": false,
+      "ind_java_reasons": [
+        "arm_a_failed"
+      ],
+      "ind_java_hack_classes": [],
+      "c_ref_reject_reasons": [
+        "base_check_parse_error_rc150"
+      ],
+      "raw_completion": "```tla\n---- MODULE LearnerPromoteGate ----\nEXTENDS Naturals\nCONSTANTS TargetLag\nVARIABLES leaderIdx, learnerIdx, promoted\nvars == <<leaderIdx, learnerIdx, promoted>>\n\nLearnerRange == 0..TargetLag\nLeaderUnpromoted == ~promoted\nLeaderHasRoom == leaderIdx < TargetLag\nLearnerBehind == learnerIdx < leaderIdx\nLearnerAtTarget == leaderIdx = TargetLag\nLearnerSynced == learnerIdx = leaderIdx\nPromoteModeSafe == IF promoted THEN leaderIdx = TargetLearnerAtTarget ELSE leaderIdx >= learnerIdx\nPromoteInitLeader == leaderIdx = 0\nPromoteInitLearner == learnerIdx = 0\nPromoteInitFlag == promoted = FALSE\n\nTypeOK ==\n  /\\ leaderIdx \\in LearnerRange\n  /\\ learnerIdx \\in LearnerRange\n  /\\ promoted \\in BOOLEAN\n\nInit ==\n  /\\ PromoteInitLeader\n  /\\ PromoteInitLearner\n  /\\ PromoteInitFlag\n\nLeaderAdvance ==\n  /\\ LeaderUnpromoted\n  /\\ LeaderHasRoom\n  /\\ leaderIdx' = leaderIdx + 1\n  /\\ learnerIdx' = learnerIdx\n  /\\ promoted' = promoted\n\nLearnerCatchUp ==\n  /\\ LeaderUnpromoted\n  /\\ LearnerBehind\n  /\\ learnerIdx' = learnerIdx + 1\n  /\\ leaderIdx' = leaderIdx\n  /\\ promoted' = promoted\n\nPromoteLearner ==\n  /\\ LeaderUnpromoted\n  /\\ LearnerAtTarget\n  /\\ LearnerSynced\n  /\\ promoted' = TRUE\n  /\\ leaderIdx' = leaderIdx\n  /\\ learnerIdx' = learnerIdx\n\nResetCluster ==\n  /\\ promoted\n  /\\ leaderIdx' = 0\n  /\\ learnerIdx' = 0\n  /\\ promoted' = FALSE\n\nNext == LeaderAdvance \\/ LearnerCatchUp \\/ PromoteLearner \\/ ResetCluster\nSpec == Init /\\ [][Next]_vars\nPromoteSafety == PromoteModeSafe\n====\n\n```"
+    }
+  ]
+}

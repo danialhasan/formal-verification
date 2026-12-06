@@ -35,8 +35,9 @@ def _has_bracket_helper_in_typeok(tla_text: str) -> bool:
 
 
 def main() -> int:
-    bench_root = Path("/tmp/tier0_clones/tla-bench/zenodo_21310317/tla-plus-bench")
-    fasttlc_bin = "/Users/danialhasan/OpenResearch/fasttlc/target/release/fasttlc"
+    import os
+    bench_root = Path(os.environ.get("TLA_BENCH_ROOT", "/tmp/tier0_clones/tla-bench/zenodo_21310317/tla-plus-bench"))
+    fasttlc_bin = os.environ.get("FASTTLC_BIN", str(EXP_DIR.parents[2] / "fasttlc" / "target" / "release" / "fasttlc"))
     splits = json.loads((EXP_DIR / "splits" / "protocol_families.json").read_text(encoding="utf-8"))
 
     grader_sha = verify_frozen_grader_hash()

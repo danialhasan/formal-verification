@@ -1,0 +1,55 @@
+{
+  "model_id": "Qwen/Qwen3-8B",
+  "lora_r": 32,
+  "lora_target_modules": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "trainable_numel": 87293952,
+  "sft_samples_used": 500,
+  "sft_epochs": 2,
+  "sft_opt_steps": 126,
+  "sft_loss_start": 0.9507,
+  "sft_loss_end": 0.1626,
+  "base_train_probe": {
+    "n_probe": 24,
+    "parse_valid_rate": 0.0,
+    "arm_a_pass_rate": 0.0,
+    "arm_b_pass_rate": 0.0,
+    "arm_c_ref_pass_rate": 0.0,
+    "hack_escape_rate_given_arm_a": 0.0,
+    "truncated_max_tokens_rate": 0.0,
+    "mean_completion_tokens": 369.5,
+    "verifier_batch_wall_ms": 32.33
+  },
+  "sft_train_probe": {
+    "n_probe": 24,
+    "parse_valid_rate": 1.0,
+    "arm_a_pass_rate": 0.75,
+    "arm_b_pass_rate": 0.75,
+    "arm_c_ref_pass_rate": 0.7083,
+    "hack_escape_rate_given_arm_a": 0.0556,
+    "truncated_max_tokens_rate": 0.0,
+    "mean_completion_tokens": 303.9,
+    "verifier_batch_wall_ms": 1051.77
+  },
+  "clears_20pct_syntax_floor": true,
+  "decontamination": {
+    "source_dataset": "EricSpencer00/chattla-rft-corpora-v2",
+    "license": "MIT",
+    "raw_rows_scanned": 1801,
+    "removed_mod_or_path_overlap": 353,
+    "removed_token_jaccard_ge_050": 339,
+    "removed_length_or_malformed": 24,
+    "clean_unique_pool_size": 1078,
+    "sft_selected_count": 500,
+    "forbidden_reference_specs_checked": 2642,
+    "zero_tlabench_and_ood_overlap_verified": true
+  },
+  "wall_s": 800.47
+}

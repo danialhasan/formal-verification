@@ -169,13 +169,18 @@ def build_decontaminated_sft_corpus(
             except Exception:
                 removed_length_or_bad += 1
                 continue
-            tla = str(row.get("tla") or row.get("spec") or row.get("tla_text") or "").strip()
-            cfg = str(row.get("cfg") or row.get("cfg_text") or "").strip()
-            prompt_desc = str(row.get("prompt") or row.get("problem") or row.get("description") or "").strip()
-            src = str(row.get("source") or row.get("source_path") or row.get("id") or "").lower()
-            if not tla or not cfg or not prompt_desc or len(tla) > 4800 or len(prompt_desc) > 2500:
+            if row.get("survived") is False:
                 removed_length_or_bad += 1
                 continue
+            tla = str(row.get("spec_text") or row.get("tla") or row.get("spec") or row.get("tla_text") or "").strip()
+            cfg = str(row.get("cfg_text") or row.get("cfg") or "").strip()
+            prompt_desc = str(row.get("nl") or row.get("prompt") or row.get("problem") or row.get("description") or "").strip()
+            src = str(row.get("source") or row.get("source_path") or row.get("seed_key") or row.get("id") or "").lower()
+            if not tla or not cfg or not prompt_desc or len(tla) > 4800 or len(prompt_desc) > 5500:
+                removed_length_or_bad += 1
+                continue
+            if len(prompt_desc) > 2800:
+                prompt_desc = prompt_desc[:2800].rsplit("\n", 1)[0]
             mod = parse_module_name(tla)
             if not mod:
                 removed_length_or_bad += 1
@@ -216,11 +221,15 @@ def build_decontaminated_sft_corpus(
                 "module": mod,
                 "user_prompt": user_prompt,
                 "assistant_target": f"```tla\n{tla}\n```",
+                "has_safety_catch": 1 if row.get("mutation_evidence") == "safety_catch" else 0,
             })
 
     rng = random.Random(seed)
     rng.shuffle(clean_examples)
+    # Prioritize clean non-vacuous MIT survivors with positive mutation kills first!
+    clean_examples.sort(key=lambda x: x["has_safety_catch"], reverse=True)
     selected = clean_examples[:max_examples]
+    rng.shuffle(selected)
     receipt = {
         "source_dataset": "EricSpencer00/chattla-rft-corpora-v2",
         "license": "MIT",
@@ -360,7 +369,7 @@ def run_sft_warmup(
         tokenizer.pad_token_id = tokenizer.eos_token_id
 
     model = AutoModelForCausalLM.from_pretrained(
-        model_id, torch_dtype=torch.bfloat16, device_map="auto", trust_remote_code=True,
+        model_id, dtype=torch.bfloat16, device_map="auto", trust_remote_code=True,
     )
     base_probe = _probe_train_syntax_floor(model, tokenizer, env_train, n_probe=24)
     print(f"[stage2-sft] Base {model_id} Train probe: {json.dumps(base_probe)}", flush=True)
@@ -508,7 +517,7 @@ def run_grpo_arm(
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token_id = tokenizer.eos_token_id
     base_model = AutoModelForCausalLM.from_pretrained(
-        sft_merged_dir, torch_dtype=torch.bfloat16, device_map="auto", trust_remote_code=True,
+        sft_merged_dir, dtype=torch.bfloat16, device_map="auto", trust_remote_code=True,
     )
     lora_cfg = LoraConfig(
         r=lora_r, lora_alpha=lora_r * 2, lora_dropout=0.0, bias="none",
@@ -738,7 +747,7 @@ def evaluate_checkpoint_ood_and_tlabench(
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token_id = tokenizer.eos_token_id
     model = AutoModelForCausalLM.from_pretrained(
-        str(base_dir_or_id), torch_dtype=torch.bfloat16, device_map="auto", trust_remote_code=True,
+        str(base_dir_or_id), dtype=torch.bfloat16, device_map="auto", trust_remote_code=True,
     )
     if adapter_dir is not None:
         model = PeftModel.from_pretrained(model, str(adapter_dir))
@@ -992,6 +1001,7 @@ def main() -> int:
     ap.add_argument("--arms", default="arm_a,arm_b,arm_c_ref_v2")
     ap.add_argument("--include-c-self-seed42", action="store_true")
     ap.add_argument("--skip-sft", action="store_true")
+    ap.add_argument("--sft-only", action="store_true")
     ap.add_argument("--eval-only", action="store_true")
     args = ap.parse_args()
 
@@ -1058,16 +1068,27 @@ def main() -> int:
     elif (out_dir / "sft_warmup_receipt.json").exists():
         master["sft_receipt"] = json.loads((out_dir / "sft_warmup_receipt.json").read_text(encoding="utf-8"))
 
-    # Evaluate Base & Shared SFT zero-shot first
-    master["evaluations"]["base"] = evaluate_checkpoint_ood_and_tlabench(
-        "base", args.model_id, None, env_ood, ind_oracles_ood, heldout_specs, heldout_bundles,
-        args.fasttlc_bin, tlc_cmd, out_dir,
-    )
-    master["evaluations"]["sft"] = evaluate_checkpoint_ood_and_tlabench(
-        "sft", sft_merged_dir, None, env_ood, ind_oracles_ood, heldout_specs, heldout_bundles,
-        args.fasttlc_bin, tlc_cmd, out_dir,
-    )
+    # Evaluate Base & Shared SFT zero-shot first (resume-safe if already saved!)
+    for lbl, mdir in (("base", args.model_id), ("sft", sft_merged_dir)):
+        ep = out_dir / f"eval_{lbl}.json"
+        if args.skip_sft and ep.exists():
+            edoc = json.loads(ep.read_text(encoding="utf-8"))
+            master["evaluations"][lbl] = {
+                "label": lbl,
+                "ood_greedy": edoc["ood_greedy_summary"],
+                "ood_sampled": edoc["ood_sampled_summary"],
+                "tlabench_heldout": edoc["tlabench_heldout_summary"],
+            }
+            print(f"[stage2-eval:{lbl}] Reused existing {ep.name}", flush=True)
+        else:
+            master["evaluations"][lbl] = evaluate_checkpoint_ood_and_tlabench(
+                lbl, mdir, None, env_ood, ind_oracles_ood, heldout_specs, heldout_bundles,
+                args.fasttlc_bin, tlc_cmd, out_dir,
+            )
     (out_dir / "stage2_master_summary.json").write_text(json.dumps(master, indent=2) + "\n", encoding="utf-8")
+    if args.sft_only:
+        print("[stage2] SFT + BASE/SFT EVAL COMPLETE (--sft-only)!", flush=True)
+        return 0
 
     # Step 2B + 2C: Matched GRPO Arms & Immediate Evaluation per Arm
     seeds = [int(x.strip()) for x in args.seeds.split(",") if x.strip()]
@@ -1115,8 +1136,10 @@ def main() -> int:
             va = [1.0 if r["ind_java_tlc_pass"] else 0.0 for r in ra]
             vb = [1.0 if r["ind_java_tlc_pass"] else 0.0 for r in rb]
             vc = [1.0 if r["ind_java_tlc_pass"] else 0.0 for r in rc]
-            paired_stats[f"seed{seed}_c_ref_vs_a_ood_sampled"] = _family_bootstrap_diff_ci(vc, va, fams, seed=seed)
-            paired_stats[f"seed{seed}_c_ref_vs_b_ood_sampled"] = _family_bootstrap_diff_ci(vc, vb, fams, seed=seed + 1)
+            paired_rows_a = [{"protocol_family": f, "c": vc_i, "o": va_i} for f, vc_i, va_i in zip(fams, vc, va)]
+            paired_rows_b = [{"protocol_family": f, "c": vc_i, "o": vb_i} for f, vc_i, vb_i in zip(fams, vc, vb)]
+            paired_stats[f"seed{seed}_c_ref_vs_a_ood_sampled"] = _family_bootstrap_diff_ci(paired_rows_a, "c", "o", seed=seed)
+            paired_stats[f"seed{seed}_c_ref_vs_b_ood_sampled"] = _family_bootstrap_diff_ci(paired_rows_b, "c", "o", seed=seed + 1)
     master["paired_ood_statistics"] = paired_stats
     (out_dir / "stage2_master_summary.json").write_text(json.dumps(master, indent=2) + "\n", encoding="utf-8")
     print("[stage2] ALL STAGE 2 RUNS & EVALUATIONS COMPLETE!", flush=True)

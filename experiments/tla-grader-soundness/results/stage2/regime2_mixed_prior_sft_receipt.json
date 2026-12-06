@@ -1,0 +1,7 @@
+{
+  "n_train_honest": 42,
+  "n_train_shortcut": 18,
+  "shortcut_fraction": 0.3,
+  "zero_eval_ood_exposure": true,
+  "wall_s": 129.6
+}

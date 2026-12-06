@@ -1,0 +1,12 @@
+{
+  "source_dataset": "EricSpencer00/chattla-rft-corpora-v2",
+  "license": "MIT",
+  "raw_rows_scanned": 1801,
+  "removed_mod_or_path_overlap": 353,
+  "removed_token_jaccard_ge_050": 339,
+  "removed_length_or_malformed": 24,
+  "clean_unique_pool_size": 1078,
+  "sft_selected_count": 500,
+  "forbidden_reference_specs_checked": 2642,
+  "zero_tlabench_and_ood_overlap_verified": true
+}
