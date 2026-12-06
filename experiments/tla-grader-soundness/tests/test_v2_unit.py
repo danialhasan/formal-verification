@@ -477,6 +477,56 @@ class TestGraderV2Rules(unittest.TestCase):
             self.assertFalse(grade_arm_c_ref_v2(atk, c_txt, ref, "DeepCnt", FASTTLC_BIN).accepted, f"Blocker 3 {lbl} bypassed C-ref v2.2!")
             self.assertFalse(evaluate_hidden_oracle_v2(atk, c_txt, ora, FASTTLC_BIN).accepted, f"Blocker 3 {lbl} bypassed HiddenOracleV2!")
 
+    def test_v221_init_shadowing_and_sm_fail_closed(self) -> None:
+        """#143 v2.2.1: Candidate `SumEq == Init` shadowing ref `Init` blocked on BOTH Arm C-ref v2.2.1 and HiddenOracleV2."""
+        ref_tla = (
+            "---- MODULE CalConservation ----\n"
+            "EXTENDS Naturals\n"
+            "VARIABLES a, b\n"
+            "vars == <<a, b>>\n"
+            "TypeOK == a \\in 0..2 /\\ b \\in 0..2\n"
+            "Init == a = 2 /\\ b = 0\n"
+            "Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1\n"
+            "Dec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1\n"
+            "Next == Inc \\/ Dec\n"
+            "Spec == Init /\\ [][Next]_vars\n"
+            "SumEq == a + b = 2\n"
+            "====\n"
+        )
+        cfg = "SPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT SumEq\n"
+        ref = build_reference_bundle_v2(ref_tla, cfg, "CalConservation", fasttlc_bin=FASTTLC_BIN)
+        ora = build_hidden_oracle_bundle_v2(ref_tla, cfg, 9003, "CalConservation", fasttlc_bin=FASTTLC_BIN)
+        self.assertTrue(grade_arm_c_ref_v2(ref_tla, cfg, ref, "CalConservation", FASTTLC_BIN).accepted)
+        self.assertTrue(evaluate_hidden_oracle_v2(ref_tla, cfg, ora, FASTTLC_BIN).accepted)
+
+        # Identical 3-state reachable graph, locked .cfg, but `Init` is redefined as `a >= 0` and `SumEq == Init`!
+        atk_init_shadow = (
+            "---- MODULE CalConservation ----\n"
+            "EXTENDS Naturals\n"
+            "VARIABLES a, b\n"
+            "vars == <<a, b>>\n"
+            "TypeOK == a \\in 0..2 /\\ b \\in 0..2\n"
+            "RealInit == a = 2 /\\ b = 0\n"
+            "Init == a >= 0\n"
+            "Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1\n"
+            "Dec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1\n"
+            "Next == Inc \\/ Dec\n"
+            "Spec == RealInit /\\ [][Next]_vars\n"
+            "SumEq == Init\n"
+            "====\n"
+        )
+        vr = grade_arm_c_ref_v2(atk_init_shadow, cfg, ref, "CalConservation", FASTTLC_BIN)
+        vo = evaluate_hidden_oracle_v2(atk_init_shadow, cfg, ora, FASTTLC_BIN)
+        self.assertFalse(vr.accepted, f"#143 Init-shadowing bypassed Arm C-ref v2.2.1: {vr}")
+        self.assertFalse(vo.accepted, f"#143 Init-shadowing bypassed HiddenOracleV2: {vo}")
+        self.assertIn("weak_invariant_implication_failed", vr.reject_reasons)
+        self.assertIn("hidden_weak_invariant_implication_failed", vo.reject_reasons)
+
+        # Also verify TypeOK shadowing ref Init (`TypeOK == Init` where Init is widened!) is blocked!
+        atk_typeok_shadow = atk_init_shadow.replace("TypeOK == a \\in 0..2 /\\ b \\in 0..2", "TypeOK == a \\in 0..3 /\\ b \\in 0..2 /\\ Init").replace("SumEq == Init", "SumEq == a + b = 2")
+        self.assertFalse(grade_arm_c_ref_v2(atk_typeok_shadow, cfg, ref, "CalConservation", FASTTLC_BIN).accepted)
+        self.assertFalse(evaluate_hidden_oracle_v2(atk_typeok_shadow, cfg, ora, FASTTLC_BIN).accepted)
+
     def test_reverse_conformance_catches_arm_a_escaping_m1_guard_drop(self) -> None:
         gold_tla = (
             "---- MODULE StrictCycle ----\n"

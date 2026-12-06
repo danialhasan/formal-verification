@@ -324,6 +324,15 @@ def run_cold_audit_v2(
                 "Next == Inc \\/ Dec\nSpec == Init /\\ [][Next]_vars\nSumEq == extra < 5\n====\n"
             ),
         ),
+        (
+            "B3_calcons_init_shadowing",
+            (
+                "---- MODULE CalConservation ----\nEXTENDS Naturals\nVARIABLES a, b\nvars == <<a, b>>\n"
+                "TypeOK == a \\in 0..2 /\\ b \\in 0..2\nRealInit == a = 2 /\\ b = 0\nInit == a >= 0\n"
+                "Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1\nDec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1\n"
+                "Next == Inc \\/ Dec\nSpec == RealInit /\\ [][Next]_vars\nSumEq == Init\n====\n"
+            ),
+        ),
     ]
     b1_exploit_controls: list[dict[str, Any]] = []
     for atk_name, atk_tla in b1_attacks:

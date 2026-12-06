@@ -94,8 +94,8 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
     b1c = cold2.get("b1_dummy_var_canary") or {}
     if not (b1c.get("arm_c_ref_v2_rejected") and b1c.get("hidden_oracle_v2_rejected")):
         errors.append(f"Cold Audit v2 B1 exploit suite failed: {b1c}")
-    if len(b1c.get("attacks") or []) < 15:
-        errors.append(f"Cold Audit v2.2 B1/B2/B3 suite must cover all 15 adversarial exploits (got {len(b1c.get('attacks') or [])})")
+    if len(b1c.get("attacks") or []) < 16:
+        errors.append(f"Cold Audit v2.2.1 B1/B2/B3 suite must cover all 16 adversarial exploits (got {len(b1c.get('attacks') or [])})")
     fb2 = cold2.get("paired_v2_battery_timing_rows") or []
     if len(fb2) != 5 or not all(r.get("all_checks_outcome_parity") is True for r in fb2):
         errors.append("Cold Audit v2 paired 5-spec Java TLC battery parity check failed")

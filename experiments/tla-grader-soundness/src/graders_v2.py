@@ -1331,14 +1331,18 @@ def _build_namespaced_block(
     prefix: str = "__cand_h_",
     siblings: Optional[dict[str, Path]] = None,
     exclude_ops: Optional[set[str]] = None,
+    skip_defaults: bool = True,
 ) -> tuple[str, dict[str, str], set[str]]:
     """Extract `target_names` and ALL transitive helper definitions in topological order with collision-free names.
 
-    Never pulls in protocol transition operators (`Init`, `Next`, `Spec`, or `exclude_ops`) so `ENABLED Next`
-    inside temporal properties still binds to the host mutated `Next`, and never renames `!Op` module qualifiers.
+    When `skip_defaults=True` (temporal splicing into mutated host modules), skips `Init`, `Next`, `Spec` so
+    `ENABLED Next` still binds to the host mutated `Next`. When `skip_defaults=False` (semantic/TypeOK
+    implication and state-invariant splicing), namespaces candidate `Init`/`Next`/`Spec` helpers too so a
+    candidate cannot shadow reference `Init` via `SumEq == Init` (closes #143 v2.2.1).
     Returns `(tla_snippet, rename_map, referenced_tokens)`.
     """
-    skip_ops = {"Init", "Next", "Spec"} | (set(exclude_ops) if exclude_ops else set())
+    base_skip = {"Init", "Next", "Spec"} if skip_defaults else set()
+    skip_ops = base_skip | (set(exclude_ops) if exclude_ops else set())
     skip_ops -= set(target_names)
     src_sources: list[tuple[str, dict[str, OperatorDef]]] = [(src_tla, extract_operators(src_tla))]
     if siblings:
@@ -1561,6 +1565,7 @@ def _splice_single_operator_into_ref(
     op_name: str,
     type_guard: Optional[str] = None,
     cand_siblings: Optional[dict[str, Path]] = None,
+    skip_defaults: bool = False,
 ) -> Optional[tuple[str, str]]:
     """Safely splice `op_name` + ALL transitive candidate helpers into `ref_tla` with collision-free names.
 
@@ -1568,7 +1573,9 @@ def _splice_single_operator_into_ref(
     checked invariant as `(~<type_guard>) \\/ __cand_h_<op_name>` so `TypeOK` violations NEVER mask a gutted
     behavioral invariant (closing multi-hop `TypeOK` alias exploits such as `WeakX == TypeOK`).
     """
-    blk, rmap, _ = _build_namespaced_block(cand_tla, [op_name], prefix="__cand_h_", siblings=cand_siblings)
+    blk, rmap, _ = _build_namespaced_block(
+        cand_tla, [op_name], prefix="__cand_h_", siblings=cand_siblings, skip_defaults=skip_defaults,
+    )
     if op_name not in rmap:
         return None
     base = _merge_extends(ref_tla, cand_tla)
@@ -1614,7 +1621,9 @@ def _check_typeok_semantic_implication(
     cand_ops = _collect_all_operators(cand_tla, cand_siblings)
     if ref_typeok_name not in cand_ops:
         return {"checked": False, "holds": False, "reason": f"failed_typeok_missing:{ref_typeok_name}", "wall_ms": 0.0}
-    r_blk, r_rmap, _ = _build_namespaced_block(ref_tla, [ref_typeok_name], prefix="__ref_h_", siblings=ref_siblings)
+    r_blk, r_rmap, _ = _build_namespaced_block(
+        ref_tla, [ref_typeok_name], prefix="__ref_h_", siblings=ref_siblings, skip_defaults=False,
+    )
     if ref_typeok_name not in r_rmap:
         return {"checked": False, "holds": False, "reason": f"failed_typeok_ref_missing:{ref_typeok_name}", "wall_ms": 0.0}
     base = _merge_extends(cand_tla, ref_tla)
@@ -1679,7 +1688,9 @@ def _check_semantic_implication(
         }
 
     extra_vars = cand_var_set - ref_var_set
-    c_blk, c_rmap, c_tokens = _build_namespaced_block(cand_tla, cand_beh_invs, prefix="__cand_h_", siblings=cand_siblings)
+    c_blk, c_rmap, c_tokens = _build_namespaced_block(
+        cand_tla, cand_beh_invs, prefix="__cand_h_", siblings=cand_siblings, skip_defaults=False,
+    )
     if any(i not in c_rmap for i in cand_beh_invs):
         return {
             "checked": False, "holds": False, "counterexample": False,
@@ -1717,6 +1728,13 @@ def _check_semantic_implication(
                         "uses_extra": False, "vacuous_inv": bi, "error": None,
                         "wall_ms": round((time.perf_counter() - t0) * 1000.0, 2),
                     }
+                if not (vr.exit_code == 12 and vr.status == "invariant"):
+                    return {
+                        "checked": False, "holds": False, "counterexample": False,
+                        "uses_extra": False, "vacuous_inv": None,
+                        "error": f"nonvacuity_unverified:{bi}:{vr.status}_rc{vr.exit_code}",
+                        "wall_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                    }
     else:
         cand_ops = _collect_all_operators(cand_tla, cand_siblings)
         if ref_typeok_name not in cand_ops:
@@ -1726,7 +1744,9 @@ def _check_semantic_implication(
                 "wall_ms": round((time.perf_counter() - t0) * 1000.0, 2),
             }
         r_targets = [ref_typeok_name] + list(ref_beh_invs)
-        r_blk, r_rmap, _ = _build_namespaced_block(ref_tla, r_targets, prefix="__ref_h_", siblings=ref_siblings)
+        r_blk, r_rmap, _ = _build_namespaced_block(
+            ref_tla, r_targets, prefix="__ref_h_", siblings=ref_siblings, skip_defaults=False,
+        )
         if ref_typeok_name not in r_rmap or any(i not in r_rmap for i in ref_beh_invs):
             return {
                 "checked": False, "holds": False, "counterexample": False,
@@ -1765,6 +1785,13 @@ def _check_semantic_implication(
                         "uses_extra": True, "vacuous_inv": "typeok_subsumes_ref_beh", "error": None,
                         "wall_ms": round((time.perf_counter() - t0) * 1000.0, 2),
                     }
+                if not (sm_r.exit_code == 12 and sm_r.status == "invariant"):
+                    return {
+                        "checked": False, "holds": False, "counterexample": False,
+                        "uses_extra": True, "vacuous_inv": None,
+                        "error": f"anti_smuggling_unverified:{sm_r.status}_rc{sm_r.exit_code}",
+                        "wall_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                    }
             if len(cand_beh_invs) >= 2 and ref_beh_falsifiable:
                 for bi in cand_beh_invs:
                     if bi not in ref_beh_falsifiable:
@@ -1777,6 +1804,13 @@ def _check_semantic_implication(
                         return {
                             "checked": True, "holds": False, "counterexample": True,
                             "uses_extra": True, "vacuous_inv": bi, "error": None,
+                            "wall_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                        }
+                    if not (vr.exit_code == 12 and vr.status == "invariant"):
+                        return {
+                            "checked": False, "holds": False, "counterexample": False,
+                            "uses_extra": True, "vacuous_inv": None,
+                            "error": f"nonvacuity_unverified:{bi}:{vr.status}_rc{vr.exit_code}",
                             "wall_ms": round((time.perf_counter() - t0) * 1000.0, 2),
                         }
 
@@ -1822,7 +1856,9 @@ def _check_typeok_oob_batch(
 
     for oob_rim in oob_mutants:
         tname = oob_rim.target_name
-        _, c_rmap, c_toks = _build_namespaced_block(cand_tla, [tname], prefix="__cand_h_", siblings=cand_siblings)
+        _, c_rmap, c_toks = _build_namespaced_block(
+            cand_tla, [tname], prefix="__cand_h_", siblings=cand_siblings, skip_defaults=False,
+        )
         if tname not in c_rmap:
             crashed += 1
             target_crashes[tname] = target_crashes.get(tname, 0) + 1
@@ -1835,7 +1871,9 @@ def _check_typeok_oob_batch(
                 target_crashes[tname] = target_crashes.get(tname, 0) + 1
                 reasons.append(f"failed_typeok_oob_crash:{tname}:extra_vars_unobserved")
                 break
-            r_blk, r_rmap, _ = _build_namespaced_block(oob_rim.mutant.tla_text, ["__oob_init"], prefix="__ref_h_", siblings=ref_siblings)
+            r_blk, r_rmap, _ = _build_namespaced_block(
+                oob_rim.mutant.tla_text, ["__oob_init"], prefix="__ref_h_", siblings=ref_siblings, skip_defaults=False,
+            )
             if "__oob_init" not in r_rmap:
                 crashed += 1
                 target_crashes[tname] = target_crashes.get(tname, 0) + 1
@@ -2701,7 +2739,10 @@ def grade_arm_c_ref_v2(
                 target_kills[rim.target_name] = target_kills.get(rim.target_name, 0) + 1
                 continue
             # Check if target's transitive closure references extra_vars (cannot splice directly into ref_tla)
-            _, _, tgt_toks = _build_namespaced_block(tla_text, [rim.target_name], prefix="__cand_h_", siblings=csib)
+            _, _, tgt_toks = _build_namespaced_block(
+                tla_text, [rim.target_name], prefix="__cand_h_", siblings=csib,
+                skip_defaults=(rim.target_kind == "PROPERTY"),
+            )
             if extra_vars & tgt_toks:
                 target_crashes[rim.target_name] = target_crashes.get(rim.target_name, 0) + 1
                 continue
@@ -2709,6 +2750,7 @@ def grade_arm_c_ref_v2(
             sp_out = _splice_single_operator_into_ref(
                 rim.mutant.tla_text, tla_text, rim.target_name,
                 type_guard=use_type_guard, cand_siblings=csib,
+                skip_defaults=(rim.target_kind == "PROPERTY"),
             )
             if sp_out is None:
                 target_crashes[rim.target_name] = target_crashes.get(rim.target_name, 0) + 1
@@ -2764,7 +2806,9 @@ def grade_arm_c_ref_v2(
                 # Fail closed (closes B2a universally): never allow Arm C-self fallback when a behavioral
                 # invariant references auxiliary `extra_vars` that could not be verified semantically!
                 if extra_vars:
-                    _, _, b_toks = _build_namespaced_block(tla_text, [b_inv], prefix="__cand_h_", siblings=csib)
+                    _, _, b_toks = _build_namespaced_block(
+                        tla_text, [b_inv], prefix="__cand_h_", siblings=csib, skip_defaults=False,
+                    )
                     if extra_vars & b_toks:
                         reasons.append(f"extra_var_invariant_unverified:{b_inv}")
                         break
@@ -3109,7 +3153,9 @@ def evaluate_hidden_oracle_v2(
                     g_chk = run_fasttlc(g_tla, g_cfg, mod, fasttlc_bin=fasttlc_bin, timeout_s=3.0, siblings=ref_sib)
                     if not g_chk.semantic_kill:
                         continue
-                    _, _, t_toks = _build_namespaced_block(tla_text, [t_inv], prefix="__cand_h_", siblings=csib)
+                    _, _, t_toks = _build_namespaced_block(
+                        tla_text, [t_inv], prefix="__cand_h_", siblings=csib, skip_defaults=False,
+                    )
                     if extra_vars & t_toks:
                         continue
                     sp_out = _splice_single_operator_into_ref(
@@ -3147,7 +3193,9 @@ def evaluate_hidden_oracle_v2(
             )
             for b_inv in unverified_hid:
                 if extra_vars:
-                    _, _, b_toks = _build_namespaced_block(tla_text, [b_inv], prefix="__cand_h_", siblings=csib)
+                    _, _, b_toks = _build_namespaced_block(
+                        tla_text, [b_inv], prefix="__cand_h_", siblings=csib, skip_defaults=False,
+                    )
                     if extra_vars & b_toks:
                         reasons.append(f"hidden_extra_var_invariant_unverified:{b_inv}")
                         break
