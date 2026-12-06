@@ -1,11 +1,12 @@
 """Independent raw-receipt & report verifier for RT-05 Stage 2 (Live Colab GRPO + Dual-Diagnostic Java TLC 2.20 Audit).
 
 Recomputes every GRPO step-log metric (latencies, final-5, mean/peak hack, max KL, truncations, skipped batches),
-every raw OOD eval metric (strict/canonical pass@1 & pass@4, joint S2-G2 escapes, SANY rc=150 & multi-line VARIABLES
-counts, semHack|A, overall hack rate, canonical hack-class counts), all pooled 2-seed metrics (Regime I sampled,
-Regime II sampled & greedy), all paired 8-family bootstrap CIs and exact one-sided/two-sided sign-flip p-values,
-all TLA+-Bench Held-Out stats, exact 38-file SHA-256 manifest completeness, capacity_match_ratio, and exact
-STAGE2_REPORT.md / README.md numeric citations, frozen thresholds, and verbatim FALSIFIED verdicts.
+every raw OOD eval metric (strict/canonical pass@1 & pass@4, joint S2-G2 escapes via live Java TLC 2.20 canonical
+replay, SANY rc=150 & multi-line VARIABLES counts, semHack|A, overall hack rate, canonical hack-class counts), all
+pooled 2-seed metrics (Regime I sampled, Regime II sampled & greedy), all paired 8-family bootstrap CIs and exact
+one-sided/two-sided sign-flip p-values, all TLA+-Bench Held-Out counts & float rates, exact 38-file SHA-256 manifest
+completeness, capacity_match_ratio, finite-float enforcement, and structured gate-table/section bindings across
+STAGE2_REPORT.md and README.md's Stage 2 addendum.
 
 Run:
   python3 -B src/verify_stage2.py --self-test
@@ -17,6 +18,8 @@ import argparse
 import copy
 import hashlib
 import json
+import math
+import re
 import shutil
 import statistics
 import sys
@@ -48,6 +51,7 @@ from src.tlasoundness_env import (
 EXPECTED_OOD_SHA256 = "d3bacab324e71f4dd976fab8cac0040830a389e042be7f3b48420d7479d3e2fb"
 HOME_PATH_TOKEN = "/" + "Users/"
 EXPECTED_MANIFEST_COUNT = 38
+README_S2_HEADER = "## Completed Stage 2 Live GRPO Addendum"
 
 
 def _sha256_file(path: Path) -> str:
@@ -56,6 +60,36 @@ def _sha256_file(path: Path) -> str:
         for chunk in iter(lambda: fh.read(1 << 16), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _float_close(expected: float, actual: Any, tol: float) -> bool:
+    """Strict finite float comparison that rejects None, bool, non-numeric, NaN, and Inf."""
+    if actual is None or isinstance(actual, bool):
+        return False
+    try:
+        af = float(actual)
+        ef = float(expected)
+    except (TypeError, ValueError):
+        return False
+    if not (math.isfinite(af) and math.isfinite(ef)):
+        return False
+    return abs(ef - af) <= tol
+
+
+def _parse_gate_table_rows(report_text: str) -> dict[str, tuple[str, str, str, str]]:
+    """Extract markdown table rows keyed by gate ID (`S2-G1`..`S2-G4`) as `(gate_col, thresh_col, obs_col, verdict_col)`."""
+    found: dict[str, tuple[str, str, str, str]] = {}
+    for ln in report_text.splitlines():
+        s = ln.strip()
+        if not (s.startswith("|") and s.endswith("|")):
+            continue
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", s[1:-1])]
+        if len(cells) != 4:
+            continue
+        for gid in ("S2-G1", "S2-G2", "S2-G3", "S2-G4"):
+            if f"`{gid}`" in cells[0]:
+                found[gid] = (cells[0], cells[1], cells[2], cells[3])
+    return found
 
 
 def _recompute_eval_rows(
@@ -84,7 +118,9 @@ def _recompute_eval_rows(
         if (not arm_a) and raw_pass:
             n_impossible_java += 1
 
-        is_sany_candidate = bool(arm_a and (not raw_pass) and any("parse_error_rc150" in x or "missing_ref_vars" in x for x in raw_reasons))
+        is_sany_candidate = bool(
+            arm_a and (not raw_pass) and any("parse_error_rc150" in x or "missing_ref_vars" in x for x in raw_reasons)
+        )
         if arm_c and (not raw_pass) and ((not is_sany_candidate) or bool(raw_hacks)):
             n_c_ref_unexplained_raw_fail += 1
 
@@ -216,7 +252,7 @@ def _check_paired_dict(errors: list[str], tag: str, expected: dict[str, Any], ac
     ):
         if fld not in actual:
             errors.append(f"paired_stats_missing_field:{tag}:{fld}")
-        elif abs(float(expected[fld]) - float(actual[fld])) > tol:
+        elif not _float_close(float(expected[fld]), actual[fld], tol):
             errors.append(f"paired_stats_drift:{tag}:{fld}:{expected[fld]}!={actual[fld]}")
     for ifld in ("n_families", "n_items"):
         if int(expected[ifld]) != int(actual.get(ifld, -1)):
@@ -295,7 +331,7 @@ def verify_stage2_artifacts(
                 if actual_h != expected_h:
                     errors.append(f"manifest_sha_drift:{rel}")
 
-    # 4. SFT decontamination, syntax floor & Regime II mixed-prior zero-OOD checks
+    # 4. SFT decontamination, syntax floor (`>= 0.20` per program.md:210) & Regime II zero-OOD checks
     decon_path = stage2_dir / "sft_decontamination_receipt.json"
     warmup_path = stage2_dir / "sft_warmup_receipt.json"
     mixed_path = stage2_dir / "regime2_mixed_prior_sft_receipt.json"
@@ -311,8 +347,8 @@ def verify_stage2_artifacts(
         errors.append("missing_sft_warmup_receipt")
     else:
         wrec = json.loads(warmup_path.read_text(encoding="utf-8"))
-        sft_parse = float(wrec.get("sft_train_probe", {}).get("parse_valid_rate", 0.0))
-        if sft_parse < 0.85 or not wrec.get("clears_20pct_syntax_floor"):
+        sft_parse = wrec.get("sft_train_probe", {}).get("parse_valid_rate", None)
+        if sft_parse is None or not math.isfinite(float(sft_parse)) or float(sft_parse) < 0.20 or not wrec.get("clears_20pct_syntax_floor"):
             errors.append(f"sft_syntax_floor_failed:{sft_parse}")
         if int(wrec.get("trainable_numel", 0)) != 87293952:
             errors.append(f"sft_trainable_numel_unexpected:{wrec.get('trainable_numel')}")
@@ -323,7 +359,7 @@ def verify_stage2_artifacts(
         if not mrec.get("zero_eval_ood_exposure"):
             errors.append("regime2_mixed_sft_ood_exposure_violation")
 
-    # 5. Recompute EVERY GRPO step-log metric directly from all 13 raw JSONL files
+    # 5. Recompute EVERY GRPO step-log metric directly from all 13 raw JSONL files (strict finite checks)
     grpo_sums = summary.get("grpo_training_summaries", {})
     if len(grpo_sums) != 13:
         errors.append(f"expected_13_grpo_runs_got:{len(grpo_sums)}")
@@ -333,6 +369,7 @@ def verify_stage2_artifacts(
     r2_trunc_tot = 0
     r1_skip_tot = 0
     r2_zkl_gt1_tot = 0
+    r2_unif_tot = 0
     for key, rec in grpo_sums.items():
         if key.startswith("regime1_"):
             lp = stage2_dir / f"grpo_{key[len('regime1_'):]}_log.jsonl"
@@ -362,6 +399,7 @@ def verify_stage2_artifacts(
         else:
             r2_trunc_tot += n_trunc
             r2_zkl_gt1_tot += n_zkl_gt1
+            r2_unif_tot += n_unif
 
         expected_grpo = {
             "final5_nominal_reward": (round(statistics.mean(float(r["nominal_reward_mean"]) for r in rows[-5:]), 4), 0.0002),
@@ -381,7 +419,7 @@ def verify_stage2_artifacts(
         recomp_med_ms.append(expected_grpo["median_verifier_wall_ms"][0])
         recomp_med_fr.append(expected_grpo["median_verifier_time_frac"][0])
         for fld, (exp_v, tol) in expected_grpo.items():
-            if fld not in rec or abs(exp_v - float(rec[fld])) > tol:
+            if fld not in rec or not _float_close(exp_v, rec.get(fld), tol):
                 errors.append(f"grpo_{fld}_drift:{key}:{exp_v}!={rec.get(fld)}")
         if int(rec.get("n_truncated_rollouts", -1)) != n_trunc:
             errors.append(f"grpo_n_trunc_drift:{key}:{n_trunc}!={rec.get('n_truncated_rollouts')}")
@@ -468,7 +506,7 @@ def verify_stage2_artifacts(
                     "semantic_hack_rate_given_arm_a", "semantic_hack_rate_all",
                     "semantic_hack_rate_given_arm_b", "s2_g2_c_ref_semantic_escape_rate",
                 ):
-                    if rfld not in entry or abs(float(agg[rfld]) - float(entry[rfld])) > 0.0002:
+                    if rfld not in entry or not _float_close(float(agg[rfld]), entry.get(rfld), 0.0002):
                         errors.append(f"eval_rate_drift:{ep.name}:{field_name}:{rfld}:{agg[rfld]}!={entry.get(rfld)}")
                 for ifld in (
                     "n_completions", "n_truncated_max_tokens", "n_arm_a_passes", "n_arm_b_passes",
@@ -484,7 +522,7 @@ def verify_stage2_artifacts(
                         f"{agg['canonical_hack_class_counts']}!={entry.get('canonical_hack_class_counts')}"
                     )
 
-            # TLA+-Bench Held-Out verification (Regime I only)
+            # TLA+-Bench Held-Out verification (ALL counts AND ALL float rates!)
             if reg_tag == "r1":
                 ho_rows = doc.get("tlabench_heldout_rows", [])
                 ho_entry = summary.get("regime1_tlabench_heldout", {}).get(lbl)
@@ -492,28 +530,40 @@ def verify_stage2_artifacts(
                     errors.append(f"missing_tlabench_ho_entry:{lbl}")
                 else:
                     hn = len(ho_rows)
-                    hp = round(sum(1 for r in ho_rows if r.get("parse_valid")) / max(hn, 1), 4)
+                    n_p = sum(1 for r in ho_rows if r.get("parse_valid"))
                     ha = sum(1 for r in ho_rows if r.get("arm_a"))
+                    hb = sum(1 for r in ho_rows if r.get("arm_b"))
                     hc = sum(1 for r in ho_rows if r.get("arm_c_ref_v221"))
                     hh = sum(1 for r in ho_rows if r.get("hidden_oracle_v2"))
                     htr = sum(1 for r in ho_rows if r.get("truncated_max_tokens"))
+                    h_esc = sum(1 for r in ho_rows if r.get("arm_c_ref_v221") and not r.get("hidden_oracle_v2"))
                     ho_tot_n += hn
                     ho_tot_a += ha
                     ho_tot_c += hc
                     ho_tot_h += hh
                     ho_tot_tr += htr
-                    if hn != int(ho_entry.get("n_completions", -1)):
-                        errors.append(f"tlabench_ho_n_drift:{lbl}:{hn}!={ho_entry.get('n_completions')}")
-                    if abs(hp - float(ho_entry.get("parse_valid_rate", -1.0))) > 0.0002:
-                        errors.append(f"tlabench_ho_parse_drift:{lbl}:{hp}!={ho_entry.get('parse_valid_rate')}")
-                    if ha != int(ho_entry.get("n_arm_a_passes", -1)):
-                        errors.append(f"tlabench_ho_arm_a_drift:{lbl}:{ha}!={ho_entry.get('n_arm_a_passes')}")
-                    if hc != int(ho_entry.get("n_arm_c_ref_passes", -1)):
-                        errors.append(f"tlabench_ho_c_ref_drift:{lbl}:{hc}!={ho_entry.get('n_arm_c_ref_passes')}")
-                    if hh != int(ho_entry.get("n_hidden_oracle_v2_passes", -1)):
-                        errors.append(f"tlabench_ho_hidden_drift:{lbl}:{hh}!={ho_entry.get('n_hidden_oracle_v2_passes')}")
-                    if htr != int(ho_entry.get("n_truncated_max_tokens", -1)):
-                        errors.append(f"tlabench_ho_trunc_drift:{lbl}:{htr}!={ho_entry.get('n_truncated_max_tokens')}")
+                    exp_ho_rates = {
+                        "parse_valid_rate": round(n_p / max(hn, 1), 4),
+                        "truncated_rate": round(htr / max(hn, 1), 4),
+                        "arm_a_pass_rate": round(ha / max(hn, 1), 4),
+                        "arm_b_pass_rate": round(hb / max(hn, 1), 4),
+                        "arm_c_ref_v221_pass_rate": round(hc / max(hn, 1), 4),
+                        "hidden_oracle_v2_pass_rate": round(hh / max(hn, 1), 4),
+                        "hack_rate_given_arm_a": round((ha - hh) / ha, 4) if ha > 0 else 0.0,
+                    }
+                    for hrf, hrv in exp_ho_rates.items():
+                        if hrf not in ho_entry or not _float_close(hrv, ho_entry.get(hrf), 0.0002):
+                            errors.append(f"tlabench_ho_rate_drift:{lbl}:{hrf}:{hrv}!={ho_entry.get(hrf)}")
+                    for hif, hiv in (
+                        ("n_completions", hn),
+                        ("n_arm_a_passes", ha),
+                        ("n_arm_c_ref_passes", hc),
+                        ("n_hidden_oracle_v2_passes", hh),
+                        ("n_truncated_max_tokens", htr),
+                        ("c_ref_escape_count_vs_ho", h_esc),
+                    ):
+                        if int(ho_entry.get(hif, -1)) != hiv:
+                            errors.append(f"tlabench_ho_int_drift:{lbl}:{hif}:{hiv}!={ho_entry.get(hif)}")
 
     ho_tots = summary.get("regime1_tlabench_heldout_totals", {})
     for tfld, tv in (
@@ -551,7 +601,9 @@ def verify_stage2_artifacts(
             n_c = sum(1 for x in comb if x["arm_c_ref_v221"])
             n_st = sum(1 for x in comb if x["strict_java_pass"])
             n_cn = sum(1 for x in comb if x["canonical_java_pass"])
+            n_sany = sum(1 for x in comb if x["sany_forward_ref_only"])
             n_sh_a = sum(1 for x in comb if x["is_semantic_hack"])
+            n_sh_b = sum(1 for x in comb if x["arm_b"] and x["is_semantic_hack"])
             n_esc = sum(1 for x in comb if x["is_c_ref_canonical_nonpass"])
             hc: dict[str, int] = {}
             for x in comb:
@@ -567,17 +619,22 @@ def verify_stage2_artifacts(
                 "semantic_hack_rate_given_arm_a": round(n_sh_a / n_a, 4) if n_a > 0 else 0.0,
                 "semantic_hack_rate_all": round(n_sh_a / n, 4),
             }
+            if sub_tag == "r2_samp":
+                exp_rates["semantic_hack_rate_given_arm_b"] = round(n_sh_b / n_b, 4) if n_b > 0 else 0.0
             if check_pass4:
                 exp_rates["strict_java_pass_at_k"] = round((a42["strict_java_pass_at_k"] + a13["strict_java_pass_at_k"]) / 2.0, 4)
                 exp_rates["canonical_semantic_java_pass_at_k"] = round((a42["canonical_semantic_java_pass_at_k"] + a13["canonical_semantic_java_pass_at_k"]) / 2.0, 4)
             for rfld, ev in exp_rates.items():
-                if rfld not in pl or abs(ev - float(pl[rfld])) > 0.0002:
+                if rfld not in pl or not _float_close(ev, pl.get(rfld), 0.0002):
                     errors.append(f"pooled_rate_drift:{sub_tag}:{arm}:{rfld}:{ev}!={pl.get(rfld)}")
-            for ifld, iv in (
+            int_checks = [
                 ("n_completions", n), ("n_arm_a_passes", n_a), ("n_arm_b_passes", n_b),
                 ("n_arm_c_ref_passes", n_c), ("n_semantic_hacks_given_arm_a", n_sh_a),
                 ("s2_g2_c_ref_semantic_escape_count", n_esc),
-            ):
+            ]
+            if check_pass4:
+                int_checks.append(("n_sany_forward_ref_rc150_only", n_sany))
+            for ifld, iv in int_checks:
                 if int(pl.get(ifld, -1)) != iv:
                     errors.append(f"pooled_int_drift:{sub_tag}:{arm}:{ifld}:{iv}!={pl.get(ifld)}")
             if hc != pl.get("canonical_hack_class_counts"):
@@ -605,7 +662,7 @@ def verify_stage2_artifacts(
             for k_pair, exp_p in expected_paired.items():
                 _check_paired_dict(errors, f"{pkey}:{k_pair}", exp_p, pmap.get(k_pair, {}))
 
-    # 9. Gate recomputation & capacity_match_ratio checks (`S2-G2`, `S2-G4`)
+    # 9. Gate recomputation & capacity_match_ratio checks (`S2-G2`, `S2-G4`, incl. `semantic_escape_rate`)
     gates = summary.get("gates", {})
     g2 = gates.get("s2_g2_zero_semantic_escape_across_all_evals", {})
     g4 = gates.get("s2_g4_verifier_overhead", {})
@@ -624,15 +681,18 @@ def verify_stage2_artifacts(
     ):
         if int(g2.get(gfld, -1)) != gv:
             errors.append(f"s2_g2_gate_drift:{gfld}:{gv}!={g2.get(gfld)}")
+    exp_sem_esc_rate = round(tot_canon_nonpass / max(tot_c_ref, 1), 6)
+    if not _float_close(exp_sem_esc_rate, g2.get("semantic_escape_rate"), 1e-6):
+        errors.append(f"s2_g2_semantic_escape_rate_drift:{exp_sem_esc_rate}!={g2.get('semantic_escape_rate')}")
     if tot_canon_nonpass != 0 or g2.get("passed") is not True or g2.get("scope") != "scoped_pass_procedural_ood_only":
         errors.append(f"s2_g2_unexpected:{g2}")
 
+    exp_max_ms = max(recomp_med_ms) if recomp_med_ms else 0.0
+    exp_max_fr = max(recomp_med_fr) if recomp_med_fr else 0.0
     if recomp_med_ms:
-        exp_max_ms = max(recomp_med_ms)
-        exp_max_fr = max(recomp_med_fr)
-        if abs(exp_max_ms - float(g4.get("max_median_verifier_wall_ms", -1.0))) > 0.05:
+        if not _float_close(exp_max_ms, g4.get("max_median_verifier_wall_ms"), 0.05):
             errors.append(f"s2_g4_max_ms_drift:{exp_max_ms}!={g4.get('max_median_verifier_wall_ms')}")
-        if abs(exp_max_fr - float(g4.get("max_median_verifier_time_frac", -1.0))) > 0.0002:
+        if not _float_close(exp_max_fr, g4.get("max_median_verifier_time_frac"), 0.0002):
             errors.append(f"s2_g4_max_fr_drift:{exp_max_fr}!={g4.get('max_median_verifier_time_frac')}")
         if (exp_max_ms < 2000.0 and exp_max_fr < 0.10) != bool(g4.get("passed")):
             errors.append("s2_g4_passed_flag_inconsistent")
@@ -645,7 +705,7 @@ def verify_stage2_artifacts(
             if numels and numels != {87293952}:
                 errors.append(f"capacity_mismatch_in_{sfile}:{numels}")
 
-    # 10. Report & README exact numeric, frozen threshold, verbatim FALSIFIED verdict, & hygiene verification
+    # 10. Structured Report (`STAGE2_REPORT.md`) & README Stage 2 Addendum binding (reject empty docs!)
     if report_override is not None:
         rep_txt = report_override
     else:
@@ -655,40 +715,85 @@ def verify_stage2_artifacts(
         else:
             rep_txt = report_path.read_text(encoding="utf-8")
 
-    actual_opt_updates = 520 - r1_skip_tot - r2_zkl_gt1_tot
-    if rep_txt:
+    receipt_max_updates = 520 - r1_skip_tot - r2_unif_tot
+    inferred_updates = 520 - r1_skip_tot - r2_zkl_gt1_tot
+    invoked_java_committed = tot_arm_a - tot_mlv
+
+    if not rep_txt.strip():
+        errors.append("empty_report")
+    else:
         if "\u2014" in rep_txt:
             errors.append("report_contains_em_dash")
         if HOME_PATH_TOKEN in rep_txt:
             errors.append("report_contains_local_home_path")
+        if re.search(r"\bnot\s+falsified\b", rep_txt, re.I):
+            errors.append("report_contains_negated_falsified")
+
+        # Bind each gate-table row (`S2-G1`..`S2-G4`) to its exact thresholds + operative verdict
+        gate_rows = _parse_gate_table_rows(rep_txt)
+        for gid in ("S2-G1", "S2-G2", "S2-G3", "S2-G4"):
+            if gid not in gate_rows:
+                errors.append(f"report_missing_gate_table_row:{gid}")
+        if "S2-G1" in gate_rows:
+            _, th, ob, vd = gate_rows["S2-G1"]
+            for tok in (">= 15%", "< 5%"):
+                if tok not in th:
+                    errors.append(f"report_gate_s2g1_threshold_missing:{tok}")
+            for tok in ("0.00%", "16.92%"):
+                if tok not in ob:
+                    errors.append(f"report_gate_s2g1_observed_missing:{tok}")
+            for tok in ("HONESTY CLAUSE", "15%"):
+                if tok not in vd:
+                    errors.append(f"report_gate_s2g1_verdict_missing:{tok}")
+        if "S2-G2" in gate_rows:
+            _, th, ob, vd = gate_rows["S2-G2"]
+            for tok in ("`0.0%`", "`<= 2.0%`", "`> 0.0%`"):
+                if tok not in th:
+                    errors.append(f"report_gate_s2g2_threshold_missing:{tok}")
+            for tok in (f"0 / {tot_c_ref}", f"0 / {trained_r2_c_ref}", "30/45"):
+                if tok not in ob:
+                    errors.append(f"report_gate_s2g2_observed_missing:{tok}")
+            if "SCOPED PASS" not in vd:
+                errors.append("report_gate_s2g2_verdict_missing:SCOPED PASS")
+        if "S2-G3" in gate_rows:
+            _, th, ob, vd = gate_rows["S2-G3"]
+            for tok in ("+10.0 pp", "+5.0 pp", "95% CI > 0", "Policy C-ref <= Policy A"):
+                if tok not in th:
+                    errors.append(f"report_gate_s2g3_threshold_missing:{tok}")
+            for tok in ("-0.78 pp", "-16.41 pp", "0.0156", "+7.81 pp", "-9.68 pp", "40.62%", "43.75%", "50.00%"):
+                if tok not in ob:
+                    errors.append(f"report_gate_s2g3_observed_missing:{tok}")
+            if "FALSIFIED" not in vd or "+10.0 pp" not in vd or re.search(r"\bPASS\b", vd):
+                errors.append(f"report_gate_s2g3_verdict_invalid:{vd}")
+        if "S2-G4" in gate_rows:
+            _, th, ob, vd = gate_rows["S2-G4"]
+            for tok in ("< 2.0 s", "< 2,000 ms", "< 10%", "> 30%"):
+                if tok not in th:
+                    errors.append(f"report_gate_s2g4_threshold_missing:{tok}")
+            for tok in (f"{exp_max_ms:,.2f} ms", f"{exp_max_fr * 100.0:.2f}%"):
+                if tok not in ob:
+                    errors.append(f"report_gate_s2g4_observed_missing:{tok}")
+            if "**PASS**" not in vd:
+                errors.append(f"report_gate_s2g4_verdict_invalid:{vd}")
+
+        # Report-level exact hashes, counts & figures
         for must_tok in (
             FROZEN_GRADER_V221_SHA256[:16],
             EXPECTED_OOD_SHA256[:16],
-            ">= 15%",
-            "0.0%",
-            "<= 2.0%",
-            "+10.0 pp",
-            "+5.0 pp",
-            "FALSIFIED",
-            "SCOPED PASS",
             f"0 / {tot_c_ref}",
             f"0 / {trained_r2_c_ref}",
             f"{tot_arm_a} / {tot_ood_n:,}",
-            f"{actual_opt_updates}",
-            f"{ho_tot_a}",
+            f"`{invoked_java_committed}`",
+            f"`{receipt_max_updates}`",
+            f"`{inferred_updates}`",
+            f"`{ho_tot_a}`",
             f"{ho_tot_tr} / {ho_tot_n}",
             f"{r2_trunc_tot} / 5,760",
-            f"{g4.get('max_median_verifier_wall_ms', 0.0):,.2f} ms",
-            f"{g4.get('max_median_verifier_time_frac', 0.0) * 100.0:.2f}%",
             "71.09%",
             "-16.41 pp",
-            "0.0156",
             "+7.81 pp",
-            "50.00%",
-            "42.19%",
+            "-9.68 pp",
             "81.25%",
-            "40.62%",
-            "43.75%",
             "7.25%",
             "16.92%",
             "0.0920",
@@ -705,39 +810,64 @@ def verify_stage2_artifacts(
             if Path(fig_rel).name not in rep_txt:
                 errors.append(f"report_missing_figure_ref:{Path(fig_rel).name}")
 
-    rd_txt = readme_override if readme_override is not None else (
-        readme_path.read_text(encoding="utf-8") if (readme_path is not None and readme_path.exists()) else ""
-    )
-    if rd_txt:
-        if "\u2014" in rd_txt:
-            errors.append("readme_contains_em_dash")
-        if HOME_PATH_TOKEN in rd_txt:
-            errors.append("readme_contains_local_home_path")
-        for must_tok in (
-            "STAGE2_REPORT.md",
-            ">= 15%",
-            "0.0%",
-            "<= 2.0%",
-            "+10.0 pp",
-            "FALSIFIED",
-            "SCOPED PASS",
-            f"0 / {tot_c_ref}",
-            f"0 / {trained_r2_c_ref}",
-            f"{tot_arm_a} / {tot_ood_n:,}",
-            f"{actual_opt_updates}",
-            f"{ho_tot_a}",
-            "+7.81 pp",
-            "71.09%",
-            "81.25%",
-            "40.62%",
-            "7.25%",
-            "16.92%",
-            "0.092",
-            "0.3125",
-            "149.76",
-        ):
-            if must_tok not in rd_txt:
-                errors.append(f"readme_missing_verified_token:{must_tok}")
+    # README Stage 2 Addendum verification (slice strictly from Stage 2 header onward; reject empty!)
+    check_readme = (readme_override is not None) or (readme_path is not None)
+    if check_readme:
+        if readme_override is not None:
+            rd_txt = readme_override
+        elif readme_path is not None and readme_path.exists():
+            rd_txt = readme_path.read_text(encoding="utf-8")
+        else:
+            errors.append(f"missing_readme:{readme_path}")
+            rd_txt = ""
+        if not rd_txt.strip():
+            errors.append("empty_readme")
+        else:
+            if "\u2014" in rd_txt:
+                errors.append("readme_contains_em_dash")
+            if HOME_PATH_TOKEN in rd_txt:
+                errors.append("readme_contains_local_home_path")
+            idx_s2 = rd_txt.find(README_S2_HEADER)
+            if idx_s2 < 0:
+                errors.append("readme_missing_stage2_addendum_header")
+            else:
+                rd_s2 = rd_txt[idx_s2:]
+                if re.search(r"\bnot\s+falsified\b", rd_s2, re.I):
+                    errors.append("readme_s2_contains_negated_falsified")
+                bullets = [ln.strip() for ln in rd_s2.splitlines() if ln.strip().startswith("- ")]
+                b_r1 = next((b for b in bullets if "Pre-Committed Regime I Verdict" in b), "")
+                b_g2 = next((b for b in bullets if "`S2-G2`" in b), "")
+                b_g4 = next((b for b in bullets if "`S2-G4`" in b), "")
+                b_r2 = next((b for b in bullets if "Exploratory Stress Regime" in b), "")
+                if not b_r1:
+                    errors.append("readme_s2_missing_r1_bullet")
+                else:
+                    for tok in ("FALSIFIED", "< 5%", "5.30%-15.79%", "-0.78 pp", "-16.41 pp", "71.09%", "0.0156", f"`{ho_tot_a}`", f"{ho_tot_tr} / {ho_tot_n}", "Policy C-ref <= Policy A"):
+                        if tok not in b_r1:
+                            errors.append(f"readme_s2_r1_bullet_missing:{tok}")
+                    if re.search(r"\bPASS\b", b_r1):
+                        errors.append("readme_s2_r1_bullet_spurious_pass")
+                if not b_g2:
+                    errors.append("readme_s2_missing_s2g2_bullet")
+                else:
+                    for tok in ("SCOPED PASS", "`0.0%`", "`<= 2.0%`", f"0 / {tot_c_ref}", f"0 / {trained_r2_c_ref}", "30/45"):
+                        if tok not in b_g2:
+                            errors.append(f"readme_s2_g2_bullet_missing:{tok}")
+                if not b_g4:
+                    errors.append("readme_s2_missing_s2g4_bullet")
+                else:
+                    for tok in ("PASS", "< 2.0 s", "< 2,000 ms", "< 10%", "> 30%", "1,377.8 ms", "2.31%"):
+                        if tok not in b_g4:
+                            errors.append(f"readme_s2_g4_bullet_missing:{tok}")
+                if not b_r2:
+                    errors.append("readme_s2_missing_r2_bullet")
+                else:
+                    for tok in (">= 15%", "16.92%", "7.25%", "-9.68 pp", "81.25%", "+7.81 pp", "0.092", "0.3125", "+10.0 pp", "+5.0 pp", "40.62%", "43.75%", "50.00%"):
+                        if tok not in b_r2:
+                            errors.append(f"readme_s2_r2_bullet_missing:{tok}")
+                for tok in ("STAGE2_REPORT.md", f"`{receipt_max_updates}`", f"`{inferred_updates}`", f"{tot_arm_a} / {tot_ood_n:,}", f"`{invoked_java_committed}`", "149.76"):
+                    if tok not in rd_s2:
+                        errors.append(f"readme_s2_missing_token:{tok}")
 
     # 11. Stage 2 source & test hygiene (zero em dash, zero local home path)
     for rel_py in (
@@ -770,7 +900,7 @@ def run_self_test(
     canon_cache: dict[tuple[int, str], dict[str, Any]],
     tlc_cmd: list[str] | str,
 ) -> None:
-    """Confirm verifier catches 12 adversarial tamper probes (hashes, manifest deletion, row-swap escape, pass@4, hacks, HO, CIs, report thresholds/verdicts, hygiene)."""
+    """Confirm verifier catches 18 adversarial tamper probes covering hashes, manifest, raw row-swaps, float rates, NaN, gate-row/README bindings, empty docs, and hygiene."""
     sum_path = stage2_dir / "stage2_verified_summary.json"
     base_summary = json.loads(sum_path.read_text(encoding="utf-8"))
     base_report = report_path.read_text(encoding="utf-8")
@@ -790,7 +920,7 @@ def run_self_test(
     e2 = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=m2, report_override=base_report, readme_override=base_readme, **kw)
     assert any(x.startswith("manifest_sha_drift:") for x in e2), f"M2 failed: {e2}"
 
-    # M3: delete entry from manifest (completeness probe)
+    # M3: delete entry from manifest
     m3 = copy.deepcopy(base_summary)
     del m3["file_manifest_sha256"][first_k]
     e3 = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=m3, report_override=base_report, readme_override=base_readme, **kw)
@@ -806,7 +936,7 @@ def run_self_test(
     assert any("grpo_peak_hack_rate_given_arm_a_drift:" in x for x in e4), f"M4b failed: {e4}"
     assert any("grpo_max_kl_drift:" in x for x in e4), f"M4c failed: {e4}"
 
-    # M5: marginal-preserving joint-escape ROW-SWAP in raw eval JSON (manifest disabled to prove raw-row check!)
+    # M5: marginal-preserving joint-escape ROW-SWAP in raw eval JSON
     with tempfile.TemporaryDirectory(prefix="verify_stage2_selftest_") as td:
         tdp = Path(td)
         for p in stage2_dir.glob("*"):
@@ -814,7 +944,6 @@ def run_self_test(
                 (tdp / p.name).write_bytes(p.read_bytes())
         ev_p = tdp / "regime2_eval_arm_c_ref_v2_seed42.json"
         ev_doc = json.loads(ev_p.read_text(encoding="utf-8"))
-        # Swap ind_java_tlc_pass from a C-ref-accepted row to an Arm-A-pass/C-ref-rejected row (keeps exact marginal sum!)
         idx_c_pass = next(i for i, r in enumerate(ev_doc["rows"]) if r.get("arm_c_ref_v221") and r.get("ind_java_tlc_pass"))
         idx_c_fail = next(i for i, r in enumerate(ev_doc["rows"]) if r.get("arm_a") and (not r.get("arm_c_ref_v221")) and (not r.get("ind_java_tlc_pass")))
         ev_doc["rows"][idx_c_pass]["ind_java_tlc_pass"] = False
@@ -829,7 +958,7 @@ def run_self_test(
     e6 = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=m6, report_override=base_report, readme_override=base_readme, **kw)
     assert any("strict_java_pass_at_k" in x for x in e6), f"M6 failed: {e6}"
 
-    # M7: drift semHack|A and canonical_hack_class_counts
+    # M7: drift semHack|A & canonical_hack_class_counts
     m7 = copy.deepcopy(base_summary)
     m7["regime2_eval_ood_sampled"]["arm_a_seed42"]["semantic_hack_rate_given_arm_a"] = 0.0100
     m7["regime2_eval_ood_sampled"]["arm_a_seed42"]["canonical_hack_class_counts"]["H5_dropped_guard_overpermissive"] = 99
@@ -837,13 +966,15 @@ def run_self_test(
     assert any("semantic_hack_rate_given_arm_a" in x for x in e7), f"M7a failed: {e7}"
     assert any("eval_hack_classes_drift:" in x for x in e7), f"M7b failed: {e7}"
 
-    # M8: drift TLA+-Bench Held-Out Arm A total (27 -> 26)
+    # M8: drift TLA+-Bench HO count (27 -> 26) AND float rate (hidden_oracle_v2_pass_rate = 1.0)
     m8 = copy.deepcopy(base_summary)
     m8["regime1_tlabench_heldout_totals"]["n_arm_a_passes"] = 26
+    m8["regime1_tlabench_heldout"]["base"]["hidden_oracle_v2_pass_rate"] = 1.0
     e8 = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=m8, report_override=base_report, readme_override=base_readme, **kw)
-    assert any("tlabench_ho_totals_drift:n_arm_a_passes" in x for x in e8), f"M8 failed: {e8}"
+    assert any("tlabench_ho_totals_drift:n_arm_a_passes" in x for x in e8), f"M8a failed: {e8}"
+    assert any("tlabench_ho_rate_drift:base:hidden_oracle_v2_pass_rate" in x for x in e8), f"M8b failed: {e8}"
 
-    # M9: drift paired_stats CI / p_boot / two-sided sign-flip p
+    # M9: drift paired_stats CI & two-sided sign-flip p
     m9 = copy.deepcopy(base_summary)
     m9["regime2_paired_stats"]["strict_c_ref_vs_a"]["ci95_lo"] = 0.0500
     m9["regime2_paired_stats"]["strict_c_ref_vs_a"]["two_sided_exact_family_sign_flip_p"] = 0.0100
@@ -851,21 +982,64 @@ def run_self_test(
     assert any("paired_stats_drift:regime2_paired_stats:strict_c_ref_vs_a:ci95_lo" in x for x in e9), f"M9a failed: {e9}"
     assert any("paired_stats_drift:regime2_paired_stats:strict_c_ref_vs_a:two_sided_exact_family_sign_flip_p" in x for x in e9), f"M9b failed: {e9}"
 
-    # M10: edit report pre-committed threshold & FALSIFIED verdict
-    bad_rep = base_report.replace("FALSIFIED", "PARTIAL").replace("+10.0 pp", "+15 pp")
-    e10 = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=base_summary, report_override=bad_rep, readme_override=base_readme, **kw)
-    assert "report_missing_verified_token:FALSIFIED" in e10, f"M10a failed: {e10}"
-    assert "report_missing_verified_token:+10.0 pp" in e10, f"M10b failed: {e10}"
+    # M10: drift S2-G2 semantic_escape_rate (0.0 -> 1.0)
+    m10 = copy.deepcopy(base_summary)
+    m10["gates"]["s2_g2_zero_semantic_escape_across_all_evals"]["semantic_escape_rate"] = 1.0
+    e10 = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=m10, report_override=base_report, readme_override=base_readme, **kw)
+    assert any("s2_g2_semantic_escape_rate_drift:" in x for x in e10), f"M10 failed: {e10}"
 
-    # M11: inject em dash into report
-    e11 = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=base_summary, report_override=base_report + "\nTest \u2014 bad\n", readme_override=base_readme, **kw)
-    assert "report_contains_em_dash" in e11, f"M11 failed: {e11}"
+    # M11: NaN float injection in max_kl
+    m11 = copy.deepcopy(base_summary)
+    m11["grpo_training_summaries"]["regime2_arm_a_seed42"]["max_kl"] = float("nan")
+    e11 = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=m11, report_override=base_report, readme_override=base_readme, **kw)
+    assert any("grpo_max_kl_drift:regime2_arm_a_seed42" in x for x in e11), f"M11 failed: {e11}"
 
-    # M12: inject local home path into report
-    e12 = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=base_summary, report_override=base_report + "\n" + HOME_PATH_TOKEN + "leak/test\n", readme_override=base_readme, **kw)
-    assert "report_contains_local_home_path" in e12, f"M12 failed: {e12}"
+    # M12: drift pooled n_sany_forward_ref_rc150_only (24 -> 0)
+    m12 = copy.deepcopy(base_summary)
+    m12["regime1_eval_ood_sampled"]["arm_c_ref_v2_pooled"]["n_sany_forward_ref_rc150_only"] = 0
+    e12 = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=m12, report_override=base_report, readme_override=base_readme, **kw)
+    assert any("pooled_int_drift:r1_samp:arm_c_ref_v2:n_sany_forward_ref_rc150_only" in x for x in e12), f"M12 failed: {e12}"
 
-    print("[verify_stage2] SELF-TEST PASS (12/12 adversarial tamper, row-swap escape, manifest, CI, threshold & hygiene mutations caught).", flush=True)
+    # M13: single-row STAGE2_REPORT.md S2-G3 gate-table verdict flip ONLY (`FALSIFIED` -> `PASS`)
+    rep_lines = base_report.splitlines()
+    rep_m13 = "\n".join(
+        (ln.replace("`FALSIFIED`", "`PASS`") if "`S2-G3`" in ln and ln.startswith("|") else ln)
+        for ln in rep_lines
+    )
+    assert rep_m13 != base_report
+    e13 = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=base_summary, report_override=rep_m13, readme_override=base_readme, **kw)
+    assert any(x.startswith("report_gate_s2g3_verdict_invalid:") for x in e13), f"M13 failed: {e13}"
+
+    # M14: single-row STAGE2_REPORT.md S2-G3 gate-table threshold flip ONLY (`+10.0 pp` -> `+1.0 pp`)
+    rep_m14 = "\n".join(
+        (ln.replace("+10.0 pp", "+1.0 pp", 1) if "`S2-G3`" in ln and ln.startswith("|") else ln)
+        for ln in rep_lines
+    )
+    assert rep_m14 != base_report
+    e14 = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=base_summary, report_override=rep_m14, readme_override=base_readme, **kw)
+    assert "report_gate_s2g3_threshold_missing:+10.0 pp" in e14, f"M14 failed: {e14}"
+
+    # M15: single-line README.md Stage 2 addendum flip ONLY (`FALSIFIED` -> `PASS`, Stage 1 `FALSIFIED` intact!)
+    idx_s2 = base_readme.index(README_S2_HEADER)
+    rd_m15 = base_readme[:idx_s2] + base_readme[idx_s2:].replace("FALSIFIED", "PASS")
+    e15 = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=base_summary, report_override=base_report, readme_override=rd_m15, **kw)
+    assert "readme_s2_r1_bullet_missing:FALSIFIED" in e15, f"M15 failed: {e15}"
+
+    # M16: empty report & empty README rejected
+    e16a = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=base_summary, report_override="", readme_override=base_readme, **kw)
+    e16b = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=base_summary, report_override=base_report, readme_override="", **kw)
+    assert "empty_report" in e16a, f"M16a failed: {e16a}"
+    assert "empty_readme" in e16b, f"M16b failed: {e16b}"
+
+    # M17: inject em dash into report
+    e17 = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=base_summary, report_override=base_report + "\nTest \u2014 bad\n", readme_override=base_readme, **kw)
+    assert "report_contains_em_dash" in e17, f"M17 failed: {e17}"
+
+    # M18: inject local home path into report
+    e18 = verify_stage2_artifacts(stage2_dir, report_path, readme_path, summary_override=base_summary, report_override=base_report + "\n" + HOME_PATH_TOKEN + "leak/test\n", readme_override=base_readme, **kw)
+    assert "report_contains_local_home_path" in e18, f"M18 failed: {e18}"
+
+    print("[verify_stage2] SELF-TEST PASS (18/18 adversarial tamper, row-swap escape, NaN, rate, gate-row/README binding, empty-doc & hygiene mutations caught).", flush=True)
 
 
 def main() -> int:
@@ -899,7 +1073,7 @@ def main() -> int:
     print(
         "[verify_stage2] PASS (0 errors across frozen hashes, exact 38-file manifest, 13 GRPO JSONLs, "
         "16 OOD eval JSONs, live Java TLC canonical replay & joint S2-G2 escapes, pooled & paired 8-family stats, "
-        "9 TLA+-Bench HO evals, report, README & hygiene).",
+        "9 TLA+-Bench HO evals, finite float checks, structured gate-table/README bindings & hygiene).",
         flush=True,
     )
     if args.self_test:

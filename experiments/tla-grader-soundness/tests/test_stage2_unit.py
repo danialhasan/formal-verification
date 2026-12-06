@@ -176,7 +176,7 @@ class TestStage2EnvAndOracle(unittest.TestCase):
         self.assertEqual(_extract_vars(inline_then_cont), ["a", "b", "c"])
 
         if shutil.which("tlc") is None and not Path(TLC_CMD).exists():
-            return
+            self.skipTest("Java TLC binary not available")
         sp = TLASOUNDNESS_EVAL_OOD[0]
         oracle = build_independent_java_oracle(sp.tla_text, sp.cfg_text, sp.module, tlc_cmd=TLC_CMD)
         # Rewrite the gold spec's single-line VARIABLES declaration into a multi-line block
