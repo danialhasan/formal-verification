@@ -97,11 +97,38 @@ def _extract_module_name(tla_text: str) -> Optional[str]:
 def _extract_vars(tla_text: str) -> list[str]:
     cleaned = _strip_comments(tla_text)
     out: list[str] = []
-    for m in re.finditer(r"^\s*VARIABLES?\s+([^\n]+)", cleaned, re.M):
-        for tok in m.group(1).split(","):
+    lines = cleaned.splitlines()
+    stop_kw = re.compile(
+        r"^\s*(?:-{4,}|={4,}|EXTENDS\b|CONSTANTS?\b|VARIABLES?\b|ASSUME\b|THEOREM\b|AXIOM\b|LOCAL\b|INSTANCE\b|RECURSIVE\b|[A-Za-z_][A-Za-z0-9_]*\s*(?:\([^)]*\))?\s*==)"
+    )
+    cont_re = re.compile(r"^\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*,\s*[A-Za-z_][A-Za-z0-9_]*)*\s*,?\s*$")
+    i = 0
+    while i < len(lines):
+        m = re.match(r"^\s*VARIABLES?\b(.*)$", lines[i])
+        if not m:
+            i += 1
+            continue
+        chunks = [m.group(1)]
+        j = i + 1
+        while j < len(lines):
+            nxt = lines[j]
+            if not nxt.strip():
+                if chunks[-1].rstrip().endswith(",") or all(not c.strip() for c in chunks):
+                    j += 1
+                    continue
+                break
+            if stop_kw.match(nxt):
+                break
+            if cont_re.match(nxt):
+                chunks.append(nxt)
+                j += 1
+            else:
+                break
+        for tok in ",".join(chunks).split(","):
             tok = tok.strip()
             if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", tok) and tok not in out:
                 out.append(tok)
+        i = j
     return out
 
 

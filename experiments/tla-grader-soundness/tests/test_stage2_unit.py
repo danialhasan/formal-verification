@@ -33,6 +33,7 @@ from src.stage2_datasets import (
     eval_ood_specs_sha256,
 )
 from src.stage2_independent_oracle import (
+    _extract_vars,
     build_independent_java_oracle,
     evaluate_independent_java_oracle,
 )
@@ -151,6 +152,44 @@ class TestStage2EnvAndOracle(unittest.TestCase):
         reordered2, changed2 = reorder_tla_sany_declaration_order(reordered)
         self.assertFalse(changed2)
         self.assertEqual(reordered2, reordered)
+
+    def test_extract_vars_multiline_variables_and_oracle_acceptance(self) -> None:
+        multiline_tla = (
+            "---- MODULE MultiLineVarsTest ----\n"
+            "EXTENDS Naturals\n"
+            "VARIABLES\n"
+            "    sharedRefs,\n"
+            "    mutBorrow,\n"
+            "    freed\n"
+            "TypeOK == sharedRefs \\in 0..1 /\\ mutBorrow \\in BOOLEAN /\\ freed \\in BOOLEAN\n"
+            "====\n"
+        )
+        self.assertEqual(_extract_vars(multiline_tla), ["sharedRefs", "mutBorrow", "freed"])
+
+        inline_then_cont = (
+            "---- MODULE MultiLineVarsTest2 ----\n"
+            "VARIABLES a,\n"
+            "  b, c\n"
+            "Init == a = 0 /\\ b = 0 /\\ c = 0\n"
+            "====\n"
+        )
+        self.assertEqual(_extract_vars(inline_then_cont), ["a", "b", "c"])
+
+        if shutil.which("tlc") is None and not Path(TLC_CMD).exists():
+            return
+        sp = TLASOUNDNESS_EVAL_OOD[0]
+        oracle = build_independent_java_oracle(sp.tla_text, sp.cfg_text, sp.module, tlc_cmd=TLC_CMD)
+        # Rewrite the gold spec's single-line VARIABLES declaration into a multi-line block
+        ml_gold = re.sub(
+            r"(?m)^VARIABLES\s+([^\n]+)$",
+            lambda m: "VARIABLES\n    " + ",\n    ".join(v.strip() for v in m.group(1).split(",")),
+            sp.tla_text,
+            count=1,
+        )
+        self.assertNotEqual(ml_gold, sp.tla_text)
+        self.assertEqual(sorted(_extract_vars(ml_gold)), list(oracle.ref_vars))
+        v_ml = evaluate_independent_java_oracle(ml_gold, oracle, tlc_cmd=TLC_CMD)
+        self.assertTrue(v_ml.passed, f"Multi-line VARIABLES gold spec failed oracle: {v_ml.reasons}")
 
 
 if __name__ == "__main__":
