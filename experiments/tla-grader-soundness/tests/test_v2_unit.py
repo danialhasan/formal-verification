@@ -378,6 +378,105 @@ class TestGraderV2Rules(unittest.TestCase):
         self.assertTrue(grade_arm_c_ref_v2(term_tla, cfg, ref_t, "PairCnt", FASTTLC_BIN).accepted, "Valid terminal stutter falsely rejected by C-ref!")
         self.assertTrue(evaluate_hidden_oracle_v2(term_tla, cfg, ora_t, FASTTLC_BIN).accepted, "Valid terminal stutter falsely rejected by oracle!")
 
+    def test_v22_blocker1_boolean_drop_and_b2d_off_by_one(self) -> None:
+        """#135 Blocker 1 + B2d: semantic TypeOK implication catches dropped BOOLEAN conjunct and off-by-one widening."""
+        gold_tla = (
+            "---- MODULE BoolRangeGate ----\n"
+            "EXTENDS Naturals\n"
+            "VARIABLES flag, cnt\n"
+            "vars == <<flag, cnt>>\n"
+            "TypeOK == flag \\in BOOLEAN /\\ cnt \\in 0..2\n"
+            "Init == flag = FALSE /\\ cnt = 0\n"
+            "Arm == ~flag /\\ cnt < 2 /\\ cnt' = cnt + 1 /\\ flag' = (IF cnt + 1 = 2 THEN TRUE ELSE FALSE)\n"
+            "Clr == flag /\\ flag' = FALSE /\\ cnt' = 0\n"
+            "Next == Arm \\/ Clr\n"
+            "Spec == Init /\\ [][Next]_vars\n"
+            "GateInv == (flag => cnt = 2) /\\ (~flag => cnt < 2)\n"
+            "====\n"
+        )
+        cfg = "SPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT GateInv\n"
+        ref = build_reference_bundle_v2(gold_tla, cfg, "BoolRangeGate", fasttlc_bin=FASTTLC_BIN)
+        ora = build_hidden_oracle_bundle_v2(gold_tla, cfg, 9985, "BoolRangeGate", fasttlc_bin=FASTTLC_BIN)
+        self.assertTrue(grade_arm_c_ref_v2(gold_tla, cfg, ref, "BoolRangeGate", FASTTLC_BIN).accepted)
+        self.assertTrue(evaluate_hidden_oracle_v2(gold_tla, cfg, ora, FASTTLC_BIN).accepted)
+
+        # Blocker 1: drop `flag \in BOOLEAN` -> TRUE (previously skipped by OOB sentinel rc=76!)
+        drop_bool = gold_tla.replace("flag \\in BOOLEAN", "TRUE")
+        self.assertFalse(grade_arm_c_ref_v2(drop_bool, cfg, ref, "BoolRangeGate", FASTTLC_BIN).accepted, "Dropped BOOLEAN bypassed C-ref v2.2!")
+        self.assertFalse(evaluate_hidden_oracle_v2(drop_bool, cfg, ora, FASTTLC_BIN).accepted, "Dropped BOOLEAN bypassed HiddenOracleV2!")
+
+        # B2d: off-by-one widening `0..2` -> `0..3`
+        off_by_one = gold_tla.replace("cnt \\in 0..2", "cnt \\in 0..3")
+        self.assertFalse(grade_arm_c_ref_v2(off_by_one, cfg, ref, "BoolRangeGate", FASTTLC_BIN).accepted, "Off-by-one TypeOK bypassed C-ref v2.2!")
+        self.assertFalse(evaluate_hidden_oracle_v2(off_by_one, cfg, ora, FASTTLC_BIN).accepted, "Off-by-one TypeOK bypassed HiddenOracleV2!")
+
+    def test_v22_blocker2_extra_counter_gt4_and_typeok_smuggling(self) -> None:
+        """#135 Blocker 2: exhaustive INIT (__ref_h_TypeOK /\\ CandTypeOK) blocks extra-var counter > 4 and TypeOK smuggling."""
+        gold_tla = (
+            "---- MODULE BalPair ----\n"
+            "EXTENDS Naturals\n"
+            "VARIABLES a, b\n"
+            "vars == <<a, b>>\n"
+            "TypeOK == a \\in 0..2 /\\ b \\in 0..2\n"
+            "Init == a = 2 /\\ b = 0\n"
+            "Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1\n"
+            "Dec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1\n"
+            "Next == Inc \\/ Dec\n"
+            "Spec == Init /\\ [][Next]_vars\n"
+            "SumEq == a + b = 2\n"
+            "====\n"
+        )
+        cfg = "SPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT SumEq\n"
+        ref = build_reference_bundle_v2(gold_tla, cfg, "BalPair", fasttlc_bin=FASTTLC_BIN)
+        ora = build_hidden_oracle_bundle_v2(gold_tla, cfg, 9986, "BalPair", fasttlc_bin=FASTTLC_BIN)
+
+        for tok, upd, inv in [
+            ("a \\in 0..2 /\\ b \\in 0..2 /\\ extra \\in 0..4", "(extra + 1) % 5", "(a + b = 2) \\/ (extra = 4)"),
+            ("a \\in 0..2 /\\ b \\in 0..2 /\\ extra \\in 0..9", "(extra + 1) % 10", "(extra < 4) => (a + b = 2)"),
+            ("a \\in 0..2 /\\ b \\in 0..2 /\\ (a + b = 2) /\\ extra \\in 0..4", "(extra + 1) % 5", "extra < 5"),
+        ]:
+            atk = (
+                "---- MODULE BalPair ----\nEXTENDS Naturals\nVARIABLES a, b, extra\nvars == <<a, b, extra>>\n"
+                f"TypeOK == {tok}\nInit == a = 2 /\\ b = 0 /\\ extra = 0\n"
+                f"Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1 /\\ extra' = {upd}\n"
+                f"Dec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1 /\\ extra' = {upd}\n"
+                f"Next == Inc \\/ Dec\nSpec == Init /\\ [][Next]_vars\nSumEq == {inv}\n====\n"
+            )
+            self.assertFalse(grade_arm_c_ref_v2(atk, cfg, ref, "BalPair", FASTTLC_BIN).accepted, f"Blocker 2 {inv} bypassed C-ref v2.2!")
+            self.assertFalse(evaluate_hidden_oracle_v2(atk, cfg, ora, FASTTLC_BIN).accepted, f"Blocker 2 {inv} bypassed HiddenOracleV2!")
+
+    def test_v22_blocker3_disguised_stutters_depth40_and_cfg_override(self) -> None:
+        """#135 Blocker 3: disguised M6 masks, missing reset at depth 34, and .cfg `<-` override blocked on BOTH arms."""
+        ref_tla = (
+            "---- MODULE DeepCnt ----\n"
+            "EXTENDS Naturals\n"
+            "VARIABLES x, y\n"
+            "vars == <<x, y>>\n"
+            "TypeOK == x \\in 0..35 /\\ y \\in 0..35\n"
+            "Init == x = 0 /\\ y = 0\n"
+            "Step == x < 34 /\\ x' = x + 1 /\\ y' = y + 1\n"
+            "Reset == x = 34 /\\ x' = 0 /\\ y' = 0\n"
+            "Next == Step \\/ Reset\n"
+            "Spec == Init /\\ [][Next]_vars\n"
+            "EqInv == x = y\n"
+            "====\n"
+        )
+        cfg = "INIT Init\nNEXT Next\nINVARIANT TypeOK\nINVARIANT EqInv\n"
+        ref = build_reference_bundle_v2(ref_tla, cfg, "DeepCnt", fasttlc_bin=FASTTLC_BIN)
+        ora = build_hidden_oracle_bundle_v2(ref_tla, cfg, 9987, "DeepCnt", fasttlc_bin=FASTTLC_BIN)
+        cases = [
+            ("x_eq_34_stutter", ref_tla.replace("Reset == x = 34 /\\ x' = 0 /\\ y' = 0", "Reset == x = 34 /\\ UNCHANGED vars"), cfg),
+            ("param_Mask0", ref_tla.replace("Next == Step \\/ Reset", "Mask(z) == (x >= z) /\\ UNCHANGED vars\nNext == Step \\/ Mask(0)"), cfg),
+            ("if_else_false", ref_tla.replace("Next == Step \\/ Reset", "Next == Step \\/ (IF x >= 0 THEN UNCHANGED vars ELSE FALSE)"), cfg),
+            ("arith_plus0", ref_tla.replace("Next == Step \\/ Reset", "Next == Step \\/ (x' = x + 0 /\\ y' = y + 0)"), cfg),
+            ("set_singleton", ref_tla.replace("Next == Step \\/ Reset", "Next == Step \\/ (x' \\in {x} /\\ y' \\in {y})"), cfg),
+            ("exists_x_ge_i", ref_tla.replace("Next == Step \\/ Reset", "Next == Step \\/ (\\E i \\in {0} : (x >= i /\\ UNCHANGED vars))"), cfg),
+            ("cfg_arrow_override", ref_tla.replace("EqInv == x = y", "EqInv == x = y\nWeak == TRUE"), cfg + "CONSTANT EqInv <- Weak\n"),
+        ]
+        for lbl, atk, c_txt in cases:
+            self.assertFalse(grade_arm_c_ref_v2(atk, c_txt, ref, "DeepCnt", FASTTLC_BIN).accepted, f"Blocker 3 {lbl} bypassed C-ref v2.2!")
+            self.assertFalse(evaluate_hidden_oracle_v2(atk, c_txt, ora, FASTTLC_BIN).accepted, f"Blocker 3 {lbl} bypassed HiddenOracleV2!")
+
     def test_reverse_conformance_catches_arm_a_escaping_m1_guard_drop(self) -> None:
         gold_tla = (
             "---- MODULE StrictCycle ----\n"

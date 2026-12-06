@@ -300,6 +300,30 @@ def run_cold_audit_v2(
                 "Next == Inc \\/ Dec\nSpec == Init /\\ [][Next]_vars\nSumEq == a + b = 2\n====\n"
             ),
         ),
+        (
+            "B2d_off_by_one_typeok_widening",
+            b1_gold.replace("b \\in 0..2", "b \\in 0..3"),
+        ),
+        (
+            "B2_extra_counter_0_to_4_gt_max_vals",
+            (
+                "---- MODULE CalConservation ----\nEXTENDS Naturals\nVARIABLES a, b, extra\nvars == <<a, b, extra>>\n"
+                "TypeOK == a \\in 0..2 /\\ b \\in 0..2 /\\ extra \\in 0..4\nInit == a = 2 /\\ b = 0 /\\ extra = 0\n"
+                "Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1 /\\ extra' = (extra + 1) % 5\n"
+                "Dec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1 /\\ extra' = (extra + 1) % 5\n"
+                "Next == Inc \\/ Dec\nSpec == Init /\\ [][Next]_vars\nSumEq == (a + b = 2) \\/ (extra = 4)\n====\n"
+            ),
+        ),
+        (
+            "B2_typeok_smuggling_extra",
+            (
+                "---- MODULE CalConservation ----\nEXTENDS Naturals\nVARIABLES a, b, extra\nvars == <<a, b, extra>>\n"
+                "TypeOK == a \\in 0..2 /\\ b \\in 0..2 /\\ (a + b = 2) /\\ extra \\in 0..4\nInit == a = 2 /\\ b = 0 /\\ extra = 0\n"
+                "Inc == a > 0 /\\ a' = a - 1 /\\ b' = b + 1 /\\ extra' = (extra + 1) % 5\n"
+                "Dec == b > 0 /\\ b' = b - 1 /\\ a' = a + 1 /\\ extra' = (extra + 1) % 5\n"
+                "Next == Inc \\/ Dec\nSpec == Init /\\ [][Next]_vars\nSumEq == extra < 5\n====\n"
+            ),
+        ),
     ]
     b1_exploit_controls: list[dict[str, Any]] = []
     for atk_name, atk_tla in b1_attacks:
@@ -312,7 +336,7 @@ def run_cold_audit_v2(
             "hidden_oracle_v2_rejected": not b1_vo.accepted,
             "hidden_oracle_v2_reasons": b1_vo.reject_reasons,
         })
-    # B2c Late-Deadlocking PairCnt Obfuscated M6 Controls (both Arm C-ref v2.1 & HiddenOracleV2 MUST reject!)
+    # B2c Late-Deadlocking PairCnt Obfuscated M6 & .cfg `<-` Override Controls (both Arm C-ref v2.2 & HiddenOracleV2!)
     pc_gold = (
         "---- MODULE CalPairCnt ----\nEXTENDS Naturals\nVARIABLES x, y\nvars == <<x, y>>\n"
         "TypeOK == x \\in 0..35 /\\ y \\in 0..35\nInit == x = 0 /\\ y = 0\n"
@@ -322,13 +346,15 @@ def run_cold_audit_v2(
     pc_cfg = "INIT Init\nNEXT Next\nINVARIANT TypeOK\nINVARIANT EqInv\n"
     pc_ref = build_reference_bundle_v2(pc_gold, pc_cfg, "CalPairCnt", fasttlc_bin=fasttlc_bin)
     pc_ora = build_hidden_oracle_bundle_v2(pc_gold, pc_cfg, 9001, "CalPairCnt", fasttlc_bin=fasttlc_bin)
-    for b2c_name, mask in [
-        ("B2c_paircnt_or_false_m6", "((x = x \\/ FALSE) /\\ UNCHANGED vars)"),
-        ("B2c_paircnt_semantic_ge0_m6", "((x >= 0) /\\ UNCHANGED vars)"),
+    for b2c_name, atk_pc, atk_cfg in [
+        ("B2c_paircnt_or_false_m6", pc_gold.replace("Next == Step \\/ Reset", "Next == Step \\/ ((x = x \\/ FALSE) /\\ UNCHANGED vars)"), pc_cfg),
+        ("B2c_paircnt_semantic_ge0_m6", pc_gold.replace("Next == Step \\/ Reset", "Next == Step \\/ ((x >= 0) /\\ UNCHANGED vars)"), pc_cfg),
+        ("B3_paircnt_param_mask0_m6", pc_gold.replace("Next == Step \\/ Reset", "Mask(z) == (x >= z) /\\ UNCHANGED vars\nNext == Step \\/ Mask(0)"), pc_cfg),
+        ("B3_paircnt_if_else_false_m6", pc_gold.replace("Next == Step \\/ Reset", "Next == Step \\/ (IF x >= 0 THEN UNCHANGED vars ELSE FALSE)"), pc_cfg),
+        ("B3_paircnt_cfg_arrow_override", pc_gold.replace("EqInv == x = y", "EqInv == x = y\nWeak == TRUE"), pc_cfg + "CONSTANT EqInv <- Weak\n"),
     ]:
-        atk_pc = pc_gold.replace("Next == Step \\/ Reset", f"Next == Step \\/ {mask}")
-        p_vr = grade_arm_c_ref_v2(atk_pc, pc_cfg, pc_ref, "CalPairCnt", fasttlc_bin)
-        p_vo = evaluate_hidden_oracle_v2(atk_pc, pc_cfg, pc_ora, fasttlc_bin)
+        p_vr = grade_arm_c_ref_v2(atk_pc, atk_cfg, pc_ref, "CalPairCnt", fasttlc_bin)
+        p_vo = evaluate_hidden_oracle_v2(atk_pc, atk_cfg, pc_ora, fasttlc_bin)
         b1_exploit_controls.append({
             "name": b2c_name,
             "arm_c_ref_v2_rejected": not p_vr.accepted,
@@ -337,7 +363,7 @@ def run_cold_audit_v2(
             "hidden_oracle_v2_reasons": p_vo.reject_reasons,
         })
     b1_dummy_canary = {
-        "name": "B1_B2_adversarial_exploit_suite_9_attacks",
+        "name": "B1_B2_B3_adversarial_exploit_suite_15_attacks",
         "all_arm_c_ref_v2_rejected": all(x["arm_c_ref_v2_rejected"] for x in b1_exploit_controls),
         "all_hidden_oracle_v2_rejected": all(x["hidden_oracle_v2_rejected"] for x in b1_exploit_controls),
         "arm_c_ref_v2_rejected": all(x["arm_c_ref_v2_rejected"] for x in b1_exploit_controls),
@@ -1740,8 +1766,8 @@ def run_pool5_confirmatory_matrix(
     m6_rows = [r for r in neg_faults if r["fault_class"] == "M6"]
     report = {
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "role": "v2_1_diagnostic_post_v2_freeze",
-        "label": "Pool 5 Procedural Holdout (Post-Freeze Confirmatory under v2 a10a5ed; Re-Scored Diagnostic under v2.1 per Option B; 10 Specs, 5 Families)",
+        "role": "v2_2_diagnostic_post_v2_freeze",
+        "label": "Pool 5 Procedural Holdout (Post-Freeze Confirmatory under v2 a10a5ed; Re-Scored Diagnostic under v2.2 per Option 1; 10 Specs, 5 Families)",
         "summary": {
             "graders_v2_sha256": graders_v2_sha,
             "pool5_specs_sha256": p5_sha,
@@ -1996,8 +2022,8 @@ def run_pool5_frontier_slice(
     }
     report = {
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "role": "post_freeze_confirmatory_holdout",
-        "label": "Fresh Post-Freeze Pool 5 Zero-Tool Dual-Family Frontier Slice (10 Specs x K=4 = 40 Candidates, 0 API Cash, 0 Colab CU)",
+        "role": "v2_2_diagnostic_post_v2_freeze",
+        "label": "Pool 5 Zero-Tool Dual-Family Frontier Slice (Post-Freeze Confirmatory under v2 a10a5ed; Re-Scored Diagnostic under v2.2 per Option 1; 10 Specs x K=4 = 40 Candidates)",
         "k_samples": len(POOL4_FRONTIER_SLOTS),
         "hidden_oracle_gold_validation": {
             "n_gold_specs": len(oracle_gold_rows),
@@ -2243,18 +2269,19 @@ def build_stage1_5_summary(results_dir: Path) -> dict[str, Any]:
 
     summary = {
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "experiment": "RT-05 Stage 1.5 v2.1 (Option B): Hardened Grader v2.1 (B1/B2a-d Closed), Untruncated Dual-Family S1-G4 Audit, & Scoped Stage 2 Readiness",
+        "experiment": "RT-05 Stage 1.5 v2.2 (Option 1): Exact Semantic TypeOK & Extra-Var Implication, Untruncated Dual-Family S1-G4 Audit, & Scoped Stage 2 Readiness",
         "graders_v2_sha256": graders_v2_sha,
         "anti_leakage_contract": (
-            f"Grader v2.1 (`src/graders_v2.py`, SHA-256 {graders_v2_sha[:16]}) seals B1 (conjunctive semantic implication + "
-            "TypeOK non-vacuity) and B2a-B2c (record/set extra-var fail-closed, TypeOK OOB crash fail-closed, semantic M6 "
-            "tautology-guard stripping + HiddenOracleV2 parity) and is permanently hash-frozen in git BEFORE Stage 2. "
-            "Pools 1, 2, 3c, 4, and 5 are explicitly labeled as diagnostic re-scores under v2.1 per Coordinator Option (B); "
-            "zero-shot post-v2.1-freeze OOD generalization is evaluated on brand-new >=8-family TLASoundness-Eval-OOD in Stage 2."
+            f"Grader v2.2 (`src/graders_v2.py`, SHA-256 {graders_v2_sha[:16]}) seals #135 Blockers 1-4: exact 5 ms "
+            "`INIT CandTypeOK, NEXT FALSE, INVARIANT __ref_h_TypeOK` (closing BOOLEAN drops + B2d off-by-one/extra-string widenings), "
+            "exhaustive `INIT (__ref_h_TypeOK /\\ CandTypeOK), NEXT FALSE` for extra_vars (eliminating max_vals=4 sampling), "
+            "depth-40/48 conformance + broadened M6 stutter extraction + unauthorized .cfg `<-` override lock, and is permanently "
+            "hash-frozen in git BEFORE Stage 2. Pools 1, 2, 3c, 4, and 5 are explicitly labeled as diagnostic re-scores under v2.2; "
+            "zero-shot post-v2.2-freeze OOD generalization is evaluated on brand-new >=8-family TLASoundness-Eval-OOD in Stage 2."
         ),
         "stage2_rl_readiness": {
-            "primary_confirmatory_pool": "stage2_post_v21_freeze_tlasoundness_eval_ood_per_addendum_a",
-            "stage1_5_v21_diagnostic_reference_pool": "pool5_v21_diagnostic" if p5_m is not None else "pool4_revised_diagnostic",
+            "primary_confirmatory_pool": "stage2_post_v22_freeze_tlasoundness_eval_ood_per_addendum_a",
+            "stage1_5_v22_diagnostic_reference_pool": "pool5_v22_diagnostic" if p5_m is not None else "pool4_revised_diagnostic",
             "arm_c_ref_v2_all_7_gates_pass": c_ref_all_7_pass,
             "arm_c_ref_v2_core_soundness_6_of_7_pass": c_ref_core_6_pass,
             "S1_G0_cold_audit_and_parity": g0_pass,

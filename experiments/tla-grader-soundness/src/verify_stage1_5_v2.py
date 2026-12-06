@@ -94,8 +94,8 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
     b1c = cold2.get("b1_dummy_var_canary") or {}
     if not (b1c.get("arm_c_ref_v2_rejected") and b1c.get("hidden_oracle_v2_rejected")):
         errors.append(f"Cold Audit v2 B1 exploit suite failed: {b1c}")
-    if len(b1c.get("attacks") or []) < 9:
-        errors.append(f"Cold Audit v2 B1/B2 suite must cover all 9 adversarial exploits (got {len(b1c.get('attacks') or [])})")
+    if len(b1c.get("attacks") or []) < 15:
+        errors.append(f"Cold Audit v2.2 B1/B2/B3 suite must cover all 15 adversarial exploits (got {len(b1c.get('attacks') or [])})")
     fb2 = cold2.get("paired_v2_battery_timing_rows") or []
     if len(fb2) != 5 or not all(r.get("all_checks_outcome_parity") is True for r in fb2):
         errors.append("Cold Audit v2 paired 5-spec Java TLC battery parity check failed")
@@ -268,6 +268,8 @@ def verify_stage1_5(exp_dir: Path = EXP_DIR, mutate_test: bool = False) -> list[
     p5f_p = res_dir / "stage1_5_pool5_frontier_lift.json"
     if p5f_p.exists():
         p5f = json.loads(p5f_p.read_text(encoding="utf-8"))
+        if p5f.get("role") != "v2_2_diagnostic_post_v2_freeze":
+            errors.append(f"Pool 5 frontier role mismatch (Blocker 4): {p5f.get('role')}")
         hog5 = p5f.get("hidden_oracle_gold_validation") or {}
         if hog5.get("gold_frr") != 0.0:
             errors.append(f"Pool 5 Hidden Oracle gold validation failed: {hog5}")
