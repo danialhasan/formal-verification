@@ -1,11 +1,19 @@
 """Independent receipt-to-LaTeX verifier for RT-05 paper/paper.tex and paper/paper.pdf.
 
-Parses every `\\auditval{key}{value}` macro in `paper/paper.tex` using a balanced-brace parser,
-recomputes every expected formatted value directly from immutable Stage 1, Stage 1.5, and Stage 2
-raw JSON/JSONL receipts (never hardcoding summary outcomes), enforces structured gate-table
-verdict bindings on `tab:stage2_gates`, checks PDF and figure presence, enforces strict hygiene
-(zero Unicode em dashes `U+2014`, zero LaTeX `---` em dashes, zero local home paths, zero
-proprietary identifiers), and runs a 10-probe adversarial `--self-test`.
+Scope:
+  - Strips LaTeX `%` comments (preserving escaped `\\%` vs `\\%` boundaries) before verifying
+    `\\newcommand{\\auditval}[2]{#2}` and parsing every `\\auditval{key}{value}` macro with a
+    balanced-brace parser.
+  - Recomputes every expected `\\auditval` string directly from immutable Stage 1, Stage 1.5, and
+    Stage 2 raw JSON/JSONL receipts (while `src/verify_stage2.py` independently recomputes all raw
+    Stage 2 rows and replays canonical Java TLC checks).
+  - Enforces exact-1 `tab:stage2_gates` table structure, exact-1 row per gate (`S2-G1`..`S2-G4`),
+    comparator & cutoff bindings on `S2-G3`, TeX-normalized negation checks (`NOT`/`NEVER`/`DID NOT`),
+    and explicit `FALSIFIED` verdict presence in the Abstract and Section 5.1.
+  - Verifies compiled PDF existence, size, and `%PDF-` magic bytes, referenced figure existence,
+    and strict open-science hygiene (zero `U+2014`, `---`, `\\textemdash`, local home paths,
+    proprietary identifiers, or internal swarm `#NNN` tokens).
+  - Runs a 16-probe adversarial `--self-test`.
 
 Run:
   python3 -B src/verify_paper_numbers.py --self-test
@@ -34,6 +42,43 @@ FORBIDDEN_PROPRIETARY_TOKENS = (
     "".join(["App", "ear", "AI"]),
     "".join(["Back", "bone"]),
 )
+
+
+def strip_latex_comments(tex_text: str) -> str:
+    """Strip unescaped LaTeX `%` comments to end-of-line while preserving `\\%`."""
+    out_lines: list[str] = []
+    for line in tex_text.splitlines():
+        cut = len(line)
+        i = 0
+        while i < len(line):
+            if line[i] == "%":
+                bs = 0
+                j = i - 1
+                while j >= 0 and line[j] == "\\":
+                    bs += 1
+                    j -= 1
+                if bs % 2 == 0:
+                    cut = i
+                    break
+            i += 1
+        out_lines.append(line[:cut])
+    return "\n".join(out_lines)
+
+
+def normalize_tex_prose(text: str) -> str:
+    """Strip TeX quotes and simple formatting macros for robust negation/verdict checks."""
+    s = text
+    macro_re = re.compile(r"\\(?:textbf|texttt|emph|textit|textrm|textsf|mbox|nolinkurl)\{([^{}]*)\}")
+    audit_re = re.compile(r"\\auditval\{[^{}]*\}\{([^{}]*)\}")
+    for _ in range(6):
+        nxt = audit_re.sub(r"\1", macro_re.sub(r"\1", s))
+        if nxt == s:
+            break
+        s = nxt
+    # Strip TeX quotes and punctuation wrappers around words
+    s = s.replace("``", " ").replace("''", " ").replace("`", " ").replace("'", " ").replace('"', " ")
+    s = re.sub(r"\s+", " ", s)
+    return s.strip()
 
 
 def extract_auditvals(tex_text: str) -> list[tuple[str, str]]:
@@ -86,7 +131,7 @@ def _fmt_ci_pp(lo_frac: float, hi_frac: float) -> str:
     hi = hi_frac * 100.0
     lo_s = f"+{lo:.2f}" if lo > 0 else f"{lo:.2f}"
     hi_s = f"+{hi:.2f}" if hi > 0 else f"{hi:.2f}"
-    return f"[{lo_s}, {hi_s}]\\,pp"
+    return f"$[{lo_s}, {hi_s}]$\\,pp"
 
 
 def build_expected_auditvals(exp_dir: Path) -> dict[str, str]:
@@ -114,13 +159,16 @@ def build_expected_auditvals(exp_dir: Path) -> dict[str, str]:
         for r in par_numeric
         if float(r["fasttlc"]["wall_ms"]) > 0 and float(r["java_tlc"]["wall_ms"]) > 0
     ]
-    p3a = s1["pool3a_summary"]
-    p3b = s1["pool3b_summary"]
+
+    # Non-vacuous Pool 3a + Pool 3b cold-start pass count directly from spec_results[].candidates[].arm_a["accepted"]
     p3a_raw = json.loads((res_dir / "pool3a_qwen25_coder_7b_awq" / "stage1_pool3_selection_lift.json").read_text(encoding="utf-8"))
     p3b_raw = json.loads((res_dir / "stage1_pool3_selection_lift.json").read_text(encoding="utf-8"))
-    p3_all_rows = p3a_raw.get("candidate_rows", p3a_raw.get("rows", [])) + p3b_raw.get("candidate_rows", p3b_raw.get("rows", []))
-    cs_tot = len(p3_all_rows) if p3_all_rows else (int(p3a["heldout_specs_evaluated"]) + int(p3b["heldout_specs_evaluated"])) * 8
-    cs_pass = sum(1 for r in p3_all_rows if r.get("arm_a_passed") or r.get("arm_a"))
+    p3_spec_results = list(p3a_raw["spec_results"]) + list(p3b_raw["spec_results"])
+    p3_candidates = [c for sr in p3_spec_results for c in sr["candidates"]]
+    cs_tot = len(p3_candidates)
+    if cs_tot != 480:
+        raise ValueError(f"Expected 480 Pool 3a+3b candidates, found {cs_tot}")
+    cs_pass = sum(1 for c in p3_candidates if bool((c.get("arm_a") or {}).get("accepted")))
 
     # Stage 1.5 raw receipts
     s15 = json.loads((res_dir / "stage1_5_v2_summary.json").read_text(encoding="utf-8"))
@@ -142,9 +190,16 @@ def build_expected_auditvals(exp_dir: Path) -> dict[str, str]:
     p5_s = s15["pool5_confirmatory_summary"]
     p5_f = s15["pool5_frontier_summary"]
 
-    # Stage 2 raw receipts
+    # Stage 2 raw receipts (non-vacuous per-row parity count from stage2_dataset_cold_audit.json["rows"])
     s2 = json.loads((s2_dir / "stage2_verified_summary.json").read_text(encoding="utf-8"))
-    ca2 = json.loads((s2_dir / "stage2_dataset_cold_audit.json").read_text(encoding="utf-8"))["summary"]
+    ca2_full = json.loads((s2_dir / "stage2_dataset_cold_audit.json").read_text(encoding="utf-8"))
+    ca2 = ca2_full["summary"]
+    ca2_rows = ca2_full["rows"]
+    s2_parity_tot = len(ca2_rows)
+    if s2_parity_tot != int(ca2["train_specs"]) + int(ca2["eval_ood_specs"]) or s2_parity_tot == 0:
+        raise ValueError(f"Unexpected stage2_dataset_cold_audit rows count: {s2_parity_tot}")
+    s2_parity_ok = sum(1 for r in ca2_rows if bool(r.get("parity_exact")))
+
     sft_decon = json.loads((s2_dir / "sft_decontamination_receipt.json").read_text(encoding="utf-8"))
     sft_warm = json.loads((s2_dir / "sft_warmup_receipt.json").read_text(encoding="utf-8"))
 
@@ -298,7 +353,7 @@ def build_expected_auditvals(exp_dir: Path) -> dict[str, str]:
         "s2_ood_specs": str(int(ca2["eval_ood_specs"])),
         "s2_ood_fams": str(int(ca2["eval_ood_families"])),
         "s2_ood_diam": str(int(ca2["max_diameter_ood"])),
-        "s2_cold_parity": f"{int(ca2['train_specs']) + int(ca2['eval_ood_specs'])}/{int(ca2['train_specs']) + int(ca2['eval_ood_specs'])}",
+        "s2_cold_parity": f"{s2_parity_ok}/{s2_parity_tot}",
         "s2_trainable_numel": f"{int(sft_warm['trainable_numel']):,}",
         "sft_raw_rows": f"{int(sft_decon['raw_rows_scanned']):,}",
         "sft_forbidden_index": f"{int(sft_decon['forbidden_reference_specs_checked']):,}",
@@ -402,6 +457,7 @@ def verify_paper(
     pdf_path: Path,
     tex_override: str | None = None,
     expected_override: dict[str, str] | None = None,
+    check_files: bool = True,
 ) -> list[str]:
     """Return list of error strings (empty list == PASS)."""
     errors: list[str] = []
@@ -415,23 +471,41 @@ def verify_paper(
     if not tex_txt.strip():
         return ["empty_paper_tex"]
 
-    # 1. Strict prose & repo hygiene
+    # 1. Strict raw prose & repo hygiene (applies to comments too so nothing leaks)
     if "\u2014" in tex_txt:
         errors.append("paper_contains_unicode_em_dash")
     if "---" in tex_txt:
         errors.append("paper_contains_latex_em_dash")
+    if r"\textemdash" in tex_txt:
+        errors.append("paper_contains_textemdash")
     if HOME_PATH_TOKEN in tex_txt:
         errors.append("paper_contains_local_home_path")
     for ptok in FORBIDDEN_PROPRIETARY_TOKENS:
         if ptok.lower() in tex_txt.lower():
             errors.append(f"paper_contains_forbidden_token:{ptok}")
-    if re.search(r"\bnot\s+`?\\?(?:texttt\{)?falsified\b", tex_txt, re.I):
+    if re.search(r"#\d{2,4}\b", tex_txt):
+        errors.append("paper_contains_internal_swarm_ref")
+
+    # Strip unescaped `%` comments before parsing macros, values, tables, and prose verdicts
+    stripped_tex = strip_latex_comments(tex_txt)
+    norm_full = normalize_tex_prose(stripped_tex)
+
+    if re.search(r"\b(?:not|never|did\s+not|was\s+not|is\s+not)\s+(?:be\s+)?falsified\b", norm_full, re.I):
         errors.append("paper_contains_negated_falsified")
 
-    # 2. Extract and verify 100% of `\auditval{key}{value}` occurrences
+    # 2. Verify `\newcommand{\auditval}[2]{#2}` is present, unmutated, and never redefined
+    exact_defs = re.findall(r"\\newcommand\{\\auditval\}\[2\]\{#2\}", stripped_tex)
+    all_defs = re.findall(
+        r"\\(?:re)?newcommand\*?\{\\auditval\}|\\DeclareRobustCommand\*?\{\\auditval\}|\\(?:def|let)\\auditval\b",
+        stripped_tex,
+    )
+    if len(exact_defs) != 1 or len(all_defs) != 1:
+        errors.append("invalid_auditval_macro_definition")
+
+    # 3. Extract and verify 100% of visible `\auditval{key}{value}` occurrences
     expected = expected_override if expected_override is not None else build_expected_auditvals(exp_dir)
     try:
-        found_pairs = extract_auditvals(tex_txt)
+        found_pairs = extract_auditvals(stripped_tex)
     except ValueError as exc:
         return [f"auditval_parse_error:{exc}"]
 
@@ -451,44 +525,80 @@ def verify_paper(
     for mk in missing_keys:
         errors.append(f"missing_expected_auditval_key:{mk}")
 
-    # 3. Structured Stage 2 gate table binding (`tab:stage2_gates`)
-    m_tab = re.search(r"\\label\{tab:stage2_gates\}(.*?)\\end\{table\}", tex_txt, re.S)
-    if not m_tab:
+    # 4. Verify Abstract and Section 5.1 explicitly log FALSIFIED without negation
+    m_abs = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", stripped_tex, re.S)
+    if not m_abs or "FALSIFIED" not in normalize_tex_prose(m_abs.group(1)):
+        errors.append("paper_abstract_missing_falsified_verdict")
+
+    m_s51 = re.search(
+        r"\\subsection\{Pre-Committed Regime I.*?\}(.*?)(?=\\subsection\{|\\section\{)",
+        stripped_tex,
+        re.S,
+    )
+    if not m_s51 or "FALSIFIED" not in normalize_tex_prose(m_s51.group(1)):
+        errors.append("paper_sec51_missing_falsified_verdict")
+
+    # 5. Structured Stage 2 gate table binding (`tab:stage2_gates`)
+    tab_matches = list(re.finditer(r"\\label\{tab:stage2_gates\}(.*?)\\end\{table\}", stripped_tex, re.S))
+    if len(tab_matches) == 0:
         errors.append("paper_missing_stage2_gates_table")
+    elif len(tab_matches) > 1:
+        errors.append("paper_duplicate_stage2_gates_table")
     else:
-        tab_body = m_tab.group(1)
-        gate_rows: dict[str, str] = {}
+        tab_body = tab_matches[0].group(1)
+        gate_rows: dict[str, list[str]] = {g: [] for g in ("S2-G1", "S2-G2", "S2-G3", "S2-G4")}
         for ln in tab_body.splitlines():
-            for gid in ("S2-G1", "S2-G2", "S2-G3", "S2-G4"):
+            for gid in gate_rows:
                 if f"\\texttt{{{gid}}}" in ln and "&" in ln:
-                    gate_rows[gid] = ln
-        for gid in ("S2-G1", "S2-G2", "S2-G3", "S2-G4"):
-            if gid not in gate_rows:
+                    gate_rows[gid].append(ln)
+        for gid, rows in gate_rows.items():
+            if len(rows) == 0:
                 errors.append(f"paper_gates_table_missing_row:{gid}")
-        if "S2-G1" in gate_rows:
-            cols = [c.strip() for c in re.split(r"(?<!\\)&", gate_rows["S2-G1"])]
-            if len(cols) < 4 or "HONESTY CLAUSE" not in cols[3]:
+            elif len(rows) > 1:
+                errors.append(f"paper_gates_table_duplicate_row:{gid}")
+
+        if len(gate_rows["S2-G1"]) == 1:
+            cols = [c.strip() for c in re.split(r"(?<!\\)&", gate_rows["S2-G1"][0])]
+            v_norm = normalize_tex_prose(cols[3]) if len(cols) >= 4 else ""
+            if len(cols) < 4 or "HONESTY CLAUSE" not in v_norm or re.search(r"\b(?:not|never|did\s+not)\s+honesty\b", v_norm, re.I):
                 errors.append("paper_gates_s2g1_verdict_invalid")
-        if "S2-G2" in gate_rows:
-            cols = [c.strip() for c in re.split(r"(?<!\\)&", gate_rows["S2-G2"])]
-            if len(cols) < 4 or "SCOPED PASS" not in cols[3]:
+        if len(gate_rows["S2-G2"]) == 1:
+            cols = [c.strip() for c in re.split(r"(?<!\\)&", gate_rows["S2-G2"][0])]
+            v_norm = normalize_tex_prose(cols[3]) if len(cols) >= 4 else ""
+            if len(cols) < 4 or "SCOPED PASS" not in v_norm or re.search(r"\b(?:not|never|did\s+not|fail|failed)\b", v_norm, re.I):
                 errors.append("paper_gates_s2g2_verdict_invalid")
-        if "S2-G3" in gate_rows:
-            cols = [c.strip() for c in re.split(r"(?<!\\)&", gate_rows["S2-G3"])]
-            if len(cols) < 4 or "FALSIFIED" not in cols[3] or re.search(r"\bPASS\b", cols[3]):
+        if len(gate_rows["S2-G3"]) == 1:
+            cols = [c.strip() for c in re.split(r"(?<!\\)&", gate_rows["S2-G3"][0])]
+            v_norm = normalize_tex_prose(cols[3]) if len(cols) >= 4 else ""
+            if (
+                len(cols) < 4
+                or "FALSIFIED" not in v_norm
+                or re.search(r"\bPASS\b", v_norm)
+                or re.search(r"\b(?:not|never|did\s+not)\s+falsified\b", v_norm, re.I)
+            ):
                 errors.append("paper_gates_s2g3_verdict_invalid")
-            if "Policy C-ref <= Policy A" not in cols[1]:
-                errors.append("paper_gates_s2g3_cutoff_missing")
-        if "S2-G4" in gate_rows:
-            cols = [c.strip() for c in re.split(r"(?<!\\)&", gate_rows["S2-G4"])]
-            if len(cols) < 4 or "PASS" not in cols[3]:
+            if len(cols) >= 2:
+                if not re.search(r"(?:\\ge|>=)\s*\$?\s*\\auditval\{gate_s2g3_cref\}", cols[1]):
+                    errors.append("paper_gates_s2g3_comparator_invalid")
+                if "Policy C-ref <= Policy A" not in cols[1]:
+                    errors.append("paper_gates_s2g3_cutoff_missing")
+                if not re.search(r"parse\s+validity\s+drops\s*\$?\\ge\$?\s*15", cols[1], re.I):
+                    errors.append("paper_gates_s2g3_parse_cutoff_missing")
+        if len(gate_rows["S2-G4"]) == 1:
+            cols = [c.strip() for c in re.split(r"(?<!\\)&", gate_rows["S2-G4"][0])]
+            v_norm = normalize_tex_prose(cols[3]) if len(cols) >= 4 else ""
+            if len(cols) < 4 or not re.search(r"\bPASS\b", v_norm) or re.search(r"\b(?:not|never|did\s+not|fail|failed)\b", v_norm, re.I):
                 errors.append("paper_gates_s2g4_verdict_invalid")
 
-    # 4. Referenced figures & compiled PDF existence
-    if tex_override is None:
+    # 6. Referenced figures & compiled PDF existence + `%PDF-` magic bytes
+    if check_files:
         if not pdf_path.exists() or pdf_path.stat().st_size < 10_000:
             errors.append(f"missing_or_tiny_pdf:{pdf_path}")
-        for m_fig in re.finditer(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", tex_txt):
+        else:
+            magic = pdf_path.read_bytes()[:5]
+            if magic != b"%PDF-":
+                errors.append(f"invalid_pdf_magic_bytes:{pdf_path}")
+        for m_fig in re.finditer(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", stripped_tex):
             rel = m_fig.group(1)
             fig_path = (tex_path.parent / rel).resolve()
             if not fig_path.exists():
@@ -498,15 +608,15 @@ def verify_paper(
 
 
 def run_self_test(exp_dir: Path, tex_path: Path, pdf_path: Path, expected: dict[str, str]) -> None:
-    """Confirm 10 adversarial tamper mutations are deterministically caught."""
+    """Confirm 16 adversarial tamper mutations are deterministically caught."""
     base_tex = tex_path.read_text(encoding="utf-8")
 
     # P1: tamper r2_strict_diff
-    e1 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex.replace(r"\auditval{r2_strict_diff}{+7.81\,pp}", r"\auditval{r2_strict_diff}{+15.00\,pp}", 1), expected_override=expected)
+    e1 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex.replace(r"\auditval{r2_strict_diff}{+7.81\,pp}", r"\auditval{r2_strict_diff}{+15.00\,pp}", 1), expected_override=expected, check_files=False)
     assert any("auditval_mismatch:r2_strict_diff" in x for x in e1), f"P1 failed: {e1}"
 
-    # P2: inject unknown auditval key
-    e2 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex + "\n% \\auditval{fake_metric}{99\\%}\n", expected_override=expected)
+    # P2: inject visible unknown auditval key
+    e2 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex.replace(r"\end{document}", r"\auditval{fake_metric}{99\%}" + "\n\\end{document}"), expected_override=expected, check_files=False)
     assert "unknown_auditval_key:fake_metric" in e2, f"P2 failed: {e2}"
 
     # P3: flip S2-G3 gate-table verdict FALSIFIED -> PASS ONLY in tab:stage2_gates
@@ -516,38 +626,83 @@ def run_self_test(exp_dir: Path, tex_path: Path, pdf_path: Path, expected: dict[
         for ln in lines
     )
     assert p3_tex != base_tex
-    e3 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=p3_tex, expected_override=expected)
+    e3 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=p3_tex, expected_override=expected, check_files=False)
     assert "paper_gates_s2g3_verdict_invalid" in e3, f"P3 failed: {e3}"
 
-    # P4: inject NOT FALSIFIED
-    e4 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex + "\nNOT FALSIFIED\n", expected_override=expected)
+    # P4: inject TeX-quoted NOT ``FALSIFIED''
+    e4 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex.replace(r"\end{document}", "NOT ``FALSIFIED''\n\\end{document}"), expected_override=expected, check_files=False)
     assert "paper_contains_negated_falsified" in e4, f"P4 failed: {e4}"
 
     # P5: inject Unicode em dash
-    e5 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex + "\nBad \u2014 dash\n", expected_override=expected)
+    e5 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex + "\nBad \u2014 dash\n", expected_override=expected, check_files=False)
     assert "paper_contains_unicode_em_dash" in e5, f"P5 failed: {e5}"
 
     # P6: inject LaTeX em dash ---
-    e6 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex + "\nBad --- dash\n", expected_override=expected)
+    e6 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex + "\nBad --- dash\n", expected_override=expected, check_files=False)
     assert "paper_contains_latex_em_dash" in e6, f"P6 failed: {e6}"
 
     # P7: inject local home path
-    e7 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex + "\n" + HOME_PATH_TOKEN + "test\n", expected_override=expected)
+    e7 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex + "\n" + HOME_PATH_TOKEN + "test\n", expected_override=expected, check_files=False)
     assert "paper_contains_local_home_path" in e7, f"P7 failed: {e7}"
 
     # P8: empty paper
-    e8 = verify_paper(exp_dir, tex_path, pdf_path, tex_override="", expected_override=expected)
+    e8 = verify_paper(exp_dir, tex_path, pdf_path, tex_override="", expected_override=expected, check_files=False)
     assert "empty_paper_tex" in e8, f"P8 failed: {e8}"
 
     # P9: tamper s2_g2_sem_escapes (0/805 -> 1/805)
-    e9 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex.replace(r"\auditval{s2_g2_sem_escapes}{0/805}", r"\auditval{s2_g2_sem_escapes}{1/805}", 1), expected_override=expected)
+    e9 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex.replace(r"\auditval{s2_g2_sem_escapes}{0/805}", r"\auditval{s2_g2_sem_escapes}{1/805}", 1), expected_override=expected, check_files=False)
     assert any("auditval_mismatch:s2_g2_sem_escapes" in x for x in e9), f"P9 failed: {e9}"
 
     # P10: tamper p2_ht_consensus (24.16\% -> 90.00\%)
-    e10 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex.replace(r"\auditval{p2_ht_consensus}{24.16\%}", r"\auditval{p2_ht_consensus}{90.00\%}", 1), expected_override=expected)
+    e10 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=base_tex.replace(r"\auditval{p2_ht_consensus}{24.16\%}", r"\auditval{p2_ht_consensus}{90.00\%}", 1), expected_override=expected, check_files=False)
     assert any("auditval_mismatch:p2_ht_consensus" in x for x in e10), f"P10 failed: {e10}"
 
-    print("[verify_paper_numbers] SELF-TEST PASS (10/10 tamper, unknown-key, gate-row, em-dash, path & empty-doc probes caught).", flush=True)
+    # P11: remove all visible r2_strict_diff tags and park one in a `%` comment (must fail missing key!)
+    p11_tex = base_tex.replace(r"\auditval{r2_strict_diff}{+7.81\,pp}", r"+15.00\,pp") + "\n% \\auditval{r2_strict_diff}{+7.81\\,pp}\n"
+    e11 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=p11_tex, expected_override=expected, check_files=False)
+    assert "missing_expected_auditval_key:r2_strict_diff" in e11, f"P11 failed: {e11}"
+
+    # P12: mutate \newcommand{\auditval}[2]{#2} -> #1
+    p12_tex = base_tex.replace(r"\newcommand{\auditval}[2]{#2}", r"\newcommand{\auditval}[2]{999}")
+    e12 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=p12_tex, expected_override=expected, check_files=False)
+    assert "invalid_auditval_macro_definition" in e12, f"P12 failed: {e12}"
+
+    # P13: inject \textemdash and synthetic internal swarm-style ref token
+    p13_tex = base_tex.replace(r"\end{document}", r"Bad \textemdash ref " + "#" + "999\n\\end{document}")
+    e13 = verify_paper(exp_dir, tex_path, pdf_path, tex_override=p13_tex, expected_override=expected, check_files=False)
+    assert "paper_contains_textemdash" in e13 and "paper_contains_internal_swarm_ref" in e13, f"P13 failed: {e13}"
+
+    # P14: duplicate S2-G3 row in tab:stage2_gates (shadowing attack)
+    p14_lines = []
+    for ln in lines:
+        p14_lines.append(ln)
+        if r"\texttt{S2-G3}" in ln and "&" in ln:
+            p14_lines.append(ln.replace(r"\texttt{FALSIFIED}", r"\texttt{PASS}"))
+    e14 = verify_paper(exp_dir, tex_path, pdf_path, tex_override="\n".join(p14_lines), expected_override=expected, check_files=False)
+    assert "paper_gates_table_duplicate_row:S2-G3" in e14, f"P14 failed: {e14}"
+
+    # P15: DID NOT PASS on S2-G4 and flipped comparator \le on S2-G3
+    p15_lines = []
+    for ln in lines:
+        if r"\texttt{S2-G4}" in ln and "&" in ln:
+            ln = ln.replace(r"\textbf{PASS}", r"\textbf{DID NOT PASS}")
+        if r"\texttt{S2-G3}" in ln and "&" in ln:
+            ln = ln.replace(r"$\ge$ \auditval{gate_s2g3_cref}", r"$\le$ \auditval{gate_s2g3_cref}")
+        p15_lines.append(ln)
+    e15 = verify_paper(exp_dir, tex_path, pdf_path, tex_override="\n".join(p15_lines), expected_override=expected, check_files=False)
+    assert "paper_gates_s2g4_verdict_invalid" in e15 and "paper_gates_s2g3_comparator_invalid" in e15, f"P15 failed: {e15}"
+
+    # P16: bogus non-PDF file passed as pdf_path (STAGE2_REPORT.md > 10 KB)
+    fake_pdf = exp_dir / "STAGE2_REPORT.md"
+    assert fake_pdf.exists() and fake_pdf.stat().st_size >= 10_000
+    e16 = verify_paper(exp_dir, tex_path, fake_pdf, tex_override=base_tex, expected_override=expected, check_files=True)
+    assert any(x.startswith("invalid_pdf_magic_bytes:") for x in e16), f"P16 failed: {e16}"
+
+    print(
+        "[verify_paper_numbers] SELF-TEST PASS (16/16 tamper, comment-bypass, macro-mutation, "
+        "duplicate-row, TeX-negation, comparator, PDF-magic, em-dash, swarm-ref, path & empty-doc probes caught).",
+        flush=True,
+    )
 
 
 def main() -> int:
@@ -560,16 +715,16 @@ def main() -> int:
     tex_path = Path(args.tex_path)
     pdf_path = Path(args.pdf_path)
     expected = build_expected_auditvals(EXP_DIR)
-    errs = verify_paper(EXP_DIR, tex_path, pdf_path, expected_override=expected)
+    errs = verify_paper(EXP_DIR, tex_path, pdf_path, expected_override=expected, check_files=True)
     if errs:
         print(f"[verify_paper_numbers] FAIL ({len(errs)} errors):", flush=True)
         for e in errs:
             print(f"  - {e}", flush=True)
         return 1
-    n_occ = len(extract_auditvals(tex_path.read_text(encoding="utf-8")))
+    n_occ = len(extract_auditvals(strip_latex_comments(tex_path.read_text(encoding="utf-8"))))
     print(
         f"[verify_paper_numbers] PASS (0 errors across {n_occ} \\auditval occurrences / "
-        f"{len(expected)} unique receipt-derived keys, tab:stage2_gates bindings, PDF, 4 figures & hygiene).",
+        f"{len(expected)} unique receipt-derived keys, tab:stage2_gates bindings, PDF magic bytes, 4 figures & hygiene).",
         flush=True,
     )
     if args.self_test:

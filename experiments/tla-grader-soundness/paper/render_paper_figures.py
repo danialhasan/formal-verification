@@ -80,15 +80,15 @@ def main() -> int:
         if key == "arm_c_ref_v2":
             for rect, v in zip(bars, vals):
                 ax_left.text(
-                    rect.get_x() + rect.get_width() / 2.0,
-                    v + 6.5,
-                    "0%",
+                    rect.get_x() + rect.get_width() / 2.0 + 0.03,
+                    v + 6.8,
+                    f"{v:.0f}%",
                     ha="center",
                     va="bottom",
-                    fontsize=7.3,
+                    fontsize=7.0,
                     fontweight="bold",
                     color="#0c3a5e",
-                    bbox=dict(facecolor="white", edgecolor="none", pad=0.4, alpha=0.85),
+                    bbox=dict(facecolor="white", edgecolor="none", pad=0.25, alpha=0.88),
                 )
 
     ax_left.axvline(5.5, color="#666666", linestyle=":", linewidth=1.0)
