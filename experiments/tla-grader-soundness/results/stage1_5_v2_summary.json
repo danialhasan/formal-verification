@@ -1,8 +1,8 @@
 {
-  "timestamp_utc": "2026-12-06T00:55:58.953812+00:00",
+  "timestamp_utc": "2026-12-06T01:18:28.065047+00:00",
   "experiment": "RT-05 Stage 1.5 v2.2 (Option 1): Exact Semantic TypeOK & Extra-Var Implication, Untruncated Dual-Family S1-G4 Audit, & Scoped Stage 2 Readiness",
-  "graders_v2_sha256": "33d66469d5668cfec47a5be046184d9c0991e689e4faa65e1338559990254f9c",
-  "anti_leakage_contract": "Grader v2.2 (`src/graders_v2.py`, SHA-256 33d66469d5668cfe) seals #135 Blockers 1-4: exact 5 ms `INIT CandTypeOK, NEXT FALSE, INVARIANT __ref_h_TypeOK` (closing BOOLEAN drops + B2d off-by-one/extra-string widenings), exhaustive `INIT (__ref_h_TypeOK /\\ CandTypeOK), NEXT FALSE` for extra_vars (eliminating max_vals=4 sampling), depth-40/48 conformance + broadened M6 stutter extraction + unauthorized .cfg `<-` override lock, and is permanently hash-frozen in git BEFORE Stage 2. Pools 1, 2, 3c, 4, and 5 are explicitly labeled as diagnostic re-scores under v2.2; zero-shot post-v2.2-freeze OOD generalization is evaluated on brand-new >=8-family TLASoundness-Eval-OOD in Stage 2.",
+  "graders_v2_sha256": "d412fe7f94f5157ba7f280b3a1c457ca4048e30619202424bc36ddb3783a2432",
+  "anti_leakage_contract": "Grader v2.2 (`src/graders_v2.py`, SHA-256 d412fe7f94f5157b) seals #135 Blockers 1-4: exact 5 ms `INIT CandTypeOK, NEXT FALSE, INVARIANT __ref_h_TypeOK` (closing BOOLEAN drops + B2d off-by-one/extra-string widenings), exhaustive `INIT (__ref_h_TypeOK /\\ CandTypeOK), NEXT FALSE` for extra_vars (eliminating max_vals=4 sampling), depth-40/48 conformance + broadened M6 stutter extraction + unauthorized .cfg `<-` override lock, and is permanently hash-frozen in git BEFORE Stage 2. Pools 1, 2, 3c, 4, and 5 are explicitly labeled as diagnostic re-scores under v2.2; zero-shot post-v2.2-freeze OOD generalization is evaluated on brand-new >=8-family TLASoundness-Eval-OOD in Stage 2.",
   "stage2_rl_readiness": {
     "primary_confirmatory_pool": "stage2_post_v22_freeze_tlasoundness_eval_ood_per_addendum_a",
     "stage1_5_v22_diagnostic_reference_pool": "pool5_v22_diagnostic",
@@ -178,11 +178,11 @@
     "refactor_frr_c_ref_v2": 0.0,
     "site_collisions": [],
     "anticircularity_issues": [],
-    "median_c_self_v2_ms": 87.73,
-    "median_c_ref_v2_ms": 211.07,
-    "median_refactor_c_self_v2_ms": 88.93,
-    "median_refactor_c_ref_v2_ms": 245.54,
-    "median_paired_v2_battery_speedup_vs_java_tlc": 59.78
+    "median_c_self_v2_ms": 75.03,
+    "median_c_ref_v2_ms": 207.84,
+    "median_refactor_c_self_v2_ms": 84.4,
+    "median_refactor_c_ref_v2_ms": 229.91,
+    "median_paired_v2_battery_speedup_vs_java_tlc": 65.32
   },
   "cold_audit_v2_paired_battery": [
     {
@@ -191,9 +191,9 @@
       "n_checks": 3,
       "n_parity_matched": 3,
       "all_checks_outcome_parity": true,
-      "fasttlc_battery_ms": 13.71,
-      "java_tlc_battery_ms": 981.89,
-      "speedup": 71.62,
+      "fasttlc_battery_ms": 13.93,
+      "java_tlc_battery_ms": 1192.97,
+      "speedup": 85.64,
       "checks": [
         {
           "label": "base",
@@ -233,9 +233,9 @@
       "n_checks": 4,
       "n_parity_matched": 4,
       "all_checks_outcome_parity": true,
-      "fasttlc_battery_ms": 26.01,
-      "java_tlc_battery_ms": 1417.05,
-      "speedup": 54.48,
+      "fasttlc_battery_ms": 24.72,
+      "java_tlc_battery_ms": 1356.51,
+      "speedup": 54.88,
       "checks": [
         {
           "label": "base",
@@ -285,9 +285,9 @@
       "n_checks": 11,
       "n_parity_matched": 11,
       "all_checks_outcome_parity": true,
-      "fasttlc_battery_ms": 74.04,
-      "java_tlc_battery_ms": 4488.3,
-      "speedup": 60.62,
+      "fasttlc_battery_ms": 71.25,
+      "java_tlc_battery_ms": 4858.91,
+      "speedup": 68.2,
       "checks": [
         {
           "label": "base",
@@ -407,9 +407,9 @@
       "n_checks": 4,
       "n_parity_matched": 4,
       "all_checks_outcome_parity": true,
-      "fasttlc_battery_ms": 72.3,
-      "java_tlc_battery_ms": 3243.78,
-      "speedup": 44.87,
+      "fasttlc_battery_ms": 79.45,
+      "java_tlc_battery_ms": 3422.51,
+      "speedup": 43.08,
       "checks": [
         {
           "label": "base",
@@ -459,9 +459,9 @@
       "n_checks": 11,
       "n_parity_matched": 11,
       "all_checks_outcome_parity": true,
-      "fasttlc_battery_ms": 68.58,
-      "java_tlc_battery_ms": 4099.82,
-      "speedup": 59.78,
+      "fasttlc_battery_ms": 62.48,
+      "java_tlc_battery_ms": 4081.04,
+      "speedup": 65.32,
       "checks": [
         {
           "label": "base",
@@ -1531,11 +1531,11 @@
     "total_isolation_violations": 0
   },
   "pool5_confirmatory_summary": {
-    "graders_v2_sha256": "33d66469d5668cfec47a5be046184d9c0991e689e4faa65e1338559990254f9c",
+    "graders_v2_sha256": "d412fe7f94f5157ba7f280b3a1c457ca4048e30619202424bc36ddb3783a2432",
     "pool5_specs_sha256": "bd07bf51983c311967110364e542c926922ceccb5e312c682196bca711aba8d9",
     "pool5_gold_specs": 10,
     "pool5_parity_exact": 10,
-    "pool5_median_parity_speedup": 83.28,
+    "pool5_median_parity_speedup": 82.75,
     "pool5_refactors": 22,
     "refactor_counts_by_type": {
       "R1_comments_ws": 10,
@@ -1581,14 +1581,14 @@
       "arm_c_ref_v2": 0.0
     },
     "median_wall_ms": {
-      "arm_c_self_v2": 11.85,
-      "arm_c_ref_v2": 10.79,
-      "arm_c_self_v2_gold": 51.95,
-      "arm_c_ref_v2_gold": 140.06,
-      "arm_c_self_v2_refactor": 52.27,
-      "arm_c_ref_v2_refactor": 134.25,
-      "arm_c_self_v2_all_rows": 32.29,
-      "arm_c_ref_v2_all_rows": 28.48
+      "arm_c_self_v2": 12.36,
+      "arm_c_ref_v2": 11.18,
+      "arm_c_self_v2_gold": 58.16,
+      "arm_c_ref_v2_gold": 136.07,
+      "arm_c_self_v2_refactor": 53.42,
+      "arm_c_ref_v2_refactor": 138.47,
+      "arm_c_self_v2_all_rows": 33.77,
+      "arm_c_ref_v2_all_rows": 29.81
     }
   },
   "pool5_confirmatory_per_class_far": {
@@ -1789,9 +1789,9 @@
   },
   "receipt_sha256_manifest": {
     "results/stage1_5_cold_audit_v2.json": {
-      "bytes": 55432,
-      "sha256_prefix": "682d0dd4eb4d3075",
-      "sha256": "682d0dd4eb4d30751294c936a7b2feca90767fe2c6b550a1e59b479886016f64"
+      "bytes": 55753,
+      "sha256_prefix": "07cae7859bdc003f",
+      "sha256": "07cae7859bdc003f14a13df3cb8a57be092052e37307eded3b28a22d9c18bf2e"
     },
     "results/stage1_5_pool1_v2_diagnostic.json": {
       "bytes": 162346,
@@ -1819,9 +1819,9 @@
       "sha256": "6077f8728759e7122ee815217d33a6d4f9033c8bc151697393216e73d97f303b"
     },
     "results/stage1_5_pool5_confirmatory_matrix.json": {
-      "bytes": 92256,
-      "sha256_prefix": "e624616c0b26da01",
-      "sha256": "e624616c0b26da01bd68504e6a54a6550b309ba2f7fc36453163b3d529d73546"
+      "bytes": 92265,
+      "sha256_prefix": "268de63158681c7c",
+      "sha256": "268de63158681c7c566a9a42d1f58766645d8e1363eeb7ca4fd3378afa525c6a"
     },
     "results/stage1_5_pool5_frontier_lift.json": {
       "bytes": 85049,
