@@ -1230,9 +1230,64 @@ def _insert_before_module_end(tla_text: str, snippet: str) -> str:
     return tla_text[:idx].rstrip() + "\n\n" + snippet.strip() + "\n\n" + tla_text[idx:]
 
 
+_TOP_LEVEL_DECL_RE = re.compile(
+    r"^(?:RECURSIVE|THEOREM|ASSUME|AXIOM|LEMMA|COROLLARY|PROPOSITION|INSTANCE|LOCAL)\b"
+)
+_TOP_LEVEL_FUNC_START_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*[ \t]*\[")
+
+
+def _trim_swallowed_top_level_defs(raw_clean: str) -> str:
+    """Truncate column-0 top-level TLA+ declarations or function defs (`f[...] ==`) swallowed by v1 `extract_operators`."""
+    lines = raw_clean.splitlines(keepends=True)
+    if len(lines) <= 1:
+        return raw_clean
+    offsets: list[int] = []
+    pos = 0
+    for ln in lines:
+        offsets.append(pos)
+        pos += len(ln)
+    let_depth = 0
+    n = len(raw_clean)
+    for idx, ln in enumerate(lines):
+        if idx > 0 and let_depth == 0:
+            if _TOP_LEVEL_DECL_RE.match(ln):
+                return raw_clean[: offsets[idx]]
+            m_fn = _TOP_LEVEL_FUNC_START_RE.match(ln)
+            if m_fn:
+                scan = offsets[idx] + m_fn.end() - 1
+                depth = 0
+                end_br = -1
+                in_str = False
+                while scan < n:
+                    ch = raw_clean[scan]
+                    if in_str:
+                        if ch == "\\" and scan + 1 < n:
+                            scan += 2
+                            continue
+                        if ch == '"':
+                            in_str = False
+                    else:
+                        if ch == '"':
+                            in_str = True
+                        elif ch == "[":
+                            depth += 1
+                        elif ch == "]":
+                            depth -= 1
+                            if depth == 0:
+                                end_br = scan
+                                break
+                    scan += 1
+                if end_br != -1 and re.match(r"\s*==(?!=)", raw_clean[end_br + 1 :]):
+                    return raw_clean[: offsets[idx]]
+        no_str = re.sub(r'"[^"\\]*(?:\\.[^"\\]*)*"', '""', ln)
+        let_depth += len(re.findall(r"\bLET\b", no_str))
+        let_depth = max(0, let_depth - len(re.findall(r"\bIN\b", no_str)))
+    return raw_clean
+
+
 def _reindent_tla_body(tla_text: str, op: OperatorDef, indent: str = "  ") -> str:
     """Extract `op`'s comment-masked body preserving TLA+ indentation alignment via `textwrap.dedent`."""
-    raw_clean = mask_comments(tla_text)[op.header_end_idx : op.end_idx]
+    raw_clean = _trim_swallowed_top_level_defs(mask_comments(tla_text)[op.header_end_idx : op.end_idx])
     lines = raw_clean.splitlines()
     if lines and lines[0].strip():
         line_start = tla_text.rfind("\n", 0, op.header_end_idx) + 1
@@ -1307,8 +1362,8 @@ def _build_namespaced_block(
     def _dfs(name: str) -> None:
         if name in visited or name in visiting or name not in op_lookup or name in skip_ops:
             return
-        _, op = op_lookup[name]
-        b_clean = mask_comments(op.body).strip()
+        stxt, op = op_lookup[name]
+        b_clean = _trim_swallowed_top_level_defs(mask_comments(stxt)[op.header_end_idx : op.end_idx]).strip()
         # Preserve `.cfg`-overridden model-value symbols defined via unbounded `CHOOSE x : ...`
         # (e.g., `Faded == CHOOSE c : c \notin Color`, overridden by `.cfg` CONSTANT bindings)
         if name not in target_set and re.match(r"^CHOOSE\s+[A-Za-z_]\w*\s*:", b_clean):
